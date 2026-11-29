@@ -1,0 +1,70 @@
+# Datakilder i fase 1
+
+Målingerne er fra 29. november 2026. Primærsagen er Public Procurement Act, 2026/0265(COD). Kontrolsagen er AI-forordningen, 2021/0106(COD). Hvert importeret belæg har kilde, URL, post eller hændelsesanker, tidspunkt og tilknytningsgrundlag. Den tidligere kontrol af et netværksmiljø med blokerede EU-domæner er bevaret særskilt. [Tidligere miljøprøve](preflight-2026-11-29.md) · [Kommandoer](../README.md)
+
+| Kilde | Adgang og observerede svar | Anvendelse og begrænsning |
+|---|---|---|
+| [Registerets søgeformular](https://www.consilium.europa.eu/en/documents/public-register/public-register-search/) | GET, HTTP 200, servergenereret HTML. Formularfelterne hedder `InterinstitutionalFiles`, `WordsInSubject`, `DocumentNumber` og `DocumentLanguage`. | Registerpostens nummer, type, originaltitel, dato, sagsnumre, emnekoder, afsender, modtager, mødedato, adgangsmeddelelse og faktiske sproglinks. En registerdato for et møde identificerer ikke mødet entydigt. |
+| [Rådets feedkatalog](https://www.consilium.europa.eu/about-site/rss/) | GET, HTTP 200. De seks testede feeds gav RSS 2.0 med Atom-felter. | Maskinlæsbare vinduer for dokumenter, organer og presse. Feedkataloget beskriver udtrykkeligt automatisk indlæsning. Historik suppleres fra sagskilder og registret. |
+| [EU Law Tracker](https://law-tracker.europa.eu/procedure/2026_265?lang=en) | Offentlig webklient, læsende POST til søgning og GET til JSON-tidslinje, HTTP 200. XML-eksport gav HTTP 200. | Identitet, ansvarlige institutioner, stadier, hændelser og dokumentlinks. Internt web-API med observeret format. Et hændelsesanker er ikke et mødenummer. |
+| [Mødekalender](https://www.consilium.europa.eu/en/meetings/calendar/) og mødesider | GET, HTTP 200. Kalenderens datogrupper og alle seks valgte mødesider kunne læses i HTML. | Organ, dato, mødenummer hvor oplyst, emneoverskrifter, PDF-links og nummerbaserede registerhenvisninger. Besøgsudvalg og gemte HTML-opslag har samme adgangsbegrænsning som registeret. |
+| [EUR-Lex, primær sag](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:52026PC0590) og [kontrolsag](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:52021PC0206) | GET gav både HTTP 200 med læsbar titel og sagsnummer og HTTP 202 med tomt HTML i forskellige forsøg. | Et tomt svar registreres som kildefejl. CELLAR kan bekræfte identiteten selvstændigt. |
+| [CELLAR SPARQL](https://publications.europa.eu/webapi/rdf/sparql) | GET med `query` og `format=application/sparql-results+json`, HTTP 200. | Eksakt procedurealias, initierende forslag, rådsdokumenter, sproglige udtryk, hændelser og ændringsforslag til gældende retsakter. Et sprogligt udtryk kan være en oversat metadataregistrering. Offentlig PDF-adgang kræver yderligere belæg. |
+
+## Register og HTML-adgang
+
+De konkrete, brugerinitierede opslag blev læst over HTTPS. `OnlyPublicDocuments=false` og `DocumentLanguage=EN` var med i søgningen. Resultatsidens fortløbende links gav 20 poster på en fuld side. En særskilt aflæsning af resultatoverskrifter, dokumentnumre og adgangsmeddelelser blev sammenholdt med parserens optælling på samtlige sider for primærsagen. De lokale HTML-kopier var grundlag for gentagelserne. Hvert opslag har præcis URL og aflæsningstid i manifestet. [Opslagsmanifest](../examples/council-lookups.json)
+
+| Primær søgning | Vist i registret | Læst pr. side | Ikke-offentlige blandt alle træffere | Medtaget efter match |
+|---|---:|---|---:|---:|
+| Sagsnummer 2026/0265(COD) | 28 | 20 + 8 | 9 | 28 |
+| Titelord Public Procurement Act | 43 | 20 + 20 + 3 | 11 | 29 |
+| Supplerende ord public contracts and concessions | 32 | 20 + 12 | 6 | 23 |
+| Nummer 12969/26 | 9 | 9 | 3 | 6 |
+| Nummer 4835/26 | 4 | 4 | 1 | 3 |
+
+Sagsopslagets 28 versioner fordelte sig på 13 grunddokumenter. De 19 offentlige versioner havde direkte engelsk PDF-link. Tre havde desuden et dansk link. Titelsøgningen og sagsopslaget havde 24 versioner til fælles. Fire sagsregistrerede versioner manglede i titelsøgningen, nemlig WK 16561 INIT og REV 1, WK 15255 INIT og WK 17660 INIT, alle fra 2026. Titelsøgningen fandt til gengæld WK 18045/2026 INIT og ADD 1 med eksplicit adgangsbegrænsning. Den gav også træffere fra tidligere år og andre sager. Nummeropslaget 12969/26 indeholdt seks relevante ST-versioner og tre uvedkommende WK-versioner. [Sagsopslag](https://www.consilium.europa.eu/en/documents/public-register/public-register-search/?InterinstitutionalFiles=2026%2F0265%28COD%29&DocumentLanguage=EN&OnlyPublicDocuments=false) · [Titelsøgning](https://www.consilium.europa.eu/en/documents/public-register/public-register-search/?WordsInSubject=Public+Procurement+Act&DocumentLanguage=EN&OnlyPublicDocuments=false)
+
+Rådets `robots.txt` angav `User-agent: *` og `Disallow: /`. Prototypens uovervågede HTML-læser respekterer dette, også for efterfølgende resultatsider. De officielt udbudte feeds kan anvendes direkte. Den interaktive kontrol behøvede ingen JavaScript-gengivelse af registeret. Rådet tillader generelt gengivelse med kildeangivelse, bevaret mening og tydelig angivelse af ændringer. Tredjepartsmateriale kan have særlige vilkår. Prøveudvalget indeholder normaliserede metadata og korte tekstuddrag. © Den Europæiske Union, 2026. [Crawlerregler](https://www.consilium.europa.eu/robots.txt) · [Ophavsret](https://www.consilium.europa.eu/en/about-site/copyright/)
+
+## RSS-vinduer
+
+| Feed med konkret GET-URL | Poster | Tidligste og seneste dato i Atom-feltet updated |
+|---|---:|---|
+| [LD, seneste dokumenter](https://www.consilium.europa.eu/en/register/rss/LD.xml) | 500 | 26. november – 24. december 2026 |
+| [LPD, seneste offentlige dokumenter](https://www.consilium.europa.eu/en/register/rss/LPD.xml) | 500 | 18. november – 24. december 2026 |
+| [Konkurrenceevnearbejdsgrupper](https://www.consilium.europa.eu/en/rss/meetings.ashx?cat=wp-compet) | 50 | 30. november 2026 – 22. januar 2027 |
+| [Coreper](https://www.consilium.europa.eu/en/rss/meetings.ashx?cat=coreper) | 50 | 2. december 2026 – 7. april 2027 |
+| [Konkurrenceevnerådet](https://www.consilium.europa.eu/en/rss/meetings.ashx?cat=compet) | 50 | 24. februar 2022 – 21. maj 2027 |
+| [Pressemeddelelser](https://www.consilium.europa.eu/en/rss/pressreleases.ashx) | 20 | 23. – 27. november 2026 |
+
+LD indeholdt 500 forskellige GUID'er, 159 PDF-links og 341 poster med en eksplicit meddelelse om utilgængeligt indhold. LPD havde 500 forskellige GUID'er og 500 PDF-links. LD havde 244 poster dateret 26. november, 250 dateret 27. november, fem dateret 28. november og én dateret 24. december. Den fremtidige dato blev bevaret som kildeværdi. Felterne omfattede GUID, titel, beskrivelse, opdateringsdato samt link eller adgangsmeddelelse. Pressefeedet gav også emnekategorier.
+
+De seks responsers SHA-256 stemte overens mellem de indledende opslag og målingen omkring kl. 22.31 dansk tid. Ingen af de seks oplyste en TTL. Disse aflæsninger samme aften fastslår ikke publiceringsfrekvensen. Mødefeedenes datoer svarer til mødedatoer i den afprøvede stikprøve. Risikoen ved daglig dokumentimport stiger, hvis flere end 500 poster kommer til mellem to kørsler, eller en kørsel svigter. Bevar GUID-overlap og afstem pr. sag ved manglende overlap.
+
+## Law Tracker og CELLAR
+
+Den faktiske webklient foretog først `POST /search?lang=en` med referenceår `2026` og referencenummer `265`. Den hentede derefter `GET /notice/timeline?reference=2026_265&version=null&lang=en`. Begge kald gav 200. Webklientens JavaScript og OpenCLI peger på samme tidslinje. I browserkontrollen blev offentlige læsekald til Law Tracker formidlet via miljøets TLS-verificerende HTTP-klient. CLI'en læser tidslinjen direkte. [Primær tidslinje](https://law-tracker.europa.eu/notice/timeline?reference=2026_265&version=null&lang=en) · [Kontrolsagens tidslinje](https://law-tracker.europa.eu/notice/timeline?reference=2021_106&version=null&lang=en) · [OpenCLI](https://github.com/aborruso/opencli/tree/main/sitemaps/law-tracker)
+
+Primærsagens JSON havde 12 hændelser. Arbejdsgruppehændelserne 17. og 18. september henviste begge til CM 4104/2026 INIT. Den 19. november havde tidslinjen en arbejdsgruppehændelse uden dokumentlinks. Den viste mødedato 3. december for en rådshændelse med 20. november i ankeret. Identifikator og vist dato bevares hver for sig. Ved ét kontrolopslag havde AI-sagens header den rigtige reference, men 21 af 26 hændelser havde ankre for 2025_235. Sådanne hændelser frasorteres og markeres i kørselsloggen. Et andet opslag gav 13 hændelser med korrekt reference. [JSON-svar](https://law-tracker.europa.eu/notice/timeline?reference=2021_106&version=null&lang=en)
+
+CELLAR-opslagene starter ved det eksakte procedurealias og følger `dossier_initiated_by_act_preparatory`, `work_part_of_dossier`, `event_legal_part_of_dossier` og `event_legal_document_reference`. For udbudsforordningen bar det initierende værk både CELEX 52026PC0590 og COM_2026_0590_FIN. Der var 17 eksplicitte relationer fra forslaget til retsakter, som foreslås ændret. De allerede gældende retsakter tælles særskilt fra sagens dokumenter. Forespørgslerne henter højst 600 rækker plus en kontrolrække pr. delprøve. `checks` viser den komplette URL med den anvendte SPARQL. [Forespørgsler](../scripts/monitor/sources/cellar.py) · [Initierende værk](https://publications.europa.eu/resource/cellar/93796e70-ac61-11f1-b9e5-01aa75ed71a1)
+
+| Identifikatortype | Direkte tilknytning til udbudssagens dossier | Særskilt kontrol |
+|---|---:|---|
+| consil | 27 forskellige URI'er | ST, WK og CM med versioner. XML-træet har også URI'er for udtryk og manifestationer. |
+| procedure | 1 | `2026_265` for primærsagen og `2021_106` for kontrolsagen. |
+| procedure-event | 12 | CELLAR gav 36 forskellige hændelsesaliaser for kontrolsagen. |
+| intconsil | 0 | Intet eksempel i primærsagens XML-træ eller i de to afgrænsede dossieropslag. Dækningen er uafklaret. |
+| intproc | 0 | Ét forskelligt alias i det indlejrede XML-træ. Eksakt omvendt sameAs-opslag gav nul rækker. Direkte HTTPS med Accept application/rdf+xml gav 404. |
+| intproc-event | 0 | Ét forskelligt indlejret alias. Samme SPARQL-prøve gav nul rækker og direkte HTTPS gav 404. |
+
+XML-eksporten var 1.824.561 byte og indeholdt også andre dossierer. Indlejrede aliaser tildeles derfor ikke automatisk primærsagen. En bred, indledende SPARQL-søgning efter de tre interne typer ramte klientens 30-sekundersfrist. Prototypen bruger de afgrænsede forespørgsler. [Officielt XML-træ](https://law-tracker.europa.eu/notice/export?reference=2026_265&lang=en) · [EUR-Lex' juridiske meddelelse](https://eur-lex.europa.eu/content/legal-notice/legal-notice.html)
+
+## Møder og PDF
+
+Konkurrenceevnerådets møde nr. 4217 den 3. december havde overskriften »Public Procurement Act« på dagsordenen og et direkte link til ST 12969/2026 INIT. Et særskilt link pegede på dagsordenen CM 4853/2026 REV 1. RSS-id'et var 147833. Den 9. december viste arbejdsgruppens møde nr. 371848 organ og dato uden et eksplicit punkt om sagen. De to Coreper-møder den 2. december havde numrene 363109 (I) og 363108 (II). [Møde 4217](https://www.consilium.europa.eu/en/meetings/compet/2026/12/03/) · [Alle seks mødesider](../examples/council-lookups.json)
+
+De afholdte møder nr. 371157 og 363090 havde lister med nummerbaserede registerlinks. Numrene gav ikke i sig selv en bestemt revision. Sammenfald mellem en sådan dagsordensreference, mødedatoen og den versionerede dagsorden i Law Tracker giver en sandsynlig møderelation. Den præcise version kommer fra tidslinjen og henvisningen til begge kilder bevares. [Arbejdsgruppen den 20. november](https://www.consilium.europa.eu/en/meetings/mpo/2026/11/wp-on-competitiveness-growth-public-procurment-(371157)/) · [Coreper I den 18. november](https://www.consilium.europa.eu/en/meetings/mpo/2026/11/coreper-i-(363090)/)
+
+De fire testede officielle PDF-links, deres checksums og korte sideuddrag findes i prøveeksporten. Rådet viste kun engelsk PDF-link for de afprøvede CM-revisioner i nummeropslaget. Et manglende link, en teknisk hentefejl, en side uden udtrækkelig tekst og en eksplicit adgangsbegrænsning registreres forskelligt. [PDF-resultater](phase-1-report.md) · [Prøveeksport](../examples/phase-1.json)
