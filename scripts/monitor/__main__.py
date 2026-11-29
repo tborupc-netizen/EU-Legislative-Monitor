@@ -7,49 +7,17 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from lxml.etree import LxmlError
-
 from . import pdf, report
 from .http import Client
 from .model import Batch, procedure, reference
-from .sources import cellar, eurlex, meetings, register, rss, tracker
+from .sources import attempt, cellar, eurlex, meetings, register, rss, tracker
 from .sources.council_html import CouncilHTML
 from .store import Store, dump
-
-PRIMARY = "2026/0265(COD)"
-CONTROL = "2021/0106(COD)"
-STUDIES = {
-    PRIMARY: (
-        "52026PC0590",
-        ["Public Procurement Act", "public contracts and concessions"],
-        [
-            "public procurement",
-            "public procurment",
-            "Coreper I",
-            "Coreper 1 - Permanent",
-            "Coreper 2 - Permanent",
-            "Competitiveness Council (Internal market",
-        ],
-    ),
-    CONTROL: ("52021PC0206", ["Artificial Intelligence Act"], []),
-}
+from .studies import PRIMARY, STUDIES
 
 
 def output(value):
     print(json.dumps(value, ensure_ascii=False, indent=2))
-
-
-def attempt(batch, source, url, action, *args):
-    try:
-        action(*args)
-    except (ValueError, KeyError, AttributeError, TypeError, IndexError, OSError, LxmlError) as error:
-        last = batch.checks[-1] if batch.checks else {}
-        if not (
-            last.get("source") == source
-            and last.get("status") in ("failed", "blocked")
-            and last.get("error") == str(error)
-        ):
-            batch.check(source, url, "failed", error=str(error))
 
 
 def collect(store, args, case):
@@ -188,6 +156,7 @@ def collect(store, args, case):
             known(),
             aliases,
         )
+    meetings.from_events(batch, case)
     meetings.connect_events(batch, case)
     run, changes = store.apply(batch)
     pdf.index(store, client, [reference(s).key for s in args.pdf], args.refresh_pdf)
@@ -239,11 +208,38 @@ def main():
     for sub in (c, s, sample, summary):
         sub.add_argument("--case", default=PRIMARY, type=procedure)
     cmd.add_parser("pdf-demo").add_argument("example", type=Path)
+    m = cmd.add_parser("measure")
+    m.add_argument("--output", type=Path, required=True)
+    m.add_argument("--pdf-limit", type=int, choices=range(49), default=8, metavar="0..48")
+    m.add_argument(
+        "--history", action="store_true", help="Include the complete Customs Law Tracker XML export"
+    )
+    review = cmd.add_parser("review")
+    review.add_argument("relation_key")
+    review.add_argument("decision", choices=("approved", "rejected", "reset"))
+    review.add_argument("--reviewer", required=True)
+    review.add_argument("--reason", required=True)
     cmd.add_parser("changes")
     cmd.add_parser("checks")
     args = parser.parse_args()
     store = Store(args.db)
     try:
+        if args.cmd == "measure":
+            from .measurement import collect as measure
+
+            data = measure(store, args.output, args.pdf_limit, args.history)
+            output(
+                {
+                    k: data[k]
+                    for k in ("run", "observed", "complete", "gaps", "resources", "complete_weekdays")
+                }
+            )
+            return 0
+        if args.cmd == "review":
+            from .model import utcnow
+
+            store.review(args.relation_key, args.decision, args.reviewer, args.reason, utcnow())
+            return 0
         if args.cmd == "collect":
             return collect(store, args, args.case)
         if args.cmd == "pdf-demo":

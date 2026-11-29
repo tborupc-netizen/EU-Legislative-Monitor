@@ -120,6 +120,7 @@ class Batch:
     captured: dict = field(default_factory=dict)
     facts: list = field(default_factory=list)
     checks: list = field(default_factory=list)
+    feed_windows: list = field(default_factory=list)
 
     def add(self, kind, key, evidence, **data):
         self.facts.append((kind, key, evidence, data))

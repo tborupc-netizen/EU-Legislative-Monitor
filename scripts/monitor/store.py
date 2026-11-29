@@ -4,18 +4,9 @@ import json
 import sqlite3
 from collections import defaultdict
 
+from . import feeds
+from .access import ACCESS, RANK, assertion, files, instant, resolve
 from .model import LEVELS
-
-RANK = {
-    "cellar": 20,
-    "tracker": 30,
-    "calendar": 35,
-    "rss": 40,
-    "meeting": 50,
-    "eurlex": 55,
-    "register": 60,
-}
-ACCESS = {"unknown": 0, "public": 1, "partial": 2, "not_public": 3}
 
 
 def dump(value):
@@ -36,14 +27,75 @@ class Store:
             key TEXT PRIMARY KEY, status TEXT, url TEXT, sha256 TEXT, bytes INTEGER, detail TEXT);
           CREATE TABLE IF NOT EXISTS pages (
             key TEXT, page INTEGER, text TEXT, PRIMARY KEY(key,page));
+          CREATE TABLE IF NOT EXISTS access_log (
+            kind TEXT, key TEXT, source TEXT, url TEXT, locator TEXT, basis TEXT, observed TEXT,
+            access TEXT, file_url TEXT, release TEXT, strong INTEGER,
+            PRIMARY KEY(kind,key,source,url,locator,observed,access,file_url));
+          CREATE TABLE IF NOT EXISTS relation_reviews (
+            relation_key TEXT, observed TEXT, decision TEXT CHECK(decision IN ('approved','rejected','reset')),
+            reviewer TEXT NOT NULL, reason TEXT NOT NULL, PRIMARY KEY(relation_key,observed));
+          CREATE TABLE IF NOT EXISTS pdf_attempts (key TEXT PRIMARY KEY, attempted TEXT, attempts INTEGER);
         """)
+        feeds.schema(self.db)
+        if self.db.execute("PRAGMA user_version").fetchone()[0] < 1:
+            with self.db:
+                for row in self.db.execute("SELECT * FROM facts WHERE kind IN ('language','version')"):
+                    assertion(
+                        self.db,
+                        *(
+                            row[k]
+                            for k in ("kind", "key", "source", "url", "locator", "basis", "observed")
+                        ),
+                        json.loads(row["data"]),
+                    )
+                self.clean_index(self.view())
+                self.db.execute("PRAGMA user_version=1")
+
+    def review(self, key, decision, reviewer, reason, observed):
+        if not reviewer.strip() or not reason.strip() or key not in self.view()["relation"]:
+            raise ValueError("Review requires an existing relation, a reviewer and a reason")
+        with self.db:
+            self.db.execute(
+                "INSERT INTO relation_reviews VALUES (?,?,?,?,?)",
+                (key, instant(observed), decision, reviewer, reason),
+            )
+
+    def clean_index(self, view, before=None):
+        current = files(view)
+        old = files(before) if before else {}
+        for row in self.db.execute("SELECT key,url FROM indexed").fetchall():
+            key = row["key"]
+            lang = current.get(key, {})
+            previous = old.get(key, {})
+            if (
+                not lang.get("url")
+                or lang["url"] != row["url"]
+                or (
+                    before
+                    and (previous.get("release"), previous.get("release_epoch"))
+                    != (lang.get("release"), lang.get("release_epoch"))
+                )
+            ):
+                self.db.execute("DELETE FROM pages WHERE key=?", (key,))
+                self.db.execute("DELETE FROM indexed WHERE key=?", (key,))
+                self.db.execute("DELETE FROM pdf_attempts WHERE key=?", (key,))
 
     def view(self):
         groups = defaultdict(list)
         for row in self.db.execute("SELECT * FROM facts ORDER BY kind,key,source,url,locator"):
             groups[row["kind"], row["key"]].append((row, json.loads(row["data"])))
         view = {
-            k: {} for k in ("case", "version", "language", "meeting", "event", "relation", "milestone")
+            k: {}
+            for k in (
+                "case",
+                "version",
+                "language",
+                "component",
+                "meeting",
+                "event",
+                "relation",
+                "milestone",
+            )
         }
         for (kind, key), facts in groups.items():
             # Source priority, then observation time. For ties prefer explicit restrictions.
@@ -71,28 +123,17 @@ class Store:
                 ]
                 if dated:
                     record["date"] = max(dated)[2]
-            if (
-                kind in ("version", "language")
-                and len({v["access"] for _, v in facts if v.get("access")}) > 1
-            ):
-                record["access_observations"] = [
-                    {
-                        "source": r["source"],
-                        "url": r["url"],
-                        "access": v["access"],
-                        "observed": r["observed"],
-                    }
-                    for r, v in facts
-                    if v.get("access")
-                ]
             record["evidence"] = evidence
             view[kind][key] = record
-        for lang in view["language"].values():
-            doc = view["version"][lang["document"]]
-            if doc["access"] in ("partial", "not_public"):
-                lang["access"] = doc["access"]
-            if lang["access"] != "public":
-                lang.pop("url", None)
+        resolve(self.db, view)
+        for row in self.db.execute("SELECT * FROM relation_reviews ORDER BY observed"):
+            rel = view["relation"].get(row["relation_key"])
+            if rel:
+                rel.setdefault("automatic_confidence", rel["confidence"])
+                rel["review"] = dict(row)
+                rel["confidence"] = (
+                    "confirmed" if row["decision"] == "approved" else rel["automatic_confidence"]
+                )
         return view
 
     def apply(self, batch):
@@ -102,14 +143,20 @@ class Store:
             run = self.db.execute(
                 "INSERT INTO runs(observed,checks) VALUES (?,?)", (batch.observed, dump(batch.checks))
             ).lastrowid
+            for feed, observed, entries in batch.feed_windows:
+                feeds.save(self.db, feed, observed, entries)
+                self.db.execute(
+                    "INSERT INTO feed_samples VALUES (?,?,?)", (run, feed, instant(observed))
+                )
             for kind, key, ev, data in batch.facts:
                 old = self.db.execute(
                     """SELECT data,observed FROM facts
                     WHERE kind=? AND key=? AND source=? AND url=? AND locator=?""",
                     (kind, key, ev.source, ev.url, ev.locator),
                 ).fetchone()
-                observed = batch.captured.get(ev.url, batch.observed)
-                if old and old["observed"] > observed:
+                observed = instant(batch.captured.get(ev.url, batch.observed))
+                assertion(self.db, kind, key, ev.source, ev.url, ev.locator, ev.basis, observed, data)
+                if old and instant(old["observed"]) > observed:
                     continue
                 values = json.loads(old["data"]) if old else {}
                 values.update({k: v for k, v in data.items() if v not in (None, "", "unknown")})
@@ -123,18 +170,26 @@ class Store:
                 "INSERT INTO changes VALUES (?,?,?,?,?)",
                 [(run, t, k, dump(a), dump(b)) for t, k, a, b in changes],
             )
-            for row in self.db.execute("SELECT key FROM indexed").fetchall():
-                if after["language"].get(row["key"], {}).get("access") != "public":
-                    self.db.execute("DELETE FROM pages WHERE key=?", (row["key"],))
-                    self.db.execute("DELETE FROM indexed WHERE key=?", (row["key"],))
+            self.clean_index(after, before)
         return run, changes
 
-    def save_text(self, key, url, result):
+    def save_text(self, key, url, result, release="full", observed=None, epoch=None):
+        from .model import utcnow
+
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
-            current = self.view()["language"].get(key, {})
-            if current.get("access") != "public" or current.get("url") != url:
+            current = files(self.view()).get(key, {})
+            if (
+                current.get("release") != release
+                or current.get("url") != url
+                or (epoch is not None and epoch != current.get("release_epoch"))
+            ):
                 return
+            self.db.execute(
+                """INSERT INTO pdf_attempts VALUES (?,?,1) ON CONFLICT(key) DO UPDATE
+                            SET attempted=excluded.attempted, attempts=attempts+1""",
+                (key, instant(observed or utcnow())),
+            )
             if result.status in ("download_error", "extract_error"):
                 old = self.db.execute("SELECT sha256,bytes FROM indexed WHERE key=?", (key,)).fetchone()
                 if old:

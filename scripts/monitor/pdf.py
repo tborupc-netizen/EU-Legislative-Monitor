@@ -2,10 +2,14 @@
 
 import resource
 import subprocess
+from collections import defaultdict, deque
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta
 from hashlib import sha256
 from tempfile import TemporaryFile
+from time import monotonic
 
+from .access import files
 from .model import pdf_ref
 
 TEXT_LIMIT = 12 * 1024 * 1024
@@ -60,56 +64,126 @@ def extract(data):
     return Extraction(status, len(data), digest, pages)
 
 
+FINISHED = {"indexed", "partial_text", "no_text"}
+
+
+def index_one(store, client, key, info):
+    url = info["url"]
+    start = monotonic()
+    cpu = resource.getrusage(resource.RUSAGE_CHILDREN)
+    try:
+        data = client.get("pdf", url, "application/pdf,application/octet-stream", 16 * 1024**2)
+        result = extract(data)
+        del data
+    except ValueError as err:
+        result = Extraction("download_error", detail=str(err))
+    used = resource.getrusage(resource.RUSAGE_CHILDREN)
+    store.save_text(key, url, result, info["release"], client.batch.observed, info.get("release_epoch"))
+    client.batch.check(
+        "pdf",
+        url,
+        result.status,
+        document=info["document"],
+        language=info["language"],
+        part=info.get("part", url.rsplit("/", 1)[-1]),
+        pages=len(result.pages),
+        bytes=result.size,
+        sha256=result.sha256,
+        utf8_bytes=sum(len(p.encode()) for p in result.pages),
+        error=result.detail,
+        elapsed_s=round(monotonic() - start, 3),
+        poppler_cpu_s=round(used.ru_utime + used.ru_stime - cpu.ru_utime - cpu.ru_stime, 3),
+    )
+
+
 def index(store, client, requested, refresh=False):
     view = store.view()
-    for doc in requested:
-        for lang in ("da", "en"):
-            key = f"{doc}@{lang}"
-            info = view["language"].get(key, {})
+    releases = files(view)
+    for doc in dict.fromkeys(requested):
+        keys = [f"{doc}@da", f"{doc}@en"] + [
+            k for k, r in releases.items() if r.get("part") and r["document"] == doc
+        ]
+        for key in keys:
+            info = releases.get(key, {})
+            lang = info.get("language", key.rsplit("@", 1)[-1])
             url = info.get("url")
-            identity = pdf_ref(url) if url else None
-            if (
-                info.get("access") != "public"
-                or not identity
-                or (identity[0].key, identity[1]) != (doc, lang)
-            ):
+            if not url:
                 client.batch.check(
                     "pdf",
-                    url or "",
+                    "",
                     "skipped",
                     document=doc,
                     language=lang,
-                    reason="No attested public PDF for this version/language",
+                    reason="No attested release for this version and language",
                 )
                 continue
             previous = store.db.execute("SELECT status,url FROM indexed WHERE key=?", (key,)).fetchone()
-            if (
-                not refresh
-                and previous
-                and previous["url"] == url
-                and previous["status"] in ("indexed", "partial_text", "no_text")
-            ):
+            if not refresh and previous and previous["url"] == url and previous["status"] in FINISHED:
                 client.batch.check("pdf", url, "already_indexed", document=doc, language=lang)
                 continue
-            try:
-                data = client.get("pdf", url, "application/pdf,application/octet-stream", 16 * 1024**2)
-                result = extract(data)
-                del data
-            except ValueError as err:
-                result = Extraction("download_error", detail=str(err))
-            store.save_text(key, url, result)
-            client.batch.check(
-                "pdf",
-                url,
-                result.status,
-                document=doc,
-                language=lang,
-                pages=len(result.pages),
-                bytes=result.size,
-                sha256=result.sha256,
-                utf8_bytes=sum(len(p.encode()) for p in result.pages),
-                error=result.detail,
-            )
+            index_one(store, client, key, info)
+
+
+def auto_index(store, client, cases, limit=8):
+    """Rotate across cases, publication years, version types and languages within a bounded batch."""
+    from .report import case_versions
+
+    if not 0 <= limit <= 48:
+        raise ValueError("PDF batch must be between 0 and 48")
+    view = store.view()
+    previous = {
+        r["key"]: r
+        for r in store.db.execute(
+            """SELECT i.key,i.status,a.attempted FROM indexed i LEFT JOIN pdf_attempts a USING(key)"""
+        )
+    }
+    retry_before = datetime.fromisoformat(client.batch.observed) - timedelta(days=1)
+    groups = defaultdict(deque)
+    retries = {}
+    releases = files(view)
+    for case in cases:
+        versions = case_versions(view, case)
+        for key, info in sorted(releases.items()):
+            doc, lang = info["document"], info["language"]
+            if doc not in versions or lang not in ("da", "en"):
+                continue
+            version = versions[doc]
+            prev = previous.get(key)
+            if not info.get("url") or (
+                prev
+                and (
+                    prev["status"] in FINISHED
+                    or (prev["attempted"] and datetime.fromisoformat(prev["attempted"]) > retry_before)
+                )
+            ):
+                continue
+            if prev:
+                retries[key] = prev["attempted"] or ""
+                continue
+            group = (case, version["year"], version["version"].split()[0], lang)
+            groups[group].append(key)
+    # Interleave cases first, also when the batch is smaller than the number of groups.
+    by_case = defaultdict(deque)
+    for group, queue in sorted(groups.items()):
+        by_case[group[0]].append(queue)
+    rotating = deque(by_case.values())
+    done = set()
+    while rotating and len(done) < limit:
+        case_queues = rotating.popleft()
+        queue = case_queues.popleft()
+        key = queue.popleft()
+        if queue:
+            case_queues.append(queue)
+        if case_queues:
+            rotating.append(case_queues)
+        if key not in done:
+            index_one(store, client, key, releases[key])
+            done.add(key)
+    # Fresh files anywhere in the queue take precedence. Retry the oldest attempts first.
+    for key in sorted(retries, key=lambda k: (retries[k], k))[: limit - len(done)]:
+        index_one(store, client, key, releases[key])
+        done.add(key)
+    return len(done)
 
 
 def demo(store, example):

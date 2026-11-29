@@ -1,6 +1,6 @@
 # EU Legislative Monitor
 
-Dansk prototype til at følge en EU-lovgivningssag gennem Rådet. Den lokale Python-CLI samler sager, dokumentversioner, sprog, møder og kildebelæg i SQLite. I prøven den 29. november 2026 gav udbudsforordningen 33 grunddokumenter med 51 versioner. Det afgrænsede registeropslag og den automatiske indsamling har forskellig dækning. [Fase 1-rapport](docs/phase-1-report.md) · [Datakilder](docs/data-sources.md)
+Dansk prototype til at følge EU-lovgivning gennem Rådet. Python-CLI’en samler dokumentversioner, sprogudgaver, møder og kildebelæg i SQLite. Fase 1B måler tre sager dagligt og gør offentliggjort dansk og engelsk dokumenttekst søgbar med sidetal. [Fase 1B-rapport](docs/phase-1b-report.md) · [Fase 1-rapport](docs/phase-1-report.md) · [Datakilder](docs/data-sources.md)
 
 ## Installation og test
 
@@ -14,6 +14,31 @@ python -m unittest discover -s tests -v
 python poc/poc.py
 ```
 
+## Daglig måling af tre sager
+
+Workflowen måler udbudsforordningen, AI-forordningen og toldreformen på hverdage kl. 06.17 UTC (07.17 dansk vintertid, 08.17 dansk sommertid). Planen fortsætter efter den tiende hverdag. Efter merge til standardbranchen kan **Actions → Fase 1B – daglig måling → Run workflow** starte en ekstra måling på samme branch. Pull requests kører offline-regressionstest. [Workflow](.github/workflows/phase-1b.yml) · [Fase 1B-rapport](docs/phase-1b-report.md) · [Databaseforslag](docs/database-design.md)
+
+```sh
+python -m scripts.monitor --db maaling.sqlite measure --output maaling --pdf-limit 8
+python -m scripts.monitor --db maaling.sqlite measure --output historik --pdf-limit 32 --history
+python -m scripts.monitor --db maaling.sqlite search --case '2023/0156(COD)' 'toldmyndighederne'
+python -m scripts.monitor --db maaling.sqlite search --case '2023/0156(COD)' '"customs authorities"'
+```
+
+Brug samme database ved næste kørsel. `--history` medtager den store XML-eksport for toldreformen. Hver måling læser hver af de otte tilladte feeds én gang og afstemmer alle tre sager med Law Trackers JSON og CELLAR. Resultatmappen indeholder den fulde `measurement.json`, den kompakte `comparison.json` og den læsbare `report.md`. Måling og rapport viser faktisk måletid, problemer og status for hverdagsmålet. JSON indeholder desuden samtlige medlemmer af LD og LPD, første/seneste observation, overlap, nye versioner, ændret adgang og dokumenterne på hvert møde. Første vindue er en baseline. Manglende overlap eller et ugyldigt vindue markeres. Flere kørsler på samme danske dato tæller som én hverdag. Målingen gemmer brugbare delresultater ved kildefejl. Læs `complete`, `problems`, `gaps` og `complete_weekdays` for datakvaliteten.
+
+**Historik mellem Actions-kørsler.** Hver kørsel downloader den senest udgivne kumulative SQLite-fil fra samme repositorium, workflow og standardbranch, kontrollerer databasens integritet og tidligere gennemførte kørsler og udgiver et nyt `phase-1b-state-<run>-<attempt>`. Workflowen serialiserer skrivning og bruger kun `contents: read` og `actions: read` til målejobbet. GitHubs artifact-tjeneste håndterer upload. Rapporten har sit eget artifact. En kopi af state-artifactet kan pakkes ud og bruges med CLI’en på en anden maskine.
+
+Hvert artifact har op til 90 dages opbevaring inden for repositoriets loft. En ny kørsel fornyer opbevaringen af hele den hidtidige serie. Ved en længere pause skal den seneste SQLite-fil arkiveres privat inden udløb. Mangler historikken fra en tidligere gennemført kørsel, stopper workflowen. Kun en tom serie uden tidligere gennemførte kørsler initialiseres automatisk. Nuværende søgeadgang og historiske sikkerhedskopier har forskellige levetider. Fjern berørte ældre artifacts og sikkerhedskopier særskilt ved en tilbagetrækning, der også kræver sletning fra backup.
+
+**Adgang og indeks.** Publicerede deludgaver kan søges på egne sider. En fuld udgave kan blive trukket tilbage, selv om dens URL er den samme. Kun en præcist dokumenteret, fortsat tilladt fil kan sætte tekst ind i indekset. Hver batch gennemgår DA/EN på tværs af sager, år og versionstyper, herunder tillæg, rettelser og flerdelte manifestationer. Standardgrænsen er otte filforsøg. `--pdf-limit 0` måler kilder uden downloads. Indekset skelner mellem afventende filer, manglende publiceringslink, læsbar tekst, enkelte tomme sider, helt manglende tekst samt transport- og udtræksfejl. Et teknisk fejlresultat bevares, og et nyt automatisk forsøg kan tidligst ske efter ét døgn. Workflowen sender ingen mail.
+
+En relation kan godkendes, afvises eller genåbnes. Brug dens type og de to kanoniske nøgler i kompakt JSON-format. `sample` og målingens JSON viser nøgler og belæg. Eksemplet kræver den registrerede relation i den lokale database.
+
+```sh
+python -m scripts.monitor --db maaling.sqlite review '["case_document","2023/0156(COD)","ST 10461/2025 INIT"]' approved --reviewer redaktoer --reason "Versionen er anført på sagens Coreper-hændelse 27. juni 2025"
+```
+
 ## Prøv de officielle kilder
 
 ```sh
@@ -23,7 +48,7 @@ python -m scripts.monitor --db udbud.sqlite checks
 python -m scripts.monitor --db ai.sqlite collect --case '2021/0106(COD)' --skip-feeds
 ```
 
-`collect` bruger EU Law Tracker, CELLAR, EUR-Lex og de officielt udbudte RSS-feeds. `--xml` undersøger desuden identifikatorer i Law Trackers XML-træ. Brug `--case`, `--celex`, gentaget `--term` og `--body` til andre sager. Første søgeterm bør være sagens præcise titel, efterfølgende termer fungerer som supplerende søgeord. Udbudsforordningen og AI-forordningen har forudfyldte værdier.
+`collect` bruger EU Law Tracker, CELLAR, EUR-Lex og de officielt udbudte RSS-feeds. `--xml` undersøger desuden identifikatorer i Law Trackers XML-træ. Brug `--case`, `--celex`, gentaget `--term` og `--body` til andre sager. Første søgeterm bør være sagens præcise titel, efterfølgende termer fungerer som supplerende søgeord. Udbudsforordningen, AI-forordningen og toldreformen har forudfyldte værdier.
 
 Exitkode 0 betyder, at de valgte læsere gennemførte den afgrænsede kørsel. Exitkode 2 betyder, at der er brugbare delresultater eller registrerede kildeproblemer. `checks` viser den seneste kørsels konkrete URL'er, HTTP-status, svarformat, begrænsninger og fejl. Eksempelvis har EUR-Lex både leveret læsbart HTML med HTTP 200 og tomt HTML med HTTP 202.
 

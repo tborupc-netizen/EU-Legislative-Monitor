@@ -3,7 +3,7 @@ from datetime import date
 
 from lxml import etree
 
-from ..model import Evidence, compact, pdf_ref, reference
+from ..model import PROCEDURE, Evidence, compact, pdf_ref, reference, utcnow
 from .meetings import matches, meeting_id, meeting_url
 
 ROOT = "https://www.consilium.europa.eu/en/"
@@ -13,12 +13,14 @@ FEEDS = {
     "working_party": "rss/meetings.ashx?cat=wp-compet",
     "coreper": "rss/meetings.ashx?cat=coreper",
     "ministers": "rss/meetings.ashx?cat=compet",
+    "ecofin": "rss/meetings.ashx?cat=ecofin",
+    "customs_bodies": "rss/meetings.ashx?cat=wp-ecofin",
     "press": "rss/pressreleases.ashx",
 }
 ATOM = "{http://www.w3.org/2005/Atom}"
 
 
-def feed(batch, client, name, case, terms, bodies, known, aliases, today):
+def read(client, name):
     url = ROOT + FEEDS[name]
     xml = etree.fromstring(
         client.get("rss", url, "text/xml,application/rss+xml,application/xml"),
@@ -26,6 +28,57 @@ def feed(batch, client, name, case, terms, bodies, known, aliases, today):
     )
     if xml.tag != "rss" or xml.find("channel") is None:
         raise ValueError("Expected an RSS channel")
+    return xml
+
+
+def disclosure(item, ref):
+    link = item.findtext("link") or ""
+    pdf = pdf_ref(link)
+    content = (item.findtext(ATOM + "content") or "").lower()
+    if "partially" in content or "redacted" in content:
+        return "partial"
+    if "not accessible" in content or "not public" in content:
+        return "not_public"
+    if ref and pdf and pdf[0] == ref:
+        return "public"
+    return "unknown"
+
+
+def members(xml):
+    entries = []
+    for item in xml.findall("channel/item"):
+        title = compact(item.findtext("title"))
+        try:
+            ref = reference(title)
+        except ValueError:
+            ref = None
+        entries.append(
+            (
+                compact(item.findtext("guid")),
+                ref.base if ref else "",
+                ref.key if ref else "",
+                disclosure(item, ref),
+                item.findtext(ATOM + "updated") or "",
+            )
+        )
+    return entries
+
+
+def observe(batch, client, name):
+    xml = read(client, name)
+    observed = utcnow()
+    batch.captured[ROOT + FEEDS[name]] = observed
+    if name in ("documents", "public"):
+        batch.feed_windows.append((name, observed, members(xml)))
+    return xml
+
+
+def feed(batch, client, name, case, terms, bodies, known, aliases, today):
+    project(batch, observe(batch, client, name), name, case, terms, bodies, known, aliases, today)
+
+
+def project(batch, xml, name, case, terms, bodies, known, aliases, today):
+    url = ROOT + FEEDS[name]
     items = xml.findall("channel/item")
     dates, fields = Counter(), set()
     public_links = unavailable = 0
@@ -46,7 +99,10 @@ def feed(batch, client, name, case, terms, bodies, known, aliases, today):
             except ValueError:
                 batch.check("rss", url, "partial", unparsed=title)
                 continue
-            established = ref.key in known
+            explicit = {m[0].replace(" ", "") for m in PROCEDURE.finditer(desc)}
+            established = ref.key in known or case in explicit
+            if explicit and not established:
+                continue
             if not established and (ref.year < int(case[:4]) or not matches(desc, terms)):
                 continue
             proof = Evidence(
@@ -59,16 +115,17 @@ def feed(batch, client, name, case, terms, bodies, known, aliases, today):
             )
             pdf = pdf_ref(link)
             content = item.findtext(ATOM + "content") or ""
-            access = "unknown"
-            if "partially" in content.lower():
-                access = "partial"
-            elif "not accessible" in content.lower():
-                access = "not_public"
-            elif pdf and pdf[0] == ref:
-                access = "public"
-            batch.document(ref, proof, title=desc, access=access, feed_updated=day, guid=guid)
-            if pdf and pdf[0] == ref:
-                batch.language(ref, pdf[1], proof, access, url=link)
+            access = disclosure(item, ref)
+            listed = bool(pdf and pdf[0] == ref)
+            batch.document(
+                ref, proof, title=desc, access=access, feed_updated=day, guid=guid, listed_pdf=listed
+            )
+            if listed:
+                partial = "EXT " in ref.version or any(
+                    t in content.lower()
+                    for t in ("public version", "redacted version", "partially accessible version")
+                )
+                batch.language(ref, pdf[1], proof, access, url=link, published_partial=partial)
             batch.relate(
                 "case_document", case, ref.key, proof, "confirmed" if established else "probable"
             )
@@ -92,7 +149,8 @@ def feed(batch, client, name, case, terms, bodies, known, aliases, today):
                 continue
             url_meeting = meeting_url(link)
             key = meeting_id(url_meeting, aliases, guid)
-            mentions = matches(desc, [case, *terms[:1]])
+            mentions = matches(desc, [case])
+            subject = matches(desc, terms)
             ev = Evidence(
                 "rss",
                 url,
@@ -112,7 +170,13 @@ def feed(batch, client, name, case, terms, bodies, known, aliases, today):
                 description=desc,
                 status="cancelled" if "cancelled" in title.lower() else None,
             )
-            batch.relate("case_meeting", case, key, ev, "confirmed" if mentions else "possible")
+            batch.relate(
+                "case_meeting",
+                case,
+                key,
+                ev,
+                "confirmed" if mentions else "probable" if subject else "possible",
+            )
     counts = (
         {"pdf_links": public_links, "explicitly_unavailable": unavailable}
         if name in ("documents", "public")
@@ -123,6 +187,7 @@ def feed(batch, client, name, case, terms, bodies, known, aliases, today):
         url,
         "parsed",
         feed=name,
+        case=case,
         count=len(items),
         fields=sorted(fields),
         **counts,

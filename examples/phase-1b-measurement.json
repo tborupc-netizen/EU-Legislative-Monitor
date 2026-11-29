@@ -1,0 +1,1070 @@
+{
+  "observed": "2026-11-29T22:28:02.178096+00:00",
+  "local_day": "2026-11-29",
+  "complete_weekdays": [],
+  "cases": {
+    "2023/0156(COD)": {
+      "bases": 74,
+      "versions": 103,
+      "version_access": {
+        "unknown": 88,
+        "public": 15
+      },
+      "languages": {
+        "da": 90,
+        "en": 93
+      },
+      "eligible_languages": {
+        "da": 9,
+        "en": 13
+      },
+      "family_bases": {
+        "law_tracker": 74,
+        "cellar": 74,
+        "reference_pdf": 1
+      },
+      "family_versions": {
+        "law_tracker": 103,
+        "cellar": 103,
+        "reference_pdf": 1
+      },
+      "exclusive_family_bases": {
+        "law_tracker": [],
+        "cellar": [],
+        "reference_pdf": []
+      },
+      "exclusive_family_versions": {
+        "law_tracker": [],
+        "cellar": [],
+        "reference_pdf": []
+      },
+      "source_versions": {
+        "tracker_xml": 103,
+        "cellar": 103,
+        "tracker": 87,
+        "reference_pdf": 1
+      },
+      "meetings_by_body_year": {
+        "2026 / ECOFIN": 5,
+        "2027 / ECOFIN": 3,
+        "2024 / Coreper II": 1,
+        "2024 / ECOFIN": 1,
+        "2025 / Working Party on Customs Union": 21,
+        "2025 / Working party": 3,
+        "2025 / Coreper II": 7,
+        "2025 / ECOFIN": 2,
+        "2025 / Coreper": 1,
+        "2026 / Coreper II": 6,
+        "2027 / Coreper II": 13
+      },
+      "meetings_by_time_confidence": {
+        "past / possible": 3,
+        "upcoming_or_today / possible": 21,
+        "past / confirmed": 39
+      },
+      "meetings_by_presidency": {
+        "2026-H2 IE": 8,
+        "2027-H1 LT": 16,
+        "2024-H2 HU": 2,
+        "2025-H1 PL": 20,
+        "2025-H2 DK": 14,
+        "2026-H1 CY": 3
+      },
+      "versions_by_year": {
+        "2025": 69,
+        "2026": 16,
+        "2023": 14,
+        "2024": 4
+      },
+      "versions_by_presidency": {
+        "2025-H1 PL": 37,
+        "2025-H2 DK": 28,
+        "2026-H2 IE": 2,
+        "undated": 9,
+        "2024-H2 HU": 4,
+        "2023-H2 ES": 5,
+        "2026-H1 CY": 13,
+        "2023-H1 SE": 5
+      },
+      "months": {
+        "2023-05": {
+          "meetings": 0,
+          "versions": 5
+        },
+        "2023-07": {
+          "meetings": 0,
+          "versions": 1
+        },
+        "2023-09": {
+          "meetings": 0,
+          "versions": 2
+        },
+        "2023-10": {
+          "meetings": 0,
+          "versions": 2
+        },
+        "2024-07": {
+          "meetings": 0,
+          "versions": 1
+        },
+        "2024-11": {
+          "meetings": 0,
+          "versions": 1
+        },
+        "2024-12": {
+          "meetings": 2,
+          "versions": 2
+        },
+        "2025-03": {
+          "meetings": 0,
+          "versions": 3
+        },
+        "2025-04": {
+          "meetings": 5,
+          "versions": 10
+        },
+        "2025-05": {
+          "meetings": 6,
+          "versions": 8
+        },
+        "2025-06": {
+          "meetings": 9,
+          "versions": 16
+        },
+        "2025-07": {
+          "meetings": 2,
+          "versions": 4
+        },
+        "2025-09": {
+          "meetings": 1,
+          "versions": 1
+        },
+        "2025-10": {
+          "meetings": 3,
+          "versions": 5
+        },
+        "2025-11": {
+          "meetings": 5,
+          "versions": 6
+        },
+        "2025-12": {
+          "meetings": 3,
+          "versions": 12
+        },
+        "2026-03": {
+          "meetings": 1,
+          "versions": 8
+        },
+        "2026-04": {
+          "meetings": 2,
+          "versions": 5
+        },
+        "2026-09": {
+          "meetings": 0,
+          "versions": 2
+        },
+        "2026-10": {
+          "meetings": 1,
+          "versions": 0
+        },
+        "2026-11": {
+          "meetings": 2,
+          "versions": 0
+        },
+        "2026-12": {
+          "meetings": 5,
+          "versions": 0
+        },
+        "2027-01": {
+          "meetings": 6,
+          "versions": 0
+        },
+        "2027-02": {
+          "meetings": 8,
+          "versions": 0
+        },
+        "2027-03": {
+          "meetings": 2,
+          "versions": 0
+        }
+      },
+      "versions_without_meeting": [
+        "CM 3931/2026 INIT",
+        "CM 4021/2026 INIT",
+        "COM 258/2023 FINAL",
+        "COM 436/2026 FINAL",
+        "SEC 198/2023 UNSPECIFIED",
+        "ST 10629/2024 INIT",
+        "ST 11829/2023 INIT",
+        "ST 13915/2023 INIT",
+        "ST 14803/2023 INIT",
+        "ST 9596/2023 ADD 1",
+        "ST 9596/2023 ADD 1 REV 1",
+        "ST 9596/2023 ADD 2",
+        "ST 9596/2023 ADD 3",
+        "ST 9596/2023 ADD 4",
+        "ST 9596/2023 ADD 4 REV 1",
+        "SWD 140/2023 FINAL",
+        "SWD 141/2023 FINAL"
+      ],
+      "no_meeting_bases": 11,
+      "pdf_states": {
+        "no_verified_release": 161,
+        "download_error": 4,
+        "indexed": 18,
+        "partial_text": 2
+      },
+      "indexed_versions": 13,
+      "text_pages_by_language": {
+        "da": 716,
+        "en": 1000
+      },
+      "pages_by_language": {
+        "da": 716,
+        "en": 1020
+      },
+      "page_text_bytes": 5269733,
+      "confirmed_meetings": [
+        {
+          "id": "event:2023_156.2024-12-04_DELIB_COREPER_byCONSIL",
+          "date": "2024-12-04",
+          "body": "Coreper II",
+          "documents": {
+            "ST 16192/2024 INIT": "confirmed",
+            "ST 16390/2024 REV 1": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2024-12-10_DELIB_byCONSIL",
+          "date": "2024-12-10",
+          "body": "ECOFIN",
+          "documents": {
+            "ST 16192/2024 INIT": "confirmed",
+            "ST 16237/2024 INIT": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2025-04-02_DELIB_WP_byCONSIL",
+          "date": "2025-04-02",
+          "body": "Working Party on Customs Union",
+          "documents": {
+            "CM 2096/2025 INIT": "confirmed",
+            "ST 7694/2025 INIT": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2025-04-03_DELIB_WP_byCONSIL",
+          "date": "2025-04-03",
+          "body": "Working Party on Customs Union",
+          "documents": {
+            "CM 2099/2025 INIT": "confirmed",
+            "CM 2101/2025 INIT": "confirmed",
+            "ST 7704/2025 INIT": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2025-04-04_DELIB_WP_byCONSIL",
+          "date": "2025-04-04",
+          "body": "Working Party on Customs Union",
+          "documents": {
+            "CM 2099/2025 INIT": "confirmed",
+            "CM 2101/2025 INIT": "confirmed",
+            "ST 7704/2025 INIT": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2025-04-28_DELIB_WP_byCONSIL",
+          "date": "2025-04-28",
+          "body": "Working Party on Customs Union",
+          "documents": {
+            "CM 2342/2025 INIT": "confirmed",
+            "ST 7752/2025 INIT": "confirmed",
+            "ST 8254/2025 INIT": "confirmed",
+            "ST 8279/2025 INIT": "confirmed",
+            "ST 8280/2025 INIT": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2025-04-29_DELIB_WP_byCONSIL",
+          "date": "2025-04-29",
+          "body": "Working Party on Customs Union",
+          "documents": {
+            "CM 2343/2025 REV 1": "confirmed",
+            "ST 7746/2025 INIT": "confirmed",
+            "WK 5273/2025 INIT": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2025-05-06_DELIB_WP_byCONSIL",
+          "date": "2025-05-06",
+          "body": "Working Party on Customs Union",
+          "documents": {
+            "CM 2588/2025 REV 1": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2025-05-07_DELIB_WP_byCONSIL",
+          "date": "2025-05-07",
+          "body": "Working Party on Customs Union",
+          "documents": {
+            "CM 2589/2025 INIT": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2025-05-08_DELIB_WP_byCONSIL",
+          "date": "2025-05-08",
+          "body": "Working Party on Customs Union",
+          "documents": {
+            "CM 2590/2025 INIT": "confirmed",
+            "ST 9596/2023 INIT": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2025-05-13_DELIB_WP_byCONSIL",
+          "date": "2025-05-13",
+          "body": "Working Party on Customs Union",
+          "documents": {
+            "CM 2709/2025 INIT": "confirmed",
+            "ST 9596/2023 INIT": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2025-05-14_DELIB_WP_byCONSIL",
+          "date": "2025-05-14",
+          "body": "Working Party on Customs Union",
+          "documents": {
+            "CM 2710/2025 INIT": "confirmed",
+            "ST 8879/2025 INIT": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2025-05-16_DELIB_WP_byCONSIL",
+          "date": "2025-05-16",
+          "body": "Working Party on Customs Union",
+          "documents": {
+            "CM 2712/2025 INIT": "confirmed",
+            "ST 9596/2023 INIT": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2025-06-03_DELIB_WP_byCONSIL",
+          "date": "2025-06-03",
+          "body": "Working Party on Customs Union",
+          "documents": {
+            "CM 2980/2025 INIT": "confirmed",
+            "ST 8879/2025 INIT": "confirmed",
+            "ST 9596/2023 INIT": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2025-06-11_DELIB_WP_byCONSIL",
+          "date": "2025-06-11",
+          "body": "Working Party on Customs Union",
+          "documents": {
+            "CM 3084/2025 INIT": "confirmed",
+            "ST 10017/2025 INIT": "confirmed",
+            "ST 9596/2023 INIT": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2025-06-12_DELIB_WP_byCONSIL",
+          "date": "2025-06-12",
+          "body": "Working Party on Customs Union",
+          "documents": {
+            "CM 3085/2025 INIT": "confirmed",
+            "ST 10017/2025 INIT": "confirmed",
+            "ST 9596/2023 INIT": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2025-06-13_DELIB_WP_byCONSIL",
+          "date": "2025-06-13",
+          "body": "Working party",
+          "documents": {
+            "CM 3086/2025 REV 1": "confirmed",
+            "ST 10017/2025 INIT": "confirmed",
+            "ST 9596/2023 INIT": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2025-06-17_DELIB_WP_byCONSIL",
+          "date": "2025-06-17",
+          "body": "Working Party on Customs Union",
+          "documents": {
+            "CM 3203/2025 INIT": "confirmed",
+            "ST 10017/2025 INIT": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2025-06-18_DELIB_COREPER_byCONSIL",
+          "date": "2025-06-18",
+          "body": "Coreper II",
+          "documents": {
+            "ST 10169/2025 INIT": "confirmed",
+            "ST 10372/2025 REV 1 ADD 1": "confirmed",
+            "ST 10372/2025 REV 1 ADD 2 REV 1": "confirmed",
+            "ST 10372/2025 REV 1 ADD 2": "confirmed",
+            "ST 10372/2025 REV 1": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2025-06-18_DELIB_WP_byCONSIL",
+          "date": "2025-06-18",
+          "body": "Working party",
+          "documents": {
+            "CM 3204/2025 INIT": "confirmed",
+            "ST 10017/2025 INIT": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2025-06-20_DELIB_byCONSIL",
+          "date": "2025-06-20",
+          "body": "ECOFIN",
+          "documents": {
+            "ST 9948/2025 INIT": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2025-06-27_ADP_PARNEGM_byCOREPER",
+          "date": "2025-06-27",
+          "body": "Coreper II",
+          "documents": {
+            "ST 10461/2025 INIT": "confirmed",
+            "ST 10462/2025 INIT": "confirmed",
+            "ST 10603/2025 REV 1 ADD 1": "confirmed",
+            "ST 10603/2025 REV 1": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2025-07-09_DELIB_COREPER_byCONSIL",
+          "date": "2025-07-09",
+          "body": "Coreper II",
+          "documents": {
+            "ST 11318/2025 ADD 1": "confirmed",
+            "ST 11318/2025 ADD 2": "confirmed",
+            "ST 11318/2025 INIT": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2025-07-16_DELIB_WP_byCONSIL",
+          "date": "2025-07-16",
+          "body": "Working Party on Customs Union",
+          "documents": {
+            "CM 3529/2025 REV 2": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2025-09-18_DELIB_WP_byCONSIL",
+          "date": "2025-09-18",
+          "body": "Working Party on Customs Union",
+          "documents": {
+            "CM 3759/2025 INIT": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2025-10-07_DELIB_WP_byCONSIL",
+          "date": "2025-10-07",
+          "body": "Working Party on Customs Union",
+          "documents": {
+            "CM 4407/2025 INIT": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2025-10-13_DELIB_WP_byCONSIL",
+          "date": "2025-10-13",
+          "body": "Working Party on Customs Union",
+          "documents": {
+            "CM 4440/2025 INIT": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2025-10-17_DELIB_COREPER_byCONSIL",
+          "date": "2025-10-17",
+          "body": "Coreper II",
+          "documents": {
+            "ST 13948/2025 REV 1": "confirmed",
+            "ST 13948/2025 REV 2": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2025-11-05_DELIB_WP_byCONSIL",
+          "date": "2025-11-05",
+          "body": "Working Party on Customs Union",
+          "documents": {
+            "CM 4798/2025 INIT": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2025-11-12_DELIB_COREPER_byCONSIL",
+          "date": "2025-11-12",
+          "body": "Coreper II",
+          "documents": {
+            "ST 15126/2025 REV 1": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2025-11-12_DELIB_WP_byCONSIL",
+          "date": "2025-11-12",
+          "body": "Working Party on Customs Union",
+          "documents": {
+            "CM 4960/2025 REV 1": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2025-11-20_DELIB_WP_byCONSIL",
+          "date": "2025-11-20",
+          "body": "Working party",
+          "documents": {
+            "CM 5038/2025 INIT": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2025-11-28_DELIB_COREPER_byCONSIL",
+          "date": "2025-11-28",
+          "body": "Coreper II",
+          "documents": {
+            "ST 15767/2025 INIT": "confirmed",
+            "ST 15865/2025 REV 1": "confirmed",
+            "ST 15895/2025 INIT": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2025-12-05_DELIB_COREPER_byCONSIL",
+          "date": "2025-12-05",
+          "body": "Coreper",
+          "documents": {
+            "ST 16005/2025 ADD 1": "confirmed",
+            "ST 16005/2025 COR 1": "confirmed",
+            "ST 16005/2025 INIT": "confirmed",
+            "ST 16023/2025 INIT": "confirmed",
+            "ST 16224/2025 REV 1 COR 1": "confirmed",
+            "ST 16224/2025 REV 2 COR 1": "confirmed",
+            "ST 16224/2025 REV 2": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2025-12-10_DELIB_COREPER_byCONSIL",
+          "date": "2025-12-10",
+          "body": "Coreper II",
+          "documents": {
+            "ST 16280/2025 REV 1": "confirmed",
+            "ST 16280/2025 REV 2": "confirmed",
+            "ST 16280/2025 REV 3": "confirmed",
+            "ST 16280/2025 REV 4 COR 1": "confirmed",
+            "ST 16280/2025 REV 4 COR 2": "confirmed",
+            "ST 16280/2025 REV 4": "confirmed",
+            "ST 16280/2025 REV 5 COR 1": "confirmed",
+            "ST 16280/2025 REV 5": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2025-12-12_DELIB_byCONSIL",
+          "date": "2025-12-12",
+          "body": "ECOFIN",
+          "documents": {
+            "ST 16267/2025 INIT": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2026-03-13_DELIB_COREPER_byCONSIL",
+          "date": "2026-03-13",
+          "body": "Coreper II",
+          "documents": {
+            "ST 6556/2026 COR 1": "confirmed",
+            "ST 6556/2026 INIT": "confirmed",
+            "ST 6557/2026 INIT": "confirmed",
+            "ST 7127/2026 REV 1": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2026-04-01_DELIB_COREPER_byCONSIL",
+          "date": "2026-04-01",
+          "body": "Coreper II",
+          "documents": {
+            "ST 7629/2026 COR 1": "confirmed",
+            "ST 7629/2026 INIT": "confirmed",
+            "ST 7698/2026 INIT": "confirmed",
+            "ST 7856/2026 INIT": "confirmed"
+          }
+        },
+        {
+          "id": "event:2023_156.2026-04-15_ENDORSE_AGRPROV_COREPER_byCONSIL",
+          "date": "2026-04-15",
+          "body": "Coreper II",
+          "documents": {
+            "ST 7771/2026 ADD 1 COR 1": "confirmed",
+            "ST 7771/2026 ADD 1": "confirmed",
+            "ST 7771/2026 INIT": "confirmed",
+            "ST 8153/2026 INIT": "confirmed",
+            "ST 8153/2026 REV 1": "confirmed"
+          }
+        }
+      ]
+    },
+    "2026/0265(COD)": {
+      "bases": 25,
+      "versions": 32,
+      "version_access": {
+        "unknown": 24,
+        "public": 8
+      },
+      "languages": {
+        "da": 28,
+        "en": 28
+      },
+      "eligible_languages": {
+        "da": 4,
+        "en": 8
+      },
+      "family_bases": {
+        "cellar": 25,
+        "law_tracker": 25
+      },
+      "family_versions": {
+        "cellar": 32,
+        "law_tracker": 32
+      },
+      "exclusive_family_bases": {
+        "cellar": [],
+        "law_tracker": []
+      },
+      "exclusive_family_versions": {
+        "cellar": [],
+        "law_tracker": []
+      },
+      "source_versions": {
+        "cellar": 32,
+        "tracker": 32
+      },
+      "meetings_by_body_year": {
+        "2026 / Competitiveness Council": 1,
+        "2027 / Competitiveness Council": 1,
+        "2026 / Working party": 8,
+        "2026 / Coreper I": 6,
+        "2026 / Council": 2,
+        "2026 / Coreper II": 3,
+        "2027 / Coreper II": 13,
+        "2027 / Coreper I": 16,
+        "2026 / Wp On Competitiveness And Growth (Compgro) (Public Procurement) (Suite 1/2)": 1,
+        "2026 / Wp On Competitiveness And Growth (Compgro) (Public Procurement) (Suite 2/2)": 1,
+        "2027 / Wp On Competitiveness And Growth (Compgro) (Public Procurement)": 1
+      },
+      "meetings_by_time_confidence": {
+        "upcoming_or_today / probable": 1,
+        "upcoming_or_today / possible": 41,
+        "past / confirmed": 9,
+        "upcoming_or_today / confirmed": 2
+      },
+      "meetings_by_presidency": {
+        "2026-H2 IE": 22,
+        "2027-H1 LT": 31
+      },
+      "versions_by_year": {
+        "2026": 32
+      },
+      "versions_by_presidency": {
+        "2026-H2 IE": 27,
+        "undated": 5
+      },
+      "months": {
+        "2026-09": {
+          "meetings": 2,
+          "versions": 14
+        },
+        "2026-10": {
+          "meetings": 3,
+          "versions": 7
+        },
+        "2026-11": {
+          "meetings": 4,
+          "versions": 6
+        },
+        "2026-12": {
+          "meetings": 13,
+          "versions": 0
+        },
+        "2027-01": {
+          "meetings": 13,
+          "versions": 0
+        },
+        "2027-02": {
+          "meetings": 15,
+          "versions": 0
+        },
+        "2027-03": {
+          "meetings": 3,
+          "versions": 0
+        }
+      },
+      "versions_without_meeting": [
+        "COM 590/2026 FINAL",
+        "SEC 590/2026 UNSPECIFIED",
+        "SWD 590/2026 FINAL",
+        "SWD 591/2026 FINAL",
+        "SWD 592/2026 FINAL"
+      ],
+      "no_meeting_bases": 5,
+      "pdf_states": {
+        "no_verified_release": 44,
+        "indexed": 4,
+        "download_error": 10
+      },
+      "indexed_versions": 1,
+      "text_pages_by_language": {
+        "da": 285,
+        "en": 274
+      },
+      "pages_by_language": {
+        "da": 285,
+        "en": 274
+      },
+      "page_text_bytes": 1643998,
+      "confirmed_meetings": [
+        {
+          "id": "event:2026_265.2026-09-17_DELIB_WP_byCONSIL",
+          "date": "2026-09-17",
+          "body": "Working party",
+          "documents": {
+            "CM 4104/2026 INIT": "confirmed",
+            "ST 12969/2026 ADD 1": "confirmed",
+            "ST 12969/2026 ADD 2": "confirmed",
+            "ST 12969/2026 ADD 3": "confirmed",
+            "ST 12969/2026 ADD 4": "confirmed",
+            "ST 12969/2026 ADD 5": "confirmed",
+            "ST 12969/2026 INIT": "confirmed",
+            "WK 13779/2026 INIT": "confirmed",
+            "WK 13868/2026 INIT": "confirmed",
+            "WK 14274/2026 INIT": "confirmed",
+            "WK 14276/2026 INIT": "confirmed",
+            "WK 283/2026 REV 5": "confirmed"
+          }
+        },
+        {
+          "id": "event:2026_265.2026-09-18_DELIB_WP_byCONSIL",
+          "date": "2026-09-18",
+          "body": "Working party",
+          "documents": {
+            "CM 4104/2026 INIT": "confirmed",
+            "ST 12969/2026 ADD 1": "confirmed",
+            "ST 12969/2026 ADD 2": "confirmed",
+            "ST 12969/2026 ADD 3": "confirmed",
+            "ST 12969/2026 ADD 4": "confirmed",
+            "ST 12969/2026 ADD 5": "confirmed",
+            "ST 12969/2026 INIT": "confirmed",
+            "WK 13779/2026 INIT": "confirmed",
+            "WK 13868/2026 INIT": "confirmed"
+          }
+        },
+        {
+          "id": "event:2026_265.2026-10-02_DELIB_WP_byCONSIL",
+          "date": "2026-10-02",
+          "body": "Working party",
+          "documents": {
+            "CM 4305/2026 INIT": "confirmed",
+            "WK 14815/2026 INIT": "confirmed",
+            "WK 15255/2026 INIT": "confirmed",
+            "WK 15261/2026 INIT": "confirmed"
+          }
+        },
+        {
+          "id": "event:2026_265.2026-10-29_DELIB_WP_byCONSIL",
+          "date": "2026-10-29",
+          "body": "Working party",
+          "documents": {
+            "CM 4602/2026 INIT": "confirmed",
+            "WK 14963/2026 REV 1 ADD 5": "confirmed",
+            "WK 14963/2026 REV 1 ADD 6": "confirmed",
+            "WK 16561/2026 INIT": "confirmed",
+            "WK 16826/2026 INIT": "confirmed"
+          }
+        },
+        {
+          "id": "event:2026_265.2026-10-30_DELIB_WP_byCONSIL",
+          "date": "2026-10-30",
+          "body": "Working party",
+          "documents": {
+            "CM 4602/2026 INIT": "confirmed",
+            "WK 14963/2026 REV 1 ADD 5": "confirmed",
+            "WK 14963/2026 REV 1 ADD 6": "confirmed",
+            "WK 16561/2026 INIT": "confirmed",
+            "WK 16826/2026 INIT": "confirmed"
+          }
+        },
+        {
+          "id": "event:2026_265.2026-11-11_DELIB_WP_byCONSIL",
+          "date": "2026-11-11",
+          "body": "Working party",
+          "documents": {
+            "CM 4835/2026 REV 2": "confirmed",
+            "ST 12969/2026 ADD 1": "confirmed",
+            "ST 12969/2026 ADD 2": "confirmed",
+            "ST 12969/2026 INIT": "confirmed"
+          }
+        },
+        {
+          "id": "event:2026_265.2026-11-18_DELIB_COREPER_byCONSIL",
+          "date": "2026-11-18",
+          "body": "Coreper I",
+          "documents": {
+            "ST 15648/2026 REV 1": "confirmed",
+            "ST 15727/2026 REV 1": "confirmed"
+          }
+        },
+        {
+          "id": "event:2026_265.2026-11-19_DELIB_WP_byCONSIL",
+          "date": "2026-11-19",
+          "body": "Working party",
+          "documents": {}
+        },
+        {
+          "id": "event:2026_265.2026-11-20_DELIB_WP_byCONSIL",
+          "date": "2026-11-20",
+          "body": "Working party",
+          "documents": {
+            "CM 5033/2026 INIT": "confirmed",
+            "WK 17660/2026 INIT": "confirmed"
+          }
+        },
+        {
+          "id": "event:2026_265.2026-11-20_DELIB_byCONSIL",
+          "date": "2026-12-03",
+          "body": "Council",
+          "documents": {
+            "ST 15648/2026 INIT": "confirmed",
+            "ST 15648/2026 REV 1": "confirmed"
+          }
+        },
+        {
+          "id": "event:2026_265.2026-12-03_DELIB_byCONSIL",
+          "date": "2026-12-03",
+          "body": "Council",
+          "documents": {
+            "ST 15648/2026 INIT": "confirmed",
+            "ST 15648/2026 REV 1": "confirmed"
+          }
+        }
+      ]
+    },
+    "2021/0106(COD)": {
+      "bases": 21,
+      "versions": 33,
+      "version_access": {
+        "public": 24,
+        "unknown": 9
+      },
+      "languages": {
+        "da": 17,
+        "en": 30
+      },
+      "eligible_languages": {
+        "da": 11,
+        "en": 24
+      },
+      "family_bases": {
+        "cellar": 21,
+        "law_tracker": 11
+      },
+      "family_versions": {
+        "cellar": 33,
+        "law_tracker": 14
+      },
+      "exclusive_family_bases": {
+        "cellar": [
+          "ST 10199/2024",
+          "ST 11205/2021",
+          "ST 11217/2021",
+          "ST 12778/2021",
+          "ST 15698/2022",
+          "ST 7536/2024",
+          "ST 8115/2021",
+          "ST 8364/2022",
+          "ST 9661/2021",
+          "ST 9797/2021"
+        ],
+        "law_tracker": []
+      },
+      "exclusive_family_versions": {
+        "cellar": [
+          "ST 10199/2024 INIT",
+          "ST 11205/2021 INIT",
+          "ST 11217/2021 INIT",
+          "ST 12778/2021 INIT",
+          "ST 12778/2021 REV 1",
+          "ST 15698/2022 INIT",
+          "ST 7536/2024 INIT",
+          "ST 8115/2021 ADD 1",
+          "ST 8115/2021 ADD 2",
+          "ST 8115/2021 ADD 3",
+          "ST 8115/2021 ADD 4",
+          "ST 8115/2021 ADD 5",
+          "ST 8115/2021 INIT",
+          "ST 8364/2022 INIT",
+          "ST 9645/2024 ADD 1",
+          "ST 9645/2024 ADD 1 REV 1",
+          "ST 9645/2024 INIT",
+          "ST 9661/2021 INIT",
+          "ST 9797/2021 INIT"
+        ],
+        "law_tracker": []
+      },
+      "source_versions": {
+        "cellar": 33,
+        "tracker": 14
+      },
+      "meetings_by_body_year": {
+        "2024 / Coreper I": 1
+      },
+      "meetings_by_time_confidence": {
+        "past / confirmed": 1
+      },
+      "meetings_by_presidency": {
+        "2024-H1 BE": 1
+      },
+      "versions_by_year": {
+        "2021": 16,
+        "2024": 14,
+        "2022": 3
+      },
+      "versions_by_presidency": {
+        "undated": 4,
+        "2024-H1 BE": 14,
+        "2021-H2 SI": 4,
+        "2022-H2 CZ": 2,
+        "2021-H1 PT": 8,
+        "2022-H1 FR": 1
+      },
+      "months": {
+        "2021-04": {
+          "meetings": 0,
+          "versions": 6
+        },
+        "2021-06": {
+          "meetings": 0,
+          "versions": 2
+        },
+        "2021-08": {
+          "meetings": 0,
+          "versions": 2
+        },
+        "2021-10": {
+          "meetings": 0,
+          "versions": 2
+        },
+        "2022-04": {
+          "meetings": 0,
+          "versions": 1
+        },
+        "2022-12": {
+          "meetings": 0,
+          "versions": 2
+        },
+        "2024-02": {
+          "meetings": 1,
+          "versions": 2
+        },
+        "2024-03": {
+          "meetings": 0,
+          "versions": 2
+        },
+        "2024-05": {
+          "meetings": 0,
+          "versions": 9
+        },
+        "2024-06": {
+          "meetings": 0,
+          "versions": 1
+        }
+      },
+      "versions_without_meeting": [
+        "COM 206/2021 FINAL",
+        "PE 24/2024 INIT",
+        "PE 24/2024 REV 1",
+        "SEC 167/2021 UNSPECIFIED",
+        "ST 10199/2024 INIT",
+        "ST 11205/2021 INIT",
+        "ST 11217/2021 INIT",
+        "ST 12778/2021 INIT",
+        "ST 12778/2021 REV 1",
+        "ST 15323/2022 INIT",
+        "ST 15698/2022 INIT",
+        "ST 7536/2024 INIT",
+        "ST 8115/2021 ADD 1",
+        "ST 8115/2021 ADD 2",
+        "ST 8115/2021 ADD 3",
+        "ST 8115/2021 ADD 4",
+        "ST 8115/2021 ADD 5",
+        "ST 8115/2021 INIT",
+        "ST 8364/2022 INIT",
+        "ST 9645/2024 ADD 1",
+        "ST 9645/2024 ADD 1 REV 1",
+        "ST 9645/2024 ADD 1 REV 2",
+        "ST 9645/2024 INIT",
+        "ST 9645/2024 REV 1",
+        "ST 9661/2021 INIT",
+        "ST 9794/2024 INIT",
+        "ST 9797/2021 INIT",
+        "ST 9823/2024 INIT",
+        "ST 9850/2024 INIT",
+        "SWD 84/2021 FINAL",
+        "SWD 85/2021 FINAL"
+      ],
+      "no_meeting_bases": 20,
+      "pdf_states": {
+        "indexed": 34,
+        "no_verified_release": 12,
+        "partial_text": 1,
+        "download_error": 2
+      },
+      "indexed_versions": 23,
+      "text_pages_by_language": {
+        "da": 1666,
+        "en": 1883
+      },
+      "pages_by_language": {
+        "da": 1666,
+        "en": 1890
+      },
+      "page_text_bytes": 7187937,
+      "confirmed_meetings": [
+        {
+          "id": "event:2021_106.2024-02-02_ENDORSE_AGRPROV_COREPER_byCONSIL",
+          "date": "2024-02-02",
+          "body": "Coreper I",
+          "documents": {
+            "ST 5673/2024 REV 2 COR 1": "confirmed",
+            "ST 5673/2024 REV 2": "confirmed"
+          }
+        }
+      ]
+    }
+  },
+  "resources": {
+    "elapsed_s": 26.95,
+    "pdf_files": 0,
+    "pdf_bytes": 0,
+    "pdf_elapsed_s": 0,
+    "pdf_cpu_s": 0,
+    "pdf_pages": 0,
+    "database_bytes": 22585344
+  },
+  "feeds": [
+    {
+      "feed": "documents",
+      "observed": "2026-11-29T22:28:23.238436+00:00",
+      "previous": "2026-11-29T22:24:26.178227+00:00",
+      "entries": 500,
+      "unique_guids": 500,
+      "overlap": 500,
+      "issues": []
+    },
+    {
+      "feed": "public",
+      "observed": "2026-11-29T22:28:24.360322+00:00",
+      "previous": "2026-11-29T22:24:26.911312+00:00",
+      "entries": 500,
+      "unique_guids": 500,
+      "overlap": 500,
+      "issues": []
+    }
+  ]
+}

@@ -1,12 +1,16 @@
 from collections import Counter, defaultdict
 from datetime import date
 
+from .access import files
+
 
 def relations(view, kind, left=None):
     return [
         r
         for r in view["relation"].values()
-        if r["relation"] == kind and (left is None or r["left"] == left)
+        if r.get("review", {}).get("decision") != "rejected"
+        and r["relation"] == kind
+        and (left is None or r["left"] == left)
     ]
 
 
@@ -75,7 +79,7 @@ def search(store, case, query):
     db = store.db
     db.execute("DROP TABLE IF EXISTS temp.search_index")
     db.execute(
-        "CREATE VIRTUAL TABLE temp.search_index USING fts5(doc UNINDEXED, lang UNINDEXED, page UNINDEXED, text)"
+        "CREATE VIRTUAL TABLE temp.search_index USING fts5(doc UNINDEXED, lang UNINDEXED, page UNINDEXED, text, part UNINDEXED)"
     )
     for key, doc in versions.items():
         fields = [
@@ -86,26 +90,35 @@ def search(store, case, query):
             doc["access"],
             *doc.get("fields", {}).values(),
         ]
-        db.execute("INSERT INTO search_index VALUES (?,?,?,?)", (key, "", None, " ".join(fields)))
-    for key, lang in view["language"].items():
+        db.execute(
+            "INSERT INTO search_index VALUES (?,?,?,?,?)", (key, "", None, " ".join(fields), None)
+        )
+    for key, lang in files(view).items():
         doc = lang["document"]
         if doc not in versions or lang["language"] not in ("en", "da"):
             continue
         if lang.get("title"):
             db.execute(
-                "INSERT INTO search_index VALUES (?,?,?,?)", (doc, lang["language"], None, lang["title"])
+                "INSERT INTO search_index VALUES (?,?,?,?,?)",
+                (doc, lang["language"], None, lang["title"], None),
             )
-        if lang["access"] == "public":
+        if lang.get("url"):
             db.executemany(
-                "INSERT INTO search_index VALUES (?,?,?,?)",
+                "INSERT INTO search_index VALUES (?,?,?,?,?)",
                 (
-                    (doc, lang["language"], row["page"], row["text"])
+                    (
+                        doc,
+                        lang["language"],
+                        row["page"],
+                        row["text"],
+                        lang.get("part") or (lang.get("url", "").rsplit("/", 1)[-1]),
+                    )
                     for row in db.execute("SELECT page,text FROM pages WHERE key=?", (key,))
                 ),
             )
     result = defaultdict(list)
     for row in db.execute(
-        """SELECT doc,lang,page,snippet(search_index,3,'[',']',' … ',14) AS excerpt
+        """SELECT doc,lang,page,part,snippet(search_index,3,'[',']',' … ',14) AS excerpt
         FROM search_index WHERE search_index MATCH ? ORDER BY doc,lang,page""",
         (query,),
     ):
@@ -140,7 +153,7 @@ def sample(store, case, selected, limit=4):
             idx = store.db.execute(
                 "SELECT status,bytes,sha256 FROM indexed WHERE key=?", (lk,)
             ).fetchone()
-            if idx and langs[lang]["access"] == "public":
+            if idx and langs[lang].get("url"):
                 page = store.db.execute(
                     "SELECT page,substr(text,1,180) AS excerpt FROM pages "
                     "WHERE key=? AND trim(text)!='' ORDER BY page LIMIT 1",
