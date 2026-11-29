@@ -1,0 +1,710 @@
+{
+  "attribution": "© European Union. Selected, normalized source metadata and short page excerpts.",
+  "case": {
+    "2026/0265(COD)": {
+      "aliases": [
+        "http://publications.europa.eu/resource/celex/52026PC0590",
+        "http://publications.europa.eu/resource/comnat/COM_2026_0590_FIN",
+        "http://publications.europa.eu/resource/immc/COM%282026%29590%20final"
+      ],
+      "celex": "52026PC0590",
+      "cellar_status": "http://publications.europa.eu/resource/authority/file-status/PROP_PENDING",
+      "commission_reference": "COM 590/2026 FINAL",
+      "institutions": [
+        {
+          "header": "European Parliament",
+          "properties": [
+            {
+              "label": null,
+              "labelCode": "responsibleCommittee",
+              "value": "Committee on the Internal Market and Consumer Protection"
+            },
+            {
+              "label": null,
+              "labelCode": "rapporteur",
+              "value": "Christian DOLESCHAL (EPP)"
+            }
+          ]
+        },
+        {
+          "header": "Council of the European Union",
+          "properties": [
+            {
+              "label": null,
+              "labelCode": "responsibleCouncilConfiguration",
+              "value": "Competitiveness Council"
+            },
+            {
+              "label": null,
+              "labelCode": "preparatoryBodies",
+              "value": "Working Party on Competitiveness and Growth"
+            }
+          ]
+        },
+        {
+          "header": "European Commission",
+          "properties": [
+            {
+              "label": null,
+              "labelCode": "responsibleCommissionMember",
+              "value": "Stéphane SÉJOURNÉ"
+            },
+            {
+              "label": null,
+              "labelCode": "leadingService",
+              "value": "Directorate-General for Internal Market, Industry, Entrepreneurship and SMEs"
+            }
+          ]
+        }
+      ],
+      "short_title": "EU public procurement rules – revision",
+      "stages": [
+        {
+          "code": "PR",
+          "complete": true,
+          "current": false
+        },
+        {
+          "code": "FR",
+          "complete": false,
+          "current": true
+        }
+      ],
+      "title": "Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL on public contracts and concessions, repealing Directives 2014/23/EU, 2014/24/EU and 2014/25/EU, and amending Regulations (EC) No 1370/2007, (EU) 2023/1542, (EU) 2024/1157, (EU) 2024/1252, (EU) 2024/1735, (EU) 2024/1781, (EU) 2024/2847, (EU) 2024/3110 and (EU) 2025/40, and Directives 2008/98/EC, (EU) 2019/882, (EU) 2022/2381, (EU) 2023/1791 and (EU) 2024/1760 (Public Procurement Act)",
+      "evidence": [
+        {
+          "source": "cellar",
+          "url": "https://publications.europa.eu/resource/cellar/90f7cc9f-ac61-11f1-b9e5-01aa75ed71a1",
+          "locator": "dossier_initiated_by_act_preparatory",
+          "basis": "Initiating work and its owl:sameAs identifiers",
+          "observed": "2026-11-29T21:44:13.692190+00:00"
+        },
+        {
+          "source": "tracker",
+          "url": "https://law-tracker.europa.eu/notice/timeline?reference=2026_265&version=null&lang=en",
+          "locator": "noticeHeader",
+          "basis": "noticeHeader.reference",
+          "observed": "2026-11-29T21:44:13.692190+00:00"
+        }
+      ]
+    }
+  },
+  "documents": {
+    "ST 12969/2026": {
+      "ADD 4": {
+        "base": "ST 12969/2026",
+        "date": "2026-09-10",
+        "institution": "Council",
+        "number": 12969,
+        "series": "ST",
+        "version": "ADD 4",
+        "year": 2026,
+        "source_label": "ST_12969_2026_ADD_4 (Proposal for an act)",
+        "access": "public",
+        "category": "PROPOSAL",
+        "fields": {
+          "Addressee": "Ms Thérèse BLANCHET, Secretary-General of the Council of the European Union",
+          "Date of meeting": "11/09/2026",
+          "Interinstitutional file": "2026/0265(COD)",
+          "Originator": "Secretary-General of the European Commission, signed by Ms Martine DEPREZ, Director",
+          "Subject matters": "SAN, EMPL, CLIMA, INDEF, FORETS, ECOFIN, ENT, ENV, EDUC, IA, ANTIDISCRIM, MI, COH, HYBRID, EF, CODEC, CULT, SOC, FIN, COMPET, GAF, TELECOM, PROCIV, FISC, ENER, MAP, IND, FOOD"
+        },
+        "markings": [],
+        "title": "COMMISSION STAFF WORKING DOCUMENT EXECUTIVE SUMMARY OF THE IMPACT ASSESSMENT REPORT Accompanying the document Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL on public contracts and concessions, repealing Directives 2014/23/EU, 2014/24/EU and 2014/25/EU, and amending Regulations (EC) No 1370/2007, (EU) 2023/1542, (EU) 2024/1157, (EU) 2024/1252, (EU) 2024/1735, (EU) 2024/1781, (EU) 2024/2847, (EU) 2024/3110 and (EU) 2025/40, and Directives 2008/98/EC, (EU) 2019/882, (EU) 2022/2381, (EU) 2023/1791 and (EU) 2024/1760 (Public Procurement Act)",
+        "evidence": [
+          {
+            "source": "cellar",
+            "url": "https://publications.europa.eu/resource/consil/ST_12969_2026_ADD_4",
+            "locator": "ST_12969_2026_ADD_4",
+            "basis": "work_part_of_dossier / owl:sameAs",
+            "observed": "2026-11-29T21:44:13.692190+00:00"
+          },
+          {
+            "source": "tracker",
+            "url": "https://law-tracker.europa.eu/notice/timeline?reference=2026_265&version=null&lang=en",
+            "locator": "2026_265.2026-09-17_DELIB_WP_byCONSIL",
+            "basis": "events[].anchor and documentLinks",
+            "observed": "2026-11-29T21:44:13.692190+00:00"
+          },
+          {
+            "source": "register",
+            "url": "https://www.consilium.europa.eu/en/documents/public-register/public-register-search/?InterinstitutionalFiles=2026%2f0265(COD)&DocumentLanguage=EN&OnlyPublicDocuments=false&page=2",
+            "locator": "ST 12969/2026 ADD 4",
+            "basis": "Interinstitutional file in the register row",
+            "observed": "2026-11-29T21:11:44.682614+00:00"
+          }
+        ],
+        "languages": {
+          "da": {
+            "document": "ST 12969/2026 ADD 4",
+            "language": "da",
+            "title": "ARBEJDSDOKUMENT FRA KOMMISSIONENS TJENESTEGRENE RESUMÉ AF RAPPORTEN OM KONSEKVENSANALYSEN Ledsagedokument til Forslag til EUROPA-PARLAMENTETS OG RÅDETS FORORDNING om offentlige kontrakter og koncessioner, om ophævelse af direktiv 2014/23/EU, 2014/24/EU og 2014/25/EU og om ændring af forordning (EF) nr. 1370/2007, (EU) 2023/1542, (EU) 2024/1157, (EU) 2024/1252, (EU) 2024/1735, (EU) 2024/1781, (EU) 2024/2847, (EU) 2024/3110 og (EU) 2025/40 og direktiv 2008/98/EF, (EU) 2019/882, (EU) 2022/2381, (EU) 2023/1791 og (EU) 2024/1760 (forordningen om offentlige udbud)",
+            "access": "public",
+            "url": "https://data.consilium.europa.eu/doc/document/ST-12969-2026-ADD-4/da/pdf",
+            "evidence": [
+              {
+                "source": "cellar",
+                "url": "https://publications.europa.eu/resource/consil/ST_12969_2026_ADD_4",
+                "locator": "ST_12969_2026_ADD_4",
+                "basis": "work_part_of_dossier / owl:sameAs",
+                "observed": "2026-11-29T21:44:13.692190+00:00"
+              },
+              {
+                "source": "register",
+                "url": "https://www.consilium.europa.eu/en/documents/public-register/public-register-search/?InterinstitutionalFiles=2026%2f0265(COD)&DocumentLanguage=EN&OnlyPublicDocuments=false&page=2",
+                "locator": "ST 12969/2026 ADD 4",
+                "basis": "Interinstitutional file in the register row",
+                "observed": "2026-11-29T21:11:44.682614+00:00"
+              }
+            ],
+            "index": {
+              "status": "indexed",
+              "bytes": 438886,
+              "sha256": "61c722c075c67ed50f2806dabf2d8852377d04d52dbd2ea8026b578ac4f59bff",
+              "sample": {
+                "page": 1,
+                "excerpt": "Rådet for\n            Den Europæiske Union\n                                                       Bruxelles, den 10. september 2026\n                                                "
+              }
+            }
+          },
+          "en": {
+            "document": "ST 12969/2026 ADD 4",
+            "language": "en",
+            "title": "COMMISSION STAFF WORKING DOCUMENT EXECUTIVE SUMMARY OF THE IMPACT ASSESSMENT REPORT Accompanying the document Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL on public contracts and concessions, repealing Directives 2014/23/EU, 2014/24/EU and 2014/25/EU, and amending Regulations (EC) No 1370/2007, (EU) 2023/1542, (EU) 2024/1157, (EU) 2024/1252, (EU) 2024/1735, (EU) 2024/1781, (EU) 2024/2847, (EU) 2024/3110 and (EU) 2025/40, and Directives 2008/98/EC, (EU) 2019/882, (EU) 2022/2381, (EU) 2023/1791 and (EU) 2024/1760 (Public Procurement Act)",
+            "access": "public",
+            "url": "https://data.consilium.europa.eu/doc/document/ST-12969-2026-ADD-4/en/pdf",
+            "evidence": [
+              {
+                "source": "cellar",
+                "url": "https://publications.europa.eu/resource/consil/ST_12969_2026_ADD_4",
+                "locator": "ST_12969_2026_ADD_4",
+                "basis": "work_part_of_dossier / owl:sameAs",
+                "observed": "2026-11-29T21:44:13.692190+00:00"
+              },
+              {
+                "source": "register",
+                "url": "https://www.consilium.europa.eu/en/documents/public-register/public-register-search/?InterinstitutionalFiles=2026%2f0265(COD)&DocumentLanguage=EN&OnlyPublicDocuments=false&page=2",
+                "locator": "ST 12969/2026 ADD 4",
+                "basis": "Interinstitutional file in the register row",
+                "observed": "2026-11-29T21:11:44.682614+00:00"
+              }
+            ],
+            "index": {
+              "status": "indexed",
+              "bytes": 439279,
+              "sha256": "ca47bc6be477030dde853d2df0e0df5f60030e19fa4d041915b9cb8687da6310",
+              "sample": {
+                "page": 1,
+                "excerpt": "Council of the\n           European Union\n                                                       Brussels, 10 September 2026\n                                                       ("
+              }
+            }
+          }
+        },
+        "case_links": [
+          {
+            "confidence": "confirmed",
+            "left": "2026/0265(COD)",
+            "relation": "case_document",
+            "right": "ST 12969/2026 ADD 4",
+            "evidence": [
+              {
+                "source": "cellar",
+                "url": "https://publications.europa.eu/resource/consil/ST_12969_2026_ADD_4",
+                "locator": "ST_12969_2026_ADD_4",
+                "basis": "work_part_of_dossier / owl:sameAs",
+                "observed": "2026-11-29T21:44:13.692190+00:00"
+              },
+              {
+                "source": "tracker",
+                "url": "https://law-tracker.europa.eu/notice/timeline?reference=2026_265&version=null&lang=en",
+                "locator": "2026_265.2026-09-17_DELIB_WP_byCONSIL",
+                "basis": "events[].anchor and documentLinks",
+                "observed": "2026-11-29T21:44:13.692190+00:00"
+              },
+              {
+                "source": "register",
+                "url": "https://www.consilium.europa.eu/en/documents/public-register/public-register-search/?InterinstitutionalFiles=2026%2f0265(COD)&DocumentLanguage=EN&OnlyPublicDocuments=false&page=2",
+                "locator": "ST 12969/2026 ADD 4",
+                "basis": "Interinstitutional file in the register row",
+                "observed": "2026-11-29T21:11:44.682614+00:00"
+              }
+            ]
+          }
+        ],
+        "meeting_links": []
+      },
+      "INIT": {
+        "base": "ST 12969/2026",
+        "date": "2026-09-10",
+        "institution": "Council",
+        "number": 12969,
+        "series": "ST",
+        "version": "INIT",
+        "year": 2026,
+        "source_label": "Public Procurement Act",
+        "access": "public",
+        "category": "PROPOSAL",
+        "fields": {
+          "Addressee": "Ms Thérèse BLANCHET, Secretary-General of the Council of the European Union",
+          "Date of meeting": "11/09/2026",
+          "Interinstitutional file": "2026/0265(COD)",
+          "Originator": "Secretary-General of the European Commission, signed by Ms Martine DEPREZ, Director",
+          "Subject matters": "SAN, EMPL, CLIMA, INDEF, FORETS, ECOFIN, ENT, ENV, EDUC, ANTIDISCRIM, MI, COH, HYBRID, EF, CODEC, CULT, SOC, FIN, COMPET, GAF, TELECOM, PROCIV, FISC, ENER, MAP, IND, FOOD"
+        },
+        "markings": [],
+        "title": "Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL on public contracts and concessions, repealing Directives 2014/23/EU, 2014/24/EU and 2014/25/EU, and amending Regulations (EC) No 1370/2007, (EU) 2023/1542, (EU) 2024/1157, (EU) 2024/1252, (EU) 2024/1735, (EU) 2024/1781, (EU) 2024/2847, (EU) 2024/3110 and (EU) 2025/40, and Directives 2008/98/EC, (EU) 2019/882, (EU) 2022/2381, (EU) 2023/1791 and (EU) 2024/1760 (Public Procurement Act)",
+        "evidence": [
+          {
+            "source": "cellar",
+            "url": "https://publications.europa.eu/resource/consil/ST_12969_2026_INIT",
+            "locator": "ST_12969_2026_INIT",
+            "basis": "work_part_of_dossier / owl:sameAs",
+            "observed": "2026-11-29T21:44:13.692190+00:00"
+          },
+          {
+            "source": "tracker",
+            "url": "https://law-tracker.europa.eu/notice/timeline?reference=2026_265&version=null&lang=en",
+            "locator": "2026_265.2026-09-17_DELIB_WP_byCONSIL",
+            "basis": "events[].anchor and documentLinks",
+            "observed": "2026-11-29T21:44:13.692190+00:00"
+          },
+          {
+            "source": "meeting",
+            "url": "https://www.consilium.europa.eu/en/meetings/compet/2026/12/03/",
+            "locator": "https://data.consilium.europa.eu/doc/document/ST-12969-2026-INIT/en/pdf",
+            "basis": "Direct versioned document link on meeting page: Public Procurement Act",
+            "observed": "2026-11-29T21:11:48.084285+00:00"
+          },
+          {
+            "source": "register",
+            "url": "https://www.consilium.europa.eu/en/documents/public-register/public-register-search/?WordsInSubject=public+contracts+and+concessions&DocumentLanguage=EN&OnlyPublicDocuments=false",
+            "locator": "ST 12969/2026 INIT",
+            "basis": "Interinstitutional file in the register row",
+            "observed": "2026-11-29T21:10:47.198358+00:00"
+          }
+        ],
+        "languages": {
+          "da": {
+            "document": "ST 12969/2026 INIT",
+            "language": "da",
+            "title": "Forslag til EUROPA-PARLAMENTETS OG RÅDETS FORORDNING om offentlige kontrakter og koncessioner, om ophævelse af direktiv 2014/23/EU, 2014/24/EU og 2014/25/EU og om ændring af forordning (EF) nr. 1370/2007, (EU) 2023/1542, (EU) 2024/1157, (EU) 2024/1252, (EU) 2024/1735, (EU) 2024/1781, (EU) 2024/2847, (EU) 2024/3110 og (EU) 2025/40 og direktiv 2008/98/EF, (EU) 2019/882, (EU) 2022/2381, (EU) 2023/1791 og (EU) 2024/1760 (forordningen om offentlige udbud)",
+            "access": "public",
+            "url": "https://data.consilium.europa.eu/doc/document/ST-12969-2026-INIT/da/pdf",
+            "evidence": [
+              {
+                "source": "cellar",
+                "url": "https://publications.europa.eu/resource/consil/ST_12969_2026_INIT",
+                "locator": "ST_12969_2026_INIT",
+                "basis": "work_part_of_dossier / owl:sameAs",
+                "observed": "2026-11-29T21:44:13.692190+00:00"
+              },
+              {
+                "source": "register",
+                "url": "https://www.consilium.europa.eu/en/documents/public-register/public-register-search/?WordsInSubject=public+contracts+and+concessions&DocumentLanguage=EN&OnlyPublicDocuments=false",
+                "locator": "ST 12969/2026 INIT",
+                "basis": "Interinstitutional file in the register row",
+                "observed": "2026-11-29T21:10:47.198358+00:00"
+              }
+            ]
+          },
+          "en": {
+            "document": "ST 12969/2026 INIT",
+            "language": "en",
+            "title": "Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL on public contracts and concessions, repealing Directives 2014/23/EU, 2014/24/EU and 2014/25/EU, and amending Regulations (EC) No 1370/2007, (EU) 2023/1542, (EU) 2024/1157, (EU) 2024/1252, (EU) 2024/1735, (EU) 2024/1781, (EU) 2024/2847, (EU) 2024/3110 and (EU) 2025/40, and Directives 2008/98/EC, (EU) 2019/882, (EU) 2022/2381, (EU) 2023/1791 and (EU) 2024/1760 (Public Procurement Act)",
+            "access": "public",
+            "url": "https://data.consilium.europa.eu/doc/document/ST-12969-2026-INIT/en/pdf",
+            "evidence": [
+              {
+                "source": "cellar",
+                "url": "https://publications.europa.eu/resource/consil/ST_12969_2026_INIT",
+                "locator": "ST_12969_2026_INIT",
+                "basis": "work_part_of_dossier / owl:sameAs",
+                "observed": "2026-11-29T21:44:13.692190+00:00"
+              },
+              {
+                "source": "meeting",
+                "url": "https://www.consilium.europa.eu/en/meetings/compet/2026/12/03/",
+                "locator": "https://data.consilium.europa.eu/doc/document/ST-12969-2026-INIT/en/pdf",
+                "basis": "Direct versioned document link on meeting page: Public Procurement Act",
+                "observed": "2026-11-29T21:11:48.084285+00:00"
+              },
+              {
+                "source": "register",
+                "url": "https://www.consilium.europa.eu/en/documents/public-register/public-register-search/?WordsInSubject=public+contracts+and+concessions&DocumentLanguage=EN&OnlyPublicDocuments=false",
+                "locator": "ST 12969/2026 INIT",
+                "basis": "Interinstitutional file in the register row",
+                "observed": "2026-11-29T21:10:47.198358+00:00"
+              }
+            ]
+          }
+        },
+        "case_links": [
+          {
+            "confidence": "confirmed",
+            "left": "2026/0265(COD)",
+            "relation": "case_document",
+            "right": "ST 12969/2026 INIT",
+            "evidence": [
+              {
+                "source": "cellar",
+                "url": "https://publications.europa.eu/resource/consil/ST_12969_2026_INIT",
+                "locator": "ST_12969_2026_INIT",
+                "basis": "work_part_of_dossier / owl:sameAs",
+                "observed": "2026-11-29T21:44:13.692190+00:00"
+              },
+              {
+                "source": "tracker",
+                "url": "https://law-tracker.europa.eu/notice/timeline?reference=2026_265&version=null&lang=en",
+                "locator": "2026_265.2026-09-17_DELIB_WP_byCONSIL",
+                "basis": "events[].anchor and documentLinks",
+                "observed": "2026-11-29T21:44:13.692190+00:00"
+              },
+              {
+                "source": "meeting",
+                "url": "https://www.consilium.europa.eu/en/meetings/compet/2026/12/03/",
+                "locator": "https://data.consilium.europa.eu/doc/document/ST-12969-2026-INIT/en/pdf",
+                "basis": "Direct versioned document link on meeting page: Public Procurement Act",
+                "observed": "2026-11-29T21:11:48.084285+00:00"
+              },
+              {
+                "source": "register",
+                "url": "https://www.consilium.europa.eu/en/documents/public-register/public-register-search/?WordsInSubject=public+contracts+and+concessions&DocumentLanguage=EN&OnlyPublicDocuments=false",
+                "locator": "ST 12969/2026 INIT",
+                "basis": "Interinstitutional file in the register row",
+                "observed": "2026-11-29T21:10:47.198358+00:00"
+              }
+            ]
+          }
+        ],
+        "meeting_links": [
+          {
+            "confidence": "confirmed",
+            "left": "council:147833",
+            "relation": "meeting_document",
+            "right": "ST 12969/2026 INIT",
+            "evidence": [
+              {
+                "source": "meeting",
+                "url": "https://www.consilium.europa.eu/en/meetings/compet/2026/12/03/",
+                "locator": "https://data.consilium.europa.eu/doc/document/ST-12969-2026-INIT/en/pdf",
+                "basis": "Direct versioned document link on meeting page: Public Procurement Act",
+                "observed": "2026-11-29T21:11:48.084285+00:00"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "CM 4835/2026": {
+      "REV 1": {
+        "access": "public",
+        "base": "CM 4835/2026",
+        "category": "NOTICE OF MEETING AND PROVISIONAL AGENDA",
+        "date": "2026-11-04",
+        "fields": {
+          "Date of meeting": "11/11/2026",
+          "Subject matters": "MAP"
+        },
+        "institution": "Council",
+        "markings": [],
+        "number": 4835,
+        "series": "CM",
+        "title": "Working Party (Attachés) on Competitiveness and Growth (Public Procurement)",
+        "version": "REV 1",
+        "year": 2026,
+        "evidence": [
+          {
+            "source": "register",
+            "url": "https://www.consilium.europa.eu/en/documents/public-register/public-register-search/?DocumentNumber=4835%2F26&DocumentLanguage=EN&OnlyPublicDocuments=false",
+            "locator": "CM 4835/2026 REV 1",
+            "basis": "Earlier/sibling version of the same sourced Council document",
+            "observed": "2026-11-29T21:17:10.700871+00:00"
+          }
+        ],
+        "languages": {
+          "en": {
+            "access": "public",
+            "document": "CM 4835/2026 REV 1",
+            "language": "en",
+            "url": "https://data.consilium.europa.eu/doc/document/CM-4835-2026-REV-1/en/pdf",
+            "evidence": [
+              {
+                "source": "register",
+                "url": "https://www.consilium.europa.eu/en/documents/public-register/public-register-search/?DocumentNumber=4835%2F26&DocumentLanguage=EN&OnlyPublicDocuments=false",
+                "locator": "CM 4835/2026 REV 1",
+                "basis": "Earlier/sibling version of the same sourced Council document",
+                "observed": "2026-11-29T21:17:10.700871+00:00"
+              }
+            ],
+            "index": {
+              "status": "indexed",
+              "bytes": 203611,
+              "sha256": "ff0ec53755cb95151d371cce5d3bb295becf4d6d2fee674fbca02e2e6e6b868c",
+              "sample": {
+                "page": 1,
+                "excerpt": "Council of the European Union\n            General Secretariat\n                                                         Brussels, 4 November 2026\n\n\n                                 "
+              }
+            }
+          }
+        },
+        "case_links": [
+          {
+            "confidence": "probable",
+            "left": "2026/0265(COD)",
+            "relation": "case_document",
+            "right": "CM 4835/2026 REV 1",
+            "evidence": [
+              {
+                "source": "register",
+                "url": "https://www.consilium.europa.eu/en/documents/public-register/public-register-search/?DocumentNumber=4835%2F26&DocumentLanguage=EN&OnlyPublicDocuments=false",
+                "locator": "CM 4835/2026 REV 1",
+                "basis": "Earlier/sibling version of the same sourced Council document",
+                "observed": "2026-11-29T21:17:10.700871+00:00"
+              }
+            ]
+          }
+        ],
+        "meeting_links": []
+      },
+      "REV 2": {
+        "base": "CM 4835/2026",
+        "date": "2026-11-10",
+        "institution": "Council",
+        "number": 4835,
+        "series": "CM",
+        "version": "REV 2",
+        "year": 2026,
+        "source_label": "CM_4835_2026_REV_2 (Provisional agenda)",
+        "access": "public",
+        "category": "NOTICE OF MEETING AND PROVISIONAL AGENDA",
+        "fields": {
+          "Date of meeting": "11/11/2026",
+          "Subject matters": "MAP"
+        },
+        "markings": [],
+        "title": "Working Party on Competitiveness and Growth (Public Procurement) (Attachés format in the morning)",
+        "evidence": [
+          {
+            "source": "cellar",
+            "url": "https://publications.europa.eu/resource/consil/CM_4835_2026_REV_2",
+            "locator": "CM_4835_2026_REV_2",
+            "basis": "work_part_of_dossier / owl:sameAs",
+            "observed": "2026-11-29T21:44:13.692190+00:00"
+          },
+          {
+            "source": "tracker",
+            "url": "https://law-tracker.europa.eu/notice/timeline?reference=2026_265&version=null&lang=en",
+            "locator": "2026_265.2026-11-11_DELIB_WP_byCONSIL",
+            "basis": "events[].anchor and documentLinks",
+            "observed": "2026-11-29T21:44:13.692190+00:00"
+          },
+          {
+            "source": "register",
+            "url": "https://www.consilium.europa.eu/en/documents/public-register/public-register-search/?DocumentNumber=4835%2F26&DocumentLanguage=EN&OnlyPublicDocuments=false",
+            "locator": "CM 4835/2026 REV 2",
+            "basis": "Exact version independently linked to the procedure",
+            "observed": "2026-11-29T21:17:10.700871+00:00"
+          }
+        ],
+        "languages": {
+          "da": {
+            "document": "CM 4835/2026 REV 2",
+            "language": "da",
+            "title": "Working Party on Competitiveness and Growth (Public Procurement) (Attachés format in the morning)",
+            "access": "unknown",
+            "evidence": [
+              {
+                "source": "cellar",
+                "url": "https://publications.europa.eu/resource/consil/CM_4835_2026_REV_2",
+                "locator": "CM_4835_2026_REV_2",
+                "basis": "work_part_of_dossier / owl:sameAs",
+                "observed": "2026-11-29T21:44:13.692190+00:00"
+              }
+            ]
+          },
+          "en": {
+            "document": "CM 4835/2026 REV 2",
+            "language": "en",
+            "title": "Working Party on Competitiveness and Growth (Public Procurement) (Attachés format in the morning)",
+            "access": "public",
+            "url": "https://data.consilium.europa.eu/doc/document/CM-4835-2026-REV-2/en/pdf",
+            "evidence": [
+              {
+                "source": "cellar",
+                "url": "https://publications.europa.eu/resource/consil/CM_4835_2026_REV_2",
+                "locator": "CM_4835_2026_REV_2",
+                "basis": "work_part_of_dossier / owl:sameAs",
+                "observed": "2026-11-29T21:44:13.692190+00:00"
+              },
+              {
+                "source": "register",
+                "url": "https://www.consilium.europa.eu/en/documents/public-register/public-register-search/?DocumentNumber=4835%2F26&DocumentLanguage=EN&OnlyPublicDocuments=false",
+                "locator": "CM 4835/2026 REV 2",
+                "basis": "Exact version independently linked to the procedure",
+                "observed": "2026-11-29T21:17:10.700871+00:00"
+              }
+            ],
+            "index": {
+              "status": "indexed",
+              "bytes": 204946,
+              "sha256": "b863c731437f17ccf5560ba1d579a2c0b4ccb131baeeee36d85d528edde8f36e",
+              "sample": {
+                "page": 1,
+                "excerpt": "Council of the European Union\n            General Secretariat\n                                                            Brussels, 10 November 2026\n\n\n                             "
+              }
+            }
+          }
+        },
+        "case_links": [
+          {
+            "confidence": "confirmed",
+            "left": "2026/0265(COD)",
+            "relation": "case_document",
+            "right": "CM 4835/2026 REV 2",
+            "evidence": [
+              {
+                "source": "cellar",
+                "url": "https://publications.europa.eu/resource/consil/CM_4835_2026_REV_2",
+                "locator": "CM_4835_2026_REV_2",
+                "basis": "work_part_of_dossier / owl:sameAs",
+                "observed": "2026-11-29T21:44:13.692190+00:00"
+              },
+              {
+                "source": "tracker",
+                "url": "https://law-tracker.europa.eu/notice/timeline?reference=2026_265&version=null&lang=en",
+                "locator": "2026_265.2026-11-11_DELIB_WP_byCONSIL",
+                "basis": "events[].anchor and documentLinks",
+                "observed": "2026-11-29T21:44:13.692190+00:00"
+              },
+              {
+                "source": "register",
+                "url": "https://www.consilium.europa.eu/en/documents/public-register/public-register-search/?DocumentNumber=4835%2F26&DocumentLanguage=EN&OnlyPublicDocuments=false",
+                "locator": "CM 4835/2026 REV 2",
+                "basis": "Exact version independently linked to the procedure",
+                "observed": "2026-11-29T21:17:10.700871+00:00"
+              }
+            ]
+          }
+        ],
+        "meeting_links": []
+      }
+    },
+    "WK 18045/2026": {
+      "ADD 1": {
+        "access": "not_public",
+        "access_notice": "The content of this document is not accessible. Nevertheless, a request for access can be sent to the Access to documents department.",
+        "base": "WK 18045/2026",
+        "category": "WORKING DOCUMENT",
+        "date": "2026-11-24",
+        "fields": {
+          "Subject matters": "MAP"
+        },
+        "institution": "Council",
+        "markings": [],
+        "number": 18045,
+        "series": "WK",
+        "title": "Public Procurement Act: Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL on public contracts and concessions, repealing Directives 2014/23/EU, 2014/24/EU and 2014/25/EU, and amending Regulations (EC) No 1370/2007, (EU) 2023/1542, (EU) 2024/1157, (EU) 2024/1252, (EU) 2024/1735, (EU) 2024/1781, (EU) 2024/2847, (EU) 2024/3110 and (EU) 2025/40, and Directives 2008/98/EC, (EU) 2019/882, (EU) 2022/2381, (EU) 2023/1791 and (EU) 2024/1760 – PT comments",
+        "version": "ADD 1",
+        "year": 2026,
+        "evidence": [
+          {
+            "source": "register",
+            "url": "https://www.consilium.europa.eu/en/documents/public-register/public-register-search/?WordsInSubject=Public+Procurement+Act&DocumentLanguage=EN&OnlyPublicDocuments=false",
+            "locator": "WK 18045/2026 ADD 1",
+            "basis": "Literal subject phrase: Public Procurement Act",
+            "observed": "2026-11-29T21:10:44.503479+00:00"
+          }
+        ],
+        "languages": {},
+        "case_links": [
+          {
+            "confidence": "probable",
+            "left": "2026/0265(COD)",
+            "relation": "case_document",
+            "right": "WK 18045/2026 ADD 1",
+            "evidence": [
+              {
+                "source": "register",
+                "url": "https://www.consilium.europa.eu/en/documents/public-register/public-register-search/?WordsInSubject=Public+Procurement+Act&DocumentLanguage=EN&OnlyPublicDocuments=false",
+                "locator": "WK 18045/2026 ADD 1",
+                "basis": "Literal subject phrase: Public Procurement Act",
+                "observed": "2026-11-29T21:10:44.503479+00:00"
+              }
+            ]
+          }
+        ],
+        "meeting_links": []
+      }
+    }
+  },
+  "meetings": {
+    "council:147833": {
+      "date": "2026-12-03",
+      "title": "Competitiveness Council (Internal market and industry)",
+      "url": "https://www.consilium.europa.eu/en/meetings/compet/2026/12/03/",
+      "description": "Internal market and industry ministers will hold debates on the Public Procurement Act, the ‘One Europe, One Market’ strategy and better regulation principles.",
+      "guid": "147833",
+      "agenda": [
+        "Public Procurement Act",
+        "One Europe, One Market’ roadmap",
+        "Better regulation",
+        "Any other business"
+      ],
+      "number": "4217",
+      "evidence": [
+        {
+          "source": "calendar",
+          "url": "https://www.consilium.europa.eu/en/meetings/calendar/",
+          "locator": "https://www.consilium.europa.eu/en/meetings/compet/2026/12/03/",
+          "basis": "Published calendar entry for monitored body",
+          "observed": "2026-11-29T21:10:08.883522+00:00"
+        },
+        {
+          "source": "rss",
+          "url": "https://www.consilium.europa.eu/en/rss/meetings.ashx?cat=compet",
+          "locator": "147833",
+          "basis": "Case named in meeting description",
+          "observed": "2026-11-29T21:44:13.692190+00:00"
+        },
+        {
+          "source": "meeting",
+          "url": "https://www.consilium.europa.eu/en/meetings/compet/2026/12/03/",
+          "locator": "Competitiveness Council (Internal market and industry), 3 December 2026",
+          "basis": "Meeting page heading and practical information",
+          "observed": "2026-11-29T21:11:48.084285+00:00"
+        }
+      ],
+      "case_links": [
+        {
+          "confidence": "confirmed",
+          "left": "2026/0265(COD)",
+          "relation": "case_meeting",
+          "right": "council:147833",
+          "evidence": [
+            {
+              "source": "calendar",
+              "url": "https://www.consilium.europa.eu/en/meetings/calendar/",
+              "locator": "https://www.consilium.europa.eu/en/meetings/compet/2026/12/03/",
+              "basis": "Published calendar entry for monitored body",
+              "observed": "2026-11-29T21:10:08.883522+00:00"
+            },
+            {
+              "source": "rss",
+              "url": "https://www.consilium.europa.eu/en/rss/meetings.ashx?cat=compet",
+              "locator": "147833",
+              "basis": "Case named in meeting description",
+              "observed": "2026-11-29T21:44:13.692190+00:00"
+            },
+            {
+              "source": "meeting",
+              "url": "https://www.consilium.europa.eu/en/meetings/compet/2026/12/03/",
+              "locator": "Competitiveness Council (Internal market and industry), 3 December 2026",
+              "basis": "Case named in an agenda heading on the meeting page",
+              "observed": "2026-11-29T21:11:48.084285+00:00"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

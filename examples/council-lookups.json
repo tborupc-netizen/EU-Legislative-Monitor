@@ -1,0 +1,98 @@
+[
+  {
+    "file": "register-sag-1.html",
+    "observed": "2026-11-29T21:10:43.540611+00:00",
+    "url": "https://www.consilium.europa.eu/en/documents/public-register/public-register-search/?InterinstitutionalFiles=2026%2F0265%28COD%29&DocumentLanguage=EN&OnlyPublicDocuments=false"
+  },
+  {
+    "file": "register-sag-2.html",
+    "observed": "2026-11-29T21:11:44.682614+00:00",
+    "url": "https://www.consilium.europa.eu/en/documents/public-register/public-register-search/?InterinstitutionalFiles=2026%2f0265(COD)&DocumentLanguage=EN&OnlyPublicDocuments=false&page=2"
+  },
+  {
+    "file": "register-titel-1.html",
+    "observed": "2026-11-29T21:10:44.503479+00:00",
+    "url": "https://www.consilium.europa.eu/en/documents/public-register/public-register-search/?WordsInSubject=Public+Procurement+Act&DocumentLanguage=EN&OnlyPublicDocuments=false"
+  },
+  {
+    "file": "register-titel-2.html",
+    "observed": "2026-11-29T21:11:46.104755+00:00",
+    "url": "https://www.consilium.europa.eu/en/documents/public-register/public-register-search/?WordsInSubject=Public+Procurement+Act&DocumentLanguage=EN&OnlyPublicDocuments=false&page=2"
+  },
+  {
+    "file": "register-titel-3.html",
+    "observed": "2026-11-29T21:11:47.522436+00:00",
+    "url": "https://www.consilium.europa.eu/en/documents/public-register/public-register-search/?WordsInSubject=Public+Procurement+Act&DocumentLanguage=EN&OnlyPublicDocuments=false&page=3"
+  },
+  {
+    "file": "register-emne-1.html",
+    "observed": "2026-11-29T21:10:47.198358+00:00",
+    "url": "https://www.consilium.europa.eu/en/documents/public-register/public-register-search/?WordsInSubject=public+contracts+and+concessions&DocumentLanguage=EN&OnlyPublicDocuments=false"
+  },
+  {
+    "file": "register-emne-2.html",
+    "observed": "2026-11-29T21:11:48.937875+00:00",
+    "url": "https://www.consilium.europa.eu/en/documents/public-register/public-register-search/?WordsInSubject=public+contracts+and+concessions&DocumentLanguage=EN&OnlyPublicDocuments=false&page=2"
+  },
+  {
+    "file": "register-12969.html",
+    "observed": "2026-11-29T21:22:12.948470+00:00",
+    "url": "https://www.consilium.europa.eu/en/documents/public-register/public-register-search/?DocumentNumber=12969%2F26&DocumentLanguage=EN&OnlyPublicDocuments=false"
+  },
+  {
+    "file": "register-4835.html",
+    "observed": "2026-11-29T21:17:10.700871+00:00",
+    "url": "https://www.consilium.europa.eu/en/documents/public-register/public-register-search/?DocumentNumber=4835%2F26&DocumentLanguage=EN&OnlyPublicDocuments=false"
+  },
+  {
+    "file": "kalender.html",
+    "observed": "2026-11-29T21:10:08.883522+00:00",
+    "url": "https://www.consilium.europa.eu/en/meetings/calendar/"
+  },
+  {
+    "file": "moede-371848.html",
+    "observed": "2026-11-29T21:11:44.846929+00:00",
+    "url": "https://www.consilium.europa.eu/en/meetings/mpo/2026/12/wp-on-competitiveness-and-growth-compgro-public-procurement-suite-12-(371848)/",
+    "meeting_for": "2026/0265(COD)"
+  },
+  {
+    "file": "moede-363109.html",
+    "observed": "2026-11-29T21:11:46.331733+00:00",
+    "url": "https://www.consilium.europa.eu/en/meetings/mpo/2026/12/coreper-1-permanent-representatives-committee-(363109)/",
+    "meeting_for": "2026/0265(COD)"
+  },
+  {
+    "file": "moede-363108.html",
+    "observed": "2026-11-29T21:11:47.425247+00:00",
+    "url": "https://www.consilium.europa.eu/en/meetings/mpo/2026/12/coreper-2-permanent-representatives-committee-(363108)/",
+    "meeting_for": "2026/0265(COD)"
+  },
+  {
+    "file": "raad-4217.html",
+    "observed": "2026-11-29T21:11:48.084285+00:00",
+    "url": "https://www.consilium.europa.eu/en/meetings/compet/2026/12/03/",
+    "meeting_for": "2026/0265(COD)"
+  },
+  {
+    "file": "moede-371157.html",
+    "observed": "2026-11-29T21:13:41.066950+00:00",
+    "url": "https://www.consilium.europa.eu/en/meetings/mpo/2026/11/wp-on-competitiveness-growth-public-procurment-(371157)/",
+    "meeting_for": "2026/0265(COD)"
+  },
+  {
+    "file": "moede-363090.html",
+    "observed": "2026-11-29T21:13:42.144277+00:00",
+    "url": "https://www.consilium.europa.eu/en/meetings/mpo/2026/11/coreper-i-(363090)/",
+    "meeting_for": "2026/0265(COD)"
+  },
+  {
+    "url": "https://www.consilium.europa.eu/en/documents/public-register/public-register-search/?InterinstitutionalFiles=2021%2F0106%28COD%29&DocumentLanguage=EN&OnlyPublicDocuments=false",
+    "file": "ai-sag-1.html",
+    "observed": "2026-11-29T21:23:40.605976+00:00"
+  },
+  {
+    "url": "https://www.consilium.europa.eu/en/documents/public-register/public-register-search/?WordsInSubject=Artificial+Intelligence+Act&DocumentLanguage=EN&OnlyPublicDocuments=false",
+    "file": "ai-titel-1.html",
+    "observed": "2026-11-29T21:23:42.106086+00:00"
+  }
+]
