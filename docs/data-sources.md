@@ -68,3 +68,31 @@ Konkurrenceevnerådets møde nr. 4217 den 3. december havde overskriften »Publi
 De afholdte møder nr. 371157 og 363090 havde lister med nummerbaserede registerlinks. Numrene gav ikke i sig selv en bestemt revision. Sammenfald mellem en sådan dagsordensreference, mødedatoen og den versionerede dagsorden i Law Tracker giver en sandsynlig møderelation. Den præcise version kommer fra tidslinjen og henvisningen til begge kilder bevares. [Arbejdsgruppen den 20. november](https://www.consilium.europa.eu/en/meetings/mpo/2026/11/wp-on-competitiveness-growth-public-procurment-(371157)/) · [Coreper I den 18. november](https://www.consilium.europa.eu/en/meetings/mpo/2026/11/coreper-i-(363090)/)
 
 De fire testede officielle PDF-links, deres checksums og korte sideuddrag findes i prøveeksporten. Rådet viste kun engelsk PDF-link for de afprøvede CM-revisioner i nummeropslaget. Et manglende link, en teknisk hentefejl, en side uden udtrækkelig tekst og en eksplicit adgangsbegrænsning registreres forskelligt. [PDF-resultater](phase-1-report.md) · [Prøveeksport](../examples/phase-1.json)
+
+## Fase 1B, undersøgelser den 29. november 2026
+
+Alle tre sager blev undersøgt automatisk i tre lokale kørsler fra kl. 23.21 til 23.29 dansk tid. De præcise ankre, kilder, observationer, fejl og filkomponenter fremgår af målingens JSON og SQLite. Forsøgets komprimerede sammenligning findes i repoet. Den særskilte manuelle registerkontrol genbrugte gemte filer med deres oprindelige observationstid. [Rapport](phase-1b-report.md) · [Sammenligning](../examples/phase-1b-measurement.json)
+
+| Kilde | Verificeret adgang og afgrænsning |
+|---|---|
+| [Toldreform, Law Tracker JSON](https://law-tracker.europa.eu/notice/timeline?reference=2023_156&version=null&lang=en) | HTTP 200, 69 sagsankre. Samme sekvens med [page=1](https://law-tracker.europa.eu/notice/timeline?reference=2023_156&version=null&lang=en&page=1&size=1) og [page=2](https://law-tracker.europa.eu/notice/timeline?reference=2023_156&version=null&lang=en&page=2&size=1). |
+| [Toldreform, XML](https://law-tracker.europa.eu/notice/export?reference=2023_156&lang=en) | HTTP 200, komplet eksport på 38.123.987 byte, 78 direkte dossierhændelser. Interne identifikatorer forekommer også i indlejrede dossierer. Klientgrænse 64 MiB for dette valgfrie opslag. |
+| [CELLAR SPARQL](https://publications.europa.eu/webapi/rdf/sparql) | HTTP 200. Præcis dossier-URI og omvendte CDM-relationer. Alle søgninger har projektion, stabil sortering og sidegrænse. PDF-opslaget følger arbejde → DA/EN-udtryk → PDF-manifestation → faktisk publiceret item. De fulde, URL-kodede forespørgsler med LIMIT/OFFSET findes i kørselsloggen. [Adapter](../scripts/monitor/sources/cellar.py) |
+| [Eksempel på publiceret dansk PDF-item](https://publications.europa.eu/resource/cellar/4c520e5a-f8ad-11ed-a05c-01aa75ed71a1.0002.02/DOC_1) | HTTP 200, ST 9596/2023 ADD 4. Andre katalogførte PDF-items gav HTTP 406 ved almindelig download. Der blev ikke gættet alternative filadresser. |
+| [ST 10461/2025 INIT, engelsk](https://data.consilium.europa.eu/doc/document/ST-10461-2025-INIT/en/pdf) | HTTP 200, application/pdf, 169.629 byte. Side 2 blev læst med Poppler fra hukommelsen. Den supplerende, daterede URL i måleren bruges kun ved en selvstændigt dokumenteret sagsrelation til præcis denne version. |
+| [EUR-Lex-procedure](https://eur-lex.europa.eu/procedure/EN/2023_156) og [CELEX](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:52023PC0258) | HTTP 202 med tomt HTML-svar i prøven. Identiteten blev verificeret med dossierets initierende værk i CELLAR. |
+| [ECOFIN](https://www.consilium.europa.eu/en/rss/meetings.ashx?cat=ecofin) og [økonomi- og finansarbejdsgrupper](https://www.consilium.europa.eu/en/rss/meetings.ashx?cat=wp-ecofin) | To supplerende feeds fra Rådets publicerede RSS-liste. Begge gav HTTP 200 og 50 poster. Sammen med de seks tidligere dokumenterede feeds var der otte GET-kald pr. måling. Den generelle HTML-blokering respekteres også ved redirects. |
+| [Politisk tidslinje fra Rådet](https://www.consilium.europa.eu/da/policies/modernising-the-eu-customs-union/timeline-modernising-the-customs-union/) | Konkret reference givet i opgaven. Ingen automatisk hentning, og ingen datoer eller møder kopieret derfra. |
+
+Reproduktion fra repoets rod, med en tom lokal mappe og en kopi af databasen mellem første og anden måling:
+
+```sh
+python -m scripts.monitor --db baseline.sqlite measure --output first --history --pdf-limit 48
+cp baseline.sqlite restored.sqlite
+python -m scripts.monitor --db restored.sqlite measure --output second --pdf-limit 32
+python -m scripts.monitor --db restored.sqlite measure --output third --pdf-limit 8
+python -m scripts.monitor --db restored.sqlite search --case '2023/0156(COD)' 'toldmyndighederne'
+python -m scripts.monitor --db restored.sqlite search --case '2023/0156(COD)' '"customs authorities"'
+```
+
+Kilderne er løbende opdaterede. Gentagne kald på andre tidspunkter kan derfor returnere andre tal.
