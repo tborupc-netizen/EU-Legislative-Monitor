@@ -1,0 +1,469 @@
+"""Collect one observation for all cases. The SQLite database is the cumulative checkpoint."""
+
+import json
+import os
+from collections import Counter, defaultdict
+from datetime import datetime
+from pathlib import Path
+from time import monotonic
+from zoneinfo import ZoneInfo
+
+from . import feeds, pdf, report
+from .access import files
+from .http import Client
+from .model import Batch, Evidence, reference
+from .sources import attempt, cellar, meetings, rss, tracker
+from .store import dump
+from .studies import CUSTOMS, STUDIES
+
+COPENHAGEN = ZoneInfo("Europe/Copenhagen")
+PRESIDENCIES = {
+    2021: ("PT", "SI"),
+    2022: ("FR", "CZ"),
+    2023: ("SE", "ES"),
+    2024: ("BE", "HU"),
+    2025: ("PL", "DK"),
+    2026: ("CY", "IE"),
+    2027: ("LT", "EL"),
+}
+CUSTOMS_REFERENCE = "https://data.consilium.europa.eu/doc/document/ST-10461-2025-INIT/en/pdf"
+
+
+def setup(db):
+    db.execute("""CREATE TABLE IF NOT EXISTS measurements (
+               run INTEGER PRIMARY KEY, observed TEXT NOT NULL, local_day TEXT, complete INTEGER, summary TEXT)""")
+
+
+def semester(day):
+    if not day or len(day) < 7:
+        return "undated"
+    year = int(day[:4])
+    half = int(day[5:7]) > 6
+    countries = PRESIDENCIES.get(year, ("?", "?"))
+    return f"{year}-H{1 + half} {countries[half]}"
+
+
+def case_summary(store, view, case, today):
+    result = report.coverage(view, case, today)
+    versions = report.case_versions(view, case)
+    meeting_rows = []
+    attached = set()
+    bodies, periods, confidence, month_docs, month_meetings = (
+        Counter(),
+        Counter(),
+        Counter(),
+        Counter(),
+        Counter(),
+    )
+    for row in report.relations(view, "case_meeting", case):
+        key = row["right"]
+        m = view["meeting"][key]
+        body = m.get("body") or meetings.body_name(m.get("title", "")) or m.get("title", "Unknown")
+        day = m["date"]
+        timing = (
+            "cancelled"
+            if m.get("status") == "cancelled"
+            else "past"
+            if day < today.isoformat()
+            else "upcoming_or_today"
+        )
+        docs = {
+            r["right"]: r["confidence"]
+            for r in report.relations(view, "meeting_document", key)
+            if r["right"] in versions
+        }
+        attached.update(docs)
+        bodies[f"{day[:4]} / {body}"] += 1
+        periods[semester(day)] += 1
+        month_meetings[day[:7]] += 1
+        confidence[timing + " / " + row["confidence"]] += 1
+        meeting_rows.append(
+            {
+                "id": key,
+                "date": day,
+                "body": body,
+                "confidence": row["confidence"],
+                "timing": timing,
+                "documents": docs,
+                "evidence": row["evidence"],
+            }
+        )
+    version_periods, years, docs_by_source = Counter(), Counter(), defaultdict(set)
+    for key, d in versions.items():
+        day = d.get("date", "")
+        version_periods[semester(day)] += 1
+        years[str(d["year"])] += 1
+        if day:
+            month_docs[day[:7]] += 1
+        for evidence in d["evidence"]:
+            docs_by_source[evidence["source"]].add(key)
+    exclusive = {
+        s: sorted(d for d in docs if sum(d in items for items in docs_by_source.values()) == 1)
+        for s, docs in docs_by_source.items()
+    }
+    entries = {
+        r["key"]: r
+        for r in store.db.execute("""SELECT i.*,count(p.page) AS pages,count(nullif(p.text,'')) AS text_pages,
+               coalesce(sum(length(cast(p.text AS blob))),0) AS text_bytes
+               FROM indexed i LEFT JOIN pages p ON p.key=i.key GROUP BY i.key""")
+    }
+    index_states, pages, text_bytes, indexed_docs = Counter(), Counter(), 0, set()
+    eligible, text_pages = Counter(), Counter()
+    for key, lang in files(view).items():
+        if lang["document"] not in versions or lang["language"] not in ("da", "en"):
+            continue
+        r = entries.get(key)
+        status = r["status"] if r else "pending" if lang.get("url") else "no_verified_release"
+        index_states[status] += 1
+        if lang.get("url") and not lang.get("part"):
+            eligible[lang["language"]] += 1
+        if r:
+            pages[lang["language"]] += r["pages"]
+            text_pages[lang["language"]] += r["text_pages"]
+            text_bytes += r["text_bytes"]
+            if r["text_bytes"]:
+                indexed_docs.add(lang["document"])
+    families = defaultdict(set)
+    for name, versions_found in docs_by_source.items():
+        families["law_tracker" if name in ("tracker", "tracker_xml") else name].update(versions_found)
+    family_bases = {s: {versions[k]["base"] for k in keys} for s, keys in families.items()}
+
+    def only(groups):
+        return {
+            s: sorted(k for k in values if sum(k in others for others in groups.values()) == 1)
+            for s, values in groups.items()
+        }
+
+    result.update(
+        family_versions={s: len(v) for s, v in families.items()},
+        family_bases={s: len(v) for s, v in family_bases.items()},
+        exclusive_family_versions=only(families),
+        exclusive_family_bases=only(family_bases),
+    )
+    result.update(
+        meetings_by_body_year=dict(bodies),
+        meetings_by_presidency=dict(periods),
+        meetings_by_time_confidence=dict(confidence),
+        meeting_records=meeting_rows,
+        versions_by_year=dict(years),
+        versions_by_presidency=dict(version_periods),
+        months={
+            m: {"meetings": month_meetings[m], "versions": month_docs[m]}
+            for m in sorted(set(month_docs) | set(month_meetings))
+        },
+        source_versions={s: len(v) for s, v in docs_by_source.items()},
+        exclusive_versions=exclusive,
+        versions_without_meeting=sorted(versions.keys() - attached),
+        pdf_states=dict(index_states),
+        eligible_languages=dict(eligible),
+        indexed_versions=len(indexed_docs),
+        pages_by_language=dict(pages),
+        text_pages_by_language=dict(text_pages),
+        page_text_bytes=text_bytes,
+    )
+    return result
+
+
+def collect(store, output_dir, limit, historical=False):
+    start = monotonic()
+    setup(store.db)
+    batch = Batch()
+    local = datetime.fromisoformat(batch.observed).astimezone(COPENHAGEN).date()
+    client = Client(batch)
+    prior = store.view()
+    known = {}
+    aliases = {m[f]: key for key, m in prior["meeting"].items() for f in ("url", "guid") if m.get(f)}
+    for case, (celex, _, _) in STUDIES.items():
+        start_checks = len(batch.checks)
+        attempt(
+            batch,
+            "tracker",
+            "https://law-tracker.europa.eu/notice/timeline",
+            tracker.timeline,
+            batch,
+            client,
+            case,
+        )
+        cellar.collect(batch, client, case)
+        if historical and case == CUSTOMS:
+            attempt(
+                batch,
+                "tracker_xml",
+                "https://law-tracker.europa.eu/notice/export",
+                tracker.xml_identifiers,
+                batch,
+                client,
+                case,
+            )
+        identities = {
+            v["celex"] for k, key, _, v in batch.facts if k == "case" and key == case and v.get("celex")
+        }
+        if identities != {celex}:
+            batch.check("identity", cellar.ENDPOINT, "failed", expected=celex, actual=sorted(identities))
+        for check in batch.checks[start_checks:]:
+            check["case"] = case
+        known[case] = {
+            r["right"]
+            for r in report.relations(prior, "case_document", case)
+            if r["confidence"] == "confirmed"
+        }
+        known[case].update(
+            v["right"]
+            for k, _, _, v in batch.facts
+            if k == "relation"
+            and v["relation"] == "case_document"
+            and v["left"] == case
+            and v["confidence"] == "confirmed"
+        )
+    doc = reference("ST 10461 2025 INIT")
+    if doc.key in known[CUSTOMS]:
+        # Published link supplied with the historical control and checked on 29 November.
+        ev = Evidence(
+            "reference_pdf",
+            CUSTOMS_REFERENCE,
+            "p.2",
+            "Published Council PDF, dated retrieval of the reference",
+        )
+        batch.captured[CUSTOMS_REFERENCE] = "2026-11-29T22:06:07+00:00"
+        batch.document(doc, ev, access="public")
+        batch.language(doc, "en", ev, "public", url=CUSTOMS_REFERENCE)
+    for name, path in rss.FEEDS.items():
+        url = rss.ROOT + path
+        try:
+            xml = rss.observe(batch, client, name)
+            for case, (_, terms, bodies) in STUDIES.items():
+                attempt(
+                    batch,
+                    "rss",
+                    url,
+                    rss.project,
+                    batch,
+                    xml,
+                    name,
+                    case,
+                    terms,
+                    bodies,
+                    known[case],
+                    aliases,
+                    local,
+                )
+        except (ValueError, OSError, SyntaxError) as exc:
+            batch.check("rss", url, "failed", feed=name, error=str(exc))
+    for case in STUDIES:
+        meetings.from_events(batch, case)
+    run, changes = store.apply(batch)
+    pdf.auto_index(store, client, STUDIES, limit)
+    with store.db:
+        windows = [feeds.window(store.db, feed, observed) for feed, observed, _ in batch.feed_windows]
+        feed_disclosure = feeds.across_feeds(store.db, run)
+        store.db.execute("UPDATE runs SET checks=? WHERE id=?", (dump(batch.checks), run))
+    view = store.view()
+    cases = {case: case_summary(store, view, case, local) for case in STUDIES}
+    problems = [
+        c
+        for c in batch.checks
+        if c["status"]
+        in ("failed", "blocked", "partial", "download_error", "extract_error", "partial_text", "no_text")
+    ]
+    gaps = [f"{w['feed']}: {i}" for w in windows for i in w["issues"]]
+    if len(windows) != 2:
+        gaps.append("missing_document_feed")
+    # Source discrepancies are visible even on a day when all feeds and reconciliation ran.
+    complete = (
+        len(windows) == 2
+        and not gaps
+        and all(
+            any(
+                c.get("case") == case
+                and c["source"] == source
+                and c["status"] == "parsed"
+                and (source != "cellar" or c.get("query") == "identity")
+                for c in batch.checks
+            )
+            for case in STUDIES
+            for source in ("tracker", "cellar")
+        )
+        and not any(
+            c["source"] in ("identity", "cellar", "tracker", "rss")
+            and c["status"] in ("failed", "partial", "blocked")
+            for c in problems
+        )
+    )
+    pdf_checks = [c for c in batch.checks if c["source"] == "pdf" and "pages" in c]
+    summary = {
+        "observed": batch.observed,
+        "local_day": local.isoformat(),
+        "run": run,
+        "complete": complete,
+        "cases": cases,
+        "automation_run": os.environ.get("GITHUB_RUN_ID"),
+        "automation_attempt": os.environ.get("GITHUB_RUN_ATTEMPT"),
+        "changes": dict(Counter(c[0] for c in changes)),
+        "gaps": gaps,
+        "sources": [c for c in batch.checks if c["status"] not in ("received", "retry")],
+        "http": [c for c in batch.checks if "http" in c],
+        "problems": problems,
+        "resources": {
+            "elapsed_s": round(monotonic() - start, 2),
+            "pdf_files": len(pdf_checks),
+            "pdf_bytes": sum(c["bytes"] for c in pdf_checks),
+            "pdf_elapsed_s": round(sum(c["elapsed_s"] for c in pdf_checks), 2),
+            "pdf_cpu_s": round(sum(c["poppler_cpu_s"] for c in pdf_checks), 2),
+            "pdf_pages": sum(c["pages"] for c in pdf_checks),
+        },
+    }
+    compact = {k: v for k, v in summary.items() if k not in ("sources", "cases", "problems", "http")}
+    compact["cases"] = {
+        case: {
+            k: r[k]
+            for k in (
+                "bases",
+                "versions",
+                "version_access",
+                "meetings",
+                "case_meeting_confidence",
+                "indexed_versions",
+                "text_pages_by_language",
+            )
+        }
+        for case, r in cases.items()
+    }
+    compact["feed_counts"] = {w["feed"]: w["entries"] for w in windows}
+    with store.db:
+        store.db.execute(
+            "INSERT INTO measurements VALUES (?,?,?,?,?)",
+            (run, batch.observed, local.isoformat(), complete, dump(compact)),
+        )
+    summary["resources"]["database_bytes"] = (
+        store.db.execute("PRAGMA page_count").fetchone()[0]
+        * store.db.execute("PRAGMA page_size").fetchone()[0]
+    )
+    summary["feeds"] = windows
+    summary["feed_disclosure"] = feed_disclosure
+    summary["history"] = [
+        json.loads(r[0]) for r in store.db.execute("SELECT summary FROM measurements ORDER BY observed")
+    ]
+    days = {
+        r["local_day"]
+        for r in summary["history"]
+        if datetime.fromisoformat(r["local_day"]).weekday() < 5
+    }
+    summary["observed_weekdays"] = sorted(days)
+    summary["complete_weekdays"] = sorted(
+        {r["local_day"] for r in summary["history"] if r["complete"] and r["local_day"] in days}
+    )
+    folder = Path(output_dir)
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "measurement.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
+    (folder / "report.md").write_text(markdown(summary))
+    (folder / "comparison.json").write_text(
+        json.dumps(comparison(summary), ensure_ascii=False, indent=2) + "\n"
+    )
+    return summary
+
+
+def comparison(data):
+    """Portable case comparison without full texts, raw feed members or repeated source URLs."""
+    keys = (
+        "bases",
+        "versions",
+        "version_access",
+        "languages",
+        "eligible_languages",
+        "family_bases",
+        "family_versions",
+        "exclusive_family_bases",
+        "exclusive_family_versions",
+        "source_versions",
+        "meetings_by_body_year",
+        "meetings_by_time_confidence",
+        "meetings_by_presidency",
+        "versions_by_year",
+        "versions_by_presidency",
+        "months",
+        "versions_without_meeting",
+        "no_meeting_bases",
+        "pdf_states",
+        "indexed_versions",
+        "text_pages_by_language",
+        "pages_by_language",
+        "page_text_bytes",
+    )
+    cases = {}
+    for case, records in data["cases"].items():
+        cases[case] = {key: records[key] for key in keys}
+        cases[case]["confirmed_meetings"] = [
+            {k: r[k] for k in ("id", "date", "body", "documents")}
+            for r in records["meeting_records"]
+            if r["confidence"] == "confirmed"
+        ]
+    return {
+        "observed": data["observed"],
+        "local_day": data["local_day"],
+        "complete_weekdays": data["complete_weekdays"],
+        "cases": cases,
+        "resources": data["resources"],
+        "feeds": [
+            {
+                k: r[k]
+                for k in ("feed", "observed", "previous", "entries", "unique_guids", "overlap", "issues")
+            }
+            for r in data["feeds"]
+        ],
+    }
+
+
+def markdown(data):
+    lines = [
+        "# Daglig måling",
+        "",
+        f"Observeret {data['observed']}. Dansk måledato {data['local_day']}.",
+        f"Hverdage med observationer: {len(data['observed_weekdays'])}. Hverdage med fuld afstemning: {len(data['complete_weekdays'])}.",
+        "",
+        "| Sag | Grunddokumenter | Versioner | Møderegistreringer | Versioner uden møde | Indekserede versioner | Sider DA / EN |",
+        "|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    for case, r in data["cases"].items():
+        pages = r["pages_by_language"]
+        lines.append(
+            f"| {case} | {r['bases']} | {r['versions']} | {len(r['meeting_records'])} | {len(r['versions_without_meeting'])} | {r['indexed_versions']} | {pages.get('da', 0)} / {pages.get('en', 0)} |"
+        )
+    lines.extend(
+        [
+            "",
+            "| Sag | Offentlig | Delvis | Ikke-offentlig | Uafklaret | Afventer PDF | PDF-fejl |",
+            "|---|---:|---:|---:|---:|---:|---:|",
+        ]
+    )
+    for case, r in data["cases"].items():
+        a, idx = r["version_access"], r["pdf_states"]
+        cells = [a.get(k, 0) for k in ("public", "partial", "not_public", "unknown")]
+        cells.extend((idx.get("pending", 0), idx.get("download_error", 0) + idx.get("extract_error", 0)))
+        lines.append("| " + " | ".join([case, *map(str, cells)]) + " |")
+    lines.extend(["", "| Feed | Poster | Overlap | Nye GUID’er i vinduet |", "|---|---:|---:|---:|"])
+    for w in data["feeds"]:
+        lines.append(
+            f"| {w['feed']} | {w['entries']} | {w['overlap'] if w['previous'] else 'Første observation'} | {len(w['new_to_window'])} |"
+        )
+    lines.extend(["", "## Dækning og kildefejl", ""])
+    issues = [
+        *data["gaps"],
+        *(
+            f"{c['source']} {c.get('case', '')} {c.get('query', '')} — {c.get('error', c['status'])}"
+            for c in data["problems"]
+        ),
+    ]
+    lines.extend("- " + msg for msg in issues or ["Ingen registrerede fejl ved denne måling."])
+    res = data["resources"]
+    lines.extend(
+        [
+            "",
+            (
+                f"SQLite {res['database_bytes']:,} byte. Målingen tog {res['elapsed_s']} s. "
+                f"PDF-batchen behandlede {res['pdf_files']} filer, {res['pdf_pages']} sider og {res['pdf_bytes']:,} byte."
+            ),
+            "",
+            "De enkelte GUID’er, kildeoplyste datoer, kildebeviser og mødernes dokumentversioner findes i measurement.json.",
+        ]
+    )
+    return "\n".join(lines) + "\n"

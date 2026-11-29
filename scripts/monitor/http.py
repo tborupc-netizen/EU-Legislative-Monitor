@@ -27,7 +27,10 @@ def official(url):
 
 class Redirects(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        return super().redirect_request(req, fp, code, msg, headers, official(newurl))
+        target = urlsplit(official(newurl))
+        if target.netloc == "www.consilium.europa.eu" and newurl != req.full_url:
+            raise SourceError("Council HTML redirect requires a separate robots-permitted lookup")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 class SourceError(ValueError):

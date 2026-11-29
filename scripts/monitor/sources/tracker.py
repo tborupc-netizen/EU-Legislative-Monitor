@@ -1,7 +1,8 @@
 from datetime import datetime
+from io import BytesIO
 from urllib.parse import urlencode
 
-from ..model import Evidence, api_ref, link_ref, procedure
+from ..model import Batch, Evidence, api_ref, link_ref, procedure, reference
 
 
 def timeline(batch, client, case):
@@ -67,16 +68,74 @@ def xml_identifiers(batch, client, case):
     url = "https://law-tracker.europa.eu/notice/export?" + urlencode(
         {"reference": api_ref(case), "lang": "en"}
     )
-    data = client.get("tracker_xml", url, "application/xml,text/xml")
-    root = etree.fromstring(data, parser=etree.XMLParser(resolve_entities=False, no_network=True))
-    if root.tag != "NOTICE":
-        raise ValueError("Expected a NOTICE tree")
+    data = client.get("tracker_xml", url, "application/xml,text/xml", 64 * 1024**2)
     found = {t: set() for t in TYPES}
-    for node in root.iter("URI"):
-        kind, value = node.findtext("TYPE"), node.findtext("VALUE") or ""
-        if kind in found and value.startswith(RESOURCE + kind + "/"):
-            found[kind].add(value)
-    batch.check("tracker_xml", url, "parsed", aliases={k: len(v) for k, v in found.items()})
+    scoped = Batch(observed=batch.observed)
+    valid = False
+    total = events = untyped = 0
+    for _, node in etree.iterparse(
+        BytesIO(data), events=("end",), resolve_entities=False, no_network=True, load_dtd=False
+    ):
+        parent = node.getparent()
+        if node.tag == "URI":
+            kind, value = node.findtext("TYPE"), node.findtext("VALUE") or ""
+            if kind in found and value.startswith(RESOURCE + kind + "/"):
+                found[kind].add(value)
+        if node.tag == "EMBEDDED_NOTICE":
+            node.clear()
+        if parent is None:
+            if node.tag != "NOTICE":
+                raise ValueError("Expected a NOTICE tree")
+            continue
+        if parent.tag != "NOTICE" or parent.getparent() is not None:
+            continue
+        if node.tag == "DOSSIER":
+            valid = node.findtext("REFERENCE_PROCEDURE/VALUE") == case.replace("(", "/").rstrip(")")
+        if node.tag == "EVENT":
+            total += 1
+            aliases = node.findall("SAMEAS/URI")
+            anchor = next(
+                (u.findtext("IDENTIFIER") for u in aliases if u.findtext("TYPE") == "procedure-event"),
+                "",
+            )
+            parents = node.findall("EVENT_LEGAL_PART_OF_DOSSIER/SAMEAS/URI/VALUE")
+            day, typ = node.findtext("EVENT_LEGAL_DATE/VALUE"), node.findtext("EVENT_LEGAL_TYPE/VALUE")
+            if (
+                anchor.startswith(api_ref(case) + ".")
+                and day
+                and any(u.text == RESOURCE + "procedure/" + api_ref(case) for u in parents)
+            ):
+                events += 1
+                untyped += int(not typ)
+                ev = Evidence(
+                    "tracker_xml", url, anchor, "Top-level EVENT with exact EVENT_LEGAL_PART_OF_DOSSIER"
+                )
+                scoped.add("event", anchor, ev, case=case, date=day, event_type=typ or "unknown")
+                for field in node.findall("EVENT_LEGAL_DOCUMENT_REFERENCE/VALUE"):
+                    try:
+                        doc = reference(field.text or "")
+                    except ValueError:
+                        continue
+                    scoped.document(doc, ev)
+                    scoped.relate("event_document", anchor, doc.key, ev)
+                    scoped.relate("case_document", case, doc.key, ev)
+        node.clear()
+        while node.getprevious() is not None:
+            del parent[0]
+    if not valid:
+        raise ValueError("XML dossier reference differs from the requested case")
+    batch.facts.extend(scoped.facts)
+    batch.check(
+        "tracker_xml",
+        url,
+        "parsed" if total == events else "partial",
+        case=case,
+        bytes=len(data),
+        top_level_events=total,
+        scoped_events=events,
+        untyped=untyped,
+        aliases={k: len(v) for k, v in found.items()},
+    )
     # Test actual identifier URIs discovered in this tree, without fabricating an identifier.
     probes = [min(found[t]) for t in ("intconsil", "intproc", "intproc-event") if found[t]]
     if probes:

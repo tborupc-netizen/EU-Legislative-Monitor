@@ -1,5 +1,5 @@
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from urllib.parse import parse_qs, urlencode, urljoin, urlsplit
 
@@ -22,6 +22,8 @@ class Entry:
     access: str
     notice: str
     markings: list
+    partial_links: set = field(default_factory=set)
+    extracts: list = field(default_factory=list)
 
 
 def read_page(data):
@@ -50,13 +52,29 @@ def read_page(data):
         }
         files = [procedure(m[0]) for m in PROCEDURE.finditer(fields.get("Interinstitutional file", ""))]
         links = {}
-        for href in row.xpath(".//a/@href"):
+        partial_links, extracts = set(), []
+        for anchor in row.xpath(".//a[@href]"):
+            href = anchor.get("href")
             candidate = pdf_ref(href)
-            if candidate and candidate[0] == ref:
-                links[candidate[1]] = href
+            if not candidate:
+                continue
+            linked, lang = candidate
+            label = " ".join(
+                [anchor.text_content(), anchor.get("title", ""), anchor.get("aria-label", "")]
+            ).lower()
+            if linked == ref:
+                links[lang] = href
+                if "EXT " in ref.version or any(
+                    word in label for word in ("partial", "public version", "redacted")
+                ):
+                    partial_links.add(lang)
+            elif linked.base == ref.base and linked.version.startswith(
+                ("" if ref.version == "INIT" else ref.version + " ") + "EXT "
+            ):
+                extracts.append((linked, lang, href))
         notice = compact(" ".join(row.xpath(".//small//text()")))
         access = "unknown"
-        if "partially" in notice.lower() or "partially accessible" in title.lower():
+        if extracts or "partially" in notice.lower() or "partially accessible" in title.lower():
             access = "partial"
         elif "not accessible" in notice.lower():
             access = "not_public"
@@ -76,6 +94,8 @@ def read_page(data):
                 access,
                 notice,
                 markings,
+                partial_links,
+                extracts,
             )
         )
     next_links = page.xpath(
@@ -139,7 +159,26 @@ def search(batch, client, case, field, value, known, terms, max_pages):
                 markings=entry.markings,
             )
             for lang, link in entry.links.items():
-                batch.language(entry.ref, lang, ev, entry.access, url=link)
+                batch.language(
+                    entry.ref,
+                    lang,
+                    ev,
+                    entry.access,
+                    url=link,
+                    published_partial=lang in entry.partial_links,
+                )
+            for extract, lang, link in entry.extracts:
+                batch.document(extract, ev, access="partial", title=entry.title)
+                batch.language(extract, lang, ev, "partial", url=link, published_partial=True)
+                batch.relate("published_extract_of", extract.key, entry.ref.key, ev)
+                for file in set(entry.files) | {case}:
+                    batch.relate(
+                        "case_document",
+                        file,
+                        extract.key,
+                        ev,
+                        confidence if file == case else "confirmed",
+                    )
             for file in set(entry.files) | {case}:
                 batch.relate(
                     "case_document", file, entry.ref.key, ev, confidence if file == case else "confirmed"

@@ -161,3 +161,94 @@ def connect_events(batch, case):
             for ref, _ in refs:
                 if ref:
                     batch.relate("meeting_document", meeting, ref.key, proof, "probable")
+
+
+def body_name(text):
+    name = " ".join(text.casefold().replace("(", " ").replace(")", " ").split())
+    if re.search(r"coreper (?:part )?(?:ii|2)\b|permanent representatives committee .*part 2", name):
+        return "Coreper II"
+    if re.search(r"coreper (?:part )?(?:i|1)\b|permanent representatives committee .*part 1", name):
+        return "Coreper I"
+    if "economic and financial affairs" in name or "ecofin" in name:
+        return "ECOFIN"
+    if "working party on customs union" in name or "working party on the customs union" in name:
+        return "Working Party on Customs Union"
+    if "wp on competitiveness and growth" in name and "public procurement" in name:
+        return "WP on Competitiveness and Growth (Public Procurement)"
+    if "working party on public procurement" in name:
+        return "Working Party on Public Procurement"
+    if "competitiveness council" in name:
+        return "Competitiveness Council"
+    return ""
+
+
+def from_events(batch, case):
+    """Represent case-scoped Council sittings. Exact event references survive absent meeting numbers."""
+    events, docs, titles = {}, {}, {}
+    for kind, key, ev, data in batch.facts:
+        if kind == "event" and data["case"] == case:
+            events.setdefault(key, []).append((ev, data))
+        if kind == "relation" and data["relation"] == "event_document":
+            docs.setdefault(data["left"], {}).setdefault(data["right"], set()).add(ev)
+        if kind in ("language", "version") and data.get("title"):
+            titles.setdefault(data.get("document", key), []).append(data["title"])
+    for anchor, observations in events.items():
+        is_meeting = False
+        for ev, event in observations:
+            typ = event.get("event_type", "").rsplit("/", 1)[-1]
+            level = {
+                "DELIB_WP_byCONSIL": "Working party",
+                "DELIB_COREPER_byCONSIL": "Coreper",
+                "DELIB_byCONSIL": "Council",
+            }.get(typ)
+            if not level and typ in ("ADP_PARNEGM_byCOREPER", "ENDORSE_AGRPROV_COREPER_byCONSIL"):
+                level = "Coreper"
+            if not level or not event.get("date"):
+                continue
+            is_meeting = True
+            refs = docs.get(anchor, {})
+            agendas = set()
+            for link in event.get("links") or []:
+                doc = link_ref(link.get("url") or "", link.get("label") or "")
+                if doc and "agenda" in (link.get("label") or "").casefold():
+                    agendas.add(doc.key)
+            for doc in refs:
+                if any(
+                    "agenda" in t.casefold() or "convocation" in t.casefold()
+                    for t in titles.get(doc, [])
+                ):
+                    agendas.add(doc)
+            explicit = [str(event.get(k) or "") for k in ("coreper", "council")]
+            names = {body_name(t) for t in explicit + [t for d in agendas for t in titles.get(d, [])]}
+            names.discard("")
+            names = {
+                n
+                for n in names
+                if (level == "Coreper" and n.startswith("Coreper"))
+                or (level == "Working party" and n.startswith("Working Party"))
+                or (level == "Council" and n in ("ECOFIN", "Competitiveness Council"))
+            }
+            body = names.pop() if len(names) == 1 else level
+            key = "event:" + anchor
+            proof = Evidence(ev.source, ev.url, anchor, "Case-scoped Council sitting: " + typ)
+            batch.add(
+                "meeting",
+                key,
+                proof,
+                date=event["date"],
+                title=body,
+                body=body,
+                event=anchor,
+                agenda_versions=sorted(agendas),
+            )
+            batch.relate("case_meeting", case, key, proof)
+        if is_meeting:
+            for doc, sources in docs.get(anchor, {}).items():
+                for source in sources:
+                    proof = Evidence(
+                        source.source,
+                        source.url,
+                        anchor,
+                        "Exact document version listed for this Council sitting",
+                    )
+                    batch.relate("meeting_document", "event:" + anchor, doc, proof)
