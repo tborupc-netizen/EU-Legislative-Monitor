@@ -75,7 +75,7 @@ jobs:
         run: |
           python -m pip install -r requirements-postgres.txt
           cli="$RUNNER_TEMP/supabase-cli/supabase"
-          "$cli" start -x storage-api,imgproxy,realtime,studio,mailpit,postgres-meta,edge-runtime,logflare,vector,supavisor > "$RUNNER_TEMP/supabase-start.log"
+          .github/scripts/supabase-start.sh "$cli" "$RUNNER_TEMP/supabase-start.log"
           eval "$("$cli" status -o env)"
           export SUPABASE_ADMIN_DB_URL="$DB_URL"
           python -m scripts.supabase_install verify --local-test --report "$RUNNER_TEMP/verify.json" > /dev/null || {
