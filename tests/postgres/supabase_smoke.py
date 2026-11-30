@@ -40,8 +40,8 @@ def main():
     if urlparse(api).hostname not in LOOPBACK or conninfo_to_dict(dsn).get("host") not in LOOPBACK:
         raise ValueError("This test creates two temporary users in a local Supabase stack only")
 
-    def request(path, token=None, body=None, expected=200, verb=None):
-        headers = {"apikey": key, "Content-Type": "application/json"}
+    def request(path, token=None, body=None, expected=200, verb=None, key_override=None):
+        headers = {"apikey": key_override or key, "Content-Type": "application/json"}
         if token:
             headers["Authorization"] = "Bearer " + token
         data = None if body is None else json.dumps(body).encode()
@@ -62,14 +62,19 @@ def main():
         query = sample_query(owner)
         try:
             for _ in range(2):
-                auth = request(
-                    "/auth/v1/signup",
-                    body={
-                        "email": f"eulm-{uuid4().hex}@example.org",
-                        "password": secrets.token_urlsafe(32),
-                    },
+                credentials = {
+                    "email": f"eulm-{uuid4().hex}@example.org",
+                    "password": secrets.token_urlsafe(32),
+                }
+                admin_key = os.environ["SUPABASE_TEST_ADMIN_KEY"]
+                user = request(
+                    "/auth/v1/admin/users",
+                    token=admin_key,
+                    key_override=admin_key,
+                    body={**credentials, "email_confirm": True},
                 )
-                users.append(auth["user"]["id"])
+                users.append(user["id"])
+                auth = request("/auth/v1/token?grant_type=password", body=credentials)
                 if len(users) == 1:
                     first = auth["access_token"]
                 else:

@@ -1,0 +1,222 @@
+import { CircleAlert, ExternalLink, Radio } from "lucide-react";
+import { getClient } from "@/lib/server";
+
+const sources: Record<string, string> = {
+  cellar: "CELLAR",
+  rss: "Rådets RSS",
+  tracker: "EU Law Tracker",
+  tracker_xml: "EU Law Tracker · XML",
+  register: "Rådets dokumentregister",
+  meeting: "Rådets mødeside",
+  pdf: "Dokumentfiler",
+  calendar: "Rådets kalender",
+  eurlex: "EUR-Lex",
+  reference_pdf: "Kontrolreference",
+};
+
+export function sourceName(value: string | null) {
+  return value ? (sources[value] ?? value) : "Ukendt kilde";
+}
+
+export function observedTime(value: string | null) {
+  return value
+    ? new Intl.DateTimeFormat("da-DK", {
+        timeZone: "Europe/Copenhagen",
+        dateStyle: "short",
+        timeStyle: "short",
+      }).format(new Date(value))
+    : "Ikke registreret";
+}
+
+export function SourceLink({
+  url,
+  label,
+}: {
+  url: string | null;
+  label: string;
+}) {
+  if (!url) return null;
+  try {
+    const target = new URL(url);
+    if (
+      target.protocol !== "https:" ||
+      !(
+        target.hostname === "europa.eu" ||
+        target.hostname.endsWith(".europa.eu")
+      )
+    )
+      return null;
+  } catch {
+    return null;
+  }
+  return (
+    <a
+      href={url}
+      className="inline-flex items-center gap-1 underline decoration-muted-foreground/50 underline-offset-4"
+      rel="noreferrer"
+      target="_blank"
+    >
+      {label}
+      <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
+      <span className="sr-only"> (nyt vindue)</span>
+    </a>
+  );
+}
+
+const outcomes: Record<string, string> = {
+  parsed: "Behandlet",
+  indexed: "Indekseret",
+  saved_html: "Kontrolopslag gemt",
+  received: "Modtaget",
+  failed: "Fejl",
+  blocked: "Adgang begrænset",
+  partial: "Ufuldstændigt svar",
+  download_error: "Hentefejl",
+  extract_error: "Tekstudtræk fejlede",
+  no_text: "Ingen udtrækkelig tekst",
+  partial_text: "Delvist tekstudtræk",
+};
+
+export async function Coverage({ caseId }: { caseId: string }) {
+  const db = await getClient();
+  const [specific, shared, runs] = await Promise.all([
+    db
+      .from("monitor_source_coverage")
+      .select("*")
+      .eq("case_id", caseId)
+      .order("source"),
+    db
+      .from("monitor_source_coverage")
+      .select("*")
+      .is("case_id", null)
+      .order("source"),
+    db
+      .from("monitor_run_quality")
+      .select("*")
+      .order("observed", { ascending: false })
+      .limit(10),
+  ]);
+  if (specific.error || shared.error || runs.error)
+    throw new Error("Kildedækningen kunne ikke hentes.");
+  const coverage = [...specific.data, ...shared.data];
+  return (
+    <div className="space-y-7">
+      <section aria-labelledby="coverage-title">
+        <h2 id="coverage-title" className="text-lg font-semibold">
+          Kildedækning
+        </h2>
+        <p className="mt-1 mb-3 text-sm text-muted-foreground">
+          Tidspunkter er observationer i dansk tid. Fælles kildetjek gælder hele
+          indsamlingen.
+        </p>
+        {coverage.length ? (
+          <div className="overflow-x-auto rounded-md border">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-muted/50 text-xs text-muted-foreground">
+                <tr>
+                  {[
+                    "Kilde",
+                    "Seneste forsøg",
+                    "Seneste succes",
+                    "Dokumenter / versioner",
+                    "Seneste udfald",
+                    "Seneste problem",
+                  ].map((s) => (
+                    <th className="px-3 py-2.5 font-medium" key={s}>
+                      {s}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {coverage.map((r) => (
+                  <tr
+                    className="border-t"
+                    key={String(r.case_id) + "/" + r.source}
+                  >
+                    <th className="px-3 py-2.5 font-medium">
+                      {sourceName(r.source)}
+                      {!r.case_id && (
+                        <small className="block text-muted-foreground">
+                          Fælles kildetjek
+                        </small>
+                      )}
+                    </th>
+                    <td className="px-3 py-2 whitespace-nowrap">
+                      {observedTime(r.last_attempt)}
+                    </td>
+                    <td className="px-3 py-2 whitespace-nowrap">
+                      {observedTime(r.last_success)}
+                    </td>
+                    <td className="px-3 py-2 tabular-nums">
+                      {r.case_id
+                        ? `${r.observed_bases ?? "–"} / ${r.observed_versions ?? "–"}`
+                        : "–"}
+                    </td>
+                    <td className="px-3 py-2">
+                      {r.latest_outcome
+                        ? (outcomes[r.latest_outcome] ?? r.latest_outcome)
+                        : "Ikke registreret"}
+                    </td>
+                    <td className="px-3 py-2 whitespace-nowrap">
+                      {r.last_problem ? (
+                        <span className="inline-flex items-center gap-1.5">
+                          <CircleAlert className="size-4 text-amber-700" />
+                          {observedTime(r.last_problem)}
+                        </span>
+                      ) : (
+                        "Ingen registreret"
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p>Ingen registrerede kildeobservationer.</p>
+        )}
+      </section>
+      <section aria-labelledby="runs-title">
+        <h2 id="runs-title" className="text-lg font-semibold">
+          Kørselskvalitet
+        </h2>
+        <p className="mt-1 mb-3 text-sm text-muted-foreground">
+          De seneste kørsler for hele indsamlingen. Uobserverede dokumenter og
+          møder kan forekomme.
+        </p>
+        <ul className="divide-y rounded-md border">
+          {runs.data.map((r) => (
+            <li
+              className="flex flex-wrap items-start gap-3 px-4 py-3 text-sm"
+              key={r.run_id}
+            >
+              <Radio
+                className="mt-0.5 size-4 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <span>{observedTime(r.observed)}</span>
+              <span className="text-muted-foreground">
+                {r.complete === true
+                  ? "Måling gennemført"
+                  : r.complete === false
+                    ? "Ufuldstændig måling"
+                    : "Kørsel uden målingsresumé"}
+              </span>
+              {r.gaps?.length ? (
+                <p className="w-full text-amber-800">
+                  Mulige dækningshuller · {r.gaps.join(" · ")}
+                </p>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+        {!runs.data.length && (
+          <p className="mt-2 text-sm text-muted-foreground">
+            Ingen registrerede kørsler.
+          </p>
+        )}
+      </section>
+    </div>
+  );
+}

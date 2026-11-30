@@ -78,4 +78,4 @@ jobs:
           python -m scripts.backend verify-sqlite "$state" > "$RUNNER_TEMP/audit.json"
           jq -er '.checks | to_entries[] | [.key, .value.sqlite.rows, .value.equal] | @tsv' "$RUNNER_TEMP/audit.json"
           jq -r '"Verificeret checkpoint `" + .digest + "` med " + (.checks.pages.sqlite.rows | tostring) + " tekstsider."' "$RUNNER_TEMP/audit.json" >> "$GITHUB_STEP_SUMMARY"
-          python tests/postgres/supabase_smoke.py
+          SUPABASE_TEST_ADMIN_KEY="$SERVICE_ROLE_KEY" python tests/postgres/supabase_smoke.py

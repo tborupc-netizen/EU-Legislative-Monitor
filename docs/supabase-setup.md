@@ -4,7 +4,7 @@ Fase 2 bruger PostgreSQL 15 eller nyere. Den lokale Supabase-konfiguration bruge
 
 ## Start en lokal database
 
-Installér Docker og Supabase CLI. CI-kontrollen er afprøvet med CLI 2.75.0. Kør fra repoets rod. Projektets to SQL-filer ligger i Supabases normale migrationsmappe og indlæses ved første start.
+Installér Docker og Supabase CLI. CI-kontrollen er afprøvet med CLI 2.75.0. Kør fra repoets rod. Projektets SQL-migrationer ligger i Supabases normale migrationsmappe og indlæses ved første start.
 
 ```sh
 python -m venv .venv
@@ -14,7 +14,7 @@ supabase start
 supabase migration list --local
 ```
 
-For en allerede startet udviklingsdatabase anvendes nye migrationer med `supabase migration up --local`. Lokal Auth kan oprette testbrugere uden e-mailbekræftelse. Indstillingen er i den lokale CLI-konfiguration.
+For en allerede startet udviklingsdatabase anvendes nye migrationer med `supabase migration up --local`. Lokal Auth kræver, at en administrator opretter testbrugerne. Indstillingen er i den lokale CLI-konfiguration.
 
 Indlæs de lokalt genererede forbindelsesoplysninger i den aktuelle Bash-session. Undgå shell tracing under dette trin. En eventuel `.env` er udeladt fra Git. `.env.example` viser de tre variabelnavne.
 
@@ -26,7 +26,7 @@ export NEXT_PUBLIC_SUPABASE_URL="$API_URL"
 export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="${PUBLISHABLE_KEY:-$ANON_KEY}"
 ```
 
-Python bruger kun `MONITOR_DATABASE_URL`. Den kommende klient får projektets offentlige URL, publishable key og brugerens session. Databaseadgangskode, service role, secret key og JWT-signering hører til på serveren. Lad kun `public` være eksponeret i Data API for denne applikation. Tabellen med brugernes overvågning bruger `auth.uid()`.
+Python bruger kun `MONITOR_DATABASE_URL`. Webklienten får projektets offentlige URL, publishable key og brugerens session. Databaseadgangskode, service role, secret key og JWT-signering hører til på serveren. Lad kun `public` være eksponeret i Data API for denne applikation. Tabellen med brugernes overvågning bruger `auth.uid()`.
 
 ## Hent og importér et faktisk checkpoint
 
@@ -103,7 +103,7 @@ Vis de fire adgangsværdier `public`, `partial`, `not_public` og `unknown` særs
 python -m unittest discover -s tests -v
 MONITOR_TEST_DATABASE_URL="$MONITOR_DATABASE_URL" python -m unittest discover -s tests/postgres -v
 python tests/postgres/benchmark.py
-python tests/postgres/supabase_smoke.py
+SUPABASE_TEST_ADMIN_KEY="$SERVICE_ROLE_KEY" python tests/postgres/supabase_smoke.py
 ```
 
 PostgreSQL-tests kræver en **lokal testserver** med ret til at oprette en midlertidig database og roller. Testen opretter og fjerner sin egen database. Benchmarken læser de tre kendte sager. HTTP-testen kræver en lokal Supabase-instans med et importeret checkpoint med søgbar dansk eller engelsk sidetekst. Den opretter og fjerner to lokale testkonti. Vanilla PostgreSQL får kun et minimalt Auth-testskema i engangsdatabasen. Supabase leverer selv Auth-skemaet.

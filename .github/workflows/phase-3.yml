@@ -1,0 +1,76 @@
+name: Fase 3 – webapplikation
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - working-directory: web
+        run: |
+          npm ci
+          npm run lint
+          npm run typecheck
+      - name: Produktionsbuild for eksternt bidrag
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
+        working-directory: web
+        run: npm run build
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - name: Hent målecheckpoint og testværktøjer
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          mkdir "$RUNNER_TEMP/phase1b" "$RUNNER_TEMP/supabase-cli"
+          python scripts/checkpoint.py "$RUNNER_TEMP/phase1b"
+          test -s "$RUNNER_TEMP/phase1b/monitor.sqlite"
+          cd "$RUNNER_TEMP/supabase-cli"
+          gh release download v2.75.0 -R supabase/cli -p supabase_linux_amd64.tar.gz
+          echo 'e5597462f865d5ac72af0453358e37ecb0d85962ad6914a114a53de847303bde  supabase_linux_amd64.tar.gz' | sha256sum -c -
+          tar -xzf supabase_linux_amd64.tar.gz supabase
+      - name: Produktionsbuild og browsertest på Supabase
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          cli="$RUNNER_TEMP/supabase-cli/supabase"
+          "$cli" start -x storage-api,imgproxy,realtime,studio,mailpit,postgres-meta,edge-runtime,logflare,vector,supavisor > "$RUNNER_TEMP/supabase-start.log"
+          eval "$("$cli" status -o env)"
+          export NEXT_PUBLIC_SUPABASE_URL="$API_URL"
+          export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="${PUBLISHABLE_KEY:-$ANON_KEY}"
+          python -m pip install -r requirements-postgres.txt -r tests/phase3/requirements.txt
+          MONITOR_DATABASE_URL="$DB_URL" python -m scripts.backend import-sqlite "$RUNNER_TEMP/phase1b/monitor.sqlite"
+          python -m playwright install --with-deps chromium
+          npm --prefix web run build
+          npm --prefix web run start -- --hostname 127.0.0.1 > "$RUNNER_TEMP/next.log" 2>&1 &
+          for attempt in {1..30}; do
+            curl -fsS http://127.0.0.1:3000/login >/dev/null && break
+            sleep 1
+          done
+          MONITOR_DATABASE_URL="$DB_URL" MONITOR_TEST_ADMIN_KEY="$SERVICE_ROLE_KEY" \
+            python tests/phase3/browser.py --screenshots "$RUNNER_TEMP/screenshots"
+      - name: Gem dokumentationsbilleder
+        if: success() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: phase-3-screenshots
+          path: ${{ runner.temp }}/screenshots/*.png
+          if-no-files-found: error
+          retention-days: 14
