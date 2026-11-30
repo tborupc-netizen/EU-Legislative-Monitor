@@ -1,0 +1,439 @@
+"""Phase 4 integration tests on a disposable PostgreSQL cluster with synthetic sources.
+
+Every test gets its own database cloned from a migrated template, because the production pipeline
+commits, takes session locks and is exercised from a second least-privilege role.
+"""
+
+import gzip
+import json
+import os
+import sqlite3
+import unittest
+import uuid
+from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import psycopg
+from psycopg import sql
+from psycopg.conninfo import conninfo_to_dict, make_conninfo
+
+from scripts.backend import case_requests, checkpoints, production
+from scripts.backend.identifiers import normalize
+from scripts.backend.importer import import_checkpoint
+from scripts.backend.mail import MailSettings, MemoryTransport, deliver
+from scripts.backend.resolver import Identity, TechnicalFailure, Unidentified
+from scripts.monitor.model import Batch, Evidence, reference
+from scripts.monitor.store import Store
+
+ROOT = Path(__file__).resolve().parents[2]
+CASE, NEW = "2023/0156(COD)", "2020/0361(COD)"
+EV = Evidence("tracker", "https://law-tracker.europa.eu/notice/timeline", "header", "Synthetic source")
+CELLAR = "https://publications.europa.eu/webapi/rdf/sparql"
+U1, U2 = uuid.UUID(int=11), uuid.UUID(int=12)
+START = datetime(2026, 12, 1, 5, 30, tzinfo=UTC)  # 06.30 in Copenhagen
+ST = reference("ST 100 2026 INIT")
+REV = reference("ST 100 2026 REV 1")
+ADD = reference("ST 100 2026 REV 1 ADD 1")
+NEWDOC = reference("ST 900 2020 INIT")
+SETTINGS = MailSettings("send", "Monitor <monitor@example.invalid>", "https://monitor.example", "drift@example.invalid", None)
+DRY = MailSettings("dry-run", None, "https://monitor.example", "drift@example.invalid", None)
+INPUTS = [
+    "2023/0156(COD)", " 2023/156 (cod) ", "COD/2023/0156", "2023/0156/COD", "2023_0156", "COM(2023) 258 final",
+    "KOM(2023) 258 endelig", "COM/2023/0258/FIN", "COM 40/2031 FINAL", "CELEX:52023PC0258",
+    "https://eur-lex.europa.eu/legal-content/DA/ALL/?uri=CELEX%3A52021PC0206",
+    "https://eur-lex.europa.eu/legal-content/EN/HIS/?uri=COM:2023:258:FIN",
+    "https://eur-lex.europa.eu/procedure/EN/2023_156", "https://law-tracker.europa.eu/procedure/2026_265?lang=en",
+    "https://example.org/?uri=CELEX:52023PC0258", "hello", "XYZ/2023/0156", "2023/0156(COD); DROP TABLE x",
+]
+
+
+def link(ref, lang):
+    return (f"https://data.consilium.europa.eu/doc/document/ST-{ref.number}-{ref.year}-"
+            f"{ref.version.replace(' ', '-')}/{lang}/pdf")
+
+
+class Sources:
+    """A scripted replacement for scripts.monitor.measurement.collect. No network."""
+
+    def __init__(self):
+        self.day = 0
+        self.extra = {}  # run index -> callable(batch, case)
+        self.fail_at = set()
+        self.incomplete_at = set()
+        self.cases = []
+
+    def baseline(self, path):
+        state = Store(path)
+        b = Batch(observed=(START - timedelta(days=2)).isoformat())
+        self.case_facts(b, CASE)
+        b.document(ST, EV, access="public", date="2026-01-10", title="Proposal")
+        b.relate("case_document", CASE, ST.key, EV)
+        b.language(ST, "en", EV, "public", url=link(ST, "en"))
+        b.add("meeting", "event:m1", EV, date="2026-12-10", body="Coreper II", title="Coreper II")
+        b.relate("case_meeting", CASE, "event:m1", EV)
+        state.apply(b)
+        state.db.close()
+
+    def case_facts(self, b, case):
+        b.add("case", case, EV, title="Procedure " + case, short_title="Sag " + case[-9:-5],
+              celex="5" + case[:4] + "PC0001")
+        b.check("tracker", EV.url, "parsed", case=case)
+        b.check("cellar", CELLAR, "parsed", case=case, query="identity")
+
+    def __call__(self, store, output, limit, *, target, priority_cases=(), priority_limit=0):
+        index = self.day
+        self.day += 1
+        studies = target.studies()
+        self.cases.append((sorted(studies), list(priority_cases)))
+        if index in self.fail_at:
+            raise OSError("Simulated network outage")
+        b = Batch(observed=(START + timedelta(days=index, minutes=1)).isoformat())
+        for case in studies:
+            self.case_facts(b, case)
+            if case == NEW:
+                b.document(NEWDOC, EV, access="public", title="Historic document")
+                b.relate("case_document", NEW, NEWDOC.key, EV)
+            if index in self.extra:
+                self.extra[index](b, case)
+        if index in self.incomplete_at:
+            b.check("rss", "https://www.consilium.europa.eu/en/register/rss/LD.xml", "failed", error="HTTP 503")
+        store.apply(b)
+        complete = index not in self.incomplete_at
+        report = {
+            "complete": complete,
+            "gaps": [] if complete else ["documents: missing_document_feed"],
+            "problems": [] if complete else [{"source": "rss", "status": "failed"}],
+            "cases": {c: {} for c in studies},
+        }
+        report["publication"] = target.publish(store)
+        return report
+
+
+def resolver(item, client, batch):
+    known = {
+        "COM 825/2020 FINAL": NEW,
+        "52020PC0825": NEW,
+        "2020/0361(COD)": NEW,
+        "2023/0156(COD)": CASE,
+    }
+    if item.value == "COM 1/2099 FINAL":
+        raise Unidentified("Identifikatoren findes ikke i CELLAR")
+    if item.value == "COM 2/2099 FINAL":
+        raise TechnicalFailure("CELLAR kunne ikke læses")
+    return Identity(case=known[item.value], title="Digital Services Act", celex="52020PC0825",
+                    com="COM 825/2020 FINAL", bodies=["Coreper I"])
+
+
+@unittest.skipUnless(os.environ.get("MONITOR_TEST_DATABASE_URL"), "Set MONITOR_TEST_DATABASE_URL")
+class ProductionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.admin_dsn = os.environ["MONITOR_TEST_DATABASE_URL"]
+        cls.admin = psycopg.connect(cls.admin_dsn, autocommit=True)
+        cls.template = "eulm_tpl_" + uuid.uuid4().hex[:12]
+        cls.admin.execute(sql.SQL("CREATE DATABASE {} TEMPLATE template0").format(sql.Identifier(cls.template)))
+        with psycopg.connect(make_conninfo(cls.admin_dsn, dbname=cls.template), autocommit=True) as c:
+            for path in [ROOT / "tests/postgres/auth_fixture.sql", *sorted((ROOT / "supabase/migrations").glob("*.sql"))]:
+                with c.transaction():
+                    c.execute(path.read_text())
+        cls.addClassCleanup(cls.drop, cls.template)
+
+    @classmethod
+    def drop(cls, name):
+        cls.admin.execute(sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(sql.Identifier(name)))
+
+    def setUp(self):
+        self.name = "eulm_p4_" + uuid.uuid4().hex[:12]
+        self.admin.execute(
+            sql.SQL("CREATE DATABASE {} TEMPLATE {}").format(sql.Identifier(self.name), sql.Identifier(self.template))
+        )
+        self.addCleanup(self.drop, self.name)
+        self.dsn = make_conninfo(self.admin_dsn, dbname=self.name)
+        self.conn = psycopg.connect(self.dsn, autocommit=True)
+        self.addCleanup(self.conn.close)
+        self.tmp = TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.dir = Path(self.tmp.name)
+        self.sources = Sources()
+        self.conn.execute("INSERT INTO auth.users VALUES (%s,'a@example.invalid'),(%s,'b@example.invalid')", (U1, U2))
+
+    # Helpers ---------------------------------------------------------------------------------
+    def bootstrap(self):
+        path = self.dir / "baseline.sqlite"
+        self.sources.baseline(path)
+        return checkpoints.bootstrap(self.conn, path, "Syntetisk baseline")
+
+    def as_user(self, uid, query, args=()):
+        with self.conn.transaction():
+            self.conn.execute("SET LOCAL ROLE authenticated")
+            self.conn.execute("SELECT set_config('request.jwt.claims',%s,true)", (json.dumps({"sub": str(uid)}),))
+            cur = self.conn.execute(query, args)
+            return cur.fetchall() if cur.description else cur.rowcount
+
+    def run_day(self, day, mail=SETTINGS, transport=None, conn=None, **kw):
+        self.transport = transport or getattr(self, "transport", None) or MemoryTransport()
+        return production.run(
+            conn or self.conn, self.dir / f"out{day}", trigger="schedule", mail=mail, transport=self.transport,
+            collect_fn=self.sources, resolve=resolver, now=START + timedelta(days=day), **kw,
+        )
+
+    def scalar(self, query, args=()):
+        return self.conn.execute(query, args).fetchone()[0]
+
+    def digests(self, uid=None):
+        return self.conn.execute(
+            """SELECT user_id,digest_day,status,subject,body_text FROM monitor.notification
+               WHERE kind='digest' AND (%s::uuid IS NULL OR user_id=%s) ORDER BY notification_id""",
+            (uid, uid),
+        ).fetchall()
+
+    # Tests -----------------------------------------------------------------------------------
+    def test_identifier_parsers_agree(self):
+        from scripts.backend.identifiers import InvalidIdentifier
+
+        for raw in INPUTS:
+            with self.subTest(raw=raw):
+                try:
+                    py = normalize(raw)
+                    expected = (py.scheme, py.value)
+                except InvalidIdentifier:
+                    expected = None
+                try:
+                    got = self.conn.execute("SELECT * FROM monitor.normalize_identifier(%s)", (raw,)).fetchone()
+                except psycopg.errors.InvalidParameterValue:
+                    got = None
+                self.assertEqual(got, expected)
+
+    def test_new_case_requests_deduplicate_and_establish_a_baseline(self):
+        self.bootstrap()
+        follow = "SELECT public.monitor_follow_or_request(%s)"
+        self.assertEqual(self.as_user(U1, follow, ("KOM(2020) 825 endelig",))[0][0], "pending")
+        self.assertEqual(self.as_user(U1, follow, ("COM/2020/0825/FIN",))[0][0], "pending")
+        self.assertEqual(self.as_user(U2, follow, ("CELEX:52020PC0825",))[0][0], "pending")
+        self.assertEqual(self.as_user(U2, follow, ("COM(2099) 1",))[0][0], "pending")
+        self.assertEqual(self.scalar("SELECT count(*) FROM monitor.case_request_job"), 2 + 0 + 1)
+        result = self.run_day(0)
+        self.assertEqual(result["status"], "succeeded", result)
+        self.assertEqual(self.sources.cases[0], (sorted([CASE, NEW]), [NEW]))
+        jobs = dict(self.conn.execute("SELECT identifier,status FROM monitor.case_request_job"))
+        self.assertEqual(jobs, {"COM 825/2020 FINAL": "ready", "52020PC0825": "ready", "COM 1/2099 FINAL": "unidentified"})
+        self.assertEqual(self.scalar("SELECT count(*) FROM monitor.collection_config WHERE case_id=%s", (NEW,)), 1)
+        self.assertEqual(self.as_user(U1, "SELECT status FROM public.monitor_my_requests"), [("ready",)])
+        self.assertEqual(
+            sorted(self.as_user(U2, "SELECT status FROM public.monitor_my_requests")), [("ready",), ("unidentified",)]
+        )
+        self.assertEqual(self.scalar("SELECT count(*) FROM public.monitor_watches WHERE case_id=%s", (NEW,)), 2)
+        # The historical import of the new case created change events, but no mail.
+        self.assertGreater(self.scalar("SELECT count(*) FROM monitor.case_change WHERE case_id=%s", (NEW,)), 0)
+        self.assertEqual(self.digests(), [])
+        # A third user following the same case through yet another identifier reuses the job's case.
+        self.assertEqual(self.as_user(U1, follow, ("2020/0361(COD)",))[0][0], "followed")
+
+    def test_daily_digest_rerun_and_delivery_idempotency(self):
+        self.bootstrap()
+        self.as_user(U1, "SELECT public.monitor_follow_or_request(%s)", (CASE,))
+        self.as_user(U2, "SELECT public.monitor_follow_or_request(%s)", (CASE,))
+        self.as_user(U2, "UPDATE public.monitor_watches SET event_types='{meetings}'")
+
+        def revision(b, case):
+            b.document(REV, EV, access="public", date="2026-11-30", title="Presidency <compromise>")
+            b.relate("case_document", case, REV.key, EV)
+            b.language(REV, "da", EV, "public", url=link(REV, "da"))
+            b.document(ST, EV, access="not_public")
+
+        self.sources.extra[0] = revision
+        transport = MemoryTransport(fail=["timeout_after_send"])
+        first = self.run_day(0, transport=transport)
+        self.assertEqual(first["notifications"]["digests"], 1)
+        mails = self.digests(U1)
+        self.assertEqual(len(mails), 1)
+        self.assertEqual(mails[0][2], "ambiguous")  # Unknown outcome: never treated as failed or sent.
+        text = mails[0][4]
+        for needle in ("Ny revision: ST 100/2026 REV 1", "Presidency <compromise>", "Offentlig → Ikke offentlig",
+                       "Offentliggjorte PDF-udgaver: DA", "https://data.consilium.europa.eu/doc/document/ST-100-2026-REV-1/da/pdf"):
+            self.assertIn(needle, text)
+        self.assertEqual(self.digests(U2), [])  # U2 only wants meeting updates.
+        # Re-running the same day: no new digest; the ambiguous message is retried with the same key.
+        again = self.run_day(0, transport=transport, force=True)
+        self.assertEqual(again["notifications"]["digests"], 0)
+        self.assertEqual(len(transport.sent), 1)
+        self.assertEqual(self.digests(U1)[0][2], "sent")
+        self.assertEqual(self.scalar("SELECT attempts FROM monitor.notification WHERE user_id=%s", (U1,)), 2)
+        # A further delivery pass sends nothing.
+        self.assertEqual(deliver(self.conn, transport, SETTINGS)["sent"], 0)
+        # Next day without source changes: no mail.
+        self.assertEqual(self.run_day(1, transport=transport)["notifications"]["digests"], 0)
+        self.assertEqual(len(self.digests()), 1)
+        # Each change is assigned once per user and case.
+        dupes = self.scalar(
+            """SELECT count(*) FROM (SELECT user_id,case_id,change_row FROM monitor.notification_item
+               GROUP BY 1,2,3 HAVING count(*)>1) d"""
+        )
+        self.assertEqual(dupes, 0)
+
+    def test_meeting_updates_and_user_filters(self):
+        self.bootstrap()
+        self.as_user(U1, "SELECT public.monitor_follow_or_request(%s)", (CASE,))
+        self.as_user(U1, "UPDATE public.monitor_watches SET event_types='{meetings}'")
+        self.as_user(U2, "SELECT public.monitor_follow_or_request(%s)", (CASE,))
+        self.as_user(U2, "UPDATE public.monitor_watches SET active=false")
+
+        def moved(b, case):
+            b.add("meeting", "event:m1", EV, date="2026-12-17", body="Coreper II", status="cancelled")
+            b.add("meeting", "mpo:9", EV, date="2026-12-20", title="Possible WP")
+            b.relate("case_meeting", case, "mpo:9", EV, "possible")
+
+        self.sources.extra[0] = moved
+        self.run_day(0, mail=DRY)
+        (user, day, status, subject, text), = self.digests()
+        self.assertEqual((user, status, day), (U1, "dry_run", date(2026, 12, 1)))
+        self.assertIn("Mødet er flyttet", text)
+        self.assertIn("10. december 2026 → 17. december 2026", text)
+        self.assertIn("Mødet er aflyst", text)
+        self.assertNotIn("Possible WP", text)  # A possible meeting is not a confirmed meeting.
+        # Re-enabling the inactive watch sets a new baseline: old changes are not mailed.
+        self.as_user(U2, "UPDATE public.monitor_watches SET active=true")
+        self.run_day(1, mail=DRY)
+        self.assertEqual(self.digests(U2), [])
+
+    def test_failed_and_partial_collection(self):
+        self.bootstrap()
+        before = checkpoints.status(self.conn)["checkpoints"][0]["digest"]
+        self.sources.fail_at = {0, 1}
+        failed = self.run_day(0, mail=DRY)
+        self.assertEqual(failed["status"], "failed")
+        self.assertIn("Simulated network outage", failed["error"])
+        self.assertEqual(checkpoints.status(self.conn)["checkpoints"][0]["digest"], before)
+        self.assertEqual(self.scalar("SELECT count(*) FROM monitor.collection_run"), 1)
+        alerts = "SELECT count(*) FROM monitor.notification WHERE kind='alert'"
+        self.assertEqual(self.scalar(alerts), 1)
+        # The scheduled retry the same day runs again, because no run succeeded.
+        self.assertEqual(self.run_day(0, mail=DRY)["status"], "failed")
+        self.assertEqual(self.scalar(alerts), 1)  # The same problem is not reported twice.
+        self.sources.incomplete_at = {2}
+        partial = self.run_day(0, mail=DRY)
+        self.assertEqual((partial["status"], partial["complete"]), ("partial", False))
+        self.assertEqual(self.scalar("SELECT count(*) FROM monitor.collection_run"), 2)
+        self.assertEqual(self.run_day(0, mail=DRY)["reason"], "already_completed")
+        self.assertEqual(self.scalar(alerts), 2)
+        # Recovery resolves the signatures; a later recurrence is reported again.
+        self.assertEqual(self.run_day(1, mail=DRY)["status"], "succeeded")
+        self.assertEqual(
+            self.scalar("SELECT count(*) FROM monitor.operational_alert WHERE resolved_at IS NULL"), 0
+        )
+
+    def test_checkpoint_restore_lineage_and_reset_protection(self):
+        with self.assertRaisesRegex(checkpoints.CheckpointError, "Empty database"):
+            checkpoints.restore(self.conn, self.dir / "x.sqlite")
+        base = self.dir / "baseline.sqlite"
+        self.sources.baseline(base)
+        # A legacy import without lineage must be bootstrapped from the same history.
+        import_checkpoint(self.conn, base)
+        with self.assertRaisesRegex(checkpoints.CheckpointError, "no lineage"):
+            checkpoints.restore(self.conn, self.dir / "x.sqlite", allow_initialize=True)
+        boot = checkpoints.bootstrap(self.conn, base, "Fase 1B-kopi")
+        self.assertEqual(boot["configured"], [CASE])
+        with self.assertRaisesRegex(checkpoints.CheckpointError, "already has"):
+            checkpoints.bootstrap(self.conn, base, "igen")
+        # The unstamped measurement lineage can no longer be imported into this database.
+        with self.assertRaisesRegex(ValueError, "different collection lineage"):
+            import_checkpoint(self.conn, base)
+        self.run_day(0, mail=DRY)
+        restored = checkpoints.restore(self.conn, self.dir / "restored.sqlite")
+        db = sqlite3.connect(self.dir / "restored.sqlite")
+        self.assertEqual(db.execute("SELECT max(id) FROM runs").fetchone()[0], restored["last_run"])
+        db.close()
+        older = self.dir / "older.sqlite"
+        older.write_bytes(gzip.decompress(bytes(self.conn.execute(
+            "SELECT compressed FROM monitor.collector_checkpoint ORDER BY sequence LIMIT 1").fetchone()[0])))
+        with self.assertRaisesRegex(ValueError, "older or belongs"):
+            import_checkpoint(self.conn, older)
+        # A tampered blob is refused instead of silently starting from damaged history.
+        self.conn.execute(
+            """UPDATE monitor.collector_checkpoint SET compressed=%s
+               WHERE sequence=(SELECT max(sequence) FROM monitor.collector_checkpoint)""",
+            (gzip.compress(b"not sqlite"),),
+        )
+        with self.assertRaisesRegex(checkpoints.CheckpointError, "digest mismatch"):
+            checkpoints.restore(self.conn, self.dir / "bad.sqlite")
+        self.assertEqual(self.run_day(1, mail=DRY)["status"], "failed")
+        self.assertEqual(self.scalar("SELECT count(*) FROM monitor.collection_run"), 2)
+
+    def test_newer_access_is_not_overwritten_by_a_retry(self):
+        self.bootstrap()
+        self.sources.extra[0] = lambda b, case: b.document(ST, EV, access="not_public")
+        self.run_day(0, mail=DRY)
+        self.assertEqual(self.scalar("SELECT access FROM monitor.version WHERE version_id=%s", (ST.key,)), "not_public")
+        # Publishing the restored checkpoint again is a no-op, and older evidence cannot win.
+        checkpoints.restore(self.conn, self.dir / "again.sqlite")
+        self.assertTrue(import_checkpoint(self.conn, self.dir / "again.sqlite")["already_imported"])
+        self.assertEqual(self.scalar("SELECT access FROM monitor.version WHERE version_id=%s", (ST.key,)), "not_public")
+
+    def test_request_cancel_retry_and_user_separation(self):
+        self.bootstrap()
+        follow = "SELECT public.monitor_follow_or_request(%s)"
+        self.as_user(U1, follow, ("COM(2099) 2",))
+        self.as_user(U2, follow, ("COM(2099) 2",))
+        self.as_user(U2, follow, ("COM(2099) 1",))
+        with self.assertRaises(psycopg.errors.InvalidParameterValue):
+            self.as_user(U1, "SELECT public.monitor_cancel_request(%s)", ("COM 1/2099 FINAL",))
+        self.as_user(U2, "SELECT public.monitor_cancel_request(%s)", ("COM 1/2099 FINAL",))
+        self.assertEqual(self.scalar("SELECT status FROM monitor.case_request_job WHERE identifier='COM 1/2099 FINAL'"), "cancelled")
+        self.run_day(0, mail=DRY)
+        self.assertEqual(self.as_user(U1, "SELECT status FROM public.monitor_my_requests"), [("failed",)])
+        with self.assertRaisesRegex(psycopg.errors.InvalidParameterValue, "time"):
+            self.as_user(U1, "SELECT public.monitor_retry_request(%s)", ("COM 2/2099 FINAL",))
+        self.conn.execute("UPDATE monitor.case_request_job SET updated_at=now()-interval '2 hours'")
+        self.assertEqual(self.as_user(U1, "SELECT public.monitor_retry_request(%s)", ("COM 2/2099 FINAL",))[0][0], "pending")
+        self.assertEqual(sorted(self.as_user(U2, "SELECT status FROM public.monitor_my_requests")),
+                         [("cancelled",), ("pending",)])
+        # Settings and notification history are private.
+        self.as_user(U1, "INSERT INTO public.monitor_notification_settings(email_enabled) VALUES (false)")
+        self.assertEqual(self.as_user(U2, "SELECT count(*) FROM public.monitor_notification_settings")[0][0], 0)
+        self.conn.execute(
+            """INSERT INTO monitor.notification(user_id,kind,digest_day,idempotency_key,recipient,subject,html,body_text,status)
+               VALUES (%s,'digest','2026-12-01','k1','a@example.invalid','A','','','sent')""", (U1,))
+        self.assertEqual(self.as_user(U2, "SELECT count(*) FROM public.monitor_my_notifications")[0][0], 0)
+        self.assertEqual(self.as_user(U1, "SELECT count(*) FROM public.monitor_my_notifications")[0][0], 1)
+        with self.assertRaises(psycopg.errors.InsufficientPrivilege):
+            self.as_user(U1, "SELECT recipient FROM monitor.notification")
+        with self.assertRaises(psycopg.errors.InsufficientPrivilege):
+            self.as_user(U1, "SELECT monitor.recipient_email(%s)", (U2,))
+        with self.assertRaises(psycopg.errors.InsufficientPrivilege):
+            self.as_user(U1, "UPDATE monitor.case_request_job SET status='ready'")
+        # A forged baseline in an insert is replaced by the server-side baseline.
+        self.as_user(U1, "INSERT INTO public.monitor_watches(case_id,notify_after) VALUES (%s,-5)", (CASE,))
+        self.assertGreaterEqual(self.scalar("SELECT notify_after FROM public.monitor_watches WHERE user_id=%s", (U1,)), 0)
+
+    def test_disabled_mail_and_global_pause(self):
+        self.bootstrap()
+        self.as_user(U1, "SELECT public.monitor_follow_or_request(%s)", (CASE,))
+        self.as_user(U1, "INSERT INTO public.monitor_notification_settings(email_enabled) VALUES (false)")
+        self.sources.extra[0] = lambda b, case: (b.document(REV, EV, access="public"), b.relate("case_document", case, REV.key, EV))
+        off = MailSettings("off", None, "https://monitor.example", None, None)
+        self.assertEqual(self.run_day(0, mail=off)["notifications"], {"mode": "off", "digests": 0})
+        self.run_day(1, mail=DRY)
+        self.assertEqual(self.digests(), [])
+
+    def test_least_privilege_collector_role(self):
+        role = "eulm_collector_" + uuid.uuid4().hex[:8]
+        self.admin.execute(sql.SQL("CREATE ROLE {} LOGIN IN ROLE monitor_collector").format(sql.Identifier(role)))
+        self.addCleanup(self.admin.execute, sql.SQL("DROP ROLE IF EXISTS {}").format(sql.Identifier(role)))
+        self.addCleanup(self.drop, self.name)  # Drop the database (and its grants) before the role.
+        self.bootstrap()
+        self.as_user(U1, "SELECT public.monitor_follow_or_request(%s)", ("KOM(2020) 825",))
+        params = conninfo_to_dict(self.dsn)
+        params["user"] = role
+        params.pop("password", None)
+        with psycopg.connect(make_conninfo(**params), autocommit=True) as collector:
+            self.assertFalse(collector.execute("SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname=current_user").fetchone()[0])
+            result = self.run_day(0, conn=collector, mail=DRY)
+            self.assertEqual(result["status"], "succeeded", result)
+            with self.assertRaises(psycopg.errors.InsufficientPrivilege):
+                collector.execute("CREATE TABLE public.intrusion(x int)")
+        self.assertEqual(self.scalar("SELECT count(*) FROM public.monitor_watches WHERE case_id=%s", (NEW,)), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
