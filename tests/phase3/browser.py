@@ -254,6 +254,8 @@ def phase4_checks(page, conn, folder, user_id):
         (user_id, case),
     ).fetchone()
     assert email is False and set(events) == {"documents", "versions", "languages", "access", "meetings"}, events
+    # Reload without the status parameter, so the next URL assertion waits for this submission.
+    page.goto("/indstillinger")
     page.get_by_label("Modtag én samlet mail pr. dag med ændringer i mine aktive sager").click()
     page.get_by_role("button", name="Gem mailindstilling").click()
     expect(page).to_have_url(re.compile("status=gemt"))
