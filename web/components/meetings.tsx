@@ -47,6 +47,7 @@ async function MeetingDetail({
   meetingNumber,
   eventId,
   sourceUrl,
+  duplicates = [],
 }: {
   caseId: string;
   meetingId: string;
@@ -54,6 +55,7 @@ async function MeetingDetail({
   meetingNumber: string | null;
   eventId: string | null;
   sourceUrl: string | null;
+  duplicates?: { other: string; basis: string }[];
 }) {
   const db = await getClient();
   const [versions, relation, recordEvidence] = await Promise.all([
@@ -112,6 +114,21 @@ async function MeetingDetail({
           sagsrelation
         </p>
         {relation.data?.decision === "approved" && <p>Manuelt godkendt</p>}
+        {duplicates.length > 0 && (
+          <p className="mt-1">
+            Muligvis samme fysiske møde som{" "}
+            {duplicates
+              .map(
+                (t) =>
+                  t.other +
+                  (t.basis === "shared_document"
+                    ? " (samme dokumentversion er knyttet til begge)"
+                    : " (samme dato og organ i to kildefamilier)"),
+              )
+              .join(", ")}
+            . Registreringerne bevares hver for sig med deres egne kildebelæg.
+          </p>
+        )}
         <Link
           className="underline underline-offset-4"
           href={"/sag/" + encodeURIComponent(caseId)}
@@ -246,6 +263,33 @@ export async function Meetings({
     .order("case_id")
     .range((page - 1) * pageSize, page * pageSize - 1);
   if (error) throw new Error("Møderne kunne ikke hentes.");
+  const ids = [...new Set(data.map((m) => m.meeting_id ?? ""))].filter(Boolean);
+  const [left, right] = ids.length
+    ? await Promise.all([
+        db.from("monitor_meeting_duplicates").select("*").in("meeting_id", ids),
+        db
+          .from("monitor_meeting_duplicates")
+          .select("*")
+          .in("duplicate_id", ids),
+      ])
+    : [
+        { data: [], error: null },
+        { data: [], error: null },
+      ];
+  if (left.error || right.error)
+    throw new Error("Mødeafstemningen kunne ikke hentes.");
+  const twins = new Map<string, { other: string; basis: string }[]>();
+  for (const d of [...(left.data ?? []), ...(right.data ?? [])]) {
+    for (const [self, other] of [
+      [d.meeting_id, d.duplicate_id],
+      [d.duplicate_id, d.meeting_id],
+    ]) {
+      const key = d.case_id + "|" + self;
+      if (!twins.has(key)) twins.set(key, []);
+      if (!twins.get(key)!.some((t) => t.other === other))
+        twins.get(key)!.push({ other: other ?? "", basis: d.basis ?? "" });
+    }
+  }
   const base = caseId ? "/sag/" + encodeURIComponent(caseId) : "/moeder";
   function url(newPage: number, meeting?: string, owner?: string) {
     const q = new URLSearchParams({ relation: level, side: String(newPage) });
@@ -336,6 +380,25 @@ export async function Meetings({
                               : "Møderegistrering"}
                         </span>
                       </span>
+                      {twins.has(owner + "|" + id) && (
+                        <span
+                          className="tag shrink-0"
+                          data-testid="meeting-duplicate"
+                          title={twins
+                            .get(owner + "|" + id)!
+                            .map(
+                              (t) =>
+                                t.other +
+                                ": " +
+                                (t.basis === "shared_document"
+                                  ? "samme dokumentversion er knyttet til begge registreringer"
+                                  : "samme dato og samme organ i to kildefamilier"),
+                            )
+                            .join("; ")}
+                        >
+                          Mulig dublet
+                        </span>
+                      )}
                       {open ? (
                         <ChevronDown className="size-4 shrink-0" />
                       ) : (
@@ -350,6 +413,7 @@ export async function Meetings({
                         meetingNumber={row.meeting_number}
                         eventId={row.event_id}
                         sourceUrl={row.source_url}
+                        duplicates={twins.get(owner + "|" + id) ?? []}
                       />
                     )}
                   </article>

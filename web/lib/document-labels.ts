@@ -46,3 +46,46 @@ export function docDate(value: string | null | undefined, withTime = false) {
     timeZone: "Europe/Copenhagen",
   }).format(new Date(value));
 }
+
+/** Official subject labels from a source's document link, e.g. EU Law Tracker. */
+const subjects: Record<string, string> = {
+  "provisional agenda": "Foreløbig dagsorden",
+  agenda: "Dagsorden",
+  "draft agenda": "Udkast til dagsorden",
+  "outcome of proceedings": "Resultat af drøftelserne",
+  "presidency compromise text": "Formandskabets kompromistekst",
+  "mandate for negotiations with the european parliament":
+    "Mandat til forhandlinger med Europa-Parlamentet",
+  "general approach": "Generel indstilling",
+  note: "Notat",
+  "i/a item note": "I/A-punktsnotat",
+  "i item note": "I-punktsnotat",
+  "proposal for an act": "Forslag til retsakt",
+  "proposal for a regulation": "Forslag til forordning",
+  "legislative acts": "Lovgivningsmæssige retsakter",
+  "impact assessment": "Konsekvensanalyse",
+  "summary of impact assessment": "Resumé af konsekvensanalyse",
+  "opinion on impact assessment": "Udtalelse om konsekvensanalyse",
+};
+
+/** A title that is only the document code, as in EU Law Tracker's "CM_2096_2025_INIT (…)". */
+const codeLabel = /^[A-Z]{2,4}([_/ -]+[A-Z0-9]+){2,}\s*(\(|$)/;
+/** Titles that only name a body or a document form, as many agendas and notes do. */
+const generic =
+  /^(working party|attach|att\.|wp |permanent representatives committee|de faste repr|coreper|council|rådet|arbejdsgruppe|preparation of|note|cover note|i\/a item note|outcome of proceedings|provisional agenda)/i;
+
+export function describeTitle(title: string, subject: string | null) {
+  const key = subject
+    ?.trim()
+    .toLowerCase()
+    .replace(/[‘’'"]/g, "");
+  const label = key ? (subjects[key] ?? subject!.trim()) : null;
+  const isGeneric =
+    !title ||
+    codeLabel.test(title.trim()) ||
+    (generic.test(title.trim()) && title.length < 110);
+  return {
+    title: title || "Titel ikke oplyst i kilden",
+    subject: isGeneric && label ? label : null,
+  };
+}

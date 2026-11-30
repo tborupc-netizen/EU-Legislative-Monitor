@@ -1,5 +1,6 @@
 import { CircleAlert, ExternalLink, Radio } from "lucide-react";
 import { getClient } from "@/lib/server";
+import { runStatus, structuralLimits } from "@/lib/requests";
 
 const sources: Record<string, string> = {
   cellar: "CELLAR",
@@ -79,7 +80,7 @@ const outcomes: Record<string, string> = {
 
 export async function Coverage({ caseId }: { caseId: string }) {
   const db = await getClient();
-  const [specific, shared, runs] = await Promise.all([
+  const [specific, shared, runs, production] = await Promise.all([
     db
       .from("monitor_source_coverage")
       .select("*")
@@ -95,12 +96,61 @@ export async function Coverage({ caseId }: { caseId: string }) {
       .select("*")
       .order("observed", { ascending: false })
       .limit(10),
+    db
+      .from("monitor_collection_status")
+      .select("*")
+      .order("started_at", { ascending: false })
+      .limit(5),
   ]);
-  if (specific.error || shared.error || runs.error)
+  if (specific.error || shared.error || runs.error || production.error)
     throw new Error("Kildedækningen kunne ikke hentes.");
   const coverage = [...specific.data, ...shared.data];
   return (
     <div className="space-y-7">
+      <section aria-labelledby="production-title">
+        <h2 id="production-title" className="text-lg font-semibold">
+          Automatisk indsamling
+        </h2>
+        <p className="mt-1 mb-3 text-sm text-muted-foreground">
+          Den daglige kørsel starter omkring kl. 06 dansk tid. GitHub Actions
+          kan forsinke planlagte kørsler.
+        </p>
+        <ul className="divide-y rounded-md border">
+          {production.data.map((r) => (
+            <li
+              key={r.production_run_id}
+              className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm"
+              data-testid="production-run"
+            >
+              <span>{observedTime(r.started_at)}</span>
+              <span className="tag">
+                {runStatus[r.status ?? ""] ?? r.status}
+              </span>
+              <span className="text-muted-foreground">
+                {r.cases ?? 0} sager · {r.problems ?? 0} kildeproblemer
+              </span>
+              {Array.isArray(r.gaps) && r.gaps.length > 0 && (
+                <span className="w-full text-amber-800">
+                  Mulige dækningshuller · {r.gaps.map(String).join(" · ")}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+        {!production.data.length && (
+          <p className="text-sm text-muted-foreground">
+            Ingen automatiske produktionskørsler er registreret endnu.
+          </p>
+        )}
+        <h3 className="mt-4 font-semibold">
+          Kendte strukturelle dækningsbegrænsninger
+        </h3>
+        <ul className="mt-1 list-disc space-y-1 ps-5 text-sm text-muted-foreground">
+          {structuralLimits.map((l) => (
+            <li key={l}>{l}</li>
+          ))}
+        </ul>
+      </section>
       <section aria-labelledby="coverage-title">
         <h2 id="coverage-title" className="text-lg font-semibold">
           Kildedækning

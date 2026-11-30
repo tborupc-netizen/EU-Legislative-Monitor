@@ -14,21 +14,27 @@ export type Database = {
           case_id: string | null
           created_at: string
           identifier: string
+          scheme: string
           status: string
+          updated_at: string
           user_id: string
         }
         Insert: {
           case_id?: string | null
           created_at?: string
           identifier: string
+          scheme: string
           status?: string
+          updated_at?: string
           user_id: string
         }
         Update: {
           case_id?: string | null
           created_at?: string
           identifier?: string
+          scheme?: string
           status?: string
+          updated_at?: string
           user_id?: string
         }
         Relationships: [
@@ -48,26 +54,56 @@ export type Database = {
           },
         ]
       }
+      monitor_notification_settings: {
+        Row: {
+          email_enabled: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          email_enabled?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          email_enabled?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       monitor_watches: {
         Row: {
           active: boolean
           case_id: string
+          created_at: string
+          email: boolean
           event_types: string[]
           languages: string[]
+          notify_after: number
+          updated_at: string
           user_id: string
         }
         Insert: {
           active?: boolean
           case_id: string
+          created_at?: string
+          email?: boolean
           event_types?: string[]
           languages?: string[]
+          notify_after?: number
+          updated_at?: string
           user_id?: string
         }
         Update: {
           active?: boolean
           case_id?: string
+          created_at?: string
+          email?: boolean
           event_types?: string[]
           languages?: string[]
+          notify_after?: number
+          updated_at?: string
           user_id?: string
         }
         Relationships: [
@@ -144,6 +180,53 @@ export type Database = {
           title?: string | null
         }
         Relationships: []
+      }
+      monitor_collection_status: {
+        Row: {
+          cases: number | null
+          collection_run: number | null
+          finished_at: string | null
+          gaps: Json | null
+          local_day: string | null
+          problems: number | null
+          production_run_id: number | null
+          requests: Json | null
+          started_at: string | null
+          status: string | null
+        }
+        Insert: {
+          cases?: never
+          collection_run?: number | null
+          finished_at?: string | null
+          gaps?: never
+          local_day?: string | null
+          problems?: never
+          production_run_id?: number | null
+          requests?: never
+          started_at?: string | null
+          status?: string | null
+        }
+        Update: {
+          cases?: never
+          collection_run?: number | null
+          finished_at?: string | null
+          gaps?: never
+          local_day?: string | null
+          problems?: never
+          production_run_id?: number | null
+          requests?: never
+          started_at?: string | null
+          status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "production_run_collection_run_fkey"
+            columns: ["collection_run"]
+            isOneToOne: false
+            referencedRelation: "monitor_run_quality"
+            referencedColumns: ["run_id"]
+          },
+        ]
       }
       monitor_documents: {
         Row: {
@@ -300,6 +383,30 @@ export type Database = {
           },
         ]
       }
+      monitor_meeting_duplicates: {
+        Row: {
+          basis: string | null
+          case_id: string | null
+          duplicate_id: string | null
+          meeting_id: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "relation_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "monitor_cases"
+            referencedColumns: ["case_id"]
+          },
+          {
+            foreignKeyName: "relation_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "monitor_my_cases"
+            referencedColumns: ["case_id"]
+          },
+        ]
+      }
       monitor_meetings: {
         Row: {
           body: string | null
@@ -355,6 +462,61 @@ export type Database = {
           title: string | null
         }
         Relationships: []
+      }
+      monitor_my_notifications: {
+        Row: {
+          created_at: string | null
+          digest_day: string | null
+          notification_id: number | null
+          sent_at: string | null
+          status: string | null
+          subject: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          digest_day?: string | null
+          notification_id?: number | null
+          sent_at?: string | null
+          status?: string | null
+          subject?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          digest_day?: string | null
+          notification_id?: number | null
+          sent_at?: string | null
+          status?: string | null
+          subject?: string | null
+        }
+        Relationships: []
+      }
+      monitor_my_requests: {
+        Row: {
+          case_id: string | null
+          case_short_title: string | null
+          case_title: string | null
+          created_at: string | null
+          identifier: string | null
+          scheme: string | null
+          status: string | null
+          updated_at: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "monitor_case_requests_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "monitor_cases"
+            referencedColumns: ["case_id"]
+          },
+          {
+            foreignKeyName: "monitor_case_requests_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "monitor_my_cases"
+            referencedColumns: ["case_id"]
+          },
+        ]
       }
       monitor_procedure_events: {
         Row: {
@@ -497,6 +659,20 @@ export type Database = {
             foreignKeyName: "relation_meeting_id_fkey"
             columns: ["meeting_id"]
             isOneToOne: false
+            referencedRelation: "monitor_meeting_duplicates"
+            referencedColumns: ["duplicate_id"]
+          },
+          {
+            foreignKeyName: "relation_meeting_id_fkey"
+            columns: ["meeting_id"]
+            isOneToOne: false
+            referencedRelation: "monitor_meeting_duplicates"
+            referencedColumns: ["meeting_id"]
+          },
+          {
+            foreignKeyName: "relation_meeting_id_fkey"
+            columns: ["meeting_id"]
+            isOneToOne: false
             referencedRelation: "monitor_meetings"
             referencedColumns: ["meeting_id"]
           },
@@ -627,6 +803,7 @@ export type Database = {
           number: number | null
           series: string | null
           source_url: string | null
+          subject_label: string | null
           title: string | null
           version_id: string | null
           version_label: string | null
@@ -652,10 +829,15 @@ export type Database = {
     }
     Functions: {
       monitor_can_review: { Args: never; Returns: boolean }
+      monitor_cancel_request: {
+        Args: { p_identifier: string }
+        Returns: string
+      }
       monitor_follow_or_request: {
         Args: { p_identifier: string }
         Returns: string
       }
+      monitor_retry_request: { Args: { p_identifier: string }; Returns: string }
       monitor_review_relation: {
         Args: { p_decision: string; p_reason: string; p_relation_id: string }
         Returns: undefined
@@ -814,3 +996,4 @@ export const Constants = {
     Enums: {},
   },
 } as const
+

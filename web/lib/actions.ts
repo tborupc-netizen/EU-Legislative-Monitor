@@ -1,53 +1,95 @@
 "use server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { getClient } from "./server";
+import { getClient, session } from "./server";
+import { eventCategories } from "./requests";
+
 export async function logout() {
   const db = await getClient();
   const { error } = await db.auth.signOut();
   if (error) throw Error("Kunne ikke afslutte sessionen");
   redirect("/login");
 }
+
+/** The database parses and validates the identifier. The web server never fetches it. */
 export async function follow(form: FormData) {
   const db = await getClient();
-  let value = String(form.get("identifier") ?? "").trim();
-  if (value.startsWith("https://")) {
-    try {
-      const u = new URL(value);
-      if (
-        u.hostname !== "eur-lex.europa.eu" ||
-        u.port ||
-        u.username ||
-        u.password
-      )
-        throw Error();
-      const celex = u.searchParams.get("uri")?.match(/^CELEX:([0-9A-Z()]+)$/i);
-      const proc = u.pathname.match(
-        /^\/procedure\/[A-Za-z]{2}\/([0-9]{4}_[0-9]+)\/?$/,
-      );
-      if (!celex && !proc) throw Error();
-      value = celex?.[1] ?? proc![1];
-    } catch {
-      redirect("/tilfoej?status=ugyldig");
-    }
-  }
+  const value = String(form.get("identifier") ?? "")
+    .trim()
+    .slice(0, 400);
+  if (!value) redirect("/tilfoej?status=ugyldig");
   const { data, error } = await db.rpc("monitor_follow_or_request", {
     p_identifier: value,
   });
-  if (error) redirect("/tilfoej?status=ugyldig");
+  if (error)
+    redirect(
+      "/tilfoej?status=" +
+        (error.message.includes("Højst") ? "graense" : "ugyldig"),
+    );
   revalidatePath("/", "layout");
   redirect("/tilfoej?status=" + encodeURIComponent(String(data)));
 }
+
+function identifier(form: FormData) {
+  return String(form.get("identifier") ?? "").slice(0, 64);
+}
+
+export async function cancelRequest(form: FormData) {
+  const db = await getClient();
+  const { error } = await db.rpc("monitor_cancel_request", {
+    p_identifier: identifier(form),
+  });
+  revalidatePath("/", "layout");
+  redirect("/tilfoej?status=" + (error ? "kan-ikke-annulleres" : "annulleret"));
+}
+
+export async function retryRequest(form: FormData) {
+  const db = await getClient();
+  const { error } = await db.rpc("monitor_retry_request", {
+    p_identifier: identifier(form),
+  });
+  revalidatePath("/", "layout");
+  redirect("/tilfoej?status=" + (error ? "vent" : "genforsoeg"));
+}
+
 export async function settings(form: FormData) {
   const db = await getClient();
   const id = String(form.get("case_id"));
-  const languages = form.getAll("language").map(String);
+  const languages = form
+    .getAll("language")
+    .map(String)
+    .filter((l) => l === "da" || l === "en");
+  const events = form
+    .getAll("event")
+    .map(String)
+    .filter((e) => Object.hasOwn(eventCategories, e));
   if (!languages.length) redirect("/indstillinger?status=sprog");
+  if (!events.length) redirect("/indstillinger?status=haendelser");
   const { error } = await db
     .from("monitor_watches")
-    .update({ active: form.has("active"), languages })
+    .update({
+      active: form.has("active"),
+      email: form.has("email"),
+      languages,
+      // An empty list means every category, also categories added later.
+      event_types:
+        events.length === Object.keys(eventCategories).length ? [] : events,
+    })
     .eq("case_id", id);
   if (error) throw Error("Indstillingerne kunne ikke gemmes");
   revalidatePath("/", "layout");
+  redirect("/indstillinger?status=gemt");
+}
+
+export async function mailSettings(form: FormData) {
+  const { db, user } = await session();
+  const { error } = await db
+    .from("monitor_notification_settings")
+    .upsert(
+      { user_id: user.id, email_enabled: form.has("email_enabled") },
+      { onConflict: "user_id" },
+    );
+  if (error) throw Error("Mailindstillingen kunne ikke gemmes");
+  revalidatePath("/indstillinger");
   redirect("/indstillinger?status=gemt");
 }

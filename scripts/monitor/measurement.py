@@ -165,7 +165,16 @@ def case_summary(store, view, case, today):
     return result
 
 
-def collect(store, output_dir, limit, historical=False, *, target: CollectionTarget | None = None):
+def collect(
+    store,
+    output_dir,
+    limit,
+    historical=False,
+    *,
+    target: CollectionTarget | None = None,
+    priority_cases=(),
+    priority_limit=0,
+):
     target = target or SQLiteTarget()
     studies = target.studies()
     if not studies:
@@ -269,6 +278,10 @@ def collect(store, output_dir, limit, historical=False, *, target: CollectionTar
     for case in studies:
         meetings.from_events(batch, case)
     run, changes = store.apply(batch)
+    first = {c: studies[c] for c in priority_cases if c in studies}
+    if first and priority_limit:
+        # A newly requested case gets its own bounded initial batch before the shared rotation.
+        pdf.auto_index(store, client, first, priority_limit)
     pdf.auto_index(store, client, studies, limit)
     with store.db:
         windows = [feeds.window(store.db, feed, observed) for feed, observed, _ in batch.feed_windows]

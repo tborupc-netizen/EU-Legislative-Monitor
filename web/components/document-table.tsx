@@ -35,7 +35,12 @@ import {
 } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { accessLabels, seriesLabels, docDate } from "@/lib/document-labels";
+import {
+  accessLabels,
+  seriesLabels,
+  docDate,
+  describeTitle,
+} from "@/lib/document-labels";
 import type { DocumentGroup } from "@/lib/documents";
 import { DocumentSheet } from "./document-sheet";
 
@@ -86,7 +91,18 @@ export function DocumentTable({
 }) {
   const [query, setQuery] = useState(""),
     [access, setAccess] = useState(""),
+    [series, setSeries] = useState(""),
+    [language, setLanguage] = useState(""),
+    [from, setFrom] = useState(""),
+    [to, setTo] = useState(""),
     [onlyLoose, setOnlyLoose] = useState(unlinked);
+  const types = useMemo(
+    () =>
+      [...new Set(groups.flatMap((g) => g.versions.map((v) => v.type)))]
+        .filter(Boolean)
+        .sort(),
+    [groups],
+  );
   const [expanded, setExpanded] = useState<string[]>([]),
     [selected, setSelected] = useState<string | null>(
       groups.some((g) => g.id === initialDocument) ? initialDocument! : null,
@@ -103,11 +119,19 @@ export function DocumentTable({
           : group.versions;
         if (!versions.length) return [];
         const needle = query.trim().toLocaleLowerCase("da");
+        const [kind, code] = language.split(":");
         if (
           !versions.some(
             (v) =>
               (!access || v.access === access) &&
-              [v.id, v.title, v.category]
+              (!series || v.type === series) &&
+              (!from || (v.date && v.date >= from)) &&
+              (!to || (v.date && v.date <= to)) &&
+              (!language ||
+                (kind === "pdf"
+                  ? v.releases.some((r) => r.language === code)
+                  : v.languages.includes(code))) &&
+              [v.id, v.title, v.category, v.subject]
                 .join(" ")
                 .toLocaleLowerCase("da")
                 .includes(needle),
@@ -116,7 +140,7 @@ export function DocumentTable({
           return [];
         return [{ id: group.id, versions }];
       }),
-    [groups, query, access, onlyLoose],
+    [groups, query, access, series, language, from, to, onlyLoose],
   );
   const cols = useMemo<ColumnDef<DocumentGroup>[]>(
     () => [
@@ -137,14 +161,30 @@ export function DocumentTable({
         id: "title",
         accessorFn: (g) => g.versions.find((v) => v.title)?.title ?? "",
         header: "Titel",
-        cell: ({ getValue }) => (
-          <span
-            title={String(getValue())}
-            className="line-clamp-2 min-w-44 max-w-96 whitespace-normal text-sm leading-5"
-          >
-            {String(getValue()) || "Titel ikke oplyst"}
-          </span>
-        ),
+        cell: ({ row, getValue }) => {
+          const described = describeTitle(
+            String(getValue()),
+            row.original.versions.find((v) => v.subject)?.subject ?? null,
+          );
+          return (
+            <span className="block min-w-44 max-w-96 whitespace-normal">
+              <span
+                title={described.title}
+                className="line-clamp-2 text-sm leading-5"
+              >
+                {described.title}
+              </span>
+              {described.subject && (
+                <span
+                  className="block text-xs text-muted-foreground"
+                  data-testid="subject-label"
+                >
+                  Emne ifølge kildens dokumentlink: {described.subject}
+                </span>
+              )}
+            </span>
+          );
+        },
       },
       {
         id: "type",
@@ -174,12 +214,30 @@ export function DocumentTable({
         ),
       },
       {
+        id: "pdf",
+        accessorFn: (g) =>
+          [
+            ...new Set(
+              g.versions.flatMap((v) => v.releases.map((r) => r.language)),
+            ),
+          ]
+            .sort()
+            .join(" · ")
+            .toUpperCase(),
+        header: "PDF",
+        cell: ({ getValue }) => (
+          <span title="Offentliggjorte PDF-udgaver med verificeret link">
+            {String(getValue()) || "—"}
+          </span>
+        ),
+      },
+      {
         id: "languages",
         accessorFn: (g) =>
           [...new Set(g.versions.flatMap((v) => v.languages))]
             .sort()
             .join(", "),
-        header: "Sprog",
+        header: "Sprog i metadata",
         cell: ({ getValue }) => {
           const codes = String(getValue())
             .toUpperCase()
@@ -188,7 +246,7 @@ export function DocumentTable({
           const primary = codes.filter((c) => ["DA", "EN"].includes(c));
           const display = primary.length ? primary : codes.slice(0, 2);
           return (
-            <span title={codes.join(", ")}>
+            <span title={"Sprog i kildens metadata: " + codes.join(", ")}>
               {display.join(" · ") || "—"}
               {codes.length > display.length
                 ? " +" + (codes.length - display.length)
@@ -260,6 +318,63 @@ export function DocumentTable({
               </option>
             ))}
           </select>
+          <select
+            className="h-9 rounded-md border bg-background px-2 text-sm"
+            aria-label="Dokumenttype"
+            value={series}
+            onChange={(e) => {
+              setSeries(e.target.value);
+              first();
+            }}
+          >
+            <option value="">Alle dokumenttyper</option>
+            {types.map((t) => (
+              <option key={t} value={t}>
+                {t} · {seriesLabels[t] ?? "Officiel dokumentserie"}
+              </option>
+            ))}
+          </select>
+          <select
+            className="h-9 rounded-md border bg-background px-2 text-sm"
+            aria-label="Sprog"
+            value={language}
+            onChange={(e) => {
+              setLanguage(e.target.value);
+              first();
+            }}
+          >
+            <option value="">Alle sprog</option>
+            <option value="pdf:da">Offentliggjort PDF på dansk</option>
+            <option value="pdf:en">Offentliggjort PDF på engelsk</option>
+            <option value="meta:da">Dansk i metadata</option>
+            <option value="meta:en">Engelsk i metadata</option>
+          </select>
+          <label className="flex items-center gap-1.5 text-sm">
+            Fra
+            <Input
+              type="date"
+              className="h-9 w-auto"
+              aria-label="Dokumentdato fra"
+              value={from}
+              onChange={(e) => {
+                setFrom(e.target.value);
+                first();
+              }}
+            />
+          </label>
+          <label className="flex items-center gap-1.5 text-sm">
+            Til
+            <Input
+              type="date"
+              className="h-9 w-auto"
+              aria-label="Dokumentdato til"
+              value={to}
+              onChange={(e) => {
+                setTo(e.target.value);
+                first();
+              }}
+            />
+          </label>
           <label className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"
@@ -404,6 +519,11 @@ export function DocumentTable({
                           <TableCell>
                             <AccessMark value={v.access} />
                           </TableCell>
+                          <TableCell className="text-xs">
+                            {[...new Set(v.releases.map((r) => r.language))]
+                              .join(" · ")
+                              .toUpperCase() || "—"}
+                          </TableCell>
                           <TableCell className="max-w-40 whitespace-normal text-xs">
                             {v.languages.join(" · ").toUpperCase() || "—"}
                           </TableCell>
@@ -424,7 +544,7 @@ export function DocumentTable({
               {!data.length && (
                 <TableRow>
                   <TableCell
-                    colSpan={9}
+                    colSpan={10}
                     className="h-24 text-center text-muted-foreground"
                   >
                     Ingen dokumenter matcher denne visning.

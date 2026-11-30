@@ -1,0 +1,182 @@
+# Produktionsopsætning
+
+Vejledningen beskriver, hvordan ejeren sætter den daglige indsamling og de daglige mails i drift. Intet i fase 4 har oprettet eksterne ressourcer. Supabase-projekt, Resend-konto, domæne og GitHub-miljø oprettes først, når ejeren har godkendt det. Produktionsmails er slået fra, indtil fase 1B-målingen er gennemgået og aktiveringen er godkendt. [Arkitektur og testresultater](phase-4-report.md) · [Lokal Supabase](supabase-setup.md) · [Webapplikationen](web-setup.md)
+
+## Overblik
+
+| Del | Hvor | Indhold |
+|---|---|---|
+| Permanent læsemål og kumulativ historik | Supabase PostgreSQL | Data, brugere, indstillinger, sagskø, notifikationer og de seneste syv komprimerede SQLite-checkpoints |
+| Indsamler | GitHub Actions, workflow [production.yml](../.github/workflows/production.yml) | Python, kører dagligt og kan startes manuelt |
+| Mail | Resend | Kun via indsamleren. Dry-run er standard |
+| Webapplikation | Lokal eller senere Vercel | Bruger alene Supabase-sessionen og den offentlige nøgle |
+
+Hemmeligheder findes kun i GitHub-miljøet `production` og i Supabase. Webprojektet får aldrig databaseforbindelse, service role eller Resend-nøgle.
+
+| Navn | Type | Bruges af | Indhold |
+|---|---|---|---|
+| `MONITOR_DATABASE_URL` | Secret i miljøet `production` | Indsamleren | Forbindelse som den begrænsede indsamlerrolle med TLS |
+| `RESEND_API_KEY` | Secret i miljøet `production` | Indsamleren | Resend-nøgle med kun afsendelsesret |
+| `MAIL_FROM` | Variabel | Indsamleren | F.eks. `EU-monitor <monitor@ditdomaene.dk>` på et verificeret domæne |
+| `APP_BASE_URL` | Variabel | Mails | HTTPS-adressen på webapplikationen, uden afsluttende skråstreg |
+| `MONITOR_ALERT_EMAIL` | Variabel | Driftsadvarsler | Én adresse til driftsansvarlig |
+| `MONITOR_MAIL_MODE` | Variabel | Indsamleren | `dry-run` (standard), `off` eller `send` |
+| `MONITOR_PRODUCTION_EMAILS` | Variabel | Eksplicit aktivering | Skal være præcis `enabled`, før `send` virker. Lad den være tom indtil godkendelse |
+| `MONITOR_PRODUCTION_ENABLED` | Repositoryvariabel | Workflowen | `true` aktiverer den planlagte indsamling |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Offentlig buildkonfiguration | Webapplikationen | Projektets URL og publishable key |
+
+## 1. Opret og migrér Supabase-projektet
+
+1. Opret et projekt i en EU-region efter ejerens godkendelse. Kontrollér den aktuelle plan, kvoter og backupvilkår. Den nuværende database med fire sager fylder under 100 MB. Daglige backups og point-in-time recovery afhænger af planen.
+2. Log ind med Supabase CLI fra repoets rod, og kontrollér ændringerne før anvendelse.
+
+```sh
+supabase login
+supabase link --project-ref "$PROJECT_REF"
+supabase db push --dry-run
+supabase db push
+```
+
+3. Under **Authentication → Sign In / Providers** slås **Allow new users to sign up** fra. E-mail/adgangskode forbliver slået til. Opret de tilladte brugere under **Authentication → Users**.
+4. Under **Data API** eksponeres kun skemaet `public`.
+
+## 2. Opret indsamlerens databaserolle
+
+Migrationen opretter rollen `monitor_collector` uden login. Den kan læse og skrive skemaet `monitor`, sagskøen, overvågninger og notifikationsindstillinger. Den er ikke superbruger og har ikke `BYPASSRLS`. Opret en loginrolle, der arver rettighederne. Kør SQL’en i SQL Editor, og generér adgangskoden lokalt, f.eks. med `openssl rand -base64 32`. Adgangskoden må ikke gemmes i repoet eller i en terminalhistorik, der deles.
+
+```sql
+create role eulm_collector login password '<genereret adgangskode>' in role monitor_collector;
+```
+
+GitHub-runnere bruger IPv4. Brug derfor projektets **Session pooler** fra **Connect**-dialogen, medmindre projektet har en IPv4-adresse til direkte forbindelse. Poolerens brugernavn har formen `eulm_collector.<project-ref>`. Tilføj `sslmode=require`. Kontrollér forbindelsen lokalt i en privat shell uden tracing:
+
+```sh
+set +x
+read -rs MONITOR_DATABASE_URL && export MONITOR_DATABASE_URL
+python -m scripts.backend checkpoint status
+```
+
+Svaret `"lineage": null` betyder, at databasen er klar til baseline.
+
+## 3. Etablér produktionsbaseline fra fase 1B
+
+Produktionen fortsætter fra den seneste pålidelige måling, men som en **ny, særskilt historik**. Fase 1B-workflowen fortsætter uændret med sine egne artifacts. Bootstrap kopierer checkpointet, stempler kopien med et nyt lineage-id og registrerer artifactets SHA-256 som oprindelse. Derefter afviser databasen alle fase 1B-checkpoints, også senere, så to divergerende SQLite-historikker ikke kan blandes.
+
+1. Hent det seneste betroede checkpoint. Kommandoen kræver læseadgang til repoets Actions-artifacts.
+
+```sh
+state_dir="$(mktemp -d)"
+GITHUB_REPOSITORY=tborupc-netizen/EU-Legislative-Monitor DEFAULT_BRANCH=main \
+  python scripts/checkpoint.py "$state_dir"
+sha256sum "$state_dir/monitor.sqlite"
+```
+
+2. Notér artifactets navn, workflow-run og SHA-256. Kør bootstrap én gang med en databaseforbindelse, der må oprette lineage. Indsamlerrollen kan godt.
+
+```sh
+python -m scripts.backend checkpoint bootstrap "$state_dir/monitor.sqlite" \
+  --label "phase-1b-state-<run>-<attempt>, SHA-256 <digest>, hentet <dato>"
+python -m scripts.backend checkpoint status
+```
+
+Bootstrap importerer data og tekstsider, gemmer det komprimerede checkpoint og konfigurerer indsamling af de sager, baseline faktisk har observeret. De tre målesager beholder deres søgeord og organer fra fase 1B. Hændelserne i baseline er historik og udløser ingen mail. Kommandoen afvises, hvis databasen allerede har en lineage.
+
+3. Kør eventuelt den uafhængige kontrol på den stemplede kopi i databasen:
+
+```sh
+python -m scripts.backend checkpoint export "$state_dir/production-baseline.sqlite"
+python -m scripts.backend verify-sqlite "$state_dir/production-baseline.sqlite"
+```
+
+Slet de lokale filer, når kontrollen er gennemført. De indeholder offentlig sidetekst, men ingen PDF’er.
+
+## 4. Konfigurér GitHub
+
+1. **Settings → Environments → New environment** `production`. Under **Deployment branches and tags** vælges **Selected branches** med `main`. Eventuelt kræves godkendelse før kørsel.
+2. Tilføj secrets `MONITOR_DATABASE_URL` og, når Resend er klar, `RESEND_API_KEY` i miljøet.
+3. Tilføj variablerne `MAIL_FROM`, `APP_BASE_URL`, `MONITOR_ALERT_EMAIL` og `MONITOR_MAIL_MODE=dry-run` i miljøet. Lad `MONITOR_PRODUCTION_EMAILS` være udefineret.
+4. Kør workflowen manuelt første gang: **Actions → Fase 4 – daglig produktionsindsamling → Run workflow**. Vælg `dry-run`. Workflowen kører kun, når repositoryvariablen `MONITOR_PRODUCTION_ENABLED` er `true`. Sæt den under **Settings → Secrets and variables → Actions → Variables** før første kørsel.
+5. Læs jobbets resumé. `succeeded` eller `partial` betyder, at data, checkpoint og kørselsrecord er publiceret i samme transaktion. `failed` betyder, at intet blev publiceret, og at næste kørsel fortsætter fra det forrige checkpoint.
+
+### Tidspunkt, sommertid og forsinkelser
+
+GitHub planlægger i UTC. Workflowen har to triggere, kl. 04.23 og 05.23 UTC. Om vinteren svarer de til 05.23 og 06.23 dansk tid, om sommeren til 06.23 og 07.23. Indsamleren springer en planlagt start over før kl. 06.00 dansk tid og efter en gennemført kørsel samme danske dato. Den ene trigger indsamler derfor, og den anden fungerer som genforsøg efter en fejl. Ved skift mellem sommer- og vintertid gælder samme regel. Minuttet er valgt uden for hele og halve timer, hvor GitHub har størst belastning.
+
+GitHub garanterer ikke starttidspunktet og kan droppe planlagte kørsler ved høj belastning. Den 30. november 2026 startede fase 1B-workflowens planlagte kørsel til 06.17 UTC først 19.06 UTC. En forsinket kørsel indsamler stadig, så længe der ikke er en gennemført kørsel samme danske dato. Mails dateres efter den danske indsamlingsdato. Workflow-concurrency og en PostgreSQL-lås sikrer, at kun én kørsel skriver ad gangen.
+
+### Begrænsninger pr. kørsel
+
+| Område | Grænse |
+|---|---|
+| Nye sagsanmodninger | Højst 5 identifikationer pr. kørsel, 20 åbne pr. bruger, 3 automatiske tekniske forsøg med 6 timers interval |
+| Kildeopslag | Serielle HTTPS-kald til godkendte EU-værter, mindst 0,75 sekund mellem kald, ét retry ved 502/503/504 |
+| Rådets HTML | Ingen. Rådets robots.txt spærrer generel automatisk hentning, og den regel respekteres |
+| PDF | 8 filer i den fælles batch, 8 ekstra til nye sager, 16 MiB pr. fil, 25 sekunders Poppler-frist, ingen lagring af PDF |
+| Checkpoint | Komprimerede kopier af de 7 nyeste publiceringer i PostgreSQL. Metadata om ældre bevares |
+| Jobbet | 40 minutters timeout |
+
+## 5. Resend
+
+1. Opret en Resend-konto efter godkendelse, og tilføj et domæne, som ejeren kontrollerer. Indsæt de DNS-poster, Resend angiver, og vent på verifikation. Kontrollér den aktuelle kvote og pris.
+2. Opret en API-nøgle med **Sending access**, begrænset til domænet. Gem den kun som secret `RESEND_API_KEY` i miljøet `production`.
+3. Sæt `MAIL_FROM` til en adresse på domænet.
+
+Indsamleren sender `POST https://api.resend.com/emails` med header `Idempotency-Key`. Resend gemmer nøglen i 24 timer. Samme nøgle og samme indhold giver samme svar uden ny afsendelse. Hver mail gemmes færdigrenderet i `monitor.notification`, før første forsøg. Et genforsøg sender derfor nøjagtigt samme indhold. Timeouts, netværksfejl, 5xx og 409 `concurrent_idempotent_requests` giver status `ambiguous` og prøves igen med samme nøgle inden for 23 timer. Derefter forbliver status `ambiguous`, og driftsansvarlig får én advarsel. Kontrollér da afsendelsen i Resends dashboard, før en mail eventuelt sendes manuelt. 422 og andre valideringsfejl giver `failed`. 429 `rate_limit_exceeded` prøves igen ved næste kørsel. [Resend: idempotens](https://resend.com/docs/dashboard/emails/idempotency-keys) · [Resend: fejlkoder](https://resend.com/docs/api-reference/errors)
+
+### Dry-run og forhåndsvisning
+
+`dry-run` danner den daglige mail, gemmer HTML og tekst i `monitor.notification` med status `dry_run` og markerer ændringerne som behandlet. Når mails aktiveres senere, sendes derfor kun nye ændringer, ikke alt siden baseline. Forhåndsvisningen nedenfor skriver de mails, der ville blive dannet nu, til filer uden at skrive i databasen. Filerne indeholder ikke modtageradresser.
+
+```sh
+python -m scripts.backend notify preview --output "$(mktemp -d)"
+```
+
+## 6. Aktivér produktionsmails
+
+Forudsætninger: fase 1B’s måleperiode er gennemgået, ejeren har godkendt aktiveringen, Resend-domænet er verificeret, og mindst én dry-run-kørsel er kontrolleret.
+
+1. Sæt `MONITOR_MAIL_MODE=send` og `MONITOR_PRODUCTION_EMAILS=enabled` i miljøet `production`.
+2. Næste kørsel sender én samlet mail pr. bruger med ændringer. Dage uden relevante ændringer giver ingen mail. En brugers første import af en ny sag giver ingen mail.
+3. Slå udsendelse fra igen ved at slette `MONITOR_PRODUCTION_EMAILS` eller sætte `MONITOR_MAIL_MODE=dry-run`.
+
+## 7. Drift
+
+- **Pause:** sæt `MONITOR_PRODUCTION_ENABLED=false`. Brugerne kan fortsat bruge webapplikationen. En pause i mere end én dag kan give et hul i RSS-vinduet, som næste kørsel markerer.
+- **Manuel kørsel:** Run workflow. En manuel kørsel ignorerer reglen om én kørsel pr. dag.
+- **Status:** dashboard og sagens datakilder viser seneste produktionskørsel. `monitor.production_run` har detaljer og fejl. `monitor.operational_alert` viser aktive driftsproblemer. Samme problem rapporteres kun igen, efter det har været løst.
+- **Sagsanmodninger:** `python -m scripts.backend requests list` viser køen. Brugerne kan annullere og genforsøge i webapplikationen.
+- **Fejlet jobstart:** GitHub sender som standard en mail til den, der ejer workflowen, når jobbet fejler.
+
+## 8. Backup og gendannelse
+
+| Lag | Formål | Levetid |
+|---|---|---|
+| Checkpoints i `monitor.collector_checkpoint` | Fortsættelse af indsamlingen. Hver publicering gemmer den præcise SQLite-fil, der blev importeret | De 7 nyeste komprimerede kopier |
+| Supabase-backup eller `pg_dump` | Hele databasen inkl. brugere, overvågninger og notifikationshistorik | Efter plan eller egen opbevaring |
+| `checkpoint export` til privat lager | Uafhængig kopi af indsamlingshistorikken | Ejerens valg, f.eks. månedligt |
+| Actions-artifact `production-checkpoint-*` | Ekstra kopi efter hver kørsel | 30 dage. Aldrig eneste backup |
+
+Eksportér mindst månedligt og før migrationer:
+
+```sh
+python -m scripts.backend checkpoint export "eulm-checkpoint-$(date +%F).sqlite"
+```
+
+Eksporten kontrolleres som en gendannelse: SHA-256, SQLite-integritet, lineage og at den indeholder databasens nyeste publicerede kørsel. Opbevar filen privat. Den indeholder metadata og offentlig sidetekst.
+
+**Gendannelse af indsamlingen:** sker automatisk ved hver kørsel fra det nyeste gemte checkpoint. Fejler kontrollen, stopper kørslen uden at skrive. Databasen kan ikke nulstilles ved et uheld: en tom database kræver `bootstrap` eller den eksplicitte `--initialize`, og en database med publicerede kørsler uden lineage afvises.
+
+**Katastrofegendannelse:** hvis databasen er tabt, gendannes en Supabase-backup. Er kun en eksporteret checkpointfil tilbage, kan korpusset genskabes i en ny database med samme lineage. Brugere, overvågninger og notifikationshistorik skal da genoprettes separat.
+
+```sh
+supabase db push
+python -m scripts.backend checkpoint recover eulm-checkpoint-2026-12-31.sqlite
+```
+
+**Afbrudt publicering:** data, checkpoint og kørselsrecord publiceres i én transaktion. En afbrydelse ruller hele publiceringen tilbage. Den næste kørsel gendanner det forrige checkpoint og indsamler igen. Ændringer fra kilderne går ikke tabt, men kortlivede RSS-poster i mellemtiden kan mangle og markeres som muligt hul. Notifikationer dannes efter publiceringen og genoptages ved næste kørsel. Allerede dannede mails sendes ikke igen.
+
+**Ældre data:** et ældre checkpoint eller et checkpoint fra en anden historik afvises ved import. Adgangsstatus, som er trukket tilbage direkte i PostgreSQL, kan kun ophæves af nyere autoritativt belæg.
+
+## 9. Senere Vercel-deploy
+
+Følg [web-setup.md](web-setup.md). Sæt `APP_BASE_URL` til det endelige domæne, så links i mails peger rigtigt. Webapplikationen bruger stadig kun den offentlige nøgle og brugerens session.

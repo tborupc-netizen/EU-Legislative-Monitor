@@ -58,6 +58,8 @@ python -m scripts.backend collect --state "$state_dir/monitor.sqlite" --output "
 python -m scripts.backend configure '2021/0106(COD)' --inactive
 ```
 
+`collect` er beregnet til udvikling og prøvedatabaser. En database med produktionshistorik afviser kommandoen og bruges med `production-run`, som gendanner checkpointet fra PostgreSQL. [Produktionsopsætning](production-setup.md)
+
 En ny PG-indsamling kan begynde med en ny privat SQLite-fil mod en tom database. Hvis databasen allerede er importeret, bruges samme historik som ovenfor. Den fælles indsamler genbruger dokumenterede kildeankre, observationstider, filkontrol og batchgrænser. Et netværksbrud kan give en delvis måling. Læs `measurement.json` og `monitor_source_coverage`. En afbrudt publicering kan gentages med `import-sqlite` på det færdige lokale checkpoint. Fase 1B's plan er fortsat en selvstændig, SQLite-baseret GitHub Actions-kørsel.
 
 Operatører kan journalføre en manuel vurdering af et eksisterende `relation_id` fra `monitor_relations`:

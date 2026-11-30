@@ -1,0 +1,126 @@
+name: Fase 4 – produktionsforløb og notifikationer
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 127.0.0.1:5432:5432
+        options: --health-cmd pg_isready --health-interval 3s --health-timeout 5s --health-retries 10
+    env:
+      MONITOR_TEST_DATABASE_URL: postgresql://postgres@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - name: Syntetiske tests uden netværk
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends poppler-utils
+          python -m pip install -r requirements-postgres.txt
+          python -m unittest discover -s tests -v
+      - name: Integrationstests på PostgreSQL
+        run: python -m unittest discover -s tests/postgres -v
+      - name: Kendte sårbarheder i Python-afhængigheder
+        run: |
+          python -m pip install pip-audit==2.10.1
+          pip-audit -r requirements-postgres.txt -r tests/phase3/requirements.txt
+
+  rehearsal:
+    # Live sources, the actual phase 1B checkpoint and a temporary Supabase stack. Dry-run mail only.
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - name: Webafhængigheder og kendte sårbarheder
+        working-directory: web
+        run: |
+          npm ci
+          npm audit --audit-level=moderate
+          npm run lint
+          npm run typecheck
+      - name: Hent målecheckpoint og testværktøjer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends poppler-utils
+          mkdir "$RUNNER_TEMP/phase1b" "$RUNNER_TEMP/supabase-cli"
+          python scripts/checkpoint.py "$RUNNER_TEMP/phase1b"
+          test -s "$RUNNER_TEMP/phase1b/monitor.sqlite"
+          cd "$RUNNER_TEMP/supabase-cli"
+          gh release download v2.75.0 -R supabase/cli -p supabase_linux_amd64.tar.gz
+          echo 'e5597462f865d5ac72af0453358e37ecb0d85962ad6914a114a53de847303bde  supabase_linux_amd64.tar.gz' | sha256sum -c -
+          tar -xzf supabase_linux_amd64.tar.gz supabase
+      - name: Generalprøve, typer og browsertest
+        run: |
+          cli="$RUNNER_TEMP/supabase-cli/supabase"
+          "$cli" start -x storage-api,imgproxy,realtime,studio,mailpit,postgres-meta,edge-runtime,logflare,vector,supavisor > "$RUNNER_TEMP/supabase-start.log"
+          eval "$("$cli" status -o env)"
+          export NEXT_PUBLIC_SUPABASE_URL="$API_URL"
+          export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="${PUBLISHABLE_KEY:-$ANON_KEY}"
+          "$cli" gen types typescript --local --schema public > "$RUNNER_TEMP/generated.ts"
+          if ! diff -u web/lib/database.types.ts "$RUNNER_TEMP/generated.ts" > "$RUNNER_TEMP/types.diff"; then
+            echo '::error::Genererede typer afviger fra web/lib/database.types.ts'
+            head -200 "$RUNNER_TEMP/types.diff"
+            exit 1
+          fi
+          python -m pip install -r requirements-postgres.txt -r tests/phase3/requirements.txt
+          MONITOR_DATABASE_URL="$DB_URL" MONITOR_TEST_ADMIN_KEY="$SERVICE_ROLE_KEY" \
+            python tests/phase4/rehearsal.py "$RUNNER_TEMP/phase1b/monitor.sqlite" \
+            --label "Seneste fase 1B-checkpoint fra standardbranchen (CI-generalprøve)" --output "$RUNNER_TEMP/rehearsal"
+          jq '{bootstrap,run1,requests,initial_import,run2,scheduled_rerun}' "$RUNNER_TEMP/rehearsal/rehearsal.json" >> "$GITHUB_STEP_SUMMARY"
+          python -m playwright install --with-deps chromium
+          npm --prefix web run build
+          npm --prefix web run start -- --hostname 127.0.0.1 > "$RUNNER_TEMP/next.log" 2>&1 &
+          for attempt in {1..30}; do
+            curl -fsS http://127.0.0.1:3000/login >/dev/null && break
+            sleep 1
+          done
+          MONITOR_DATABASE_URL="$DB_URL" MONITOR_TEST_ADMIN_KEY="$SERVICE_ROLE_KEY" \
+            python tests/phase3/browser.py --phase4 --screenshots "$RUNNER_TEMP/screenshots"
+      - name: Gem dokumentation fra generalprøven
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: phase-4-rehearsal
+          path: |
+            ${{ runner.temp }}/screenshots/*.png
+            ${{ runner.temp }}/rehearsal/rehearsal.json
+            ${{ runner.temp }}/rehearsal/run1/production.json
+            ${{ runner.temp }}/rehearsal/run1/report.md
+            ${{ runner.temp }}/rehearsal/preview/*
+            ${{ runner.temp }}/types.diff
+          if-no-files-found: warn
+          retention-days: 14

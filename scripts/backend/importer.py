@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 import sqlite3
 from collections import defaultdict
 from contextlib import closing, contextmanager, nullcontext
@@ -136,6 +137,7 @@ def import_entities(conn, view):
             (e["url"] for e in ev if e["source"] == "cellar" and "/resource/" in e["url"]),
             next((e["url"] for e in reversed(ev) if e["source"] == "register"), ev[-1]["url"]),
         )
+        label = re.search(r"\(([^()]{3,80})\)\s*$", rec.get("source_label") or "")
         docs.append(
             (
                 key,
@@ -149,6 +151,7 @@ def import_entities(conn, view):
                 rec["access"],
                 rec.get("access_evidence", {}).get("observed"),
                 bool(rec.get("access_evidence", {}).get("strong")),
+                label[1] if label else None,
             )
         )
         metadata.append((key, "", text))
@@ -160,7 +163,7 @@ def import_entities(conn, view):
     merge(
         conn,
         "version",
-        "version_id base_id version_label title category document_date metadata source_url access access_observed strong_evidence",
+        "version_id base_id version_label title category document_date metadata source_url access access_observed strong_evidence subject_label",
         "version_id",
         docs,
     )
@@ -476,9 +479,12 @@ def snapshot(path):
             if not src.execute("SELECT 1 FROM sqlite_master WHERE name='facts'").fetchone():
                 raise ValueError("Input is not a monitor checkpoint")
             src.backup(dest)
-        with snap.open("rb") as f:
-            digest = hashlib.file_digest(f, "sha256").hexdigest()
+        raw = snap.read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
         store = Store(snap)
+        # The exact bytes behind the digest. A durable checkpoint stores these, never a reopened file.
+        store.checkpoint_bytes = raw
+        del raw
         with closing(store.db):
             if store.db.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
                 raise ValueError("SQLite integrity check failed")
@@ -494,11 +500,33 @@ def validate_history(conn, db):
     return runs
 
 
-def import_checkpoint(conn, path):
-    """Atomically publish one cumulative collector lineage, including reviews and full feed windows."""
+def checkpoint_lineage(db):
+    """Lineage stamped by scripts.backend.checkpoints. Phase 1B checkpoints have none."""
+    if not db.execute("SELECT 1 FROM sqlite_master WHERE name='checkpoint_meta'").fetchone():
+        return None
+    row = db.execute("SELECT value FROM checkpoint_meta WHERE key='lineage'").fetchone()
+    return row[0] if row else None
+
+
+def validate_lineage(conn, db):
+    """A production database accepts only its own lineage. Unstamped databases keep phase 2 behaviour."""
+    row = conn.execute("SELECT lineage_id::text FROM monitor.collector_lineage").fetchone()
+    stamped = checkpoint_lineage(db)
+    if row and stamped != row[0]:
+        raise ValueError("Checkpoint belongs to a different collection lineage")
+    return stamped
+
+
+def import_checkpoint(conn, path, after=None):
+    """Atomically publish one cumulative collector lineage, including reviews and full feed windows.
+
+    ``after(conn, store, digest, runs)`` runs inside the same transaction. The production pipeline
+    uses it to store the durable checkpoint and its run record, so both commit or neither does.
+    """
     with snapshot(path) as (store, digest), conn.transaction():
         db = store.db
         conn.execute("SELECT pg_advisory_xact_lock(7226030156)")
+        validate_lineage(conn, db)
         runs = validate_history(conn, db)
         if not runs:
             raise ValueError("Checkpoint contains no observations")
@@ -515,7 +543,9 @@ def import_checkpoint(conn, path):
         conn.execute(
             "INSERT INTO monitor.import_receipt(digest,last_run) VALUES (%s,%s)", (digest, max(runs))
         )
+        extra = after(conn, store, digest, runs) if after else None
         return {
+            **(extra or {}),
             "digest": digest,
             "already_imported": False,
             "versions": len(view["version"]),

@@ -32,7 +32,7 @@ export async function documentGroups(caseId: string) {
       db
         .from("monitor_versions")
         .select(
-          "base_id,version_id,version_label,title,series,category,access,document_date",
+          "base_id,version_id,version_label,title,series,category,access,document_date,subject_label",
         )
         .eq("case_id", caseId)
         .order("version_id")
@@ -71,6 +71,7 @@ export async function documentGroups(caseId: string) {
             base: v.base_id,
             label: v.version_label ?? v.version_id,
             title: v.title ?? "",
+            subject: v.subject_label ?? null,
             type: v.series ?? "",
             category: v.category ?? "",
             date: v.document_date ?? "",

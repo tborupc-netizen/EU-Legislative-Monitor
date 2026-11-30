@@ -437,7 +437,9 @@ class BackendTests(unittest.TestCase):
         self.assertEqual(self.scalar("SELECT count(*) FROM public.monitor_my_cases"), 1)
         for identifier in ("COM(2031) 40 final", "COM 40/2031 FINAL"):
             self.assertEqual(self.scalar(follow, (identifier,)), "pending")
-        self.assertEqual(self.scalar("SELECT count(*) FROM public.monitor_case_requests"), 1)
+        self.assertEqual(
+            self.scalar("SELECT count(*) FROM public.monitor_case_requests WHERE status='pending'"), 1
+        )
         with self.assertRaises(psycopg.errors.InvalidParameterValue), self.conn.transaction():
             self.scalar(follow, ("https://example.org/untrusted",))
         review = "SELECT public.monitor_review_relation(%s,%s,%s)"
