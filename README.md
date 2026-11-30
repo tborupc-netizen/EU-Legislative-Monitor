@@ -1,6 +1,22 @@
 # EU Legislative Monitor
 
-Dansk prototype til at følge EU-lovgivning gennem Rådet. Python-CLI’en samler dokumentversioner, sprogudgaver, møder og kildebelæg i SQLite. Fase 1B måler tre sager dagligt og gør offentliggjort dansk og engelsk dokumenttekst søgbar med sidetal. [Fase 1B-rapport](docs/phase-1b-report.md) · [Fase 1-rapport](docs/phase-1-report.md) · [Datakilder](docs/data-sources.md)
+Dansk arbejdsredskab til at følge EU-lovgivning gennem Rådet. Python-indsamleren samler dokumentversioner, sprogudgaver, møder og kildebelæg, publicerer dem til PostgreSQL og danner daglige notifikationer. Fase 1B måler fortsat tre sager dagligt i sin egen SQLite-historik. [Fase 1B-rapport](docs/phase-1b-report.md) · [Fase 1-rapport](docs/phase-1-report.md) · [Datakilder](docs/data-sources.md)
+
+## Automatisk drift (fase 4)
+
+Den daglige produktionskørsel behandler nye sagsanmodninger, indsamler alle aktive sager, publicerer data og et komprimeret SQLite-checkpoint til PostgreSQL i samme transaktion og danner én dansk dagsmail pr. bruger med ændringer. Kørslen starter omkring kl. 06 dansk tid via GitHub Actions og kan startes manuelt. Mails dannes som dry-run, indtil ejeren eksplicit aktiverer udsendelse. [Produktionsopsætning](docs/production-setup.md) · [Fase 4-rapport](docs/phase-4-report.md) · [Workflow](.github/workflows/production.yml)
+
+Brugere tilføjer sager i webapplikationen med sagsnummer (`2023/0156(COD)` eller `COD/2023/0156`), COM- eller KOM-nummer, CELEX eller et link fra EUR-Lex eller EU Law Tracker. Identiteten verificeres i Law Tracker og CELLAR. Samme sag tilføjet med forskellige identifikatorer eller af flere brugere indsamles én gang. Den første historiske import danner baseline og udløser ingen mail.
+
+```sh
+python -m scripts.backend identify 'KOM(2023) 258 endelig'
+python -m scripts.backend checkpoint status
+python -m scripts.backend production-run --output resultat --trigger manual --mail-mode dry-run
+python -m scripts.backend notify preview --output forhaandsvisning
+python -m scripts.backend checkpoint export backup.sqlite
+```
+
+`identify` læser kun officielle kilder og skriver intet. De øvrige kommandoer kræver `MONITOR_DATABASE_URL` i servermiljøet. En database får sin produktionshistorik én gang med `checkpoint bootstrap` fra et fase 1B-checkpoint, eller med `--initialize` på en tom database. Herefter afvises fase 1B-checkpoints, så to historikker ikke blandes.
 
 ## Webapplikation
 

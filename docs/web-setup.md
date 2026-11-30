@@ -21,7 +21,7 @@ For at afprøve produktionsbygget lokalt køres `npm run build` og derefter `npm
 
 ## Sager og operatøradgang
 
-En indsamlet sag kan følges med sagsnummer, COM, CELEX eller et EUR-Lex-link. Ukendte identifikatorer gemmes pr. bruger i en afventende kø. Der er plads til 20 åbne anmodninger pr. bruger. Operatøren verificerer identiteten og konfigurerer den eksisterende indsamler. Når en senere import har kildebelæg for identiteten, afslutter databasen anmodningen og opretter overvågningen i samme transaktion. Automatisk planlægning af nye indsamlinger er en driftsopgave til fase 4.
+En indsamlet sag kan følges med sagsnummer, `COD/…`, COM, KOM, CELEX eller et link fra EUR-Lex eller EU Law Tracker. Databasen normaliserer input. Ukendte identifikatorer lægges i en fælles kø med én post pr. kanonisk identifikator. Der er plads til 20 åbne anmodninger pr. bruger. Den daglige produktionskørsel verificerer identiteten i Law Tracker og CELLAR, konfigurerer indsamlingen og henter sagen historisk. Når publiceringen har kildebelæg for sagen, afslutter databasen anmodningen og opretter overvågningen i samme transaktion. Siden **Tilføj lovgivningssag** viser status og fremdrift. En bruger kan annullere en afventende anmodning og genforsøge en afsluttet anmodning højst én gang i timen. [Produktionsopsætning](production-setup.md)
 
 Manuel godkendelse eller afvisning i dokumentpanelet kræver en autentificeret operatør på tilladelseslisten. En betroet administrator kan tilføje Auth-brugerens UUID med parameterbundet SQL i en privat databaseforbindelse:
 

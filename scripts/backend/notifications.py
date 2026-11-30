@@ -294,7 +294,34 @@ def collect_items(conn):
         rows[user].add((case_id, row))
         if item and (not wanted or item["category"] in wanted):
             users[user][case_id].append({**item, "row": row})
+    for cases in users.values():
+        for case_id in cases:
+            cases[case_id] = condense(cases[case_id])
     return users, rows, lookup
+
+
+def condense(items):
+    """One entry per version and section: a new version already lists its published languages."""
+    def vid(item):
+        return (item.get("version") or {}).get("version_id")
+
+    listed = {vid(i) for i in items if i["category"] in ("documents", "versions")}
+    access = {vid(i) for i in items if i["type"] == "access_changed"}
+    languages, result = {}, []
+    for item in items:
+        v = vid(item)
+        if item["category"] == "languages":
+            if v in listed:
+                continue
+            if v in languages:
+                languages[v]["languages"].append(item["language"])
+                continue
+            item = {**item, "languages": [item["language"]]}
+            languages[v] = item
+        elif item["type"] == "language_access_changed" and v in access:
+            continue
+        result.append(item)
+    return result
 
 
 def _app(settings, case_id, tab, base=None):
@@ -324,8 +351,9 @@ def render_item(item, settings, case_id):
         detail = f"Adgang: {status}"
         if "old" in item and item["type"] == "access_changed":
             detail = f"Adgang: {ACCESS.get(item['old'], 'Uafklaret')} → {ACCESS.get(item['new'], 'Uafklaret')}"
-        if item.get("language"):
-            detail += f" · Sprog: {item['language'].upper()}"
+        if item.get("languages") or item.get("language"):
+            langs = item.get("languages") or [item["language"]]
+            detail += " · Sprog: " + " · ".join(sorted(x.upper() for x in langs))
         detail += " · Offentliggjorte PDF-udgaver: " + (" · ".join(published) or "ingen verificerede")
         if metadata:
             detail += f" · Sprog i metadata: {len(metadata)}"
