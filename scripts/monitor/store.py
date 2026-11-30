@@ -244,11 +244,25 @@ def diff(old, new):
                     if field == "status" and meeting.get(field) == "cancelled":
                         kind = "meeting_cancelled"
                     changes.append((kind, key, previous.get(field), meeting.get(field)))
+        if previous:
+            # Agenda headings and agenda document versions that a source adds to a known meeting.
+            for field in ("agenda", "agenda_versions"):
+                before = set(previous.get(field) or [])
+                for item in sorted(set(meeting.get(field) or []) - before):
+                    changes.append(("new_agenda_item", key, field, item))
     for key, rel in new["relation"].items():
+        previous = old["relation"].get(key, {})
         if rel["relation"] == "meeting_document":
-            previous = old["relation"].get(key, {})
             if previous.get("confidence") != rel["confidence"]:
                 changes.append(
                     ("meeting_document_link", key, previous.get("confidence"), rel["confidence"])
+                )
+        elif rel["relation"] == "case_document" and rel["right"] in old["version"]:
+            # A known version newly linked to a case, or a link that became confirmed.
+            if not previous or (
+                rel["confidence"] == "confirmed" and previous.get("confidence") != "confirmed"
+            ):
+                changes.append(
+                    ("case_document_link", key, previous.get("confidence"), rel["confidence"])
                 )
     return changes
