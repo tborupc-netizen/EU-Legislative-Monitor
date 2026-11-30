@@ -238,6 +238,7 @@ def phase4_checks(page, conn, folder, user_id):
     if upcoming:
         first = page.get_by_test_id("upcoming-meeting").first
         expect(first).to_contain_text(re.compile(r"\d{4}/\d{4}\([A-Z]+\)"))
+    page.get_by_role("heading", name="Indsamlingsstatus").scroll_into_view_if_needed()
     snapshot(page, folder, "overblik-status")
     # Notification settings are personal and persist.
     page.goto("/indstillinger")
