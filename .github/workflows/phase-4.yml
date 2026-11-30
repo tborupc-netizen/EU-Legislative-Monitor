@@ -92,8 +92,9 @@ jobs:
           export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="${PUBLISHABLE_KEY:-$ANON_KEY}"
           "$cli" gen types typescript --local --schema public > "$RUNNER_TEMP/generated.ts"
           if ! diff -u web/lib/database.types.ts "$RUNNER_TEMP/generated.ts" > "$RUNNER_TEMP/types.diff"; then
-            echo '::warning::Genererede typer afviger fra web/lib/database.types.ts'
+            echo '::error::Genererede typer afviger fra web/lib/database.types.ts'
             head -200 "$RUNNER_TEMP/types.diff"
+            exit 1
           fi
           python -m pip install -r requirements-postgres.txt -r tests/phase3/requirements.txt
           MONITOR_DATABASE_URL="$DB_URL" MONITOR_TEST_ADMIN_KEY="$SERVICE_ROLE_KEY" \

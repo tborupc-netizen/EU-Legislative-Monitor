@@ -125,7 +125,7 @@ def main(args):
                 admin.execute("DELETE FROM auth.users WHERE id=%s", (user,))
         finally:
             (out / "checkpoint-copy.sqlite").unlink(missing_ok=True)
-            admin.execute(sql.SQL("DROP OWNED BY {}").format(sql.Identifier(role)))
+            # Supabase's postgres role is not a superuser. The test role owns no objects.
             admin.execute(sql.SQL("DROP ROLE {}").format(sql.Identifier(role)))
     (out / "rehearsal.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2, default=str))
     print(json.dumps(summary, ensure_ascii=False, indent=2, default=str))
