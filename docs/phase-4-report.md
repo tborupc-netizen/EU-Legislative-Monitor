@@ -119,7 +119,7 @@ Syntetiske tests bruger konstruerede observationer uden netværk. Live-tests bru
 
 | Kørsel | Miljø | Resultat |
 |---|---|---|
-| `python -m unittest discover -s tests -v` | Lokalt, Python 3.13, uden netværk | 60 tests bestået, heraf 17 nye i `tests/test_phase4.py` |
+| `python -m unittest discover -s tests -v` | Lokalt, Python 3.13, uden netværk | 59 tests bestået, heraf 16 nye i `tests/test_phase4.py` |
 | `python -m unittest discover -s tests/postgres -v` | Lokalt, PostgreSQL 16.15 | 25 tests bestået, heraf 11 nye i `tests/postgres/test_production.py` |
 | Samme suites | CI, Python 3.12 og PostgreSQL 16 | Se PR’ens checks |
 | `npm run lint`, `typecheck`, `build` | Lokalt Node 22, CI Node 24 | Bestået |
