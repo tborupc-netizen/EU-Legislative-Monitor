@@ -142,7 +142,7 @@ create function public.monitor_search(
   p_query text, p_case text default null, p_language text default null, p_document_type text default null,
   p_date_from date default null, p_date_to date default null, p_access text default null,
   p_meeting text default null, p_limit integer default 20, p_offset integer default 0,
-  p_hits_per_document integer default 10
+  p_hits_per_document integer default 10, p_base_id text default null, p_hit_offset integer default 0
 ) returns table(base_id text, hit_count bigint, hits jsonb)
 language sql stable security invoker set search_path=pg_catalog as $$
 with queries as materialized (
@@ -151,7 +151,7 @@ with queries as materialized (
  select v.base_id,v.version_id,v.version_label,v.title,v.access,v.source_url,
    array_agg(distinct v.case_id order by v.case_id) as cases
  from public.monitor_versions v
- where (p_case is null or v.case_id=p_case)
+ where (p_case is null or v.case_id=p_case) and (p_base_id is null or v.base_id=p_base_id)
    and (p_document_type is null or upper(v.series)=upper(p_document_type) or lower(v.category)=lower(p_document_type))
    and (p_date_from is null or v.document_date>=p_date_from) and (p_date_to is null or v.document_date<=p_date_to)
    and (p_meeting is null or exists(select 1 from public.monitor_meeting_documents d
@@ -194,7 +194,9 @@ select g.base_id,g.n,jsonb_agg(jsonb_build_object(
   'excerpt',ts_headline(monitor.lang_config(h.language),coalesce(p.body,m.body),q.q,
      'StartSel=[[ , StopSel=]], MaxWords=24, MinWords=8, MaxFragments=1')
  ) order by h.seq)
-from groups g join ranked h on h.base_id=g.base_id and h.seq<=greatest(1,least(coalesce(p_hits_per_document,10),100))
+from groups g join ranked h on h.base_id=g.base_id
+  and h.seq>greatest(0,coalesce(p_hit_offset,0))
+  and h.seq<=greatest(0,coalesce(p_hit_offset,0))::bigint+greatest(1,least(coalesce(p_hits_per_document,10),100))
 join queries q on q.lang=h.language left join monitor.release_file f on f.file_id=h.file_id
 left join lateral (
   select item.url from monitor.edition e join monitor.release_file item using(edition_id)
@@ -218,7 +220,7 @@ begin
     execute format('grant select on public.%I to authenticated',v);
   end loop;
 end $$;
-revoke all on function public.monitor_search(text,text,text,text,date,date,text,text,integer,integer,integer)
+revoke all on function public.monitor_search(text,text,text,text,date,date,text,text,integer,integer,integer,text,integer)
   from public,anon,authenticated;
-grant execute on function public.monitor_search(text,text,text,text,date,date,text,text,integer,integer,integer)
+grant execute on function public.monitor_search(text,text,text,text,date,date,text,text,integer,integer,integer,text,integer)
   to authenticated;

@@ -15,9 +15,11 @@ from psycopg.conninfo import make_conninfo
 from scripts.backend.importer import import_checkpoint
 from scripts.backend.target import PostgresTarget
 from scripts.backend.verify import verify_checkpoint
+from scripts.monitor.access import files
 from scripts.monitor.measurement import collect
 from scripts.monitor.model import Batch, Evidence, reference
 from scripts.monitor.pdf import Extraction
+from scripts.monitor.sources import cellar
 from scripts.monitor.store import Store
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -87,7 +89,7 @@ class BackendTests(unittest.TestCase):
         admin = os.environ["MONITOR_TEST_DATABASE_URL"]
         cls.admin = psycopg.connect(admin, autocommit=True)
         cls.name = "eulm_test_" + uuid.uuid4().hex
-        cls.admin.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(cls.name)))
+        cls.admin.execute(sql.SQL("CREATE DATABASE {} TEMPLATE template0").format(sql.Identifier(cls.name)))
         cls.addClassCleanup(cls.cleanup_cluster)
         cls.conn = psycopg.connect(make_conninfo(admin, dbname=cls.name), autocommit=True)
         cls.addClassCleanup(cls.conn.close)
@@ -138,6 +140,9 @@ class BackendTests(unittest.TestCase):
             "p_date_to",
             "p_limit",
             "p_offset",
+            "p_base_id",
+            "p_hit_offset",
+            "p_hits_per_document",
         }
         assert filters.keys() <= allowed
         extra = "".join(", " + k + "=>%s" for k in filters)
@@ -198,6 +203,43 @@ class BackendTests(unittest.TestCase):
         self.assertEqual(self.search("cargo OR blue", p_offset=1), [])
         with self.assertRaises(psycopg.errors.InvalidParameterValue), self.conn.transaction():
             self.search('"unclosed')
+
+    def test_search_pages_each_file_component_within_a_group(self):
+        root = cellar.RESOURCE + "cellar/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee.0001.02"
+        batch = Batch(observed=NEXT)
+        cellar.read_items(
+            batch,
+            [
+                {
+                    "alias": cellar.RESOURCE + "comnat/COM_2023_0258_FIN",
+                    "lang": cellar.RESOURCE + "authority/language/ENG",
+                    "manifest": root,
+                    "item": root + part,
+                }
+                for part in ("/DOC_1", "/DOC_2")
+            ],
+            CASE,
+        )
+        self.state.apply(batch)
+        for key, row in files(self.state.view()).items():
+            if row.get("url", "").startswith(root.replace("http:", "https:")):
+                self.state.save_text(
+                    key,
+                    row["url"],
+                    Extraction("indexed", 20, "a" * 64, ["Component marker"]),
+                    observed=NEXT,
+                )
+        self.load()
+        self.user(U1)
+        options = {"p_case": CASE, "p_base_id": "COM 258/2023", "p_hits_per_document": 1}
+        first = self.search('"component marker"', **options)[0]
+        second = self.search('"component marker"', p_hit_offset=1, **options)[0]
+        self.assertEqual((first[1], second[1]), (2, 2))
+        self.assertEqual(
+            {(row[2][0]["component"], row[2][0]["page"]) for row in (first, second)},
+            {("DOC_1", 1), ("DOC_2", 1)},
+        )
+        self.assertFalse(self.search('"component marker"', p_hit_offset=2, **options))
 
     def test_views_relations_and_review_history(self):
         self.assertEqual(

@@ -4,7 +4,7 @@ Fase 2 bruger PostgreSQL 15 eller nyere. Den lokale Supabase-konfiguration bruge
 
 ## Start en lokal database
 
-Installér Docker og Supabase CLI. Kør fra repoets rod. Projektets to SQL-filer ligger i Supabases normale migrationsmappe og indlæses ved første start.
+Installér Docker og Supabase CLI. CI-kontrollen er afprøvet med CLI 2.75.0. Kør fra repoets rod. Projektets to SQL-filer ligger i Supabases normale migrationsmappe og indlæses ved første start.
 
 ```sh
 python -m venv .venv
@@ -93,7 +93,7 @@ const { data, error } = await supabase.rpc("monitor_search", {
 })
 ```
 
-Udelad `p_case` for søgning på tværs. Yderligere filtre er `p_document_type` (serie eller registerkategori), `p_date_from` og `p_date_to` (inklusiv kildeoplyst dokumentdato), `p_access` og `p_meeting`. `p_offset` bladrer i grunddokumenterne. Grænserne er 100 grupper og 100 viste træf pr. gruppe. Antallet af træf dækker alle match i gruppen. `match` er `metadata` eller `page`, og `url_kind` angiver officiel fil eller kildepost. Metadata uden oplyst sprog har `language = null`. `access` gælder træffet, og `version_access` gælder dokumentversionen. Uddrag er almindelig tekst med markørerne `[[` og `]]`. Render dem som tekstnoder.
+Udelad `p_case` for søgning på tværs. Yderligere filtre er `p_document_type` (serie eller registerkategori), `p_date_from` og `p_date_to` (inklusiv kildeoplyst dokumentdato), `p_access` og `p_meeting`. `p_offset` bladrer i grunddokumenterne. Grænserne er 100 grupper og 100 viste træf pr. gruppe. Brug det returnerede `base_id` som `p_base_id` og øg `p_hit_offset` for at læse de næste træf inden for samme grunddokument. Antallet af træf dækker alle match i gruppen. `match` er `metadata` eller `page`, og `url_kind` angiver officiel fil eller kildepost. Metadata uden oplyst sprog har `language = null`. `access` gælder træffet, og `version_access` gælder dokumentversionen. Uddrag er almindelig tekst med markørerne `[[` og `]]`. Render dem som tekstnoder.
 
 Vis de fire adgangsværdier `public`, `partial`, `not_public` og `unknown` særskilt. Vis filens `index_status` ved siden af offentlighedsstatus, også efter en HTTP-fejl. Møder kan være `confirmed`, `probable` eller `possible`. Manglende historiske observationer betyder ukendt dækning.
 
