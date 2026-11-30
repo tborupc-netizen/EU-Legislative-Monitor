@@ -93,7 +93,8 @@ alter table public.monitor_case_requests
 update public.monitor_case_requests set status='ready' where status='followed';
 update public.monitor_case_requests set scheme=(monitor.normalize_identifier(identifier)).scheme;
 insert into monitor.case_request_job(identifier,scheme,status,case_id)
-  select identifier,min(scheme),case when bool_or(status='pending') then 'pending' else 'ready' end,min(case_id)
+  select identifier,min(scheme),
+    case when bool_or(status='pending') or min(case_id) is null then 'pending' else 'ready' end,min(case_id)
   from public.monitor_case_requests group by identifier on conflict do nothing;
 alter table public.monitor_case_requests
   alter column scheme set not null,
