@@ -160,7 +160,7 @@ Browsertesten kørte bagefter mod produktionsbygget med `--phase4` og bestod: an
 
 ## Skærmbilleder
 
-Billederne er taget af Chromium i CI med de faktiske data fra fase 1B-checkpointet og generalprøvens kørsler. Testbrugernes adresser er midlertidige. Dagsmailen er syntetisk.
+Billederne er taget af Chromium i CI med de faktiske data fra fase 1B-checkpointet og generalprøvens kørsler ([kørsel](https://github.com/tborupc-netizen/EU-Legislative-Monitor/actions/runs/46527531355), 30. november 2026 kl. 23.32 dansk tid). I den kørsel gav Law Tracker svaret `partial` for toldreformen, fordi tidslinjen indeholdt hændelser med en anden sags anker. Første kørsel blev derfor korrekt registreret som delvist gennemført med ét kildeproblem. Den anden kørsel var gennemført. Testbrugernes adresser er midlertidige. Dagsmailen er syntetisk.
 
 | Visning | Billede |
 |---|---|
