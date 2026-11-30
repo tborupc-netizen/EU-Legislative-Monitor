@@ -2,9 +2,15 @@
 
 Dansk prototype til at følge EU-lovgivning gennem Rådet. Python-CLI’en samler dokumentversioner, sprogudgaver, møder og kildebelæg i SQLite. Fase 1B måler tre sager dagligt og gør offentliggjort dansk og engelsk dokumenttekst søgbar med sidetal. [Fase 1B-rapport](docs/phase-1b-report.md) · [Fase 1-rapport](docs/phase-1-report.md) · [Datakilder](docs/data-sources.md)
 
-## Installation og test
+## PostgreSQL-backend
 
-Kommandoerne køres i repoets rod på Linux med Python 3.11+, SQLite med FTS5 og Popplers `pdftotext` på PATH. På Debian og Ubuntu findes programmet i `poppler-utils`. Den eneste Python-afhængighed er lxml.
+Fase 2 tilføjer et permanent PostgreSQL-skema, en kontrollerbar import fra de faktiske målinger og et Supabase-læse-API til den kommende brugergrænseflade. Søgningen grupperer efter grunddokument og viser den matchende version, sprogudgave, fil og fysiske side. En bruger kan følge egne sager gennem Supabase Auth.
+
+Start lokalt med Docker og Supabase CLI. Installér Python-afhængigheder med `python -m pip install -r requirements-postgres.txt`, og kør `supabase start`. Opsætningsvejledningen viser, hvordan du indlæser den private serverforbindelse, henter et Actions-checkpoint, importerer det to gange og verificerer alle sider og relationer. Den eksisterende hverdagsmåling bruger fortsat SQLite og sine oprindelige afhængigheder. [Supabase, import og API](docs/supabase-setup.md) · [Faktiske testresultater](docs/phase-2-report.md) · [PostgreSQL-test i Actions](.github/workflows/phase-2.yml)
+
+## Installation og test af SQLite-prototypen
+
+Kommandoerne køres i repoets rod på Linux med Python 3.11+, SQLite med FTS5 og Popplers `pdftotext` på PATH. På Debian og Ubuntu findes programmet i `poppler-utils`. SQLite-prototypens eneste Python-afhængighed er lxml.
 
 ```sh
 python -m venv .venv
