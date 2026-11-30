@@ -448,14 +448,18 @@ class ProductionTests(unittest.TestCase):
 
     def test_least_privilege_collector_role(self):
         role = "eulm_collector_" + uuid.uuid4().hex[:8]
-        self.admin.execute(sql.SQL("CREATE ROLE {} LOGIN IN ROLE monitor_collector").format(sql.Identifier(role)))
+        password = uuid.uuid4().hex  # Servers with password authentication need one, also in tests.
+        self.admin.execute(
+            sql.SQL("CREATE ROLE {} LOGIN PASSWORD {} IN ROLE monitor_collector").format(
+                sql.Identifier(role), sql.Literal(password)
+            )
+        )
         self.addCleanup(self.admin.execute, sql.SQL("DROP ROLE IF EXISTS {}").format(sql.Identifier(role)))
         self.addCleanup(self.drop, self.name)  # Drop the database (and its grants) before the role.
         self.bootstrap()
         self.as_user(U1, "SELECT public.monitor_follow_or_request(%s)", ("KOM(2020) 825",))
         params = conninfo_to_dict(self.dsn)
-        params["user"] = role
-        params.pop("password", None)
+        params.update(user=role, password=password)
         with psycopg.connect(make_conninfo(**params), autocommit=True) as collector:
             self.assertFalse(collector.execute("SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname=current_user").fetchone()[0])
             result = self.run_day(0, conn=collector, mail=DRY)

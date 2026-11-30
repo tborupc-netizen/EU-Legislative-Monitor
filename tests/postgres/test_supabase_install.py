@@ -131,7 +131,9 @@ class InstallTests(unittest.TestCase):
         self.assertIn("Remote database is up to date", output)
         password = conninfo_to_dict(url).get("password")
         if password:
-            self.assertNotIn(password, output)
+            # '::add-mask::' lines instruct GitHub to hide the value and are never shown in the log.
+            shown = "\n".join(line for line in output.splitlines() if not line.startswith("::add-mask::"))
+            self.assertNotIn(password, shown)
         code, report, output = self.run_tool(url, "push", "--mode", "apply", "--confirm", "local-test")
         self.assertEqual(code, 0, output)
         self.assertNotIn("Applying migration", output)
