@@ -19,6 +19,12 @@ import {
 } from "@/lib/format";
 import type { Database } from "@/lib/database.types";
 import { Button } from "@/components/ui/button";
+import {
+  openRequest,
+  requestStatus,
+  runStatus,
+  structuralLimits,
+} from "@/lib/requests";
 type Case = Database["public"]["Views"]["monitor_my_cases"]["Row"];
 export function CaseList({ cases }: { cases: Case[] }) {
   return (
@@ -109,60 +115,78 @@ export async function Overview() {
   );
   const active = cases.filter((c) => c.active),
     ids = active.flatMap((c) => (c.case_id ? [c.case_id] : []));
-  const [docs, meetings, changes, issues, quality] = await Promise.all([
-    ids.length
-      ? db
-          .from("monitor_versions")
-          .select("case_id,version_id,base_id,title,document_date")
-          .in("case_id", ids)
-          .order("document_date", { ascending: false, nullsFirst: false })
-          .order("version_id")
-          .limit(7)
-      : { data: [], error: null },
-    ids.length
-      ? db
-          .from("monitor_meetings")
-          .select("case_id,meeting_id,title,meeting_date,body")
-          .in("case_id", ids)
-          .eq("confidence", "confirmed")
-          .eq("timing", "upcoming_or_today")
-          .order("meeting_date")
-          .limit(5)
-      : { data: [], error: null },
-    ids.length
-      ? db
-          .from("monitor_recent_changes")
-          .select("*")
-          .in("case_id", ids)
-          .in("event_type", ["access_changed", "language_access_changed"])
-          .order("observed", { ascending: false })
-          .limit(5)
-      : { data: [], error: null },
-    ids.length
-      ? db
-          .from("monitor_source_coverage")
-          .select("*")
-          .in("case_id", ids)
-          .in("latest_outcome", [
-            "failed",
-            "partial",
-            "blocked",
-            "download_error",
-            "extract_error",
-          ])
-          .limit(6)
-      : { data: [], error: null },
-    db
-      .from("monitor_run_quality")
-      .select("gaps,complete,observed")
-      .order("observed", { ascending: false })
-      .limit(1),
-  ]);
+  const [docs, meetings, changes, issues, quality, production, requests] =
+    await Promise.all([
+      ids.length
+        ? db
+            .from("monitor_versions")
+            .select("case_id,version_id,base_id,title,document_date")
+            .in("case_id", ids)
+            .order("document_date", { ascending: false, nullsFirst: false })
+            .order("version_id")
+            .limit(7)
+        : { data: [], error: null },
+      ids.length
+        ? db
+            .from("monitor_meetings")
+            .select("case_id,meeting_id,title,meeting_date,body,event_id")
+            .in("case_id", ids)
+            .eq("confidence", "confirmed")
+            .eq("timing", "upcoming_or_today")
+            .order("meeting_date")
+            .limit(5)
+        : { data: [], error: null },
+      ids.length
+        ? db
+            .from("monitor_recent_changes")
+            .select("*")
+            .in("case_id", ids)
+            .in("event_type", ["access_changed", "language_access_changed"])
+            .order("observed", { ascending: false })
+            .limit(5)
+        : { data: [], error: null },
+      ids.length
+        ? db
+            .from("monitor_source_coverage")
+            .select("*")
+            .in("case_id", ids)
+            .in("latest_outcome", [
+              "failed",
+              "partial",
+              "blocked",
+              "download_error",
+              "extract_error",
+            ])
+            .limit(6)
+        : { data: [], error: null },
+      db
+        .from("monitor_run_quality")
+        .select("gaps,complete,observed")
+        .order("observed", { ascending: false })
+        .limit(1),
+      db
+        .from("monitor_collection_status")
+        .select("*")
+        .order("started_at", { ascending: false })
+        .limit(1),
+      db
+        .from("monitor_my_requests")
+        .select("identifier,status,case_id")
+        .order("created_at", { ascending: false }),
+    ]);
   const last = active
       .map((c) => c.last_success ?? "")
       .sort()
       .at(-1),
-    run = rows(quality)[0];
+    run = rows(quality)[0],
+    latest = rows(production)[0],
+    waiting = rows(requests).filter((r) => openRequest(r.status));
+  const caseNames = new Map(
+    cases.map((c) => [
+      c.case_id,
+      caseName(c.case_id, c.short_title || c.title),
+    ]),
+  );
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -239,10 +263,21 @@ export async function Overview() {
             {rows(meetings).map((m) => (
               <Link
                 href={caseUrl(m.case_id!, "moeder")}
-                className="lineitem"
+                className="lineitem hover:bg-accent/50"
                 key={m.case_id + m.meeting_id!}
+                data-testid="upcoming-meeting"
               >
-                {m.title || m.body} · {date(m.meeting_date)}
+                <span className="min-w-0">
+                  <strong className="block text-sm">
+                    {m.body || m.title || "Organ uafklaret"}
+                  </strong>
+                  <span className="block truncate text-xs subtle">
+                    {caseNames.get(m.case_id) ?? caseName(m.case_id)} ·{" "}
+                    {m.case_id}
+                    {m.event_id ? " · Procedurehændelse" : ""}
+                  </span>
+                </span>
+                <time className="text-xs subtle">{date(m.meeting_date)}</time>
               </Link>
             ))}
             {!meetings.data?.length && (
@@ -283,6 +318,69 @@ export async function Overview() {
             )}
           </section>
         </div>
+      </div>
+      <div className="grid gap-5 xl:grid-cols-2">
+        <section className="panel" aria-labelledby="collection-title">
+          <div className="panel-head">
+            <h2 id="collection-title">Indsamlingsstatus</h2>
+            <span className="tag">
+              {latest
+                ? (runStatus[latest.status ?? ""] ?? latest.status)
+                : "Ingen produktionskørsel"}
+            </span>
+          </div>
+          <div className="space-y-2 px-5 py-4 text-sm">
+            {latest ? (
+              <p>
+                Seneste automatiske indsamling startede{" "}
+                {date(latest.started_at, true)}
+                {latest.finished_at
+                  ? " og sluttede " + date(latest.finished_at, true)
+                  : ""}
+                . {latest.cases ?? 0} sager, {latest.problems ?? 0} registrerede
+                kildeproblemer.
+              </p>
+            ) : (
+              <p className="subtle">
+                Den daglige produktionsindsamling har ikke kørt endnu.
+              </p>
+            )}
+            {Array.isArray(latest?.gaps) && latest.gaps.length > 0 && (
+              <p className="text-amber-800">
+                Mulige dækningshuller: {latest.gaps.map(String).join(" · ")}
+              </p>
+            )}
+            <details className="pt-1">
+              <summary className="cursor-pointer font-medium">
+                Kendte strukturelle dækningsbegrænsninger
+              </summary>
+              <ul className="mt-2 list-disc space-y-1 ps-5 subtle">
+                {structuralLimits.map((l) => (
+                  <li key={l}>{l}</li>
+                ))}
+              </ul>
+            </details>
+          </div>
+        </section>
+        <section className="panel" aria-labelledby="requests-progress">
+          <div className="panel-head">
+            <h2 id="requests-progress">Nye sagsanmodninger</h2>
+            <span className="tag">{waiting.length}</span>
+          </div>
+          {waiting.slice(0, 5).map((r) => (
+            <Link
+              href="/tilfoej"
+              className="lineitem hover:bg-accent/50"
+              key={r.identifier}
+            >
+              <span className="font-mono text-sm">{r.identifier}</span>
+              <span className="tag">
+                {requestStatus[r.status ?? ""] ?? r.status}
+              </span>
+            </Link>
+          ))}
+          {!waiting.length && <p className="empty">Ingen åbne anmodninger.</p>}
+        </section>
       </div>
       <section className="panel">
         <h2 className="panel-head">Ændringer i offentlighedsstatus</h2>

@@ -68,7 +68,11 @@ function Hit({ value }: { value: unknown }) {
   if (typeof value !== "object" || value === null || !("version_id" in value))
     return null;
   const hit = value as Record<string, unknown>;
-  const url = sourceLink(typeof hit.url === "string" ? hit.url : null);
+  const base = sourceLink(typeof hit.url === "string" ? hit.url : null);
+  // PDF viewers that support RFC 8118 open the file on the matching physical page.
+  const page =
+    hit.url_kind === "file" && typeof hit.page === "number" ? hit.page : null;
+  const url = base && page ? base.split("#")[0] + "#page=" + page : base;
   return (
     <li className="py-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
@@ -88,7 +92,11 @@ function Hit({ value }: { value: unknown }) {
             target="_blank"
             rel="noreferrer"
           >
-            {hit.url_kind === "file" ? "Åbn dokument" : "Åbn kilde"}
+            {page
+              ? "Åbn PDF på side " + page
+              : hit.url_kind === "file"
+                ? "Åbn dokument"
+                : "Åbn kilde"}
             <ExternalLink size={12} aria-hidden />
           </a>
         )}

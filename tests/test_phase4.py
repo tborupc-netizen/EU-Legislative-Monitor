@@ -7,6 +7,11 @@ from datetime import UTC, date, datetime
 from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, urlsplit
 
+try:
+    import psycopg  # noqa: F401
+except ImportError:  # The phase 1B regression job installs only requirements.txt.
+    raise unittest.SkipTest("Phase 4 tests require requirements-postgres.txt") from None
+
 from scripts.backend.identifiers import InvalidIdentifier, com_alias, normalize
 from scripts.backend.mail import MailSettings, MemoryTransport, Message, ResendTransport
 from scripts.backend.notifications import Lookup, describe, render_digest

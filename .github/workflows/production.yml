@@ -1,0 +1,99 @@
+name: Fase 4 – daglig produktionsindsamling
+# Two UTC triggers cover 06.23 Copenhagen time in both winter (UTC+1) and summer (UTC+2) time.
+# The collector skips a scheduled start before 06.00 local time and after a completed run the
+# same local day, so the second trigger retries only a failed or missing run. GitHub may delay
+# or drop scheduled runs during high load; manual runs are always possible.
+on:
+  schedule:
+    - cron: '23 4 * * *'
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+    inputs:
+      mail_mode:
+        description: 'Mailtilstand. send kræver også variablen MONITOR_PRODUCTION_EMAILS=enabled'
+        type: choice
+        options: [dry-run, off, send]
+        default: dry-run
+      pdf_limit:
+        description: 'PDF-filer i den fælles batch (0-48)'
+        type: number
+        default: 8
+      initialize:
+        description: 'Tillad en ny tom indsamlingshistorik på en tom database'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-collection
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    # Opt-in: nothing runs until the repository variable is set after the setup guide.
+    if: vars.MONITOR_PRODUCTION_ENABLED == 'true' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    environment: production
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - name: Installér afhængigheder
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends poppler-utils
+          python -m pip install -r requirements-postgres.txt
+      - name: Offline regressionstest før skrivning
+        run: python -m unittest discover -s tests -q
+      - name: Indsaml, publicér og dan notifikationer
+        env:
+          MONITOR_DATABASE_URL: ${{ secrets.MONITOR_DATABASE_URL }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          MAIL_FROM: ${{ vars.MAIL_FROM }}
+          APP_BASE_URL: ${{ vars.APP_BASE_URL }}
+          MONITOR_ALERT_EMAIL: ${{ vars.MONITOR_ALERT_EMAIL }}
+          MONITOR_PRODUCTION_EMAILS: ${{ vars.MONITOR_PRODUCTION_EMAILS }}
+          MONITOR_MAIL_MODE: ${{ inputs.mail_mode || vars.MONITOR_MAIL_MODE || 'dry-run' }}
+          TRIGGER: ${{ github.event_name == 'schedule' && 'schedule' || 'manual' }}
+          PDF_LIMIT: ${{ inputs.pdf_limit || 8 }}
+          INITIALIZE: ${{ inputs.initialize && '--initialize' || '' }}
+        run: |
+          if [[ -z "$MONITOR_DATABASE_URL" ]]; then
+            echo '::error::Secret MONITOR_DATABASE_URL mangler i miljøet production.'
+            exit 1
+          fi
+          mkdir -p results state
+          set +e
+          python -m scripts.backend production-run --output results --trigger "$TRIGGER" \
+            --pdf-limit "$PDF_LIMIT" --checkpoint-copy state/monitor.sqlite $INITIALIZE > results/stdout.json
+          code=$?
+          set -e
+          jq -r '"Status: " + .status + (if .reason then " (" + .reason + ")" else "" end)' results/stdout.json >> "$GITHUB_STEP_SUMMARY"
+          if [[ -f results/report.md ]]; then cat results/report.md >> "$GITHUB_STEP_SUMMARY"; fi
+          jq '{status,complete,cases,problems,gaps,requests,notifications,alerts,delivery,error}' results/stdout.json
+          exit $code
+      - name: Gem rapport
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: production-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            results/*.md
+            results/*.json
+          retention-days: 30
+          if-no-files-found: ignore
+      - name: Sekundær kopi af det publicerede checkpoint
+        # The authoritative copy is in PostgreSQL. This copy holds metadata and public page text only.
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: production-checkpoint-${{ github.run_id }}-${{ github.run_attempt }}
+          path: state/monitor.sqlite
+          retention-days: 30
+          if-no-files-found: ignore

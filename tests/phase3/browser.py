@@ -208,6 +208,129 @@ def personal_settings(page, conn, second, first_uid):
     )
 
 
+def phase4_checks(page, conn, folder, user_id):
+    """Phase 4 UI: requests, settings, filters, PDF page links, meetings and collection status."""
+    # Request progress, cancellation and the controlled retry rule.
+    page.goto("/tilfoej")
+    for key in ("KOM(2199) 1 endelig", "COD/2199/0002"):
+        page.get_by_label("Identifikator").fill(key)
+        page.get_by_role("button", name="Tilføj", exact=True).click()
+        expect(page).to_have_url(re.compile("status=pending"))
+    expect(page.get_by_text("COM 1/2199 FINAL", exact=True)).to_be_visible()
+    expect(page.get_by_text("2199/0002(COD)", exact=True)).to_be_visible()
+    expect(page.get_by_label("Fremdrift").first).to_be_visible()
+    snapshot(page, folder, "anmodninger")
+    row = page.get_by_test_id("request").filter(has_text="COM 1/2199 FINAL")
+    row.get_by_role("button", name="Annullér").click()
+    expect(page).to_have_url(re.compile("status=annulleret"))
+    row.get_by_role("button", name="Prøv igen").click()
+    expect(page).to_have_url(re.compile("status=vent"))
+    page.goto("/")
+    expect(page.get_by_role("heading", name="Nye sagsanmodninger")).to_be_visible()
+    expect(page.get_by_text("2199/0002(COD)", exact=True)).to_be_visible()
+    expect(page.get_by_role("heading", name="Indsamlingsstatus")).to_be_visible()
+    status = conn.execute("SELECT count(*) FROM public.monitor_collection_status").fetchone()[0]
+    upcoming = conn.execute(
+        """SELECT count(*) FROM public.monitor_meetings m JOIN public.monitor_watches w USING(case_id)
+           WHERE w.user_id=%s AND m.confidence='confirmed' AND m.timing='upcoming_or_today'""",
+        (user_id,),
+    ).fetchone()[0]
+    if upcoming:
+        first = page.get_by_test_id("upcoming-meeting").first
+        expect(first).to_contain_text(re.compile(r"\d{4}/\d{4}\([A-Z]+\)"))
+    snapshot(page, folder, "overblik-status")
+    # Notification settings are personal and persist.
+    page.goto("/indstillinger")
+    form = page.get_by_role("form", name=re.compile("Indstillinger for .*"))
+    first_form = form.first
+    case = first_form.locator("input[name=case_id]").input_value()
+    first_form.get_by_label("Mailnotifikationer").click()
+    first_form.get_by_label("Nye dokumentrelationer").uncheck()
+    first_form.get_by_label("Nye bekræftede dagsordenspunkter").uncheck()
+    first_form.get_by_role("button", name="Gem", exact=True).click()
+    expect(page).to_have_url(re.compile("status=gemt"))
+    email, events = conn.execute(
+        "SELECT email,event_types FROM public.monitor_watches WHERE user_id=%s AND case_id=%s",
+        (user_id, case),
+    ).fetchone()
+    assert email is False and set(events) == {"documents", "versions", "languages", "access", "meetings"}, events
+    page.get_by_label("Modtag én samlet mail pr. dag med ændringer i mine aktive sager").click()
+    page.get_by_role("button", name="Gem mailindstilling").click()
+    expect(page).to_have_url(re.compile("status=gemt"))
+    assert conn.execute(
+        "SELECT email_enabled FROM public.monitor_notification_settings WHERE user_id=%s", (user_id,)
+    ).fetchone()[0] is False
+    snapshot(page, folder, "indstillinger")
+    # Document filters, PDF languages separate from metadata languages, and subject labels.
+    page.goto(case_url(CUSTOMS, "dokumenter"))
+    total = page.get_by_text(re.compile(r"^\d+ grunddokumenter$"))
+    expect(total).to_be_visible()
+    before = int(total.inner_text().split()[0])
+    page.get_by_label("Dokumenttype", exact=True).select_option("CM")
+    expect(total).not_to_have_text(f"{before} grunddokumenter")
+    cm = int(total.inner_text().split()[0])
+    expected = conn.execute(
+        "SELECT count(DISTINCT base_id) FROM public.monitor_versions WHERE case_id=%s AND series='CM'", (CUSTOMS,)
+    ).fetchone()[0]
+    assert cm == expected, (cm, expected)
+    page.get_by_label("Dokumenttype", exact=True).select_option("")
+    page.get_by_label("Sprog", exact=True).select_option("pdf:da")
+    pdf_da = int(total.inner_text().split()[0])
+    expected = conn.execute(
+        """SELECT count(DISTINCT v.base_id) FROM public.monitor_versions v JOIN public.monitor_editions e USING(version_id)
+           WHERE v.case_id=%s AND e.language='da' AND e.has_published_file""",
+        (CUSTOMS,),
+    ).fetchone()[0]
+    assert pdf_da == expected, (pdf_da, expected)
+    page.get_by_label("Sprog", exact=True).select_option("")
+    page.get_by_label("Dokumentdato fra").fill("2025-06-01")
+    page.get_by_label("Dokumentdato til").fill("2025-06-30")
+    june = int(total.inner_text().split()[0])
+    expected = conn.execute(
+        """SELECT count(DISTINCT base_id) FROM public.monitor_versions WHERE case_id=%s
+           AND document_date BETWEEN '2025-06-01' AND '2025-06-30'""",
+        (CUSTOMS,),
+    ).fetchone()[0]
+    assert june == expected, (june, expected)
+    expect(page.get_by_role("columnheader", name="PDF")).to_be_visible()
+    expect(page.get_by_role("columnheader", name="Sprog i metadata")).to_be_visible()
+    snapshot(page, folder, "dokumentfiltre")
+    page.get_by_label("Dokumentdato fra").fill("")
+    page.get_by_label("Dokumentdato til").fill("")
+    labelled = conn.execute(
+        """SELECT count(*) FROM public.monitor_versions WHERE case_id=%s AND subject_label IS NOT NULL""",
+        (CUSTOMS,),
+    ).fetchone()[0]
+    if labelled:
+        page.get_by_role("textbox", name="Søg i dokumenter").fill("agenda")
+        expect(page.get_by_test_id("subject-label").first).to_be_visible()
+    # Search hits open the PDF on the matching page.
+    page.goto("/soeg?" + urlencode({"q": "toldmyndighederne", "sag": CUSTOMS, "sprog": "da"}))
+    link = page.get_by_role("link", name=re.compile(r"^Åbn PDF på side \d+"))
+    expect(link.first).to_be_visible()
+    assert re.search(r"#page=\d+$", link.first.get_attribute("href") or "")
+    # Meetings: possible duplicates across source families are flagged, never merged.
+    dup = conn.execute(
+        """SELECT d.case_id,m.confidence FROM public.monitor_meeting_duplicates d JOIN public.monitor_meetings m
+           ON m.case_id=d.case_id AND m.meeting_id=d.meeting_id ORDER BY d.case_id LIMIT 1"""
+    ).fetchone()
+    if dup:
+        page.goto(case_url(dup[0], "moeder") + "&relation=" + dup[1])
+        expect(page.get_by_test_id("meeting-duplicate").first).to_be_visible()
+        snapshot(page, folder, "moededubletter")
+    page.goto(case_url(CUSTOMS, "datakilder"))
+    expect(page.get_by_role("heading", name="Automatisk indsamling")).to_be_visible()
+    expect(page.get_by_role("heading", name="Kendte strukturelle dækningsbegrænsninger")).to_be_visible()
+    if status:
+        expect(page.get_by_test_id("production-run").first).to_be_visible()
+        snapshot(page, folder, "datakilder")
+    print(
+        "PASS request progress, cancel/retry, personal notification settings, document filters, "
+        f"PDF page links, meeting duplicates ({'checked' if dup else 'none in data'}), collection status "
+        f"({status} runs)"
+    )
+
+
 def run(args):
     api = os.environ["NEXT_PUBLIC_SUPABASE_URL"].rstrip("/")
     admin_key = os.environ["MONITOR_TEST_ADMIN_KEY"]
@@ -273,6 +396,8 @@ def run(args):
         other.goto("/sager")
         expect(other.get_by_text(CUSTOMS, exact=True)).to_have_count(0)
         personal_settings(other, conn, second, first[2])
+        if args.phase4:
+            phase4_checks(other, conn, args.screenshots, second[2])
         assert not errors, f"{len(errors)} unexpected client errors"
         browser.close()
         print(
@@ -284,4 +409,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--screenshots", type=Path, required=True)
     parser.add_argument("--base-url", default="http://127.0.0.1:3000")
+    parser.add_argument("--phase4", action="store_true", help="Also check the phase 4 UI")
     run(parser.parse_args())

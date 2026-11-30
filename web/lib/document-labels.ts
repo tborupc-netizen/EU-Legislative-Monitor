@@ -46,3 +46,33 @@ export function docDate(value: string | null | undefined, withTime = false) {
     timeZone: "Europe/Copenhagen",
   }).format(new Date(value));
 }
+
+/** Official subject labels from a source's document link, e.g. EU Law Tracker. */
+const subjects: Record<string, string> = {
+  "provisional agenda": "Foreløbig dagsorden",
+  agenda: "Dagsorden",
+  "draft agenda": "Udkast til dagsorden",
+  "outcome of proceedings": "Resultat af drøftelserne",
+  "presidency compromise text": "Formandskabets kompromistekst",
+  "mandate for negotiations with the european parliament":
+    "Mandat til forhandlinger med Europa-Parlamentet",
+  "general approach": "Generel indstilling",
+  note: "Notat",
+  "i/a item note": "I/A-punktsnotat",
+};
+
+/** Titles that only name a body or a document form, as many agendas and notes do. */
+const generic =
+  /^(working party|attach|att\.|wp |permanent representatives committee|de faste repr|coreper|council|rådet|arbejdsgruppe|preparation of|note|cover note|i\/a item note|outcome of proceedings|provisional agenda)/i;
+
+export function describeTitle(title: string, subject: string | null) {
+  const label = subject
+    ? (subjects[subject.trim().toLowerCase()] ?? subject.trim())
+    : null;
+  const isGeneric =
+    !title || (generic.test(title.trim()) && title.length < 110);
+  return {
+    title: title || "Titel ikke oplyst i kilden",
+    subject: isGeneric && label ? label : null,
+  };
+}
