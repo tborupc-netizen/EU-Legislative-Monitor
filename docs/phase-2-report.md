@@ -28,7 +28,7 @@ SHA-256 for den konsistente SQLite-backup var `5d8d31c43acc7b0a7e2f80f7582616789
 
 ### Checkpoint fra GitHub Actions
 
-Målingen på `main` udgav et faktisk `phase-1b-state`-artifact. Direkte download af det private artifact fra udviklingsmiljøet gav HTTP 403. Fase 2's separate CI-job gendanner seneste betroede checkpoint på GitHub-runneren, importerer det to gange og sammenligner det med PostgreSQL. Den publicerer kun antal og kontrolresultater. [Kildemåling](https://github.com/tborupc-netizen/EU-Legislative-Monitor/actions/runs/46319257239) · [Kontrolworkflow](../.github/workflows/phase-2.yml)
+GitHub-runneren gendannede artifactet fra den manuelle måling på `main` og afprøvede det på en tom PostgreSQL-database. Alle 20 sammenligninger stemte efter anden import. Det faktiske checkpoint gav **168 versioner, 286 sprogudgaver, 101 møder, 675 relationer, 2.786 kildebelæg og 426 fysiske tekstsider**. De to feedvinduer havde tilsammen 1.000 medlemsrækker. SHA-256 var `d0d1c8e0d10433123b922f1816eca7a7c347da4c2fde329f803edeed2ae8b576`. Direkte download fra udviklingsmiljøet gav HTTP 403. GitHubs læsetilladelse på runneren gav adgang. [Kildemåling](https://github.com/tborupc-netizen/EU-Legislative-Monitor/actions/runs/46319257239) · [Bestået import af artifactet](https://github.com/tborupc-netizen/EU-Legislative-Monitor/actions/runs/46394943434/job/141766456596) · [Kontrolworkflow](../.github/workflows/phase-2.yml)
 
 ## Søgning i de faktiske dokumenttekster
 

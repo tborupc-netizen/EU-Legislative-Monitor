@@ -106,7 +106,7 @@ python tests/postgres/benchmark.py
 python tests/postgres/supabase_smoke.py
 ```
 
-PostgreSQL-tests kræver en **lokal testserver** med ret til at oprette en midlertidig database og roller. Testen opretter og fjerner sin egen database. Benchmarken læser de tre kendte sager. HTTP-testen kræver en lokal Supabase-instans med et importeret checkpoint med engelsk toldtekst. Den opretter og fjerner to lokale testkonti. Vanilla PostgreSQL får kun et minimalt Auth-testskema i engangsdatabasen. Supabase leverer selv Auth-skemaet.
+PostgreSQL-tests kræver en **lokal testserver** med ret til at oprette en midlertidig database og roller. Testen opretter og fjerner sin egen database. Benchmarken læser de tre kendte sager. HTTP-testen kræver en lokal Supabase-instans med et importeret checkpoint med søgbar dansk eller engelsk sidetekst. Den opretter og fjerner to lokale testkonti. Vanilla PostgreSQL får kun et minimalt Auth-testskema i engangsdatabasen. Supabase leverer selv Auth-skemaet.
 
 Når et hosted projekt er godkendt og oprettet af ejeren, log ind med Supabase CLI, vælg det tiltænkte projekt, tag backup og gennemse ændringerne:
 
