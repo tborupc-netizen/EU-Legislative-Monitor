@@ -105,6 +105,7 @@ def document_checks(page, conn, folder):
     snapshot(page, folder, "revisioner")
     page.get_by_role("button", name=base, exact=True).click()
     expect(page.get_by_role("dialog")).to_be_visible()
+    expect(page.get_by_role("dialog").get_by_role("heading", name="Versioner og sprogudgaver")).to_be_visible(timeout=20000)
     snapshot(page, folder, "dokumentdetaljer")
     page.keyboard.press("Escape")
     without = conn.execute(
@@ -119,21 +120,29 @@ def document_checks(page, conn, folder):
 
 def search_checks(page, conn, folder):
     for language in ["da", "en"]:
-        rows = conn.execute(
+        candidates = [(CUSTOMS, "toldmyndighederne" if language == "da" else '"customs authorities"')]
+        samples = conn.execute(
             """
             SELECT v.case_id,p.body FROM public.monitor_versions v JOIN monitor.edition e USING(version_id)
             JOIN monitor.release_file f USING(edition_id) JOIN monitor.text_page p USING(file_id)
             WHERE f.active AND p.language=%s AND length(p.body)>150 ORDER BY (v.version_label LIKE '%%REV%%') DESC,
-            v.case_id,v.version_id,p.file_id,p.page_no LIMIT 20""",
+            v.case_id,v.version_id,p.file_id,p.page_no LIMIT 6""",
             (language,),
         )
-        for case, body in rows:
-            phrase = re.search(r"\b[^\W\d_]{3,}(?:\s+[^\W\d_]{3,}){2,5}\b", body)
-            if phrase:
+        for case, body in samples:
+            words = re.findall(r"(?<![-\w])[^\W\d_]{6,}(?![-\w])", body)
+            candidates.extend((case, '"' + word + '"') for word in words[:4])
+        for case, query in candidates:
+            # Check that a language-specific token actually matches a returned physical page.
+            # PDF hyphenation and tokenizer rules can exclude a substring of a compound word.
+            hits = conn.execute(
+                """SELECT hits FROM public.monitor_search(%s,p_case=>%s,p_language=>%s,p_limit=>8,p_hits_per_document=>3)""",
+                (query, case, language),
+            ).fetchall()
+            if any(h["page"] for row in hits for h in row[0]):
                 break
         else:
             raise AssertionError(f"No searchable {language} page in checkpoint")
-        query = '"' + " ".join(phrase.group().split()) + '"'
         page.goto("/soeg?" + urlencode({"q": query, "sag": case, "sprog": language}))
         expect(page.get_by_text(re.compile(r"\bSide \d+")).first).to_be_visible()
         if language == "da":
@@ -144,6 +153,13 @@ def search_checks(page, conn, folder):
     ).fetchone()[0]
     page.goto("/soeg?" + urlencode({"q": '"' + revision + '"', "sag": CUSTOMS}))
     expect(page.get_by_text(revision, exact=True).first).to_be_visible()
+    page.goto("/soeg?" + urlencode({"q": "ST", "sag": CUSTOMS}))
+    page.get_by_role("link", name="Næste dokumenter", exact=True).click()
+    expect(page).to_have_url(re.compile(r"side=2"))
+    page.goto("/soeg?" + urlencode({"q": "ST", "sag": CUSTOMS}))
+    more = page.get_by_role("link", name=re.compile("^Flere træf i "))
+    more.first.click()
+    expect(page).to_have_url(re.compile(r"traefside=2"))
     page.goto("/soeg?" + urlencode({"q": '"ufuldstændig'}))
     expect(page.get_by_role("alert").filter(has_text=re.compile(r".+")).first).to_be_visible()
     print("PASS Danish and English full text, historical revision, filters, invalid-query feedback")
@@ -249,6 +265,7 @@ def run(args):
         snapshot(page, args.screenshots, "mobil")
         page.goto("/indstillinger")
         page.get_by_role("button", name="Log ud").click()
+        expect(page).to_have_url(re.compile(r"/login(?:\?|$)"))
         protected_urls(page)
         isolated = browser.new_context(base_url=args.base_url, locale="da-DK")
         other = isolated.new_page()
