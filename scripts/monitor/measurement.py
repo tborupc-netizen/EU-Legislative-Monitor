@@ -14,7 +14,8 @@ from .http import Client
 from .model import Batch, Evidence, reference
 from .sources import attempt, cellar, meetings, rss, tracker
 from .store import dump
-from .studies import CUSTOMS, STUDIES
+from .studies import CUSTOMS
+from .targets import CollectionTarget, SQLiteTarget
 
 COPENHAGEN = ZoneInfo("Europe/Copenhagen")
 PRESIDENCIES = {
@@ -164,7 +165,11 @@ def case_summary(store, view, case, today):
     return result
 
 
-def collect(store, output_dir, limit, historical=False):
+def collect(store, output_dir, limit, historical=False, *, target: CollectionTarget | None = None):
+    target = target or SQLiteTarget()
+    studies = target.studies()
+    if not studies:
+        return {"status": "no_active_cases", "cases": {}}
     start = monotonic()
     setup(store.db)
     batch = Batch()
@@ -173,7 +178,7 @@ def collect(store, output_dir, limit, historical=False):
     prior = store.view()
     known = {}
     aliases = {m[f]: key for key, m in prior["meeting"].items() for f in ("url", "guid") if m.get(f)}
-    for case, (celex, _, _) in STUDIES.items():
+    for case, study in studies.items():
         start_checks = len(batch.checks)
         attempt(
             batch,
@@ -198,8 +203,20 @@ def collect(store, output_dir, limit, historical=False):
         identities = {
             v["celex"] for k, key, _, v in batch.facts if k == "case" and key == case and v.get("celex")
         }
-        if identities != {celex}:
-            batch.check("identity", cellar.ENDPOINT, "failed", expected=celex, actual=sorted(identities))
+        if study.celex and identities != {study.celex}:
+            batch.check(
+                "identity", cellar.ENDPOINT, "failed", expected=study.celex, actual=sorted(identities)
+            )
+        if study.com:
+            coms = {
+                v["commission_reference"]
+                for kind, key, _, v in batch.facts
+                if kind == "case" and key == case and v.get("commission_reference")
+            }
+            if not any(reference(code).base == reference(study.com).base for code in coms):
+                batch.check(
+                    "identity", cellar.ENDPOINT, "failed", expected=study.com, actual=sorted(coms)
+                )
         for check in batch.checks[start_checks:]:
             check["case"] = case
         known[case] = {
@@ -216,7 +233,7 @@ def collect(store, output_dir, limit, historical=False):
             and v["confidence"] == "confirmed"
         )
     doc = reference("ST 10461 2025 INIT")
-    if doc.key in known[CUSTOMS]:
+    if doc.key in known.get(CUSTOMS, set()):
         # Published link supplied with the historical control and checked on 29 November.
         ev = Evidence(
             "reference_pdf",
@@ -231,7 +248,7 @@ def collect(store, output_dir, limit, historical=False):
         url = rss.ROOT + path
         try:
             xml = rss.observe(batch, client, name)
-            for case, (_, terms, bodies) in STUDIES.items():
+            for case, study in studies.items():
                 attempt(
                     batch,
                     "rss",
@@ -241,24 +258,24 @@ def collect(store, output_dir, limit, historical=False):
                     xml,
                     name,
                     case,
-                    terms,
-                    bodies,
+                    study.terms,
+                    study.bodies,
                     known[case],
                     aliases,
                     local,
                 )
         except (ValueError, OSError, SyntaxError) as exc:
             batch.check("rss", url, "failed", feed=name, error=str(exc))
-    for case in STUDIES:
+    for case in studies:
         meetings.from_events(batch, case)
     run, changes = store.apply(batch)
-    pdf.auto_index(store, client, STUDIES, limit)
+    pdf.auto_index(store, client, studies, limit)
     with store.db:
         windows = [feeds.window(store.db, feed, observed) for feed, observed, _ in batch.feed_windows]
         feed_disclosure = feeds.across_feeds(store.db, run)
         store.db.execute("UPDATE runs SET checks=? WHERE id=?", (dump(batch.checks), run))
     view = store.view()
-    cases = {case: case_summary(store, view, case, local) for case in STUDIES}
+    cases = {case: case_summary(store, view, case, local) for case in studies}
     problems = [
         c
         for c in batch.checks
@@ -280,7 +297,7 @@ def collect(store, output_dir, limit, historical=False):
                 and (source != "cellar" or c.get("query") == "identity")
                 for c in batch.checks
             )
-            for case in STUDIES
+            for case in studies
             for source in ("tracker", "cellar")
         )
         and not any(
@@ -352,6 +369,8 @@ def collect(store, output_dir, limit, historical=False):
     summary["complete_weekdays"] = sorted(
         {r["local_day"] for r in summary["history"] if r["complete"] and r["local_day"] in days}
     )
+    if publication := target.publish(store):
+        summary["publication"] = publication
     folder = Path(output_dir)
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "measurement.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n")

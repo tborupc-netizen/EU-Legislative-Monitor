@@ -96,3 +96,31 @@ python -m scripts.monitor --db restored.sqlite search --case '2023/0156(COD)' '"
 ```
 
 Kilderne er løbende opdaterede. Gentagne kald på andre tidspunkter kan derfor returnere andre tal.
+
+## Fase 2, kontrol af filmanifestationer og dynamisk sag
+
+Den 29. november 2026 kl. 23.50 dansk tid blev tre af de 16 tekniske downloadfejl på den automatiske fase 1B-kopi undersøgt igen. For hver attesteret rådsalias og det præcise sprog gav CELLAR SPARQL HTTP 200 og én PDF-manifestation med ét item. En bredere forespørgsel om de 16 versioner nåede klientens tidsgrænse. Tabellen angiver de tre faktiske item-GET med samme almindelige PDF-klient og Accept-header som i målingen.
+
+| Version og sprog | CELLAR-item | HTTP |
+|---|---|---:|
+| CM 3931/2026 INIT, DA | [DOC_1](https://publications.europa.eu/resource/cellar/60aceaa9-a5d8-11f1-b25c-01aa75ed71a1.0003.02/DOC_1) | 406 |
+| ST 8115/2021 INIT, EN | [DOC_1](https://publications.europa.eu/resource/cellar/b32abb0c-a421-11eb-9585-01aa75ed71a1.0001.02/DOC_1) | 406 |
+| ST 12969/2026 ADD 1, DA | [DOC_1](https://publications.europa.eu/resource/cellar/dfb89e9c-acf1-11f1-b9e5-01aa75ed71a1.0004.02/DOC_1) | 406 |
+
+For at gentage katalogopslaget sendes denne forespørgsel som GET med parametrene `query` og `format=application/sparql-results+json`. De øvrige to aliaser er `CM_3931_2026_INIT` (DAN) og `ST_8115_2021_INIT` (ENG). [CELLAR SPARQL](https://publications.europa.eu/webapi/rdf/sparql)
+
+```sparql
+PREFIX cdm: <http://publications.europa.eu/ontology/cdm#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+SELECT DISTINCT ?format ?item WHERE {
+  ?work owl:sameAs <http://publications.europa.eu/resource/consil/ST_12969_2026_ADD_1> .
+  ?e cdm:expression_belongs_to_work ?work ;
+     cdm:expression_uses_language <http://publications.europa.eu/resource/authority/language/DAN> .
+  ?m cdm:manifestation_manifests_expression ?e ; cdm:manifestation_type ?format .
+  ?item cdm:item_belongs_to_manifestation ?m .
+} ORDER BY ?format ?item LIMIT 25
+```
+
+Den 30. november blev to danske filadresser fra tidligere daterede registeropslag hentet direkte fra Rådets dokumentserver. Kl. 10.50 dansk tid gav ST 12969/2026 ADD 1 HTTP 200, 865.167 byte og 76 fysiske sider. Kl. 10.26 gav ADD 4 HTTP 200, 438.886 byte og syv sider. Begge PDF’er blev behandlet i hukommelsen. Samme udgave af ADD 1 havde givet 406 hos CELLAR. Resultatet dokumenterer en officiel alternativ adresse for denne udgave. Årsagen til CELLARs HTTP 406 er fortsat uafklaret. De to links var allerede belagt i registerkopien. [Rådet, ADD 1 DA](https://data.consilium.europa.eu/doc/document/ST-12969-2026-ADD-1/da/pdf) · [Rådet, ADD 4 DA](https://data.consilium.europa.eu/doc/document/ST-12969-2026-ADD-4/da/pdf)
+
+Den 30. november kl. 10.31 dansk tid blev Digital Services Act indsamlet via PostgreSQL-konfiguration. EU Law Tracker og CELLAR returnerede HTTP 200. Det eksakte dossier gav COM(2020) 825 final og CELEX 52020PC0825. Kildetjek og de URL-kodede SPARQL-forespørgsler ligger i kørselsloggen. Reproduktion sker med `scripts.backend configure` på `2020/0361(COD)` og `collect --pdf-limit 0` i vejledningen. [Law Tracker JSON](https://law-tracker.europa.eu/notice/timeline?reference=2020_361&version=null&lang=en) · [CELLAR](https://publications.europa.eu/webapi/rdf/sparql) · [Opsætning](supabase-setup.md)
