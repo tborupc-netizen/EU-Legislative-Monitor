@@ -1,0 +1,123 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@custom-variant dark (&:is(.dark *));
+@theme inline {
+  --color-background: #fff;
+  --color-foreground: #202e30;
+  --color-card: #fff;
+  --color-card-foreground: #20302f;
+  --color-primary: #14584e;
+  --color-primary-foreground: #fff;
+  --color-secondary: #eef3f1;
+  --color-secondary-foreground: #26423d;
+  --color-accent: #edf4f1;
+  --color-accent-foreground: #154e44;
+  --color-muted: #f4f6f5;
+  --color-muted-foreground: #546563;
+  --color-border: #d9e1df;
+  --color-input: #cad5d1;
+  --color-ring: #33796d;
+  --color-destructive: #a53731;
+  --color-popover: #fff;
+  --color-popover-foreground: #202e30;
+  --color-sidebar: #f6f8f7;
+  --color-sidebar-primary: #15574d;
+  --color-sidebar-primary-foreground: #fff;
+  --color-sidebar-foreground: #324642;
+  --color-sidebar-accent: #e0ece7;
+  --color-sidebar-accent-foreground: #104c40;
+  --color-sidebar-border: #d7e1dc;
+  --color-sidebar-ring: #4d8374;
+  --radius-sm: 0.3rem;
+  --radius-md: 0.45rem;
+  --radius-lg: 0.6rem;
+  --radius-xl: 0.8rem;
+}
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font:
+      14px/1.5 Inter,
+      Arial,
+      sans-serif;
+  }
+  a,
+  button,
+  input,
+  select,
+  summary {
+    outline-offset: 3px;
+  }
+  button,
+  summary {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+  }
+  h1 {
+    font-size: clamp(24px, 2.6vw, 34px);
+    line-height: 1.2;
+    letter-spacing: -0.04em;
+    font-weight: 650;
+  }
+  h2 {
+    font-size: 18px;
+    letter-spacing: -0.025em;
+    font-weight: 650;
+  }
+  h3 {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    @apply rounded-md border bg-white px-3 py-2;
+    max-width: 100%;
+  }
+  th {
+    text-align: left;
+  }
+}
+@layer components {
+  .panel {
+    @apply min-w-0 rounded-lg border bg-white;
+  }
+  .panel-head {
+    @apply flex items-center justify-between gap-3 border-b px-5 py-4;
+  }
+  .section-label {
+    @apply text-xs font-semibold uppercase tracking-wider text-muted-foreground;
+  }
+  .empty {
+    @apply px-5 py-6 text-sm text-muted-foreground;
+  }
+  .subtle {
+    @apply text-muted-foreground;
+  }
+  .textlink {
+    @apply font-medium text-primary underline-offset-4 hover:underline;
+  }
+  .lineitem {
+    @apply flex flex-wrap items-center justify-between gap-2 border-b px-5 py-3 last:border-0;
+  }
+  .tag {
+    @apply inline-flex items-center gap-1 rounded border bg-muted px-2 py-0.5 text-xs font-medium;
+  }
+  .field {
+    @apply grid gap-1.5 text-sm font-medium;
+  }
+  .tabs {
+    @apply flex flex-wrap gap-5 border-b;
+  }
+  .tabs a {
+    @apply border-b-2 border-transparent py-2 text-muted-foreground;
+  }
+  .tabs a[aria-current="page"] {
+    @apply border-primary font-semibold text-primary;
+  }
+}

@@ -2,6 +2,10 @@
 
 Dansk prototype til at følge EU-lovgivning gennem Rådet. Python-CLI’en samler dokumentversioner, sprogudgaver, møder og kildebelæg i SQLite. Fase 1B måler tre sager dagligt og gør offentliggjort dansk og engelsk dokumenttekst søgbar med sidetal. [Fase 1B-rapport](docs/phase-1b-report.md) · [Fase 1-rapport](docs/phase-1-report.md) · [Datakilder](docs/data-sources.md)
 
+## Webapplikation
+
+Webapplikationen i `web/` bruger Next.js App Router, TypeScript, Tailwind og shadcn/ui. Log ind med en oprettet Supabase-bruger for at følge sager, gennemgå dokumentversioner, se mødebelæg og søge i danske og engelske dokumenttekster. Start lokal Supabase og importér et checkpoint, angiv de to offentlige Supabase-variabler i `web/.env.local`, og kør `npm ci` og `npm run dev` fra `web/`. [Opsætning](docs/web-setup.md) · [Fase 3-rapport](docs/phase-3-report.md)
+
 ## PostgreSQL-backend
 
 Fase 2 tilføjer et permanent PostgreSQL-skema, en kontrollerbar import fra de faktiske målinger og et Supabase-læse-API til den kommende brugergrænseflade. Søgningen grupperer efter grunddokument og viser den matchende version, sprogudgave, fil og fysiske side. En bruger kan følge egne sager gennem Supabase Auth.

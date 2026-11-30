@@ -13,6 +13,7 @@ major_version = 17
 enabled = false
 
 [auth]
+enable_signup = false
 enabled = true
 site_url = "http://localhost:3000"
 

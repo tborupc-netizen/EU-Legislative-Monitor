@@ -89,7 +89,9 @@ class BackendTests(unittest.TestCase):
         admin = os.environ["MONITOR_TEST_DATABASE_URL"]
         cls.admin = psycopg.connect(admin, autocommit=True)
         cls.name = "eulm_test_" + uuid.uuid4().hex
-        cls.admin.execute(sql.SQL("CREATE DATABASE {} TEMPLATE template0").format(sql.Identifier(cls.name)))
+        cls.admin.execute(
+            sql.SQL("CREATE DATABASE {} TEMPLATE template0").format(sql.Identifier(cls.name))
+        )
         cls.addClassCleanup(cls.cleanup_cluster)
         cls.conn = psycopg.connect(make_conninfo(admin, dbname=cls.name), autocommit=True)
         cls.addClassCleanup(cls.conn.close)
@@ -423,6 +425,43 @@ class BackendTests(unittest.TestCase):
         self.conn.execute("SET LOCAL ROLE anon")
         with self.assertRaises(psycopg.errors.InsufficientPrivilege), self.conn.transaction():
             self.search("cargo")
+
+    def test_private_case_requests_and_operator_review(self):
+        self.conn.execute("INSERT INTO auth.users VALUES (%s),(%s)", (U1, U2))
+        self.conn.execute("INSERT INTO monitor.web_reviewers VALUES (%s)", (U1,))
+        rel = self.scalar("SELECT relation_id FROM monitor.relation WHERE kind='case_document' LIMIT 1")
+        self.user(U2)
+        follow = "SELECT public.monitor_follow_or_request(%s)"
+        self.assertEqual(self.scalar(follow, (CASE,)), "followed")
+        self.assertEqual(self.scalar(follow, ("2023_156",)), "followed")
+        self.assertEqual(self.scalar("SELECT count(*) FROM public.monitor_my_cases"), 1)
+        for identifier in ("COM(2031) 40 final", "COM 40/2031 FINAL"):
+            self.assertEqual(self.scalar(follow, (identifier,)), "pending")
+        self.assertEqual(self.scalar("SELECT count(*) FROM public.monitor_case_requests"), 1)
+        with self.assertRaises(psycopg.errors.InvalidParameterValue), self.conn.transaction():
+            self.scalar(follow, ("https://example.org/untrusted",))
+        review = "SELECT public.monitor_review_relation(%s,%s,%s)"
+        self.assertFalse(self.scalar("SELECT public.monitor_can_review()"))
+        with self.assertRaises(psycopg.errors.InsufficientPrivilege), self.conn.transaction():
+            self.scalar(review, (rel, "rejected", "editorial evidence"))
+        self.user(U1)
+        self.assertEqual(self.scalar("SELECT count(*) FROM public.monitor_case_requests"), 0)
+        self.assertTrue(self.scalar("SELECT public.monitor_can_review()"))
+        self.scalar(review, (rel, "approved", "editorial evidence"))
+        self.assertEqual(
+            self.scalar("SELECT decision FROM public.monitor_relations WHERE relation_id=%s", (rel,)),
+            "approved",
+        )
+        self.conn.execute("RESET ROLE")
+        self.assertEqual(
+            self.scalar("SELECT reviewer FROM monitor.relation_review WHERE relation_id=%s", (rel,)),
+            str(U1),
+        )
+        self.conn.execute("SET LOCAL ROLE anon")
+        with self.assertRaises(psycopg.errors.InsufficientPrivilege), self.conn.transaction():
+            self.scalar(follow, (CASE,))
+        with self.assertRaises(psycopg.errors.InsufficientPrivilege), self.conn.transaction():
+            self.scalar(review, (rel, "approved", "test"))
 
     def test_dynamic_configuration_can_disable_collection(self):
         target = PostgresTarget(self.conn)
