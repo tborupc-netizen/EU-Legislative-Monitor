@@ -13,6 +13,7 @@ from psycopg import sql
 from psycopg.conninfo import make_conninfo
 
 from scripts.backend.importer import import_checkpoint
+from tests.postgres.fixtures import setup_files
 from scripts.backend.target import PostgresTarget
 from scripts.backend.verify import verify_checkpoint
 from scripts.monitor.access import files
@@ -95,10 +96,7 @@ class BackendTests(unittest.TestCase):
         cls.addClassCleanup(cls.cleanup_cluster)
         cls.conn = psycopg.connect(make_conninfo(admin, dbname=cls.name), autocommit=True)
         cls.addClassCleanup(cls.conn.close)
-        for path in [
-            ROOT / "tests/postgres/auth_fixture.sql",
-            *sorted((ROOT / "supabase/migrations").glob("*.sql")),
-        ]:
+        for path in setup_files():
             with cls.conn.transaction():
                 cls.conn.execute(path.read_text())
 

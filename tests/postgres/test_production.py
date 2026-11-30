@@ -25,6 +25,7 @@ from scripts.backend.mail import MailSettings, MemoryTransport, deliver
 from scripts.backend.resolver import Identity, TechnicalFailure, Unidentified
 from scripts.monitor.model import Batch, Evidence, reference
 from scripts.monitor.store import Store
+from tests.postgres.fixtures import setup_files
 
 ROOT = Path(__file__).resolve().parents[2]
 CASE, NEW = "2023/0156(COD)", "2020/0361(COD)"
@@ -134,7 +135,7 @@ class ProductionTests(unittest.TestCase):
         cls.template = "eulm_tpl_" + uuid.uuid4().hex[:12]
         cls.admin.execute(sql.SQL("CREATE DATABASE {} TEMPLATE template0").format(sql.Identifier(cls.template)))
         with psycopg.connect(make_conninfo(cls.admin_dsn, dbname=cls.template), autocommit=True) as c:
-            for path in [ROOT / "tests/postgres/auth_fixture.sql", *sorted((ROOT / "supabase/migrations").glob("*.sql"))]:
+            for path in setup_files():
                 with c.transaction():
                     c.execute(path.read_text())
         cls.addClassCleanup(cls.drop, cls.template)

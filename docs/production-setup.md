@@ -28,15 +28,7 @@ Hemmeligheder findes kun i GitHub-miljøet `production` og i Supabase. Webprojek
 ## 1. Opret og migrér Supabase-projektet
 
 1. Opret et projekt i en EU-region efter ejerens godkendelse. Kontrollér den aktuelle plan, kvoter og backupvilkår. Den nuværende database med fire sager fylder under 100 MB. Daglige backups og point-in-time recovery afhænger af planen.
-2. Log ind med Supabase CLI fra repoets rod, og kontrollér ændringerne før anvendelse.
-
-```sh
-supabase login
-supabase link --project-ref "$PROJECT_REF"
-supabase db push --dry-run
-supabase db push
-```
-
+2. Installér migrationerne med den manuelle workflow **Fase 5A – installér migrationer i hosted Supabase**. Den kører dry-run som standard, kræver bekræftelse med projektreferencen og en midlertidig secret i miljøet `supabase-setup`, og den verificerer historik, objekter, rettigheder og RLS bagefter. Slet secret og skift databasens password efter installationen. [Trinvis vejledning](supabase-hosted-install.md)
 3. Under **Authentication → Sign In / Providers** slås **Allow new users to sign up** fra. E-mail/adgangskode forbliver slået til. Opret de tilladte brugere under **Authentication → Users**.
 4. Under **Data API** eksponeres kun skemaet `public`.
 
