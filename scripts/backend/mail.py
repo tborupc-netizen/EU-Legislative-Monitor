@@ -142,6 +142,9 @@ class MailSettings:
         sender = env.get("MAIL_FROM") or None
         if mode == "send" and (not sender or not ADDRESS.search(sender)):
             raise ValueError("MAIL_FROM is required to send mail")
+        if mode == "send" and not (env.get("RESEND_API_KEY") or "").startswith("re_"):
+            # Fail before collection, not after a publication has already committed.
+            raise ValueError("RESEND_API_KEY is required to send mail")
         alert = env.get("MONITOR_ALERT_EMAIL") or None
         if alert and not ADDRESS.fullmatch(alert):
             raise ValueError("MONITOR_ALERT_EMAIL must be one address")

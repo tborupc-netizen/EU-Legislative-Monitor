@@ -224,12 +224,15 @@ class Settings(unittest.TestCase):
     def test_send_requires_explicit_production_switch(self):
         env = {"MONITOR_MAIL_MODE": "send", "MAIL_FROM": "m@example.invalid", "APP_BASE_URL": "https://a.example"}
         self.assertEqual(MailSettings.from_env(env=env).mode, "dry-run")
-        self.assertEqual(MailSettings.from_env(env={**env, "MONITOR_PRODUCTION_EMAILS": "enabled"}).mode, "send")
+        enabled = {**env, "MONITOR_PRODUCTION_EMAILS": "enabled"}
+        with self.assertRaisesRegex(ValueError, "RESEND_API_KEY"):
+            MailSettings.from_env(env=enabled)
+        self.assertEqual(MailSettings.from_env(env={**enabled, "RESEND_API_KEY": "re_dummy"}).mode, "send")
         self.assertEqual(MailSettings.from_env(env={}).mode, "dry-run")
         with self.assertRaises(ValueError):
             MailSettings.from_env(env={"APP_BASE_URL": "javascript:alert(1)"})
         with self.assertRaises(ValueError):
-            MailSettings.from_env(env={**env, "MONITOR_PRODUCTION_EMAILS": "enabled", "MAIL_FROM": ""})
+            MailSettings.from_env(env={**enabled, "RESEND_API_KEY": "re_dummy", "MAIL_FROM": ""})
 
 
 class Timing(unittest.TestCase):
