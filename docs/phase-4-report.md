@@ -121,8 +121,10 @@ Syntetiske tests bruger konstruerede observationer uden netværk. Live-tests bru
 |---|---|---|
 | `python -m unittest discover -s tests -v` | Lokalt, Python 3.13, uden netværk | 59 tests bestået, heraf 16 nye i `tests/test_phase4.py` |
 | `python -m unittest discover -s tests/postgres -v` | Lokalt, PostgreSQL 16.15 | 25 tests bestået, heraf 11 nye i `tests/postgres/test_production.py` |
-| Samme suites | CI, Python 3.12 og PostgreSQL 16 | Se PR’ens checks |
-| `npm run lint`, `typecheck`, `build` | Lokalt Node 22, CI Node 24 | Bestået |
+| Samme suites | CI, Python 3.12 og PostgreSQL 16 ([kørsel](https://github.com/tborupc-netizen/EU-Legislative-Monitor/actions/runs/46526159912)) | 59 og 25 tests bestået. `pip-audit` fandt ingen kendte sårbarheder |
+| `npm run lint`, `typecheck`, `build`, `npm audit` | Lokalt Node 22, CI Node 24 | Bestået. 0 sårbarheder |
+| Genererede typer | CI, Supabase CLI 2.75.0 | `web/lib/database.types.ts` er identisk med `supabase gen types` |
+| Fase 3-browsertest uden fase 4-tjek | CI | Bestået med den nye brugergrænseflade |
 | Fase 1B-regression med kun `requirements.txt` | Lokalt og CI | Bestået. Fase 4-tests springes over uden psycopg |
 
 De nye integrationstests dækker identifikatorformater i SQL og Python, ny sagsoprettelse, dubletter via flere identifikatorer og brugere, første historiske import uden mail, daglig mail med revision, tillæg og adgangsændring, genkørsel samme dag uden ny mail, uafklaret afsendelse og genforsøg med samme nøgle, ingen mail uden ændringer, mødeflytning og aflysning, filtrering på hændelsestyper, inaktive og genaktiverede overvågninger, global pause, fejlet og delvis indsamling, driftsadvarsel uden gentagelse, checkpoint-gendannelse, manipuleret checkpoint, fremmed og ældre historik, katastrofegendannelse, annullering og genforsøg, brugeradskillelse og mindst mulige rettigheder. Offline-tests dækker Resend-adapterens svar, mailrendering, tidszoner, signaturer og de nye SQLite-hændelser.
@@ -140,6 +142,37 @@ Den 30. november 2026 kl. 22.42–22.46 dansk tid kørte hele forløbet lokalt m
 
 Checkpointene voksede fra 5.455.872 til 7.524.352 og 8.503.296 byte, komprimeret 0,76–1,33 MB. Den lokale database fyldte 45 MB.
 
+### Live-generalprøve på midlertidig Supabase i CI
+
+[Workflowen](../.github/workflows/phase-4.yml) startede Supabase CLI 2.75.0 med Auth og PostgREST, hentede det seneste fase 1B-checkpoint fra `main` og kørte [generalprøven](../tests/phase4/rehearsal.py) mod de officielle kilder den 30. november 2026 kl. 23.21–23.28 dansk tid ([kørsel](https://github.com/tborupc-netizen/EU-Legislative-Monitor/actions/runs/46526159912)). Indsamlingen kørte som en loginrolle i `monitor_collector`, der hverken er superbruger eller har `BYPASSRLS`. Mail var dry-run.
+
+| Trin | Resultat |
+|---|---|
+| Bootstrap | 168 versioner, 592 tekstsider, checkpoint 5.455.872 byte, komprimeret 761.206. De tre målesager konfigureret |
+| Anmodninger via PostgREST med brugerens JWT | `COD/2023/0156` fulgt med det samme. `KOM(2020) 825 endelig` og `COM(2099) 1` afventede |
+| Kørsel 1, PDF 2 + 2 | Gennemført, fire sager, fuld afstemning, ingen kildeproblemer. 2020/0361(COD) klar. `COM 1/2099 FINAL` kunne ikke identificeres. 124 historiske ændringer som baseline, ingen dagsmail |
+| Kørsel 2, PDF 1 | Gennemført. Ingen dubletter i notifikationsposter |
+| Planlagt start samme dag | Sprunget over: `already_completed` |
+| Forhåndsvisning | Ingen mails at danne |
+| Eksport | SHA-256 og SQLite-integritet stemte. Tre checkpoints på 5.455.872, 8.007.680 og 8.671.232 byte |
+
+Browsertesten kørte bagefter mod produktionsbygget med `--phase4` og bestod: anmodning med fremdrift, annullering og afvist genforsøg inden for en time, personlige mail- og hændelsesindstillinger gemt i PostgreSQL, filtre for type, sprog og dato sammenlignet med SQL, emnebetegnelse ved generiske titler, PDF-link med `#page=N`, mødedubletter i de faktiske data for udbudssagen og indsamlingsstatus.
+
+## Skærmbilleder
+
+Billederne er taget af Chromium i CI med de faktiske data fra fase 1B-checkpointet og generalprøvens kørsler. Testbrugernes adresser er midlertidige. Dagsmailen er syntetisk.
+
+| Visning | Billede |
+|---|---|
+| Dashboard med indsamlingsstatus og anmodninger | [Overblik](screenshots/phase-4/overblik-status.png) |
+| Sagsanmodninger med fremdrift | [Tilføj sag](screenshots/phase-4/anmodninger.png) |
+| Notifikationsindstillinger | [Indstillinger](screenshots/phase-4/indstillinger.png) |
+| Dokumentfiltre, PDF-sprog og emnebetegnelser | [Dokumenter](screenshots/phase-4/dokumentfiltre.png) |
+| Mulige mødedubletter | [Møder](screenshots/phase-4/moededubletter.png) |
+| Automatisk indsamling og strukturelle begrænsninger | [Datakilder](screenshots/phase-4/datakilder.png) |
+| Dagsmail, syntetisk | [HTML-gengivelse](screenshots/phase-4/dagsmail-syntetisk.png) |
+| Øvrige visninger efter fase 4 | [Overblik](screenshots/phase-4/overblik.png) · [Dokumentoversigt](screenshots/phase-4/dokumentoversigt.png) · [Revisioner](screenshots/phase-4/revisioner.png) · [Detaljer](screenshots/phase-4/dokumentdetaljer.png) · [Møde](screenshots/phase-4/moedeoversigt.png) · [Søgning](screenshots/phase-4/soegeresultater.png) · [Mobil](screenshots/phase-4/mobil.png) |
+
 ## Beslutninger og begrænsninger
 
 - Nye sager behandles ved den daglige kørsel, ikke straks. Hyppigere kørsler ville øge forbruget af Actions-minutter. En manuel kørsel kan starte behandlingen.
@@ -148,5 +181,6 @@ Checkpointene voksede fra 5.455.872 til 7.524.352 og 8.503.296 byte, komprimeret
 - Generiske titler genkendes med et fast mønster. Emnebetegnelsen kommer kun fra kildens dokumentlink.
 - Supabase CLI kunne ikke køre i udviklingsmiljøet uden Docker. TypeScript-typerne er udvidet manuelt, og CI sammenligner dem med `supabase gen types`.
 - `actionlint` er ikke kørt lokalt i denne fase. Nedhentning af værktøjet fra et eksternt repository blev ikke tilladt i udviklingsmiljøet. Workflowerne er YAML-valideret, og GitHub validerer dem ved kørsel.
+- Datofelterne i dokumentfilteret bruger browserens indbyggede datovælger. I CI viste Chromium amerikansk datoformat.
 - Tidsplanen kan ikke garantere 06.00. GitHub har forsinket en planlagt kørsel med næsten 13 timer.
 - Hosted Supabase, Resend-domæne og produktionsmails er ikke afprøvet, fordi ressourcerne ikke er oprettet.
