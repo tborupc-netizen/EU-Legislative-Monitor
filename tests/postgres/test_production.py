@@ -360,6 +360,35 @@ class ProductionTests(unittest.TestCase):
         self.assertEqual(self.run_day(1, mail=DRY)["status"], "failed")
         self.assertEqual(self.scalar("SELECT count(*) FROM monitor.collection_run"), 2)
 
+    def test_export_and_disaster_recovery_continue_the_same_lineage(self):
+        first = self.bootstrap()
+        self.run_day(0, mail=DRY)
+        exported = checkpoints.export(self.conn, self.dir / "export.sqlite")
+        with self.assertRaisesRegex(checkpoints.CheckpointError, "empty database"):
+            checkpoints.recover(self.conn, self.dir / "export.sqlite")
+        with self.assertRaisesRegex(checkpoints.CheckpointError, "already belongs"):
+            checkpoints.bootstrap(self._fresh(), self.dir / "export.sqlite", "forkert vej")
+        fresh = self._fresh()
+        recovered = checkpoints.recover(fresh, self.dir / "export.sqlite")
+        self.assertEqual(recovered["lineage"], first["lineage"])
+        self.assertEqual(recovered["digest"], exported["digest"])
+        self.assertEqual(
+            fresh.execute("SELECT max(run_id) FROM monitor.collection_run").fetchone()[0], exported["last_run"]
+        )
+        result = production.run(fresh, self.dir / "after", trigger="manual", mail=DRY, collect_fn=self.sources,
+                                resolve=resolver, now=START + timedelta(days=1))
+        self.assertEqual(result["status"], "succeeded", result)
+
+    def _fresh(self):
+        name = "eulm_p4r_" + uuid.uuid4().hex[:10]
+        self.admin.execute(
+            sql.SQL("CREATE DATABASE {} TEMPLATE {}").format(sql.Identifier(name), sql.Identifier(self.template))
+        )
+        self.addCleanup(self.drop, name)
+        conn = psycopg.connect(make_conninfo(self.admin_dsn, dbname=name), autocommit=True)
+        self.addCleanup(conn.close)
+        return conn
+
     def test_newer_access_is_not_overwritten_by_a_retry(self):
         self.bootstrap()
         self.sources.extra[0] = lambda b, case: b.document(ST, EV, access="not_public")

@@ -172,6 +172,33 @@ def bootstrap(conn, source: Path, label: str, keep=KEEP):
     return {"lineage": new, "baseline_digest": source_digest, **result}
 
 
+def recover(conn, source: Path, keep=KEEP):
+    """Disaster recovery: load an exported checkpoint of this lineage into a new, empty database.
+
+    The file keeps its lineage, so the restored database continues the same history. User accounts,
+    watches and notification history are not in the checkpoint and come from a database backup.
+    """
+    if lineage(conn) or conn.execute("SELECT 1 FROM monitor.collection_run LIMIT 1").fetchone():
+        raise CheckpointError("Recovery requires an empty database")
+    with closing(sqlite3.connect(Path(source).resolve().as_uri() + "?mode=ro", uri=True)) as src:
+        stamped = checkpoint_lineage(src)
+    if not stamped:
+        raise CheckpointError("The file has no production lineage. Use bootstrap for a measurement checkpoint.")
+    with open(source, "rb") as f:
+        digest = hashlib.file_digest(f, "sha256").hexdigest()
+
+    def after(conn, store, imported, runs):
+        conn.execute(
+            """INSERT INTO monitor.collector_lineage(lineage_id,baseline_digest,baseline_source,baseline_last_run)
+               VALUES (%s,%s,'Gendannet fra eksporteret checkpoint',%s)""",
+            (stamped, digest, max(runs)),
+        )
+        configured = configure_baseline(conn)
+        return {**store_checkpoint(conn, store, imported, runs, keep=keep), "configured": configured}
+
+    return {"lineage": stamped, **import_checkpoint(conn, source, after=after)}
+
+
 def configure_baseline(conn):
     """Continue collecting every case that the baseline actually observed. Existing settings win.
 

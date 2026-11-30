@@ -66,6 +66,9 @@ def parser():
     boot.add_argument("--label", required=True)
     cps.add_parser("status")
     cps.add_parser("export").add_argument("destination", type=Path)
+    cps.add_parser("recover", help="Load an exported checkpoint into a new, empty database").add_argument(
+        "sqlite", type=Path
+    )
 
     req = commands.add_parser("requests")
     reqs = req.add_subparsers(dest="action", required=True)
@@ -145,6 +148,8 @@ def main(argv=None):
                 result = checkpoints.bootstrap(conn, args.sqlite, args.label)
             elif args.action == "export":
                 result = checkpoints.export(conn, args.destination)
+            elif args.action == "recover":
+                result = checkpoints.recover(conn, args.sqlite)
             else:
                 result = checkpoints.status(conn)
         elif args.cmd == "requests":
