@@ -22,7 +22,7 @@ Migrationerne installeres i det permanente Supabase-projekt med en manuel workfl
 
 ## Webapplikation
 
-Webapplikationen i `web/` bruger Next.js App Router, TypeScript, Tailwind og shadcn/ui. Log ind med en oprettet Supabase-bruger for at følge sager, gennemgå dokumentversioner, se mødebelæg og søge i danske og engelske dokumenttekster. Start lokal Supabase og importér et checkpoint, angiv de to offentlige Supabase-variabler i `web/.env.local`, og kør `npm ci` og `npm run dev` fra `web/`. [Opsætning](docs/web-setup.md) · [Fase 3-rapport](docs/phase-3-report.md)
+Webapplikationen i `web/` bruger Next.js App Router, TypeScript, Tailwind og shadcn/ui. Log ind med en oprettet Supabase-bruger for at følge sager, gennemgå dokumentversioner, se mødebelæg og søge i danske og engelske dokumenttekster. Start lokal Supabase og importér et checkpoint, angiv de to offentlige Supabase-variabler i `web/.env.local`, og kør `npm ci` og `npm run dev` fra `web/`. [Opsætning](docs/web-setup.md) · [Fase 3-rapport](docs/phase-3-report.md) · [Fase 6A – performance](docs/phase-6a-report.md)
 
 ## PostgreSQL-backend
 
