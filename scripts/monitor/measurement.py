@@ -277,6 +277,8 @@ def collect(
                 )
         except (ValueError, OSError, SyntaxError) as exc:
             batch.check("rss", url, "failed", feed=name, error=str(exc))
+    if inbox := getattr(target, "project_rss_inbox", None):
+        inbox(batch, studies, known, prior)
     register_outcome = None
     if register is not None:
         register_outcome = council_register.collect(

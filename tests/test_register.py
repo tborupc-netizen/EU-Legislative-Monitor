@@ -267,6 +267,11 @@ class CaptureTests(unittest.TestCase):
 
 
 class PlanTests(unittest.TestCase):
+    def test_number_lookup_uses_real_document_window_shape(self):
+        batch = Batch()
+        batch.feed_windows.append(("documents", T0, [("guid", "ST 100/2026", "ST 100/2026 INIT", "public", T0)]))
+        self.assertEqual(cr.signals_from_feeds(batch, {"ST 100/2026"}), {"ST 100/2026"})
+
     def test_com_words_numbers_and_signals(self):
         now = datetime.fromisoformat(T0)
         settings = cr.RegisterSettings(mode="captures", captures="x", number_lookups=1)

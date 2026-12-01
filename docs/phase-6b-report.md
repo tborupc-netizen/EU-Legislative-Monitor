@@ -114,13 +114,9 @@ Den automatiske indsamling følger kun eksakte dossierrelationer og hændelsesan
 2. Registeret er ikke fuldstændigt alene. Kommissionens dokumenter og nogle rådsdokumenter uden sagsnummer i registeret findes via Law Tracker og CELLAR. Kilderne skal kombineres.
 3. Der er ikke et verificeret sammenligningsgrundlag til at beregne en dækningsgrad. Datakildesiden viser derfor altid, at fuldstændig dækning ikke er dokumenteret.
 
-## Anbefaling til aktivering
+## Efterfølgende driftsbeslutning
 
-1. **Nu:** Behold registerintegrationen deaktiveret i produktion. Rådets robots.txt forbyder automatisk hentning, og webstedet svarer med en browserkontrol.
-2. **Inden for få uger:** Ejeren kontakter Rådets generalsekretariat (åbenhed og aktindsigt) og spørger om et maskinlæsbart registeradgangspunkt eller tilladelse til højst 40 serielle forespørgsler om dagen med projektets User-Agent.
-3. **Imens:** Ejeren foretager ugentligt et dateret, manuelt sagsnummeropslag for hver kontrolsag i en browser og gemmer siderne. `python -m scripts.monitor --db kopi.sqlite register --captures manifest.json --historical` indlæser dem i en kopi af checkpointet uden netværk. Så kan `register-quality` beregne kildeunikke lister og ændringer i offentlighed på et verificeret grundlag.
-4. **Ved tilladelse:** Aktivér `live` med `MONITOR_REGISTER_APPROVAL` og et budget på 10 forespørgsler i den første uge. Følg kildestatus på datakildesiden.
-5. **RSS:** Indfør en let feedkørsel hver 4. time på hverdage, når produktionsworkflowen må ændres. Den mindsker risikoen for tabte LD-poster. [Måling og begrundelse](council-register.md#3-rss-hyppigere-end-dagligt)
+Fase 6C erstatter den tidligere aktiveringsanbefaling. Ejeren har valgt fuldautomatisk dækning via offentlige maskinkilder. Registeradapteren står på `off`. Resultaterne ovenfor er fortsat den daterede baseline for sammenligningen. [Fase 6C](phase-6c-report.md)
 
 ## Verifikation
 

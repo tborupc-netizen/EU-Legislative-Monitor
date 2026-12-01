@@ -274,7 +274,7 @@ def plan(case, study, state, case_versions, register_keys, signals, now, setting
         except ValueError:
             pass
     for base in sorted(signals):
-        ref = reference(base + " INIT")
+        ref = reference(base + " INIT", document_feed=True)
         if ref.institution == "Council":
             queries.append(Query("number", number_value(ref), "signal"))
     if refresh:
@@ -375,7 +375,7 @@ def run_query(batch, transport, case, query, known, terms, previous, settings, s
                 updated.extend(
                     f"{entry.ref.key}:{k}" for k, v in new.items() if k in old and old[k] != v
                 )
-            register.record(batch, entry, first_url, case, *result)
+            register.record(batch, entry, url, case, *result)
         if unknown:
             batch.check("register", url, "partial", case=case, unparsed=unknown)
         if status == "unchanged" or not next_link:
@@ -434,9 +434,9 @@ def signals_from_feeds(batch, case_bases):
     """Known documents of a case that appear in the current document feed windows."""
     found = set()
     for _feed, _observed, entries in batch.feed_windows:
-        for e in entries:
-            if e.get("base") in case_bases:
-                found.add(e["base"])
+        for _guid, base, _version, _access, _updated in entries:
+            if base in case_bases:
+                found.add(base)
     return found
 
 

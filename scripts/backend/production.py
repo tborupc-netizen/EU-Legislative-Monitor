@@ -46,6 +46,12 @@ class ProductionTarget(PostgresTarget):
         self.initialized = initialized
         self.keep = keep
 
+    def project_rss_inbox(self, batch, studies, known, prior):
+        if os.environ.get("MONITOR_RSS_ENABLED") == "true":
+            from .rss_inbox import project_history
+
+            project_history(self.conn, batch, studies, known, prior)
+
     def publish(self, state):
         def after(conn, store, digest, runs):
             if self.initialized:

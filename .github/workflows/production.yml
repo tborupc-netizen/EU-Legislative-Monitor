@@ -60,6 +60,15 @@ jobs:
           MONITOR_ALERT_EMAIL: ${{ vars.MONITOR_ALERT_EMAIL }}
           MONITOR_PRODUCTION_EMAILS: ${{ vars.MONITOR_PRODUCTION_EMAILS }}
           MONITOR_MAIL_MODE: ${{ inputs.mail_mode || vars.MONITOR_MAIL_MODE || 'dry-run' }}
+          MONITOR_REGISTER_MODE: ${{ vars.MONITOR_REGISTER_MODE }}
+          MONITOR_REGISTER_CAPTURES: ${{ vars.MONITOR_REGISTER_CAPTURES }}
+          MONITOR_REGISTER_APPROVAL: ${{ vars.MONITOR_REGISTER_APPROVAL }}
+          MONITOR_REGISTER_INTERVAL: ${{ vars.MONITOR_REGISTER_INTERVAL }}
+          MONITOR_REGISTER_MAX_REQUESTS: ${{ vars.MONITOR_REGISTER_MAX_REQUESTS }}
+          MONITOR_REGISTER_MAX_PAGES: ${{ vars.MONITOR_REGISTER_MAX_PAGES }}
+          MONITOR_REGISTER_REFRESH_DAYS: ${{ vars.MONITOR_REGISTER_REFRESH_DAYS }}
+          MONITOR_REGISTER_NUMBER_LOOKUPS: ${{ vars.MONITOR_REGISTER_NUMBER_LOOKUPS }}
+          MONITOR_RSS_ENABLED: ${{ vars.MONITOR_RSS_ENABLED }}
           TRIGGER: ${{ github.event_name == 'schedule' && 'schedule' || 'manual' }}
           PDF_LIMIT: ${{ inputs.pdf_limit || 8 }}
           INITIALIZE: ${{ inputs.initialize && '--initialize' || '' }}

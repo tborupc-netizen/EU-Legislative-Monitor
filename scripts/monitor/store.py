@@ -148,13 +148,13 @@ class Store:
                 self.db.execute(
                     "INSERT INTO feed_samples VALUES (?,?,?)", (run, feed, instant(observed))
                 )
-            for kind, key, ev, data in batch.facts:
+            for index, (kind, key, ev, data) in enumerate(batch.facts):
                 old = self.db.execute(
                     """SELECT data,observed FROM facts
                     WHERE kind=? AND key=? AND source=? AND url=? AND locator=?""",
                     (kind, key, ev.source, ev.url, ev.locator),
                 ).fetchone()
-                observed = instant(batch.captured.get(ev.url, batch.observed))
+                observed = instant(batch.fact_times.get(index) or batch.captured.get(ev.url, batch.observed))
                 assertion(self.db, kind, key, ev.source, ev.url, ev.locator, ev.basis, observed, data)
                 if old and instant(old["observed"]) > observed:
                     continue

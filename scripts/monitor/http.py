@@ -91,6 +91,9 @@ class Client:
             except HTTPError as error:
                 http = error.code
                 reason = str(error)
+                if error.headers.get("Retry-After"):
+                    detail["retry_after"] = True
+                    reason += " (Retry-After)"
                 retry = http in (502, 503, 504) and not error.headers.get("Retry-After")
                 error.close()
             except (HTTPException, OSError, URLError, ValueError) as error:

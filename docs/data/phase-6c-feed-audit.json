@@ -1,0 +1,2507 @@
+{
+  "run": "https://github.com/tborupc-netizen/EU-Legislative-Monitor/actions/runs/46678704138",
+  "baseline": "production-checkpoint-46636730163-1",
+  "channels": {
+    "en/LD": {
+      "url": "https://www.consilium.europa.eu/en/register/rss/LD.xml",
+      "observed": "2026-12-01T15:25:04.292754+00:00",
+      "http": 200,
+      "bytes": 323581,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "2026-11-26T00:00:00+01:00",
+      "last": "2026-12-24T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "content",
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "ST": 225,
+        "CM": 74,
+        "WK": 200,
+        "PE": 1
+      },
+      "access": {
+        "public": 172,
+        "not_public": 328
+      },
+      "overlap": {
+        "en/LD": [
+          500,
+          500
+        ],
+        "en/LPD": [
+          172,
+          172
+        ]
+      }
+    },
+    "en/LPD": {
+      "url": "https://www.consilium.europa.eu/en/register/rss/LPD.xml",
+      "observed": "2026-12-01T15:25:05.004706+00:00",
+      "http": 200,
+      "bytes": 219993,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "2026-11-19T00:00:00+01:00",
+      "last": "2026-12-24T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "ST": 291,
+        "CM": 195,
+        "WK": 3,
+        "PE": 11
+      },
+      "access": {
+        "public": 500
+      },
+      "overlap": {
+        "en/LD": [
+          172,
+          172
+        ],
+        "en/LPD": [
+          500,
+          500
+        ]
+      }
+    },
+    "en/AGNDCONS": {
+      "url": "https://www.consilium.europa.eu/en/register/rss/AGNDCONS.xml",
+      "observed": "2026-12-01T15:25:05.589387+00:00",
+      "http": 200,
+      "bytes": 161212,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "2024-03-11T00:00:00+01:00",
+      "last": "2026-12-01T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "CM": 252,
+        "ST": 211,
+        "WK": 37
+      },
+      "access": {
+        "public": 500
+      },
+      "overlap": {
+        "en/LD": [
+          8,
+          8
+        ],
+        "en/LPD": [
+          14,
+          14
+        ],
+        "en/AGNDCONS": [
+          500,
+          500
+        ]
+      }
+    },
+    "en/AGNDCRP1": {
+      "url": "https://www.consilium.europa.eu/en/register/rss/AGNDCRP1.xml",
+      "observed": "2026-12-01T15:25:07.027796+00:00",
+      "http": 200,
+      "bytes": 153931,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "2023-03-31T00:00:00+02:00",
+      "last": "2026-11-30T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "ST": 315,
+        "CM": 184,
+        "WK": 1
+      },
+      "access": {
+        "public": 500
+      },
+      "overlap": {
+        "en/LD": [
+          2,
+          2
+        ],
+        "en/LPD": [
+          4,
+          4
+        ],
+        "en/AGNDCRP1": [
+          500,
+          500
+        ]
+      }
+    },
+    "en/AGNDCRP2": {
+      "url": "https://www.consilium.europa.eu/en/register/rss/AGNDCRP2.xml",
+      "observed": "2026-12-01T15:25:08.015128+00:00",
+      "http": 200,
+      "bytes": 155635,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "2024-04-12T00:00:00+02:00",
+      "last": "2026-11-30T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "CM": 168,
+        "ST": 324,
+        "WK": 8
+      },
+      "access": {
+        "public": 500
+      },
+      "overlap": {
+        "en/LD": [
+          3,
+          3
+        ],
+        "en/LPD": [
+          9,
+          9
+        ],
+        "en/AGNDCRP2": [
+          500,
+          500
+        ]
+      }
+    },
+    "en/AGNDCSA": {
+      "url": "https://www.consilium.europa.eu/en/register/rss/AGNDCSA.xml",
+      "observed": "2026-12-01T15:25:08.889413+00:00",
+      "http": 200,
+      "bytes": 148878,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "2015-06-24T00:00:00+02:00",
+      "last": "2026-11-27T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "CM": 188,
+        "ST": 312
+      },
+      "access": {
+        "public": 500
+      },
+      "overlap": {
+        "en/LD": [
+          1,
+          1
+        ],
+        "en/LPD": [
+          1,
+          1
+        ],
+        "en/AGNDCSA": [
+          500,
+          500
+        ]
+      }
+    },
+    "en/AGNDCATS": {
+      "url": "https://www.consilium.europa.eu/en/register/rss/AGNDCATS.xml",
+      "observed": "2026-12-01T15:25:09.544954+00:00",
+      "http": 200,
+      "bytes": 57875,
+      "entries": 179,
+      "guids": 179,
+      "versions": 179,
+      "first": "1999-05-12T00:00:00+02:00",
+      "last": "2012-10-08T00:00:00+02:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "ST": 179
+      },
+      "access": {
+        "public": 178,
+        "partial": 1
+      },
+      "overlap": {
+        "en/LD": [
+          0,
+          0
+        ],
+        "en/LPD": [
+          0,
+          0
+        ],
+        "en/AGNDCATS": [
+          179,
+          179
+        ]
+      }
+    },
+    "en/AGNDTXCM": {
+      "url": "https://www.consilium.europa.eu/en/register/rss/AGNDTXCM.xml",
+      "observed": "2026-12-01T15:25:10.724735+00:00",
+      "http": 200,
+      "bytes": 160988,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "2026-11-03T00:00:00+01:00",
+      "last": "2026-12-01T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "CM": 500
+      },
+      "access": {
+        "public": 500
+      },
+      "overlap": {
+        "en/LD": [
+          63,
+          63
+        ],
+        "en/LPD": [
+          195,
+          195
+        ],
+        "en/AGNDTXCM": [
+          500,
+          500
+        ]
+      }
+    },
+    "en/ACT": {
+      "url": "https://www.consilium.europa.eu/en/register/rss/ACT.xml",
+      "observed": "2026-12-01T15:25:11.567261+00:00",
+      "http": 200,
+      "bytes": 126604,
+      "entries": 416,
+      "guids": 416,
+      "versions": 416,
+      "first": "1996-03-13T00:00:00+01:00",
+      "last": "2026-10-28T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "ST": 416
+      },
+      "access": {
+        "public": 416
+      },
+      "overlap": {
+        "en/LD": [
+          0,
+          0
+        ],
+        "en/LPD": [
+          0,
+          0
+        ],
+        "en/ACT": [
+          416,
+          416
+        ]
+      }
+    },
+    "en/MINLA": {
+      "url": "https://www.consilium.europa.eu/en/register/rss/MINLA.xml",
+      "observed": "2026-12-01T15:25:12.897703+00:00",
+      "http": 200,
+      "bytes": 174899,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "2015-07-06T00:00:00+02:00",
+      "last": "2026-10-23T00:00:00+02:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "ST": 488,
+        "XT": 12
+      },
+      "access": {
+        "public": 500
+      },
+      "overlap": {
+        "en/LD": [
+          0,
+          0
+        ],
+        "en/LPD": [
+          0,
+          0
+        ],
+        "en/MINLA": [
+          500,
+          500
+        ]
+      }
+    },
+    "en/MING": {
+      "url": "https://www.consilium.europa.eu/en/register/rss/MING.xml",
+      "observed": "2026-12-01T15:25:13.712853+00:00",
+      "http": 200,
+      "bytes": 171790,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "2001-10-17T00:00:00+02:00",
+      "last": "2026-11-30T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "ST": 487,
+        "XT": 13
+      },
+      "access": {
+        "public": 500
+      },
+      "overlap": {
+        "en/LD": [
+          2,
+          2
+        ],
+        "en/LPD": [
+          3,
+          3
+        ],
+        "en/MING": [
+          500,
+          500
+        ]
+      }
+    },
+    "en/THMGA": {
+      "url": "https://www.consilium.europa.eu/en/register/rss/THMGA.xml",
+      "observed": "2026-12-01T15:25:14.580000+00:00",
+      "http": 200,
+      "bytes": 225495,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "2004-03-22T00:00:00+01:00",
+      "last": "2026-12-01T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "ST": 351,
+        "WK": 70,
+        "CM": 71,
+        "PE": 8
+      },
+      "access": {
+        "public": 500
+      },
+      "overlap": {
+        "en/LD": [
+          12,
+          12
+        ],
+        "en/LPD": [
+          49,
+          49
+        ],
+        "en/THMGA": [
+          500,
+          500
+        ]
+      }
+    },
+    "en/THMER": {
+      "url": "https://www.consilium.europa.eu/en/register/rss/THMER.xml",
+      "observed": "2026-12-01T15:25:15.575373+00:00",
+      "http": 200,
+      "bytes": 209548,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "2001-11-05T00:00:00+01:00",
+      "last": "2026-12-01T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "ST": 303,
+        "WK": 98,
+        "CM": 99
+      },
+      "access": {
+        "public": 500
+      },
+      "overlap": {
+        "en/LD": [
+          23,
+          23
+        ],
+        "en/LPD": [
+          98,
+          98
+        ],
+        "en/THMER": [
+          500,
+          500
+        ]
+      }
+    },
+    "en/THMEFA": {
+      "url": "https://www.consilium.europa.eu/en/register/rss/THMEFA.xml",
+      "observed": "2026-12-01T15:25:16.717583+00:00",
+      "http": 200,
+      "bytes": 219669,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "2009-07-01T00:00:00+02:00",
+      "last": "2026-12-01T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "ST": 262,
+        "WK": 219,
+        "CM": 16,
+        "PE": 3
+      },
+      "access": {
+        "public": 500
+      },
+      "overlap": {
+        "en/LD": [
+          47,
+          47
+        ],
+        "en/LPD": [
+          117,
+          117
+        ],
+        "en/THMEFA": [
+          500,
+          500
+        ]
+      }
+    },
+    "en/THMJHA": {
+      "url": "https://www.consilium.europa.eu/en/register/rss/THMJHA.xml",
+      "observed": "2026-12-01T15:25:17.577301+00:00",
+      "http": 200,
+      "bytes": 221784,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "2004-03-22T00:00:00+01:00",
+      "last": "2026-12-01T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "WK": 69,
+        "ST": 314,
+        "CM": 115,
+        "PE": 2
+      },
+      "access": {
+        "public": 500
+      },
+      "overlap": {
+        "en/LD": [
+          16,
+          16
+        ],
+        "en/LPD": [
+          48,
+          48
+        ],
+        "en/THMJHA": [
+          500,
+          500
+        ]
+      }
+    },
+    "en/THMESPHCA": {
+      "url": "https://www.consilium.europa.eu/en/register/rss/THMESPHCA.xml",
+      "observed": "2026-12-01T15:25:18.572361+00:00",
+      "http": 200,
+      "bytes": 234845,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "2019-07-05T00:00:00+02:00",
+      "last": "2026-12-01T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "WK": 118,
+        "ST": 312,
+        "CM": 62,
+        "PE": 8
+      },
+      "access": {
+        "public": 500
+      },
+      "overlap": {
+        "en/LD": [
+          33,
+          33
+        ],
+        "en/LPD": [
+          89,
+          89
+        ],
+        "en/THMESPHCA": [
+          500,
+          500
+        ]
+      }
+    },
+    "en/THMCOM": {
+      "url": "https://www.consilium.europa.eu/en/register/rss/THMCOM.xml",
+      "observed": "2026-12-01T15:25:19.715132+00:00",
+      "http": 200,
+      "bytes": 234316,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "2002-06-04T00:00:00+02:00",
+      "last": "2026-12-01T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "ST": 260,
+        "WK": 207,
+        "CM": 27,
+        "PE": 6
+      },
+      "access": {
+        "public": 500
+      },
+      "overlap": {
+        "en/LD": [
+          37,
+          37
+        ],
+        "en/LPD": [
+          105,
+          105
+        ],
+        "en/THMCOM": [
+          500,
+          500
+        ]
+      }
+    },
+    "en/THMTTE": {
+      "url": "https://www.consilium.europa.eu/en/register/rss/THMTTE.xml",
+      "observed": "2026-12-01T15:25:20.580439+00:00",
+      "http": 200,
+      "bytes": 228913,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "2014-06-20T00:00:00+02:00",
+      "last": "2026-12-24T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "ST": 267,
+        "WK": 149,
+        "CM": 81,
+        "PE": 3
+      },
+      "access": {
+        "public": 500
+      },
+      "overlap": {
+        "en/LD": [
+          43,
+          43
+        ],
+        "en/LPD": [
+          112,
+          112
+        ],
+        "en/THMTTE": [
+          500,
+          500
+        ]
+      }
+    },
+    "en/THMAF": {
+      "url": "https://www.consilium.europa.eu/en/register/rss/THMAF.xml",
+      "observed": "2026-12-01T15:25:21.567989+00:00",
+      "http": 200,
+      "bytes": 231872,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "1999-11-30T00:00:00+01:00",
+      "last": "2026-12-01T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "ST": 263,
+        "WK": 116,
+        "PE": 12,
+        "CM": 109
+      },
+      "access": {
+        "public": 500
+      },
+      "overlap": {
+        "en/LD": [
+          17,
+          17
+        ],
+        "en/LPD": [
+          56,
+          56
+        ],
+        "en/THMAF": [
+          500,
+          500
+        ]
+      }
+    },
+    "en/THMENV": {
+      "url": "https://www.consilium.europa.eu/en/register/rss/THMENV.xml",
+      "observed": "2026-12-01T15:25:22.595408+00:00",
+      "http": 200,
+      "bytes": 226192,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "2016-07-15T00:00:00+02:00",
+      "last": "2026-12-01T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "ST": 235,
+        "WK": 190,
+        "CM": 62,
+        "PE": 13
+      },
+      "access": {
+        "public": 500
+      },
+      "overlap": {
+        "en/LD": [
+          29,
+          29
+        ],
+        "en/LPD": [
+          69,
+          69
+        ],
+        "en/THMENV": [
+          500,
+          500
+        ]
+      }
+    },
+    "en/THMEYC": {
+      "url": "https://www.consilium.europa.eu/en/register/rss/THMEYC.xml",
+      "observed": "2026-12-01T15:25:24.047166+00:00",
+      "http": 200,
+      "bytes": 224360,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "2016-07-15T00:00:00+02:00",
+      "last": "2026-11-30T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "ST": 347,
+        "WK": 95,
+        "CM": 56,
+        "PE": 2
+      },
+      "access": {
+        "public": 500
+      },
+      "overlap": {
+        "en/LD": [
+          11,
+          11
+        ],
+        "en/LPD": [
+          29,
+          29
+        ],
+        "en/THMEYC": [
+          500,
+          500
+        ]
+      }
+    },
+    "en/THMENL": {
+      "url": "https://www.consilium.europa.eu/en/register/rss/THMENL.xml",
+      "observed": "2026-12-01T15:25:25.017454+00:00",
+      "http": 200,
+      "bytes": 189422,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "2003-04-04T00:00:00+02:00",
+      "last": "2026-11-27T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "ST": 168,
+        "CM": 293,
+        "WK": 37,
+        "PE": 2
+      },
+      "access": {
+        "public": 500
+      },
+      "overlap": {
+        "en/LD": [
+          4,
+          4
+        ],
+        "en/LPD": [
+          15,
+          15
+        ],
+        "en/THMENL": [
+          500,
+          500
+        ]
+      }
+    },
+    "da/LD": {
+      "url": "https://www.consilium.europa.eu/da/register/rss/LD.xml",
+      "observed": "2026-12-01T15:25:25.582495+00:00",
+      "http": 200,
+      "bytes": 310248,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "2026-11-10T00:00:00+01:00",
+      "last": "2026-12-01T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "content",
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "CM": 52,
+        "PE": 13,
+        "ST": 429,
+        "AD": 6
+      },
+      "access": {
+        "public": 300,
+        "not_public": 200
+      },
+      "overlap": {
+        "en/LD": [
+          0,
+          44
+        ],
+        "en/LPD": [
+          0,
+          140
+        ]
+      }
+    },
+    "da/AGNDCONS": {
+      "url": "https://www.consilium.europa.eu/da/register/rss/AGNDCONS.xml",
+      "observed": "2026-12-01T15:25:26.571251+00:00",
+      "http": 200,
+      "bytes": 161886,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "2023-12-10T00:00:00+01:00",
+      "last": "2026-12-01T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "CM": 271,
+        "ST": 229
+      },
+      "access": {
+        "public": 500
+      },
+      "overlap": {
+        "en/LD": [
+          0,
+          7
+        ],
+        "en/LPD": [
+          0,
+          13
+        ],
+        "en/AGNDCONS": [
+          0,
+          456
+        ]
+      }
+    },
+    "da/AGNDCRP1": {
+      "url": "https://www.consilium.europa.eu/da/register/rss/AGNDCRP1.xml",
+      "observed": "2026-12-01T15:25:27.566487+00:00",
+      "http": 200,
+      "bytes": 155483,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "2022-12-02T00:00:00+01:00",
+      "last": "2026-11-30T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "ST": 344,
+        "CM": 156
+      },
+      "access": {
+        "public": 500
+      },
+      "overlap": {
+        "en/LD": [
+          0,
+          2
+        ],
+        "en/LPD": [
+          0,
+          4
+        ],
+        "en/AGNDCRP1": [
+          0,
+          455
+        ]
+      }
+    },
+    "da/AGNDCRP2": {
+      "url": "https://www.consilium.europa.eu/da/register/rss/AGNDCRP2.xml",
+      "observed": "2026-12-01T15:25:28.575253+00:00",
+      "http": 200,
+      "bytes": 157336,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "2023-07-24T00:00:00+02:00",
+      "last": "2026-11-30T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "ST": 376,
+        "CM": 124
+      },
+      "access": {
+        "public": 500
+      },
+      "overlap": {
+        "en/LD": [
+          0,
+          2
+        ],
+        "en/LPD": [
+          0,
+          8
+        ],
+        "en/AGNDCRP2": [
+          0,
+          410
+        ]
+      }
+    },
+    "da/AGNDCSA": {
+      "url": "https://www.consilium.europa.eu/da/register/rss/AGNDCSA.xml",
+      "observed": "2026-12-01T15:25:29.574252+00:00",
+      "http": 200,
+      "bytes": 146984,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "2015-03-24T00:00:00+01:00",
+      "last": "2026-11-27T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "CM": 182,
+        "ST": 318
+      },
+      "access": {
+        "public": 500
+      },
+      "overlap": {
+        "en/LD": [
+          0,
+          1
+        ],
+        "en/LPD": [
+          0,
+          1
+        ],
+        "en/AGNDCSA": [
+          0,
+          493
+        ]
+      }
+    },
+    "da/AGNDCATS": {
+      "url": "https://www.consilium.europa.eu/da/register/rss/AGNDCATS.xml",
+      "observed": "2026-12-01T15:25:30.557257+00:00",
+      "http": 200,
+      "bytes": 50542,
+      "entries": 155,
+      "guids": 155,
+      "versions": 155,
+      "first": "1999-05-12T00:00:00+02:00",
+      "last": "2012-10-08T00:00:00+02:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "ST": 155
+      },
+      "access": {
+        "public": 155
+      },
+      "overlap": {
+        "en/LD": [
+          0,
+          0
+        ],
+        "en/LPD": [
+          0,
+          0
+        ],
+        "en/AGNDCATS": [
+          0,
+          154
+        ]
+      }
+    },
+    "da/AGNDTXCM": {
+      "url": "https://www.consilium.europa.eu/da/register/rss/AGNDTXCM.xml",
+      "observed": "2026-12-01T15:25:31.573634+00:00",
+      "http": 200,
+      "bytes": 194149,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "2025-09-10T00:00:00+02:00",
+      "last": "2026-12-01T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "CM": 500
+      },
+      "access": {
+        "public": 500
+      },
+      "overlap": {
+        "en/LD": [
+          0,
+          13
+        ],
+        "en/LPD": [
+          0,
+          25
+        ],
+        "en/AGNDTXCM": [
+          0,
+          49
+        ]
+      }
+    },
+    "da/ACT": {
+      "url": "https://www.consilium.europa.eu/da/register/rss/ACT.xml",
+      "observed": "2026-12-01T15:25:32.565288+00:00",
+      "http": 200,
+      "bytes": 120806,
+      "entries": 389,
+      "guids": 389,
+      "versions": 389,
+      "first": "1996-03-13T00:00:00+01:00",
+      "last": "2026-10-28T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "ST": 389
+      },
+      "access": {
+        "public": 389
+      },
+      "overlap": {
+        "en/LD": [
+          0,
+          0
+        ],
+        "en/LPD": [
+          0,
+          0
+        ],
+        "en/ACT": [
+          0,
+          389
+        ]
+      }
+    },
+    "da/MINLA": {
+      "url": "https://www.consilium.europa.eu/da/register/rss/MINLA.xml",
+      "observed": "2026-12-01T15:25:33.581348+00:00",
+      "http": 200,
+      "bytes": 174701,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "2015-04-14T00:00:00+02:00",
+      "last": "2026-10-23T00:00:00+02:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "ST": 488,
+        "XT": 12
+      },
+      "access": {
+        "public": 500
+      },
+      "overlap": {
+        "en/LD": [
+          0,
+          0
+        ],
+        "en/LPD": [
+          0,
+          0
+        ],
+        "en/MINLA": [
+          0,
+          482
+        ]
+      }
+    },
+    "da/MING": {
+      "url": "https://www.consilium.europa.eu/da/register/rss/MING.xml",
+      "observed": "2026-12-01T15:25:34.576564+00:00",
+      "http": 200,
+      "bytes": 171005,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "1998-12-01T00:00:00+01:00",
+      "last": "2026-11-23T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "ST": 492,
+        "XT": 8
+      },
+      "access": {
+        "public": 500
+      },
+      "overlap": {
+        "en/LD": [
+          0,
+          0
+        ],
+        "en/LPD": [
+          0,
+          1
+        ],
+        "en/MING": [
+          0,
+          424
+        ]
+      }
+    },
+    "da/THMGA": {
+      "url": "https://www.consilium.europa.eu/da/register/rss/THMGA.xml",
+      "observed": "2026-12-01T15:25:35.589264+00:00",
+      "http": 200,
+      "bytes": 231441,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "2000-01-31T00:00:00+01:00",
+      "last": "2026-11-30T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "ST": 466,
+        "CM": 24,
+        "PE": 10
+      },
+      "access": {
+        "public": 500
+      },
+      "overlap": {
+        "en/LD": [
+          0,
+          1
+        ],
+        "en/LPD": [
+          0,
+          16
+        ],
+        "en/THMGA": [
+          0,
+          192
+        ]
+      }
+    },
+    "da/THMER": {
+      "url": "https://www.consilium.europa.eu/da/register/rss/THMER.xml",
+      "observed": "2026-12-01T15:25:36.582224+00:00",
+      "http": 200,
+      "bytes": 235415,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "1999-09-17T00:00:00+02:00",
+      "last": "2026-11-30T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "ST": 470,
+        "CM": 17,
+        "PE": 13
+      },
+      "access": {
+        "public": 500
+      },
+      "overlap": {
+        "en/LD": [
+          0,
+          3
+        ],
+        "en/LPD": [
+          0,
+          21
+        ],
+        "en/THMER": [
+          0,
+          218
+        ]
+      }
+    },
+    "da/THMEFA": {
+      "url": "https://www.consilium.europa.eu/da/register/rss/THMEFA.xml",
+      "observed": "2026-12-01T15:25:37.589109+00:00",
+      "http": 200,
+      "bytes": 239452,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "2002-04-29T00:00:00+02:00",
+      "last": "2026-11-26T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "ST": 484,
+        "CM": 5,
+        "PE": 11
+      },
+      "access": {
+        "public": 500
+      },
+      "overlap": {
+        "en/LD": [
+          0,
+          1
+        ],
+        "en/LPD": [
+          0,
+          27
+        ],
+        "en/THMEFA": [
+          0,
+          126
+        ]
+      }
+    },
+    "da/THMJHA": {
+      "url": "https://www.consilium.europa.eu/da/register/rss/THMJHA.xml",
+      "observed": "2026-12-01T15:25:38.591946+00:00",
+      "http": 200,
+      "bytes": 243564,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "2001-06-05T00:00:00+02:00",
+      "last": "2026-12-01T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "ST": 463,
+        "CM": 25,
+        "PE": 12
+      },
+      "access": {
+        "public": 500
+      },
+      "overlap": {
+        "en/LD": [
+          0,
+          1
+        ],
+        "en/LPD": [
+          0,
+          12
+        ],
+        "en/THMJHA": [
+          0,
+          91
+        ]
+      }
+    },
+    "da/THMESPHCA": {
+      "url": "https://www.consilium.europa.eu/da/register/rss/THMESPHCA.xml",
+      "observed": "2026-12-01T15:25:39.579615+00:00",
+      "http": 200,
+      "bytes": 245276,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "2016-06-06T00:00:00+02:00",
+      "last": "2026-11-30T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "ST": 471,
+        "PE": 19,
+        "CM": 10
+      },
+      "access": {
+        "public": 500
+      },
+      "overlap": {
+        "en/LD": [
+          0,
+          3
+        ],
+        "en/LPD": [
+          0,
+          16
+        ],
+        "en/THMESPHCA": [
+          0,
+          133
+        ]
+      }
+    },
+    "da/THMCOM": {
+      "url": "https://www.consilium.europa.eu/da/register/rss/THMCOM.xml",
+      "observed": "2026-12-01T15:25:40.576584+00:00",
+      "http": 200,
+      "bytes": 258835,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "2002-06-04T00:00:00+02:00",
+      "last": "2026-11-30T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "ST": 464,
+        "PE": 23,
+        "CM": 13
+      },
+      "access": {
+        "public": 500
+      },
+      "overlap": {
+        "en/LD": [
+          0,
+          4
+        ],
+        "en/LPD": [
+          0,
+          28
+        ],
+        "en/THMCOM": [
+          0,
+          93
+        ]
+      }
+    },
+    "da/THMTTE": {
+      "url": "https://www.consilium.europa.eu/da/register/rss/THMTTE.xml",
+      "observed": "2026-12-01T15:25:41.582637+00:00",
+      "http": 200,
+      "bytes": 247928,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "2009-07-23T00:00:00+02:00",
+      "last": "2026-11-30T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "ST": 462,
+        "CM": 18,
+        "PE": 20
+      },
+      "access": {
+        "public": 500
+      },
+      "overlap": {
+        "en/LD": [
+          0,
+          10
+        ],
+        "en/LPD": [
+          0,
+          31
+        ],
+        "en/THMTTE": [
+          0,
+          79
+        ]
+      }
+    },
+    "da/THMAF": {
+      "url": "https://www.consilium.europa.eu/da/register/rss/THMAF.xml",
+      "observed": "2026-12-01T15:25:42.579601+00:00",
+      "http": 200,
+      "bytes": 259786,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "1999-11-30T00:00:00+01:00",
+      "last": "2026-11-30T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "ST": 443,
+        "PE": 28,
+        "CM": 29
+      },
+      "access": {
+        "public": 500
+      },
+      "overlap": {
+        "en/LD": [
+          0,
+          3
+        ],
+        "en/LPD": [
+          0,
+          18
+        ],
+        "en/THMAF": [
+          0,
+          161
+        ]
+      }
+    },
+    "da/THMENV": {
+      "url": "https://www.consilium.europa.eu/da/register/rss/THMENV.xml",
+      "observed": "2026-12-01T15:25:43.586509+00:00",
+      "http": 200,
+      "bytes": 247458,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "2021-01-13T00:00:00+01:00",
+      "last": "2026-11-30T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "ST": 464,
+        "CM": 8,
+        "PE": 28
+      },
+      "access": {
+        "public": 500
+      },
+      "overlap": {
+        "en/LD": [
+          0,
+          9
+        ],
+        "en/LPD": [
+          0,
+          24
+        ],
+        "en/THMENV": [
+          0,
+          110
+        ]
+      }
+    },
+    "da/THMEYC": {
+      "url": "https://www.consilium.europa.eu/da/register/rss/THMEYC.xml",
+      "observed": "2026-12-01T15:25:44.582849+00:00",
+      "http": 200,
+      "bytes": 228486,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "2000-01-31T00:00:00+01:00",
+      "last": "2026-11-25T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "ST": 491,
+        "PE": 4,
+        "CM": 5
+      },
+      "access": {
+        "public": 500
+      },
+      "overlap": {
+        "en/LD": [
+          0,
+          0
+        ],
+        "en/LPD": [
+          0,
+          7
+        ],
+        "en/THMEYC": [
+          0,
+          143
+        ]
+      }
+    },
+    "da/THMENL": {
+      "url": "https://www.consilium.europa.eu/da/register/rss/THMENL.xml",
+      "observed": "2026-12-01T15:25:45.577476+00:00",
+      "http": 200,
+      "bytes": 249345,
+      "entries": 500,
+      "guids": 500,
+      "versions": 500,
+      "first": "2001-06-05T00:00:00+02:00",
+      "last": "2026-11-20T00:00:00+01:00",
+      "unparsed_examples": [],
+      "fields": [
+        "description",
+        "guid",
+        "link",
+        "title",
+        "updated"
+      ],
+      "series": {
+        "ST": 484,
+        "PE": 9,
+        "CM": 7
+      },
+      "access": {
+        "public": 496,
+        "partial": 4
+      },
+      "overlap": {
+        "en/LD": [
+          0,
+          0
+        ],
+        "en/LPD": [
+          0,
+          1
+        ],
+        "en/THMENL": [
+          0,
+          93
+        ]
+      }
+    }
+  },
+  "cases": {
+    "2023/0156(COD)": {
+      "baseline": 103,
+      "matched": 47,
+      "new_versions": [
+        "ST 10372/2025 INIT",
+        "ST 10603/2025 INIT",
+        "ST 13948/2025 INIT",
+        "ST 15126/2025 INIT",
+        "ST 15865/2025 INIT",
+        "ST 16224/2025 REV 1",
+        "ST 16280/2025 INIT",
+        "ST 16390/2024 INIT",
+        "ST 16390/2024 REV 2",
+        "ST 7127/2026 INIT",
+        "ST 7127/2026 REV 1 ADD 1",
+        "ST 8153/2026 REV 2"
+      ],
+      "new_series": {
+        "ST": 12
+      },
+      "not_public": [],
+      "different_known_access": {
+        "ST 16267/2025 INIT": [
+          "public"
+        ],
+        "ST 8153/2026 REV 1": [
+          "public"
+        ],
+        "ST 8153/2026 INIT": [
+          "public"
+        ],
+        "ST 7856/2026 INIT": [
+          "public"
+        ],
+        "ST 7127/2026 REV 1": [
+          "public"
+        ],
+        "ST 16280/2025 REV 5": [
+          "public"
+        ],
+        "ST 16280/2025 REV 5 COR 1": [
+          "public"
+        ],
+        "ST 16280/2025 REV 4 COR 2": [
+          "public"
+        ],
+        "ST 16280/2025 REV 3": [
+          "public"
+        ],
+        "ST 16280/2025 REV 4": [
+          "public"
+        ],
+        "ST 16280/2025 REV 4 COR 1": [
+          "public"
+        ],
+        "ST 16280/2025 REV 2": [
+          "public"
+        ],
+        "ST 16280/2025 REV 1": [
+          "public"
+        ],
+        "ST 16224/2025 REV 2 COR 1": [
+          "public"
+        ],
+        "ST 16224/2025 REV 2": [
+          "public"
+        ],
+        "ST 16224/2025 REV 1 COR 1": [
+          "public"
+        ],
+        "ST 15865/2025 REV 1": [
+          "public"
+        ],
+        "ST 15126/2025 REV 1": [
+          "public"
+        ],
+        "ST 13948/2025 REV 2": [
+          "public"
+        ],
+        "ST 13948/2025 REV 1": [
+          "public"
+        ],
+        "ST 11318/2025 ADD 2": [
+          "public"
+        ],
+        "ST 11318/2025 ADD 1": [
+          "public"
+        ],
+        "ST 11318/2025 INIT": [
+          "public"
+        ],
+        "ST 10603/2025 REV 1": [
+          "public"
+        ],
+        "ST 10603/2025 REV 1 ADD 1": [
+          "public"
+        ],
+        "ST 10372/2025 REV 1 ADD 2 REV 1": [
+          "public"
+        ],
+        "ST 10372/2025 REV 1 ADD 1": [
+          "public"
+        ],
+        "ST 10372/2025 REV 1 ADD 2": [
+          "public"
+        ],
+        "ST 10372/2025 REV 1": [
+          "public"
+        ],
+        "ST 16390/2024 REV 1": [
+          "public"
+        ],
+        "ST 16005/2025 COR 1": [
+          "public"
+        ],
+        "ST 16005/2025 INIT": [
+          "public"
+        ],
+        "ST 16023/2025 INIT": [
+          "public"
+        ]
+      },
+      "evidence": {
+        "ST 16267/2025 INIT": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 8153/2026 REV 2": [
+          [
+            "probable",
+            "Another version of an independently evidenced base document"
+          ]
+        ],
+        "ST 8153/2026 REV 1": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 8153/2026 INIT": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 7856/2026 INIT": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 7127/2026 REV 1 ADD 1": [
+          [
+            "probable",
+            "Another version of an independently evidenced base document"
+          ]
+        ],
+        "ST 7127/2026 REV 1": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 7127/2026 INIT": [
+          [
+            "probable",
+            "Another version of an independently evidenced base document"
+          ]
+        ],
+        "ST 16280/2025 REV 5": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 16280/2025 REV 5 COR 1": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 16280/2025 REV 4 COR 2": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 16280/2025 REV 3": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 16280/2025 REV 4": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 16280/2025 REV 4 COR 1": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 16280/2025 REV 2": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 16280/2025 REV 1": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 16280/2025 INIT": [
+          [
+            "probable",
+            "Another version of an independently evidenced base document"
+          ]
+        ],
+        "ST 16224/2025 REV 2 COR 1": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 16224/2025 REV 2": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 16224/2025 REV 1": [
+          [
+            "probable",
+            "Another version of an independently evidenced base document"
+          ]
+        ],
+        "ST 16224/2025 REV 1 COR 1": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 15865/2025 REV 1": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 15865/2025 INIT": [
+          [
+            "probable",
+            "Another version of an independently evidenced base document"
+          ]
+        ],
+        "ST 15126/2025 REV 1": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 15126/2025 INIT": [
+          [
+            "probable",
+            "Another version of an independently evidenced base document"
+          ]
+        ],
+        "ST 13948/2025 REV 2": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 13948/2025 REV 1": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 13948/2025 INIT": [
+          [
+            "probable",
+            "Another version of an independently evidenced base document"
+          ]
+        ],
+        "ST 11318/2025 ADD 2": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 11318/2025 ADD 1": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 11318/2025 INIT": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 10603/2025 REV 1": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 10603/2025 REV 1 ADD 1": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 10603/2025 INIT": [
+          [
+            "probable",
+            "Another version of an independently evidenced base document"
+          ]
+        ],
+        "ST 10372/2025 REV 1 ADD 2 REV 1": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 10372/2025 REV 1 ADD 1": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 10372/2025 REV 1 ADD 2": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 10372/2025 REV 1": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 10372/2025 INIT": [
+          [
+            "probable",
+            "Another version of an independently evidenced base document"
+          ]
+        ],
+        "ST 16390/2024 REV 2": [
+          [
+            "probable",
+            "Another version of an independently evidenced base document"
+          ]
+        ],
+        "ST 16390/2024 REV 1": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 16390/2024 INIT": [
+          [
+            "probable",
+            "Another version of an independently evidenced base document"
+          ]
+        ],
+        "ST 16005/2025 COR 1": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 16005/2025 INIT": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 16023/2025 INIT": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "CM 4021/2026 INIT": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "CM 3931/2026 INIT": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ]
+      }
+    },
+    "2026/0265(COD)": {
+      "baseline": 32,
+      "matched": 33,
+      "new_versions": [
+        "CM 4828/2026 INIT",
+        "CM 4835/2026 INIT",
+        "CM 4835/2026 REV 1",
+        "ST 15211/2026 INIT",
+        "ST 15694/2026 INIT",
+        "ST 15727/2026 INIT",
+        "ST 15727/2026 REV 2",
+        "WK 14963/2026 COR 1",
+        "WK 14963/2026 REV 1",
+        "WK 14963/2026 REV 1 ADD 1",
+        "WK 14963/2026 REV 1 ADD 2",
+        "WK 16163/2026 INIT"
+      ],
+      "new_series": {
+        "CM": 3,
+        "ST": 4,
+        "WK": 5
+      },
+      "not_public": [
+        "ST 15648/2026 REV 1"
+      ],
+      "different_known_access": {
+        "ST 15727/2026 REV 1": [
+          "public"
+        ],
+        "CM 5033/2026 INIT": [
+          "public"
+        ],
+        "CM 4835/2026 REV 2": [
+          "public"
+        ],
+        "WK 13779/2026 INIT": [
+          "public"
+        ],
+        "WK 13868/2026 INIT": [
+          "public"
+        ],
+        "WK 14274/2026 INIT": [
+          "public"
+        ],
+        "WK 14276/2026 INIT": [
+          "public"
+        ],
+        "WK 14815/2026 INIT": [
+          "public"
+        ],
+        "WK 14963/2026 REV 1 ADD 5": [
+          "public"
+        ],
+        "WK 14963/2026 REV 1 ADD 6": [
+          "public"
+        ],
+        "WK 15255/2026 INIT": [
+          "public"
+        ],
+        "WK 16826/2026 INIT": [
+          "public"
+        ],
+        "CM 4602/2026 INIT": [
+          "public"
+        ],
+        "CM 4305/2026 INIT": [
+          "public"
+        ],
+        "ST 15648/2026 REV 1": [
+          "not_public"
+        ]
+      },
+      "evidence": {
+        "ST 15727/2026 REV 2": [
+          [
+            "probable",
+            "Another version of an independently evidenced base document"
+          ]
+        ],
+        "ST 15727/2026 INIT": [
+          [
+            "probable",
+            "Another version of an independently evidenced base document"
+          ]
+        ],
+        "ST 15727/2026 REV 1": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "CM 5033/2026 INIT": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "CM 4835/2026 REV 2": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "CM 4835/2026 REV 1": [
+          [
+            "probable",
+            "Another version of an independently evidenced base document"
+          ]
+        ],
+        "CM 4835/2026 INIT": [
+          [
+            "probable",
+            "Another version of an independently evidenced base document"
+          ]
+        ],
+        "WK 13779/2026 INIT": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "WK 13868/2026 INIT": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "WK 14274/2026 INIT": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "WK 14276/2026 INIT": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "WK 14815/2026 INIT": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "WK 14963/2026 COR 1": [
+          [
+            "probable",
+            "Another version of an independently evidenced base document"
+          ]
+        ],
+        "WK 14963/2026 REV 1 ADD 1": [
+          [
+            "probable",
+            "Another version of an independently evidenced base document"
+          ]
+        ],
+        "WK 14963/2026 REV 1 ADD 2": [
+          [
+            "probable",
+            "Another version of an independently evidenced base document"
+          ]
+        ],
+        "WK 14963/2026 REV 1 ADD 5": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "WK 14963/2026 REV 1 ADD 6": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "WK 15255/2026 INIT": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "WK 16163/2026 INIT": [
+          [
+            "possible",
+            "Configured subject words in RSS metadata"
+          ]
+        ],
+        "WK 16826/2026 INIT": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 15694/2026 INIT": [
+          [
+            "probable",
+            "Complete original procedure title"
+          ]
+        ],
+        "ST 15211/2026 INIT": [
+          [
+            "probable",
+            "Complete original procedure title"
+          ]
+        ],
+        "CM 4828/2026 INIT": [
+          [
+            "confirmed",
+            "Exact interinstitutional procedure in RSS metadata"
+          ]
+        ],
+        "ST 12969/2026 ADD 1": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 12969/2026 ADD 4": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 12969/2026 INIT": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "CM 4602/2026 INIT": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "CM 4305/2026 INIT": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "WK 14963/2026 REV 1": [
+          [
+            "probable",
+            "Another version of an independently evidenced base document"
+          ]
+        ],
+        "ST 12969/2026 ADD 2": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 12969/2026 ADD 3": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 12969/2026 ADD 5": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 15648/2026 REV 1": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ]
+      }
+    },
+    "2021/0106(COD)": {
+      "baseline": 33,
+      "matched": 5,
+      "new_versions": [
+        "ST 5673/2024 INIT",
+        "ST 5673/2024 REV 1"
+      ],
+      "new_series": {
+        "ST": 2
+      },
+      "not_public": [],
+      "different_known_access": {
+        "ST 9850/2024 INIT": [
+          "public"
+        ],
+        "ST 5673/2024 REV 2 COR 1": [
+          "public"
+        ],
+        "ST 5673/2024 REV 2": [
+          "public"
+        ]
+      },
+      "evidence": {
+        "ST 9850/2024 INIT": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 5673/2024 REV 2 COR 1": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 5673/2024 REV 2": [
+          [
+            "confirmed",
+            "Exact version already linked to procedure"
+          ]
+        ],
+        "ST 5673/2024 REV 1": [
+          [
+            "probable",
+            "Another version of an independently evidenced base document"
+          ]
+        ],
+        "ST 5673/2024 INIT": [
+          [
+            "probable",
+            "Another version of an independently evidenced base document"
+          ]
+        ]
+      }
+    }
+  },
+  "storage_bytes": {
+    "rss_appearance": 8396800,
+    "rss_payload": 11952128,
+    "rss_poll": 32768,
+    "rss_window": 2056192
+  },
+  "found_missing": [
+    "CM 4828/2026 INIT",
+    "CM 4835/2026 REV 1",
+    "CM 4853/2026 INIT",
+    "CM 4853/2026 REV 1",
+    "ST 15211/2026 INIT",
+    "ST 15694/2026 INIT",
+    "WK 16163/2026 INIT"
+  ]
+}
