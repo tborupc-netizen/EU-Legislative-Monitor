@@ -9,6 +9,7 @@ import {
   Clock3,
 } from "lucide-react";
 import { getClient } from "@/lib/server";
+import { myCases } from "@/lib/data";
 import {
   caseName,
   caseUrl,
@@ -109,10 +110,7 @@ export function ChangesList({
   );
 }
 export async function Overview() {
-  const db = await getClient();
-  const cases = rows(
-    await db.from("monitor_my_cases").select("*").order("case_id"),
-  );
+  const [db, cases] = await Promise.all([getClient(), myCases()]);
   const active = cases.filter((c) => c.active),
     ids = active.flatMap((c) => (c.case_id ? [c.case_id] : []));
   const [docs, meetings, changes, issues, quality, production, requests] =

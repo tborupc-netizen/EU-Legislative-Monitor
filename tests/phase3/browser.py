@@ -334,6 +334,35 @@ def phase4_checks(page, conn, folder, user_id):
     )
 
 
+def router_cache_isolation(page, first, second):
+    """Client navigations only: a second user in the same tab must not see the first user's pages."""
+    menu = lambda text: page.locator('[data-sidebar="menu-button"]', has_text=text).first  # noqa: E731
+
+    def sign_in(identity):
+        page.get_by_label("E-mail", exact=True).fill(identity[0])
+        page.get_by_label("Adgangskode", exact=True).fill(identity[1])
+        page.get_by_role("button", name="Log ind", exact=True).click()
+        expect(page).to_have_url(re.compile(r"/$"))
+
+    page.set_viewport_size({"width": 1440, "height": 1000})  # The sidebar is a sheet on mobile.
+    page.goto("/")
+    menu("Mine lovgivningssager").click()
+    expect(page.get_by_text(CUSTOMS, exact=True).first).to_be_visible()
+    menu("Indstillinger").click()
+    page.get_by_role("button", name="Log ud").click()
+    expect(page).to_have_url(re.compile(r"/login(?:\?|$)"))
+    sign_in(second)
+    menu("Mine lovgivningssager").click()
+    expect(page.get_by_role("heading", name="Mine lovgivningssager")).to_be_visible()
+    expect(page.get_by_text("Du følger ingen sager endnu.")).to_be_visible()
+    expect(page.get_by_text(CUSTOMS, exact=True)).to_have_count(0)
+    menu("Indstillinger").click()
+    page.get_by_role("button", name="Log ud").click()
+    expect(page).to_have_url(re.compile(r"/login(?:\?|$)"))
+    sign_in(first)
+    print("PASS no cached private page after logout and login of another user in the same tab")
+
+
 def run(args):
     api = os.environ["NEXT_PUBLIC_SUPABASE_URL"].rstrip("/")
     admin_key = os.environ["MONITOR_TEST_ADMIN_KEY"]
@@ -389,6 +418,7 @@ def run(args):
             "Mobile page has horizontal overflow"
         )
         snapshot(page, args.screenshots, "mobil")
+        router_cache_isolation(page, first, second)
         page.goto("/indstillinger")
         page.get_by_role("button", name="Log ud").click()
         expect(page).to_have_url(re.compile(r"/login(?:\?|$)"))

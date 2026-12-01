@@ -1,5 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+/**
+ * Refreshes the session cookies and redirects anonymous requests to /login. getClaims() verifies
+ * the token's signature and expiry; with asymmetric signing keys it needs no Auth round trip.
+ * Pages verify the session again themselves, so this proxy is not the only check.
+ */
 export async function proxy(req: NextRequest) {
   let res = NextResponse.next({ request: req });
   const db = createServerClient(
@@ -16,10 +21,8 @@ export async function proxy(req: NextRequest) {
       },
     },
   );
-  const {
-    data: { user },
-  } = await db.auth.getUser();
-  if (!user && req.nextUrl.pathname != "/login") {
+  const { data } = await db.auth.getClaims();
+  if (!data?.claims?.sub && req.nextUrl.pathname != "/login") {
     const login = NextResponse.redirect(new URL("/login", req.url));
     for (const c of res.cookies.getAll()) login.cookies.set(c);
     return login;

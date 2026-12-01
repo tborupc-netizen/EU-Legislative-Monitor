@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LinkPending } from "@/components/link-pending";
 import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 import { getClient } from "@/lib/server";
@@ -20,8 +21,7 @@ export default async function Page({
     notFound();
   }
   if (!/^[0-9]{4}\/[0-9]{4}\([A-Z]{2,5}\)$/.test(id)) notFound();
-  const
-    p = cleanParams(await searchParams),
+  const p = cleanParams(await searchParams),
     tab = p.fane || "overblik";
   const db = await getClient();
   const { data: c, error } = await db
@@ -63,8 +63,10 @@ export default async function Page({
             key={k}
             href={caseUrl(id, k)}
             aria-current={tab === k ? "page" : undefined}
+            className="inline-flex items-center gap-1.5"
           >
             {label}
+            <LinkPending className="ml-0" />
           </Link>
         ))}
       </nav>

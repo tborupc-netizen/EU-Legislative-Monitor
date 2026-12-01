@@ -24,12 +24,24 @@ export async function sessionClient() {
     },
   );
 }
+/**
+ * Verified identity for this request. getClaims() checks the access token's signature against the
+ * project's public signing keys (cached per server instance) and expiry, without a network call to
+ * the Auth server when the project uses asymmetric keys. With a symmetric legacy secret it falls
+ * back to a server check like getUser(). Never trust getSession() on the server.
+ * React's cache() shares the result between the layout and the page of one request only.
+ */
 export const session = cache(async () => {
   const db = await sessionClient();
-  const {
-    data: { user },
-  } = await db.auth.getUser();
-  if (!user) redirect("/login");
-  return { db, user };
+  const { data, error } = await db.auth.getClaims();
+  const claims = data?.claims;
+  if (error || !claims?.sub) redirect("/login");
+  return {
+    db,
+    user: {
+      id: claims.sub,
+      email: typeof claims.email === "string" ? claims.email : null,
+    },
+  };
 });
 export const getClient = async () => (await session()).db;

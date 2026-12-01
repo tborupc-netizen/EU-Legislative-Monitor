@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { sessionClient } from "@/lib/server";
 import { Button } from "@/components/ui/button";
 import { Landmark } from "lucide-react";
@@ -9,6 +10,8 @@ async function login(form: FormData) {
     email: String(form.get("email")),
     password: String(form.get("password")),
   });
+  // A new identity must never see pages cached in this tab for a previous one.
+  if (!error) revalidatePath("/", "layout");
   redirect(error ? "/login?fejl=1" : "/");
 }
 export default async function Login({

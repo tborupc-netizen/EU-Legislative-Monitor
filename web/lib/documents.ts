@@ -18,11 +18,20 @@ async function pages<T>(
   }
 }
 
+/** Reads keys in chunks of 30, at most six chunks at a time, and keeps the original order. */
 async function byIds<T>(ids: string[], read: (keys: string[]) => Promise<T[]>) {
-  const rows: T[] = [];
-  for (let i = 0; i < ids.length; i += 30)
-    rows.push(...(await read(ids.slice(i, i + 30))));
-  return rows;
+  const chunks: string[][] = [];
+  for (let i = 0; i < ids.length; i += 30) chunks.push(ids.slice(i, i + 30));
+  const results: T[][] = new Array(chunks.length);
+  let next = 0;
+  async function worker() {
+    while (next < chunks.length) {
+      const index = next++;
+      results[index] = await read(chunks[index]);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(6, chunks.length) }, worker));
+  return results.flat();
 }
 
 export async function documentGroups(caseId: string) {
