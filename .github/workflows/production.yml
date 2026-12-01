@@ -68,6 +68,7 @@ jobs:
           MONITOR_REGISTER_MAX_PAGES: ${{ vars.MONITOR_REGISTER_MAX_PAGES }}
           MONITOR_REGISTER_REFRESH_DAYS: ${{ vars.MONITOR_REGISTER_REFRESH_DAYS }}
           MONITOR_REGISTER_NUMBER_LOOKUPS: ${{ vars.MONITOR_REGISTER_NUMBER_LOOKUPS }}
+          MONITOR_AUSTRIA_ENABLED: ${{ vars.MONITOR_AUSTRIA_ENABLED }}
           MONITOR_RSS_ENABLED: ${{ vars.MONITOR_RSS_ENABLED }}
           TRIGGER: ${{ github.event_name == 'schedule' && 'schedule' || 'manual' }}
           PDF_LIMIT: ${{ inputs.pdf_limit || 8 }}

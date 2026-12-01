@@ -279,6 +279,8 @@ def collect(
             batch.check("rss", url, "failed", feed=name, error=str(exc))
     if inbox := getattr(target, "project_rss_inbox", None):
         inbox(batch, studies, known, prior)
+    if austrian_source := getattr(target, "collect_austria", None):
+        austrian_source(batch, studies, store)
     register_outcome = None
     if register is not None:
         register_outcome = council_register.collect(

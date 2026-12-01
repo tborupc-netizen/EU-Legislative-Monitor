@@ -46,6 +46,13 @@ class ProductionTarget(PostgresTarget):
         self.initialized = initialized
         self.keep = keep
 
+    def collect_austria(self, batch, studies, store):
+        if os.environ.get("MONITOR_AUSTRIA_ENABLED") == "true":
+            from scripts.monitor.sources import austria
+
+            history = austria.recent_reads(store.db, batch.observed)
+            austria.collect(batch, studies, history=history, limit=30, seconds=180)
+
     def project_rss_inbox(self, batch, studies, known, prior):
         if os.environ.get("MONITOR_RSS_ENABLED") == "true":
             from .rss_inbox import project_history
