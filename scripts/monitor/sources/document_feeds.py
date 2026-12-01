@@ -90,8 +90,7 @@ class Matcher:
         proposal = re.fullmatch(r"5(\d{4})PC(\d{4})", study.celex or "")
         pair = (com.year, com.number) if com else (int(proposal[1]), int(proposal[2])) if proposal else None
         terms = {norm(t) for t in study.terms if t not in (case, study.celex, study.com) and not COM.search(t)}
-        return cls(case, set(known), {k.rsplit("/", 1)[0] + "/" + k.rsplit("/", 1)[1][:4]
-                                      for k in known if "/" in k}, pair, norm(study.celex or ""),
+        return cls(case, set(known), {" ".join(k.split()[:2]) for k in known}, pair, norm(study.celex or ""),
                    {norm(title)} if len(norm(title).split()) >= 4 else set(), terms,
                    {norm(b) for b in study.bodies}, {norm(c) for c in codes})
 
@@ -130,11 +129,10 @@ class Matcher:
 def project(batch, channel, when, row, matcher, match):
     ref = reference(row["version"].replace("/", " ", 1))
     fields = row["fields"]
-    # Fragment allows distinct historical observation times in the same daily Batch.
+    first_fact = len(batch.facts)
     url = CHANNELS[channel]
     evidence = Evidence("rss", url, row["guid"], match[1])
-    batch.captured[(url, row["guid"], digest(row))] = when
-    details = dict(feed_observation=digest(row), guid=row["guid"], feed_updated=row["source_time"],
+    details = dict(guid=row["guid"], feed_updated=row["source_time"],
                    title=next(iter(fields.get("description", [])), ""),
                    rss_categories=fields.get("category", []))
     link = next(iter(fields.get("link", [])), "")
@@ -143,6 +141,7 @@ def project(batch, channel, when, row, matcher, match):
     batch.document(ref, evidence, access=row["access"], listed_pdf=linked, **details)
     if linked and pdf[1] in ("da", "en") and row["access"] in ("partial", "public"):
         batch.language(ref, pdf[1], evidence, row["access"], url=link,
-                       published_partial=row["access"] == "partial", feed_observation=digest(row))
+                       published_partial=row["access"] == "partial")
     batch.relate("case_document", matcher.case, ref.key, evidence, match[0])
-    batch.facts[-1][3]["feed_observation"] = digest(row)
+    for index in range(first_fact, len(batch.facts)):
+        batch.fact_times[index] = when

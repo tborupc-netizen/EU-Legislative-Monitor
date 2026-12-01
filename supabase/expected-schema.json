@@ -109,6 +109,22 @@
       true
     ],
     [
+      "monitor.rss_appearance",
+      true
+    ],
+    [
+      "monitor.rss_payload",
+      true
+    ],
+    [
+      "monitor.rss_poll",
+      true
+    ],
+    [
+      "monitor.rss_window",
+      true
+    ],
+    [
       "monitor.search_metadata",
       true
     ],
@@ -575,6 +591,34 @@
       "SELECT",
       [
         "authenticated"
+      ]
+    ],
+    [
+      "monitor.rss_appearance:collector_all",
+      "ALL",
+      [
+        "monitor_collector"
+      ]
+    ],
+    [
+      "monitor.rss_payload:collector_all",
+      "ALL",
+      [
+        "monitor_collector"
+      ]
+    ],
+    [
+      "monitor.rss_poll:collector_all",
+      "ALL",
+      [
+        "monitor_collector"
+      ]
+    ],
+    [
+      "monitor.rss_window:collector_all",
+      "ALL",
+      [
+        "monitor_collector"
       ]
     ],
     [
@@ -1374,6 +1418,86 @@
     ],
     [
       "monitor.release_file",
+      "monitor_collector",
+      "UPDATE"
+    ],
+    [
+      "monitor.rss_appearance",
+      "monitor_collector",
+      "DELETE"
+    ],
+    [
+      "monitor.rss_appearance",
+      "monitor_collector",
+      "INSERT"
+    ],
+    [
+      "monitor.rss_appearance",
+      "monitor_collector",
+      "SELECT"
+    ],
+    [
+      "monitor.rss_appearance",
+      "monitor_collector",
+      "UPDATE"
+    ],
+    [
+      "monitor.rss_payload",
+      "monitor_collector",
+      "DELETE"
+    ],
+    [
+      "monitor.rss_payload",
+      "monitor_collector",
+      "INSERT"
+    ],
+    [
+      "monitor.rss_payload",
+      "monitor_collector",
+      "SELECT"
+    ],
+    [
+      "monitor.rss_payload",
+      "monitor_collector",
+      "UPDATE"
+    ],
+    [
+      "monitor.rss_poll",
+      "monitor_collector",
+      "DELETE"
+    ],
+    [
+      "monitor.rss_poll",
+      "monitor_collector",
+      "INSERT"
+    ],
+    [
+      "monitor.rss_poll",
+      "monitor_collector",
+      "SELECT"
+    ],
+    [
+      "monitor.rss_poll",
+      "monitor_collector",
+      "UPDATE"
+    ],
+    [
+      "monitor.rss_window",
+      "monitor_collector",
+      "DELETE"
+    ],
+    [
+      "monitor.rss_window",
+      "monitor_collector",
+      "INSERT"
+    ],
+    [
+      "monitor.rss_window",
+      "monitor_collector",
+      "SELECT"
+    ],
+    [
+      "monitor.rss_window",
       "monitor_collector",
       "UPDATE"
     ],

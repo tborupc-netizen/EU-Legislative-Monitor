@@ -122,6 +122,9 @@ class Batch:
     checks: list = field(default_factory=list)
     feed_windows: list = field(default_factory=list)
 
+    # Replayed RSS observations can have different capture times within one daily batch.
+    fact_times: dict[int, str] = field(default_factory=dict)
+
     def add(self, kind, key, evidence, **data):
         self.facts.append((kind, key, evidence, data))
 

@@ -1,0 +1,169 @@
+"""Persist bounded Council feed snapshots independently of the production checkpoint."""
+
+import json
+import os
+from collections import Counter
+from datetime import datetime, timedelta
+
+import psycopg
+from psycopg.types.json import Jsonb
+
+from scripts.monitor.http import Client
+from scripts.monitor.model import Batch, utcnow
+from scripts.monitor.sources import document_feeds as feeds
+
+RSS_LOCK = 7226030163
+
+
+def save_window(conn, channel, when, rows):
+    """Update compact membership, close old appearances and open new ones atomically."""
+    stamp = datetime.fromisoformat(when)
+    payloads, window = {}, {}
+    for row in rows:
+        digest = feeds.digest(row)
+        guid = row["guid"]
+        if guid in window and window[guid] != digest:
+            raise ValueError("Conflicting items with one GUID in the same window")
+        window[guid] = digest
+        payloads[digest] = row
+    with conn.transaction():
+        conn.execute("SELECT pg_advisory_xact_lock(%s)", (RSS_LOCK,))
+        previous = conn.execute(
+            "SELECT observed,members FROM monitor.rss_window WHERE channel=%s", (channel,)
+        ).fetchone()
+        if previous and stamp <= previous[0]:
+            return "already_observed"
+        old = previous[1] if previous else {}
+        new_keys = {g for g in window if old.get(g) != window[g]}
+        ended = [g for g in old if window.get(g) != old[g]]
+        overlap = len(window.keys() & old.keys()) if previous else None
+        issues = []
+        if not window:
+            issues.append("empty_window")
+        if overlap == 0:
+            issues.append("no_overlap")
+        if previous and stamp - previous[0] > timedelta(hours=8):
+            issues.append("delayed_poll")
+        issue = ",".join(issues) or None
+        conn.execute(
+            """INSERT INTO monitor.rss_poll(channel,observed,entries,overlap,changed,issue)
+               VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING""",
+            (channel, stamp, len(rows), overlap, len(new_keys & old.keys()), issue),
+        )
+        if not window:
+            return issue  # Keep the last usable window as the comparison baseline.
+        if ended:
+            conn.execute(
+                """UPDATE monitor.rss_appearance SET closed_at=%s
+                   WHERE channel=%s AND guid=ANY(%s) AND closed_at IS NULL""",
+                (previous[0], channel, ended),
+            )
+        if new_keys:
+            new_payloads = {window[g]: payloads[window[g]] for g in new_keys}
+            conn.execute(
+                """INSERT INTO monitor.rss_payload SELECT key,value FROM jsonb_each(%s)
+                   ON CONFLICT DO NOTHING""", (Jsonb(new_payloads),)
+            )
+            conn.execute(
+                """INSERT INTO monitor.rss_appearance(channel,guid,first_seen,digest)
+                   SELECT %s,key,%s,value FROM jsonb_each_text(%s)""",
+                (channel, stamp, Jsonb({g: window[g] for g in new_keys})),
+            )
+        if previous and window == old:
+            conn.execute("UPDATE monitor.rss_window SET observed=%s WHERE channel=%s", (stamp, channel))
+        else:
+            conn.execute(
+                """INSERT INTO monitor.rss_window VALUES (%s,%s,%s) ON CONFLICT(channel) DO UPDATE
+                   SET members=excluded.members,observed=excluded.observed""", (channel, stamp, Jsonb(window))
+            )
+    return issue
+
+
+def prune(conn):
+    with conn.transaction():
+        conn.execute("SELECT pg_advisory_xact_lock(%s)", (RSS_LOCK,))
+        conn.execute("DELETE FROM monitor.rss_poll WHERE observed < now() - interval '90 days'")
+        conn.execute("DELETE FROM monitor.rss_appearance WHERE closed_at < now() - interval '365 days'")
+        conn.execute("""DELETE FROM monitor.rss_payload p WHERE NOT EXISTS
+                       (SELECT FROM monitor.rss_appearance a WHERE a.digest=p.digest)""")
+
+
+def poll(conn):
+    if not conn.execute("SELECT pg_try_advisory_lock(%s)", (RSS_LOCK,)).fetchone()[0]:
+        return {"status": "skipped", "reason": "another_rss_poll"}
+    batch = Batch()
+    client = Client(batch, interval=1)
+    results = {}
+    stopped = False
+    try:
+        for channel, url in feeds.CHANNELS.items():
+            when = utcnow()
+            if stopped:
+                issue = "skipped_after_access_block"
+            else:
+                try:
+                    rows = feeds.parse(client.get("rss", url, feeds.MIME))
+                    when = utcnow()
+                    issue = save_window(conn, channel, when, rows)
+                    results[channel] = {"entries": len(rows), "issue": issue}
+                    continue
+                except (ValueError, SyntaxError, OSError) as exc:
+                    issue = str(exc)[:300]
+                    stopped = bool(batch.checks and batch.checks[-1].get("http") in (401, 403, 407, 429))
+            conn.execute(
+                "INSERT INTO monitor.rss_poll(channel,observed,issue) VALUES (%s,%s,%s)",
+                (channel, when, issue),
+            )
+            results[channel] = {"issue": issue}
+        prune(conn)
+        return {"status": "partial" if any(r["issue"] for r in results.values()) else "ok",
+                "channels": results}
+    finally:
+        conn.execute("SELECT pg_advisory_unlock(%s)", (RSS_LOCK,))
+
+
+def project_history(conn, batch, studies, known, prior):
+    matchers = []
+    for case, study in studies.items():
+        codes = {code for key in known[case] for code in
+                 prior["version"].get(key, {}).get("register_subject_codes", [])}
+        title = prior["case"].get(case, {}).get("title", "")
+        for kind, key, _, data in batch.facts:
+            if kind == "case" and key == case and data.get("title"):
+                title = data["title"]
+        matchers.append(feeds.Matcher.build(case, study, known[case], title, codes))
+    hits = Counter()
+    # A server-side cursor reads a single MVCC snapshot and streams retained observations.
+    # A newly configured case can use old unmatched metadata on its first daily collection.
+    with conn.transaction(), conn.cursor(name="rss_daily_history") as cur:
+        cur.execute("""SELECT a.channel,a.first_seen,p.item FROM monitor.rss_appearance a
+                       JOIN monitor.rss_payload p USING(digest)
+                       ORDER BY a.first_seen,a.channel,a.guid""")
+        for channel, observed, row in cur:
+            for matcher in matchers:
+                match = matcher.match(row)
+                if match:
+                    feeds.project(batch, channel, observed.isoformat(), row, matcher, match)
+                    hits[matcher.case] += 1
+    for channel, url in feeds.CHANNELS.items():
+        latest = conn.execute(
+            """SELECT issue,observed < now()-interval '8 hours' FROM monitor.rss_poll
+               WHERE channel=%s ORDER BY observed DESC LIMIT 1""", (channel,)
+        ).fetchone()
+        if not latest or latest[0] or latest[1]:
+            batch.check("rss", url, "partial", error=(latest[0] if latest else None) or "missing_recent_poll")
+    batch.check("rss", feeds.CHANNELS["en/LD"], "parsed", feed="retained_document_history", matches=dict(hits))
+
+
+def main():
+    if os.environ.get("MONITOR_RSS_ENABLED") != "true":
+        print(json.dumps({"status": "disabled"}))
+        return 0
+    with psycopg.connect(os.environ["MONITOR_DATABASE_URL"], autocommit=True) as conn:
+        result = poll(conn)
+    print(json.dumps(result, ensure_ascii=False))
+    return int(result["status"] == "partial")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
