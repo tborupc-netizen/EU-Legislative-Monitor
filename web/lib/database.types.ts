@@ -354,6 +354,27 @@ export type Database = {
           },
         ]
       }
+      monitor_first_pages: {
+        Row: {
+          body: string | null
+          component: string | null
+          language: string | null
+          version_id: string | null
+        }
+        Insert: {
+          body?: string | null
+          component?: string | null
+          language?: string | null
+          version_id?: string | null
+        }
+        Update: {
+          body?: string | null
+          component?: string | null
+          language?: string | null
+          version_id?: string | null
+        }
+        Relationships: []
+      }
       monitor_meeting_documents: {
         Row: {
           access: "public" | "partial" | "not_public" | "unknown" | null
