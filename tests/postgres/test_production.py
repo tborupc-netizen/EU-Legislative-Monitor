@@ -82,8 +82,10 @@ class Sources:
         b.check("tracker", EV.url, "parsed", case=case)
         b.check("cellar", CELLAR, "parsed", case=case, query="identity")
 
-    def __call__(self, store, output, limit, *, target, priority_cases=(), priority_limit=0, register=None):
+    def __call__(self, store, output, limit, *, target, priority_cases=(), priority_limit=0, register=None,
+                 parliament_at=None):
         self.register = register
+        self.parliament_at = parliament_at
         index = self.day
         self.day += 1
         studies = target.studies()
@@ -219,6 +221,8 @@ class ProductionTests(unittest.TestCase):
         self.assertEqual(result["status"], "succeeded", result)
         # The register integration is passed to collection, disabled unless configured.
         self.assertEqual((self.sources.register.mode, result["register"]["mode"]), ("off", "off"))
+        # So is the Austrian EU database (phase 6D).
+        self.assertEqual((self.sources.parliament_at.mode, result["parliament_at"]["mode"]), ("off", "off"))
         self.assertEqual(self.sources.cases[0], (sorted([CASE, NEW]), [NEW]))
         jobs = dict(self.conn.execute("SELECT identifier,status FROM monitor.case_request_job"))
         self.assertEqual(jobs, {"COM 825/2020 FINAL": "ready", "52020PC0825": "ready", "COM 1/2099 FINAL": "unidentified"})

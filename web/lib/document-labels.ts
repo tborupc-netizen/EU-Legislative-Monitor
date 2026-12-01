@@ -36,6 +36,25 @@ export function sourceLink(value: string | null | undefined) {
     return null;
   }
 }
+/** Source evidence pages: official EU hosts and the Austrian Parliament's EU database items.
+ * Only for evidence lists, never for file links. */
+export function evidenceLink(value: string | null | undefined) {
+  const official = sourceLink(value);
+  if (official || !value) return official;
+  try {
+    const u = new URL(value);
+    return u.protocol === "https:" &&
+      !u.username &&
+      !u.password &&
+      !u.search &&
+      u.hostname === "www.parlament.gv.at" &&
+      /^\/gegenstand\/[A-Z]+\/EU\/\d+$/.test(u.pathname)
+      ? u.href
+      : null;
+  } catch {
+    return null;
+  }
+}
 export function docDate(value: string | null | undefined, withTime = false) {
   if (!value) return "—";
   return new Intl.DateTimeFormat("da-DK", {

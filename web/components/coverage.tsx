@@ -13,6 +13,7 @@ const sources: Record<string, string> = {
   calendar: "Rådets kalender",
   eurlex: "EUR-Lex",
   reference_pdf: "Kontrolreference",
+  parlament_at: "Østrigs parlament, EU-database",
 };
 
 export function sourceName(value: string | null) {
