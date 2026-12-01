@@ -49,9 +49,9 @@ def parse(xml):
             return next(iter(fields.get(key, ())), "")
 
         title, link = first("title"), first("link")
-        pdf = pdf_ref(link)
+        pdf = pdf_ref(link, document_feed=True)
         try:
-            ref = reference(title)
+            ref = reference(title, document_feed=True)
         except ValueError:
             ref = pdf[0] if pdf else None
         content = first("content").casefold()
@@ -112,7 +112,7 @@ class Matcher:
         if self.case in cases:
             return "confirmed", "Exact interinstitutional procedure in RSS metadata"
         if row["version"] in self.versions:
-            return "confirmed", "Version independently linked to procedure"
+            return "confirmed", "Exact version already linked to procedure"
         if cases:
             return None
         if row["base"] in self.bases:
@@ -134,22 +134,25 @@ class Matcher:
         return None
 
 
-def project(batch, channel, when, row, matcher, match):
-    ref = reference(row["version"].replace("/", " ", 1))
+def project(batch, channel, when, row, matches):
+    ref = reference(row["version"], document_feed=True)
     fields = row["fields"]
     first_fact = len(batch.facts)
     url = CHANNELS[channel]
-    evidence = Evidence("rss", url, row["guid"], match[1])
-    details = dict(guid=row["guid"], feed_updated=row["source_time"],
+    evidence = Evidence("rss", url, row["guid"], "Document metadata in official Council RSS channel")
+    details = dict(rss_channel=channel, guid=row["guid"], feed_updated=row["source_time"],
                    title=next(iter(fields.get("description", [])), ""),
                    rss_categories=fields.get("category", []))
     link = next(iter(fields.get("link", [])), "")
-    pdf = pdf_ref(link)
+    pdf = pdf_ref(link, document_feed=True)
     linked = bool(pdf and pdf[0] == ref)
     batch.document(ref, evidence, access=row["access"], listed_pdf=linked, **details)
     if linked and pdf[1] in ("da", "en") and row["access"] in ("partial", "public"):
         batch.language(ref, pdf[1], evidence, row["access"], url=link,
-                       published_partial=row["access"] == "partial")
-    batch.relate("case_document", matcher.case, ref.key, evidence, match[0])
+                       published_partial=row["access"] == "partial", rss_channel=channel,
+                       title=details["title"])
+    for case, (confidence, basis) in matches.items():
+        proof = Evidence("rss", url, row["guid"], basis)
+        batch.relate("case_document", case, ref.key, proof, confidence)
     for index in range(first_fact, len(batch.facts)):
         batch.fact_times[index] = when

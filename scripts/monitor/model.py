@@ -10,6 +10,11 @@ COUNCIL = re.compile(
     r"(PE[- ]CONS|ST|WK|CM|SN|PE|DS) (\d+) (\d{4})"
     r" ((?:INIT|(?:REV|ADD|COR|EXT|AMD) \d+)(?: (?:REV|ADD|COR|EXT|AMD) \d+)*)"
 )
+# Additional series and declassification revisions observed in the historical document feeds.
+DOCUMENT_FEED_ID = re.compile(
+    r"(PE[- ]CONS|ST|WK|CM|SN|PE|DS|AD|XT) (\d+) (\d{4})"
+    r" ((?:INIT|(?:REV|ADD|COR|EXT|AMD|DCL) \d+)(?: (?:REV|ADD|COR|EXT|AMD|DCL) \d+)*)"
+)
 COMMISSION = re.compile(r"(COM|SWD|SEC|JOIN)/(\d{4})/(\d+)(?:/(FINAL))?", re.IGNORECASE)
 PROCEDURE = re.compile(r"(\d{4})/(\d{4})\s*\(([A-Z]{2,5})\)")
 PDF_PATH = re.compile(r"/doc/document/([^/]+)/([a-z]{2})/pdf", re.IGNORECASE)
@@ -53,9 +58,9 @@ class Reference:
         return f"{self.base} {self.version}"
 
 
-def reference(value):
+def reference(value, *, document_feed=False):
     normalized = compact(re.sub(r"[-_/]", " ", unquote(value).upper()))
-    m = COUNCIL.fullmatch(normalized)
+    m = (DOCUMENT_FEED_ID if document_feed else COUNCIL).fullmatch(normalized)
     if m:
         return Reference("Council", m[1].replace(" ", "-"), int(m[2]), int(m[3]), m[4])
     display = re.fullmatch(
@@ -80,7 +85,7 @@ def reference(value):
     raise ValueError(f"Unrecognised versioned document reference: {value}")
 
 
-def pdf_ref(url):
+def pdf_ref(url, *, document_feed=False):
     parsed = urlsplit(url)
     if parsed.scheme != "https" or parsed.netloc.lower() != "data.consilium.europa.eu":
         return None
@@ -88,7 +93,7 @@ def pdf_ref(url):
     if not match or parsed.query:
         return None
     try:
-        return reference(match[1]), match[2].lower()
+        return reference(match[1], document_feed=document_feed), match[2].lower()
     except ValueError:
         return None
 

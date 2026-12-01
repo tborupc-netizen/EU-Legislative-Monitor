@@ -46,6 +46,11 @@ class DocumentFeeds(TestCase):
         with self.assertRaises(ValueError):
             rss.parse(b"<html/>")
 
+    def test_dated_historical_series_and_declassification(self):
+        for label in ("AD 96 2026 INIT", "XT 21057 2019 ADD 1", "ST 14221 2011 DCL 1"):
+            xml = f"<rss><channel><item><title>{label}</title></item></channel></rss>"
+            self.assertTrue(rss.parse(xml.encode())[0]["version"])
+
     def test_history_keeps_capture_time_and_withdrawal(self):
         store = Store(":memory:")
         self.addCleanup(store.db.close)
@@ -53,7 +58,7 @@ class DocumentFeeds(TestCase):
         url = "https://data.consilium.europa.eu/doc/document/ST-42-2023-INIT/en/pdf"
         for when, row in [("2026-11-25T10:00:00+00:00", item(CASE, link=url)),
                           ("2026-11-26T10:00:00+00:00", item(CASE, access="Not public"))]:
-            rss.project(batch, "en/LD", when, row, self.matcher, self.matcher.match(row))
+            rss.project(batch, "en/LD", when, row, {CASE: self.matcher.match(row)})
         store.apply(batch)
         store.apply(batch)
         self.assertEqual(store.view()["version"]["ST 42/2023 INIT"]["access"], "not_public")

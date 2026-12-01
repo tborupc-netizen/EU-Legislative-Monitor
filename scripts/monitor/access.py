@@ -36,7 +36,7 @@ def assertion(db, kind, key, source, url, locator, basis, observed, data):
     link = data.get("url", "")
     release = ""
     if kind == "language":
-        identity = pdf_ref(link)
+        identity = pdf_ref(link, document_feed=bool(data.get('rss_channel')))
         council = identity and f"{identity[0].key}@{identity[1]}" == key
         cellar = (
             source == "cellar"

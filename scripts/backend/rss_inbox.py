@@ -133,6 +133,7 @@ def project_history(conn, batch, studies, known, prior):
                 title = data["title"]
         matchers.append(feeds.Matcher.build(case, study, known[case], title, codes))
     hits = Counter()
+    tracked = set(prior["version"])
     # A server-side cursor reads a single MVCC snapshot and streams retained observations.
     # A newly configured case can use old unmatched metadata on its first daily collection.
     with conn.transaction(), conn.cursor(name="rss_daily_history") as cur:
@@ -140,18 +141,19 @@ def project_history(conn, batch, studies, known, prior):
                        JOIN monitor.rss_payload p USING(digest)
                        ORDER BY a.first_seen,a.channel,a.guid""")
         for channel, observed, row in cur:
-            for matcher in matchers:
-                match = matcher.match(row)
-                if match:
-                    feeds.project(batch, channel, observed.isoformat(), row, matcher, match)
-                    hits[matcher.case] += 1
+            matches = {m.case: evidence for m in matchers if (evidence := m.match(row))}
+            if matches or row["version"] in tracked:
+                # A changed entry can withdraw a file even if its subject no longer names the case.
+                feeds.project(batch, channel, observed.isoformat(), row, matches)
+                tracked.add(row["version"])
+                hits.update(matches.keys())
+    recent = {ch: (issue, stale) for ch, issue, stale in conn.execute(
+        """SELECT DISTINCT ON (channel) channel,issue,observed < now()-interval '8 hours'
+           FROM monitor.rss_poll ORDER BY channel,observed DESC""")}
     for channel, url in feeds.CHANNELS.items():
-        latest = conn.execute(
-            """SELECT issue,observed < now()-interval '8 hours' FROM monitor.rss_poll
-               WHERE channel=%s ORDER BY observed DESC LIMIT 1""", (channel,)
-        ).fetchone()
-        if not latest or latest[0] or latest[1]:
-            batch.check("rss", url, "partial", error=(latest[0] if latest else None) or "missing_recent_poll")
+        issue, stale = recent.get(channel, (None, True))
+        if issue or stale:
+            batch.check("rss", url, "partial", error=issue or "missing_recent_poll")
     batch.check("rss", feeds.CHANNELS["en/LD"], "parsed", feed="retained_document_history", matches=dict(hits))
 
 

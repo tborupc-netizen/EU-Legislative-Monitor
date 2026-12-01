@@ -434,9 +434,9 @@ def signals_from_feeds(batch, case_bases):
     """Known documents of a case that appear in the current document feed windows."""
     found = set()
     for _feed, _observed, entries in batch.feed_windows:
-        for e in entries:
-            if e.get("base") in case_bases:
-                found.add(e["base"])
+        for _guid, base, _version, _access, _updated in entries:
+            if base in case_bases:
+                found.add(base)
     return found
 
 
