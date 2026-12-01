@@ -325,7 +325,8 @@ def start_case(page):
     page.get_by_role("button", name="Gør til startside").click()
     expect(page.get_by_role("button", name="Startside")).to_be_visible()
     page.goto("/")
-    expect(page).to_have_url(re.compile(re.escape(quote(CUSTOMS, safe=""))))
+    # The router may or may not percent-encode the parentheses of the procedure number.
+    expect(page).to_have_url(re.compile(r"/sag/2023%2F0156(\(|%28)COD(\)|%29)"))
     page.goto("/sager")
     expect(page.get_by_test_id("case-card")).to_have_count(len(CASES))
     page.goto(case_url(CUSTOMS))

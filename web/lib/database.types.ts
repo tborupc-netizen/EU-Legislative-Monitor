@@ -361,19 +361,29 @@ export type Database = {
           language: string | null
           version_id: string | null
         }
-        Insert: {
-          body?: string | null
-          component?: string | null
-          language?: string | null
-          version_id?: string | null
-        }
-        Update: {
-          body?: string | null
-          component?: string | null
-          language?: string | null
-          version_id?: string | null
-        }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "edition_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "monitor_meeting_documents"
+            referencedColumns: ["version_id"]
+          },
+          {
+            foreignKeyName: "edition_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "monitor_unlinked_versions"
+            referencedColumns: ["version_id"]
+          },
+          {
+            foreignKeyName: "edition_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "monitor_versions"
+            referencedColumns: ["version_id"]
+          },
+        ]
       }
       monitor_meeting_documents: {
         Row: {
