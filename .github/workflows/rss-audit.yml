@@ -1,0 +1,30 @@
+name: Fase 6C – datakvalitetsmåling
+on:
+  pull_request:
+    types: [opened]
+    paths: ['scripts/monitor/rss_audit.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - run: python -m pip install -r requirements.txt
+      - name: Hent den arkiverede fase 6B-reference til en midlertidig mappe
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download 46636730163 -n production-checkpoint-46636730163-1 -D "$RUNNER_TEMP/phase6b"
+      - name: Sammenlign officielle feeds med referencecheckpointet
+        run: python -m scripts.monitor.rss_audit --checkpoint "$RUNNER_TEMP/phase6b/monitor.sqlite" --output audit.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rss-coverage
+          path: audit.json
+          retention-days: 14
