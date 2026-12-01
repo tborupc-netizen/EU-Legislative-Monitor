@@ -7,7 +7,7 @@ Brug Node.js 24, npm og Docker. Start Supabase i repoets rod, indlæs SQL-migrat
 1. Kør `supabase start`. På en eksisterende lokal instans køres også `supabase migration up --local`. Efter ændringer i Auth-konfigurationen genstartes den lokale stack.
 2. Kør `supabase status` i en privat terminal. Opret `web/.env.local` med `NEXT_PUBLIC_SUPABASE_URL` og `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` fra den lokale instans. Brug publishable key eller den tilsvarende anon-nøgle. Indsæt aldrig en service role-nøgle eller en databaseforbindelse i webprojektet.
 3. Åbn lokal Supabase Studio via URL’en fra CLI’en. Vælg Authentication → Users → Add user → Create new user. Angiv en e-mail og adgangskode, og markér kontoen som bekræftet. Opret bruger direkte for at teste uden udsendelse af invitationer. Offentlig registrering er slået fra i repoets Supabase-konfiguration.
-4. Kør kommandoerne nedenfor. Åbn den lokale Next.js-adresse, log ind, og vælg **Tilføj lovgivningssag**. En ny brugers overblik starter tomt, også når databasen indeholder mange sager.
+4. Kør kommandoerne nedenfor. Åbn den lokale Next.js-adresse, log ind, og vælg **Tilføj sag**. En ny brugers oversigt starter tomt, også når databasen indeholder mange sager.
 
 ```sh
 cd web
@@ -21,7 +21,7 @@ For at afprøve produktionsbygget lokalt køres `npm run build` og derefter `npm
 
 ## Sager og operatøradgang
 
-En indsamlet sag kan følges med sagsnummer, `COD/…`, COM, KOM, CELEX eller et link fra EUR-Lex eller EU Law Tracker. Databasen normaliserer input. Ukendte identifikatorer lægges i en fælles kø med én post pr. kanonisk identifikator. Der er plads til 20 åbne anmodninger pr. bruger. Den daglige produktionskørsel verificerer identiteten i Law Tracker og CELLAR, konfigurerer indsamlingen og henter sagen historisk. Når publiceringen har kildebelæg for sagen, afslutter databasen anmodningen og opretter overvågningen i samme transaktion. Siden **Tilføj lovgivningssag** viser status og fremdrift. En bruger kan annullere en afventende anmodning og genforsøge en afsluttet anmodning højst én gang i timen. [Produktionsopsætning](production-setup.md)
+En indsamlet sag kan følges med sagsnummer, `COD/…`, COM, KOM, CELEX eller et link fra EUR-Lex eller EU Law Tracker. Databasen normaliserer input. Ukendte identifikatorer lægges i en fælles kø med én post pr. kanonisk identifikator. Der er plads til 20 åbne anmodninger pr. bruger. Den daglige produktionskørsel verificerer identiteten i Law Tracker og CELLAR, konfigurerer indsamlingen og henter sagen historisk. Når publiceringen har kildebelæg for sagen, afslutter databasen anmodningen og opretter overvågningen i samme transaktion. Siden **Tilføj sag** viser status og fremdrift. En bruger kan annullere en afventende anmodning og genforsøge en afsluttet anmodning højst én gang i timen. [Produktionsopsætning](production-setup.md)
 
 Manuel godkendelse eller afvisning i dokumentpanelet kræver en autentificeret operatør på tilladelseslisten. En betroet administrator kan tilføje Auth-brugerens UUID med parameterbundet SQL i en privat databaseforbindelse:
 
@@ -42,3 +42,22 @@ RPC’en kontrollerer operatørrettigheden igen ved hver skrivning. Relationens 
 ## Browserkontrol
 
 Workflowen starter en midlertidig Supabase-instans, gendanner standardbranchens checkpoint og bygger Next.js. Playwright læser testankre fra de faktiske importerede dokumenter. To midlertidige brugere oprettes med Supabases lokale Admin API og fjernes efter testen. Chromium kører mod produktionsserveren med desktop- og mobilviewport. Workflowens enkelte kommandoer kan gentages lokalt. Den privilegerede testnøgle skal kun gives til testprocessen på loopback. [Workflow](../.github/workflows/phase-3.yml) · [Browserprøver](../tests/phase3/browser.py)
+
+## Opbygning (fase 7)
+
+Appen er bygget op om de fulgte lovgivningssager.
+
+- **Mine sager** viser ét kort pr. sag med næste bekræftede møde, nye dokumenter de seneste 14 dage og de fire nyeste dokumenter. Hver sag har sin egen side med fanerne **Dokumenter**, **Møder** og **Kildestatus**.
+- **Gør til startside** på en sag får appen til at åbne direkte på den sag. Valget gemmes i en cookie i den aktuelle browser og kan fjernes med samme knap. **Mine sager** viser altid alle sager.
+- **Dokumentlisten** viser én række pr. grunddokument med:
+  - farvet typemærke (ST, WK, CM, Kommissionen m.fl.)
+  - udledt emne, fx dagsorden, kompromistekst eller bemærkninger
+  - en kort titel
+  - afsender og modtager
+  - mødedato
+  - direkte links til offentliggjorte engelske og danske PDF'er, eller markeringen »Ikke offentliggjort« eller »Ikke offentlig«
+- **Den korte titel** fjerner den lange forslagstitel, som Rådets titler gentager, og viser den del, der beskriver dokumentet. Den fulde originaltitel vises ved mouseover og i detaljepanelet.
+- **Afsender, modtager og emne** læses fra den offentliggjorte PDF's første side (»From«, »To«, »Subject«, på dansk »fra«, »til«, »Vedr.«). Hvis siden mangler, udledes afsender af titlen, fx »Comments by Poland«, og vises som udledt.
+- **Møder** vises kronologisk med datoblok, organtype (arbejdsgruppe, Coreper eller ministerråd) og sagens dokumenter fra mødet. Sandsynlige og mulige møder kan vises med ét klik.
+
+Migrationen `20261202000100_first_pages.sql` tilføjer læse-viewet `monitor_first_pages`. Viewet indeholder første side af hver offentliggjort fil, og de eksisterende RLS-regler gælder. Installér migrationen i hosted Supabase med **Fase 5A** (dry-run, derefter apply). Indtil da viser appen dokumentlisten uden PDF-sidens afsender, modtager og emne.
