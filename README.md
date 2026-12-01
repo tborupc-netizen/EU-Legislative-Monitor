@@ -16,7 +16,7 @@ python -m scripts.backend notify preview --output forhaandsvisning
 python -m scripts.backend checkpoint export backup.sqlite
 ```
 
-Migrationerne installeres i det permanente Supabase-projekt med en manuel workflow, der som standard kun kører dry-run og verificerer resultatet. [Installation i hosted Supabase](docs/supabase-hosted-install.md)
+Migrationerne installeres i det permanente Supabase-projekt med en manuel workflow, der som standard kun kører dry-run og verificerer resultatet. Produktionsbaseline fra fase 1B etableres på samme måde med indsamlerens begrænsede login. [Installation i hosted Supabase](docs/supabase-hosted-install.md) · [Produktionsbaseline](docs/production-baseline.md)
 
 `identify` læser kun officielle kilder og skriver intet. De øvrige kommandoer kræver `MONITOR_DATABASE_URL` i servermiljøet. En database får sin produktionshistorik én gang med `checkpoint bootstrap` fra et fase 1B-checkpoint, eller med `--initialize` på en tom database. Herefter afvises fase 1B-checkpoints, så to historikker ikke blandes.
 
