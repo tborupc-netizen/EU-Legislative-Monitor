@@ -1,5 +1,6 @@
 import { session } from "@/lib/server";
-import { rows, caseName } from "@/lib/format";
+import { myCases } from "@/lib/data";
+import { caseName } from "@/lib/format";
 import { Shell } from "@/components/shell";
 export const dynamic = "force-dynamic";
 export default async function Layout({
@@ -7,13 +8,7 @@ export default async function Layout({
 }: {
   children: React.ReactNode;
 }) {
-  const { db, user } = await session();
-  const cases = rows(
-    await db
-      .from("monitor_my_cases")
-      .select("case_id,short_title")
-      .order("case_id"),
-  );
+  const [{ user }, cases] = await Promise.all([session(), myCases()]);
   return (
     <Shell
       email={user.email ?? "Bruger"}

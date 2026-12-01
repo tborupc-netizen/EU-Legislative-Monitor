@@ -1,4 +1,5 @@
 import { getClient } from "@/lib/server";
+import { myCases } from "@/lib/data";
 import { settings, logout, mailSettings } from "@/lib/actions";
 import { rows, caseName, date } from "@/lib/format";
 import { eventCategories, notificationStatus } from "@/lib/requests";
@@ -20,10 +21,7 @@ export default async function Page({
 }) {
   const db = await getClient();
   const [cases, watches, global, history] = await Promise.all([
-    db
-      .from("monitor_my_cases")
-      .select("case_id,short_title,title")
-      .order("case_id"),
+    myCases(),
     db.from("monitor_watches").select("*").order("case_id"),
     db
       .from("monitor_notification_settings")
@@ -37,7 +35,7 @@ export default async function Page({
   ]);
   if (global.error) throw Error("Databaseopslag mislykkedes");
   const names = new Map(
-    rows(cases).map((c) => [
+    cases.map((c) => [
       c.case_id,
       caseName(c.case_id, c.short_title || c.title),
     ]),

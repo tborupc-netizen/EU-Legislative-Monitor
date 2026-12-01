@@ -31,6 +31,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { caseName, caseUrl } from "@/lib/format";
+import { LinkPending } from "@/components/link-pending";
 const menu = [
   ["/", "Overblik", LayoutDashboard],
   ["/moeder", "Alle møder", CalendarDays],
@@ -58,6 +59,7 @@ function Navigation({ items, email }: { items: Item[]; email: string }) {
               >
                 <Icon />
                 <span>{label}</span>
+                <LinkPending className="group-data-[collapsible=icon]:hidden" />
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -99,6 +101,7 @@ function Navigation({ items, email }: { items: Item[]; email: string }) {
                     >
                       <Folder />
                       <span>{c.name}</span>
+                      <LinkPending className="group-data-[collapsible=icon]:hidden" />
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
