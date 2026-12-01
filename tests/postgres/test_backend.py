@@ -105,6 +105,41 @@ class BackendTests(unittest.TestCase):
         cls.admin.execute(sql.SQL("DROP DATABASE {}").format(sql.Identifier(cls.name)))
         cls.admin.close()
 
+    def test_document_feed_archive_and_late_case_match(self):
+        from scripts.backend.rss_inbox import project_history, save_window
+        from scripts.monitor.targets import Study
+        from tests.test_document_feeds import item
+
+        case = "2023/0156(COD)"
+        channel = "en/THMCOM"
+        row = item(case, access="Not public")
+        changed = item(case, link="https://data.consilium.europa.eu/doc/document/ST-42-2023-INIT/en/pdf")
+        def observe(hour, rows):
+            return save_window(self.conn, channel, f"2026-12-01T{hour:02}:00:00+00:00", rows)
+
+        self.conn.execute("SET LOCAL ROLE monitor_collector")
+        self.assertIsNone(observe(1, [row]))
+        self.assertIsNone(observe(2, [row]))
+        self.assertEqual(observe(2, [row]), "already_observed")
+        self.assertIn("empty_window", observe(3, []))
+        with self.assertRaises(ValueError):
+            observe(4, [row, changed])
+        self.assertIsNone(observe(4, [changed]))
+        self.assertIsNone(observe(5, [row]))
+        self.assertIn("no_overlap", observe(6, [{**row, "guid": "other"}]))
+        counts = self.conn.execute("""SELECT (SELECT count(*) FROM monitor.rss_payload),
+            (SELECT count(*) FROM monitor.rss_appearance),(SELECT count(*) FROM monitor.rss_poll)""").fetchone()
+        self.assertEqual(counts, (3, 4, 6))
+        self.assertEqual(self.conn.execute("""SELECT overlap,changed FROM monitor.rss_poll
+            WHERE channel=%s ORDER BY observed LIMIT 1 OFFSET 3""", (channel,)).fetchone(), (1, 1))
+        batch = Batch()
+        state = Store(":memory:")
+        self.addCleanup(state.db.close)
+        project_history(self.conn, batch, {case: Study(None, [], [])}, {case: set()}, state.view())
+        state.apply(batch)
+        self.assertEqual(state.view()["version"]["ST 42/2023 INIT"]["access"], "not_public")
+        self.assertEqual(len(state.view()["relation"]), 1)
+
     def setUp(self):
         self.conn.execute("BEGIN")
         self.addCleanup(self.conn.execute, "ROLLBACK")

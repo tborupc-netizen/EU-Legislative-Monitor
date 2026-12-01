@@ -21,6 +21,14 @@ COM = re.compile(r"\b(?:COM|KOM)\s*\(\s*(\d{4})\s*\)\s*0*(\d+)\b", re.I)
 MIME = "text/xml,application/rss+xml,application/xml"
 
 
+def access_block(checks):
+    if not checks:
+        return False
+    last = checks[-1]
+    return (last.get("http") in (401, 403, 407, 429) or last.get("retry_after")
+            or last.get("mime") == "text/html" or "Council HTML redirect" in last.get("error", ""))
+
+
 def digest(data):
     encoded = json.dumps(data, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()
     return hashlib.sha256(encoded).hexdigest()

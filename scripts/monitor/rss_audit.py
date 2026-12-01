@@ -3,14 +3,13 @@
 import argparse
 import json
 from collections import Counter, defaultdict
-from datetime import datetime
 from pathlib import Path
 from time import monotonic
 
 from .http import Client
 from .model import Batch, utcnow
 from .report import case_versions, relations
-from .sources.document_feeds import CHANNELS, MIME, Matcher, parse
+from .sources.document_feeds import CHANNELS, MIME, Matcher, access_block, parse
 from .store import Store
 from .targets import SQLiteTarget
 
@@ -23,7 +22,7 @@ def fetch(client, channel):
     return utcnow(), rows
 
 
-def audit(checkpoint):
+def audit(checkpoint, database=None):
     batch = Batch()
     client = Client(batch, interval=1)
     view = {}
@@ -47,9 +46,12 @@ def audit(checkpoint):
             when, rows = fetch(client, channel)
         except (ValueError, SyntaxError, OSError) as exc:
             channels[channel] = {"url": url, "error": str(exc), "observed": utcnow()}
-            if batch.checks and batch.checks[-1].get("http") in (401, 403, 407, 429):
+            if access_block(batch.checks):
                 break
             continue
+        if database is not None:
+            from scripts.backend.rss_inbox import save_window
+            save_window(database, channel, when, rows)
         gids = {r["guid"] for r in rows}
         keys = {r["version"] for r in rows if r["version"]}
         versions.update(keys)
@@ -58,6 +60,7 @@ def audit(checkpoint):
             "url": url, "observed": when, "http": batch.checks[-1]["http"], "bytes": batch.checks[-1]["bytes"],
             "entries": len(rows), "guids": len(gids), "versions": len(keys),
             "first": min(dates, default=None), "last": max(dates, default=None),
+            "unparsed_examples": [r["fields"].get("title", []) for r in rows if not r["version"]][:5],
             "fields": sorted({f for r in rows for f in r["fields"]}),
             "series": dict(Counter(r["base"].split(" ")[0] or "unknown" for r in rows)),
             "access": dict(Counter(r["access"] for r in rows)),
@@ -85,7 +88,11 @@ def audit(checkpoint):
                        "different_known_access": {k: sorted(v["access"]) for k,v in hits.items()
                            if k in known[case] and known[case][k]["access"] not in v["access"]},
                        "evidence": {k:v["evidence"] for k,v in hits.items()}}
-    return {"observed": batch.observed, "elapsed_s": round(monotonic()-started, 2), "channels": channels,
+    storage = None
+    if database is not None:
+        storage = dict(database.execute("""SELECT relname,pg_total_relation_size(oid) FROM pg_class
+                          WHERE relnamespace='monitor'::regnamespace AND relname LIKE 'rss_%' AND relkind='r'"""))
+    return {"storage_bytes": storage, "observed": batch.observed, "elapsed_s": round(monotonic()-started, 2), "channels": channels,
             "unattempted": sorted(CHANNELS.keys()-channels.keys()), "cases": cases,
             "found_missing": sorted(k for k in versions if k in MISSING_VERSIONS or
                                     ("/2026 " in k and k.split("/")[0] in GAPS))}
@@ -95,12 +102,22 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--checkpoint", type=Path)
     p.add_argument("--output", required=True, type=Path)
+    p.add_argument("--measure-storage", action="store_true", help="Use disposable PostgreSQL on localhost:5432")
     args = p.parse_args()
     if args.checkpoint and not args.checkpoint.is_file():
         p.error("Checkpoint file does not exist")
-    result = audit(args.checkpoint)
+    if args.measure_storage:
+        import psycopg
+        # The measurement database is always the disposable local service, never a production DSN.
+        with psycopg.connect("postgresql://postgres@127.0.0.1:5432/postgres", autocommit=True) as db:
+            result = audit(args.checkpoint, db)
+    else:
+        result = audit(args.checkpoint)
+    print("storage_bytes", result["storage_bytes"])
     args.output.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
     for ch, r in result["channels"].items():
         print(ch, json.dumps(r, ensure_ascii=False))
     print("cases", json.dumps(result["cases"], ensure_ascii=False))
     print("found_missing", result["found_missing"])
+    if result["unattempted"] or any("error" in c for c in result["channels"].values()):
+        raise SystemExit(2)

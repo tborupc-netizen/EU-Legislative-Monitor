@@ -109,7 +109,7 @@ def poll(conn):
                     continue
                 except (ValueError, SyntaxError, OSError) as exc:
                     issue = str(exc)[:300]
-                    stopped = bool(batch.checks and batch.checks[-1].get("http") in (401, 403, 407, 429))
+                    stopped = feeds.access_block(batch.checks)
             conn.execute(
                 "INSERT INTO monitor.rss_poll(channel,observed,issue) VALUES (%s,%s,%s)",
                 (channel, when, issue),
