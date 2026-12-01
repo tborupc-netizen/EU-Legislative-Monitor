@@ -8,6 +8,51 @@ from lxml import html
 from ..model import PROCEDURE, Evidence, compact, pdf_ref, procedure, reference
 
 SEARCH = "https://www.consilium.europa.eu/en/documents/public-register/public-register-search/"
+# Row labels normalised to stable metadata names. "Interinstitutional file" and "Date of meeting" were
+# observed in the dated lookups of 29 November 2026. The other spellings are accepted as variants but
+# not verified; every raw label and value is kept in `fields` either way.
+LABELS = {
+    "interinstitutional file": "procedures",
+    "interinstitutional files": "procedures",
+    "date of meeting": "meeting_date",
+    "meeting date": "meeting_date",
+    "subject codes": "subject_codes",
+    "subject code": "subject_codes",
+    "subject matter codes": "subject_codes",
+    "author": "sender",
+    "from": "sender",
+    "sender": "sender",
+    "recipient": "recipient",
+    "to": "recipient",
+    "addressee": "recipient",
+}
+
+
+def day(value):
+    for fmt in ("%d/%m/%Y", "%Y-%m-%d"):
+        try:
+            return datetime.strptime(value.strip(), fmt).date().isoformat()
+        except ValueError:
+            pass
+    return None
+
+
+def metadata(fields):
+    """Structured register metadata. A meeting date is descriptive and never creates a meeting link."""
+    out = {}
+    for label, value in fields.items():
+        name = LABELS.get(compact(label).rstrip(":").lower())
+        if not name or not value:
+            continue
+        if name == "procedures":
+            out[name] = sorted({procedure(m[0]) for m in PROCEDURE.finditer(value)})
+        elif name == "subject_codes":
+            out[name] = sorted({compact(v) for v in re.split(r"[,;]", value) if compact(v)})
+        elif name == "meeting_date":
+            out[name] = day(value) or value
+        else:
+            out[name] = compact(value)
+    return out
 
 
 @dataclass
@@ -117,6 +162,47 @@ def match(entry, case, known, terms):
     return None
 
 
+def record(batch, entry, url, case, confidence, basis):
+    """Write one register row as facts: version, languages, published extracts and case links."""
+    ev = Evidence("register", url, entry.ref.key, basis)
+    batch.document(
+        entry.ref,
+        ev,
+        title=entry.title,
+        date=entry.date,
+        category=entry.category,
+        fields=entry.fields,
+        access=entry.access,
+        access_notice=entry.notice,
+        markings=entry.markings,
+        **{"register_" + k: v for k, v in metadata(entry.fields).items()},
+    )
+    for lang, link in entry.links.items():
+        batch.language(
+            entry.ref,
+            lang,
+            ev,
+            entry.access,
+            url=link,
+            published_partial=lang in entry.partial_links,
+        )
+    for extract, lang, link in entry.extracts:
+        batch.document(extract, ev, access="partial", title=entry.title)
+        batch.language(extract, lang, ev, "partial", url=link, published_partial=True)
+        batch.relate("published_extract_of", extract.key, entry.ref.key, ev)
+        for file in set(entry.files) | {case}:
+            batch.relate(
+                "case_document",
+                file,
+                extract.key,
+                ev,
+                confidence if file == case else "confirmed",
+            )
+    for file in set(entry.files) | {case}:
+        batch.relate("case_document", file, entry.ref.key, ev, confidence if file == case else "confirmed")
+    return ev
+
+
 def search(batch, client, case, field, value, known, terms, max_pages):
     url = (
         SEARCH
@@ -146,43 +232,7 @@ def search(batch, client, case, field, value, known, terms, max_pages):
                 continue
             confidence, basis = result
             kept += 1
-            ev = Evidence("register", url, entry.ref.key, basis)
-            batch.document(
-                entry.ref,
-                ev,
-                title=entry.title,
-                date=entry.date,
-                category=entry.category,
-                fields=entry.fields,
-                access=entry.access,
-                access_notice=entry.notice,
-                markings=entry.markings,
-            )
-            for lang, link in entry.links.items():
-                batch.language(
-                    entry.ref,
-                    lang,
-                    ev,
-                    entry.access,
-                    url=link,
-                    published_partial=lang in entry.partial_links,
-                )
-            for extract, lang, link in entry.extracts:
-                batch.document(extract, ev, access="partial", title=entry.title)
-                batch.language(extract, lang, ev, "partial", url=link, published_partial=True)
-                batch.relate("published_extract_of", extract.key, entry.ref.key, ev)
-                for file in set(entry.files) | {case}:
-                    batch.relate(
-                        "case_document",
-                        file,
-                        extract.key,
-                        ev,
-                        confidence if file == case else "confirmed",
-                    )
-            for file in set(entry.files) | {case}:
-                batch.relate(
-                    "case_document", file, entry.ref.key, ev, confidence if file == case else "confirmed"
-                )
+            record(batch, entry, url, case, confidence, basis)
         if unknown:
             batch.check("register", url, "partial", unparsed=unknown)
         if not next_link:

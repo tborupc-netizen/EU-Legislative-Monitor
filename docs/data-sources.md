@@ -139,3 +139,19 @@ Identifikationen bruger kun faste endpoints. Brugerens input normaliseres først
 Den 30. november 2026 kl. 22.37 dansk tid gav resolveren følgende svar fra udviklingsmiljøet. Alle kald gav HTTP 200 bortset fra den konstruerede procedure. `COD/2023/0156` gav 2023/0156(COD), CELEX 52023PC0258, COM 258/2023 FINAL og status PROP_ADOPTED. `KOM(2026) 590 endelig` gav 2026/0265(COD) og CELEX 52026PC0590. Et dansk EUR-Lex-link med `CELEX%3A52021PC0206` og den vedtagne retsakt `CELEX:32024R1689` gav begge 2021/0106(COD), sidstnævnte via `work_part_of_dossier`. `2020/0361(COD)` blev bekræftet i CELLAR med CELEX 52020PC0825. Law Tracker-linket `procedure/2026_265` gav 2026/0265(COD). Den konstruerede `2099/9999(COD)` gav HTTP 400 i Law Tracker og ingen rækker i CELLAR og blev afvist som uidentificeret. Det samme gjorde `COM(2099) 1`. Samme aften gav aliaset `COM_2023_258_FIN` nul rækker, mens `COM_2023_0258_FIN` gav 2023/0156/COD. [Law Tracker JSON](https://law-tracker.europa.eu/notice/timeline?reference=2023_156&version=null&lang=en) · [CELLAR SPARQL](https://publications.europa.eu/webapi/rdf/sparql)
 
 En fuld produktionskørsel mod en lokal PostgreSQL 16 med fase 1B-checkpointet fra artifact `phase-1b-state-46491493494-1` (SHA-256 `b1add8b7e077e64d1b56b04724246dd3f75bbf8cea638a0397fb32b0d9e7980d`) hentede samme aften Law Tracker, CELLAR og de otte RSS-feeds med HTTP 200. Den indsamlede den nye sag 2020/0361(COD) og bagefter alle fire sager. Kørselslogs med URL’er og HTTP-status ligger i databasens `source_check`. Ingen PDF blev gemt.
+
+## Fase 6B, registeret som primær kilde
+
+Den 1. december 2026 blev Rådets registerkanaler undersøgt med projektets User-Agent. Der blev ikke sendt registersøgninger. Den fulde vurdering, konfiguration og aktivering står i [registerbeskrivelsen](council-register.md). [Datakvalitet](phase-6b-report.md)
+
+| Tid (UTC) | Kald | Svar |
+|---|---|---|
+| 13.59.20 | `GET https://www.consilium.europa.eu/robots.txt` | HTTP 403, `cf-mitigated: challenge`, HTML med titlen »Browser check – Consilium« |
+| 13.59.20 | `GET https://data.consilium.europa.eu/robots.txt` | HTTP 404 |
+| ca. 13.59 og 14.01.00 | `GET https://www.consilium.europa.eu/en/register/rss/LD.xml` | HTTP 200, `text/xml`, 322.876 byte, 500 poster (225 ST, 196 WK, 78 CM, 1 PE), 327 med adgangsmeddelelse |
+| 14.01.03 | `GET https://www.consilium.europa.eu/en/register/rss/LPD.xml` | HTTP 200, `text/xml`, 220.511 byte, 500 poster |
+| ca. 13.59 | `GET https://data.consilium.europa.eu/doc/document/ST-10461-2025-INIT/en/pdf` | HTTP 200, `application/pdf`, 169.629 byte. Behandlet midlertidigt og slettet. |
+| 14.00.36 | `HEAD` på `data.consilium.europa.eu/sparql`, `/dump/PublicRegister.zip`, `/dump/codi.ttl` og `/def/codi` | HTTP 404 for alle fire |
+| ca. 14.00 og 14.11 | `GET https://data.europa.eu/api/hub/search/…` for datasættene `metadata-council-public-register` og `public-access-requests` | HTTP 200. Begge titler begynder med »[DISCONTINUED]«, ændret 10. marts 2025. |
+
+Kun 4 af LD's 500 poster nævnte et interinstitutionelt sagsnummer. RSS kan derfor ikke erstatte en sagsnummersøgning i registeret. Feedvinduernes udskiftning mellem de automatiske målinger og eftermiddagens aflæsning er beskrevet i registerbeskrivelsen.

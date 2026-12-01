@@ -12,7 +12,7 @@ from . import feeds, pdf, report
 from .access import files
 from .http import Client
 from .model import Batch, Evidence, reference
-from .sources import attempt, cellar, meetings, rss, tracker
+from .sources import attempt, cellar, council_register, meetings, rss, tracker
 from .store import dump
 from .studies import CUSTOMS
 from .targets import CollectionTarget, SQLiteTarget
@@ -174,7 +174,9 @@ def collect(
     target: CollectionTarget | None = None,
     priority_cases=(),
     priority_limit=0,
+    register=None,
 ):
+    """`register` is a RegisterSettings. None (phase 1B) leaves the register out entirely."""
     target = target or SQLiteTarget()
     studies = target.studies()
     if not studies:
@@ -275,9 +277,16 @@ def collect(
                 )
         except (ValueError, OSError, SyntaxError) as exc:
             batch.check("rss", url, "failed", feed=name, error=str(exc))
+    register_outcome = None
+    if register is not None:
+        register_outcome = council_register.collect(
+            batch, store, studies, known, register, view=prior, priority_cases=priority_cases
+        )
     for case in studies:
         meetings.from_events(batch, case)
     run, changes = store.apply(batch)
+    if register_outcome and register_outcome.state:
+        council_register.save_state(store.db, register_outcome.state)
     first = {c: studies[c] for c in priority_cases if c in studies}
     if first and priority_limit:
         # A newly requested case gets its own bounded initial batch before the shared rotation.
@@ -342,6 +351,8 @@ def collect(
             "pdf_pages": sum(c["pages"] for c in pdf_checks),
         },
     }
+    if register_outcome:
+        summary["register"] = register_outcome.summary()
     compact = {k: v for k, v in summary.items() if k not in ("sources", "cases", "problems", "http")}
     compact["cases"] = {
         case: {

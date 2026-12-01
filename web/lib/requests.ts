@@ -72,7 +72,7 @@ export const runStatus: Record<string, string> = {
 
 /** Known structural limits of the sources. Shown with the latest run status. */
 export const structuralLimits = [
-  "Rådets dokumentregister hentes ikke automatisk, fordi Rådets robots.txt ikke tillader det. Ikke-offentlige dokumenter kendes kun, når en anden kilde nævner dem.",
+  "Rådets dokumentregister er den primære kilde, men registerintegrationen er deaktiveret. Rådets robots.txt tillader ikke automatisk hentning, og registeret besvarer automatiske forespørgsler med en browserkontrol. Ikke-offentlige dokumenter kendes kun, når en anden kilde nævner dem.",
   "Rådets dokument-RSS viser de seneste 500 poster. Kortlivede poster mellem to kørsler kan overses. Manglende overlap markeres som et muligt dækningshul.",
   "Mødekalender og dagsordener kan ændres. Et møde vises som bekræftet behandling, kun når en kilde knytter sagen til mødet.",
   "Kun offentliggjorte danske og engelske PDF-udgaver indekseres, i begrænsede daglige batches og uden OCR. Enkelte CELLAR-filer svarer med HTTP 406.",
