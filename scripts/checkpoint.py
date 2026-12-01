@@ -1,5 +1,7 @@
 """Restore the latest trusted checkpoint, including reruns. Never replace lost history silently."""
 
+import argparse
+import hashlib
 import json
 import os
 import re
@@ -89,11 +91,41 @@ def restore(repo, branch, folder):
         stored = verify(folder / "monitor.sqlite")
         if successful - stored:
             raise ValueError("Checkpoint omits successful runs. Restore the complete history.")
-        return
+        digest = None
+        if (folder / "monitor.sqlite").is_file():
+            with open(folder / "monitor.sqlite", "rb") as f:
+                digest = hashlib.file_digest(f, "sha256").hexdigest()
+        # Provenance of the trusted checkpoint, e.g. for a production baseline.
+        return {
+            "artifact": name,
+            "artifact_id": artifact.get("id"),
+            "artifact_created_at": artifact.get("created_at"),
+            "workflow": WORKFLOW,
+            "run_id": run["id"],
+            "run_attempt": int(name.rsplit("-", 1)[1]),
+            "run_event": run["event"],
+            "head_branch": run["head_branch"],
+            "head_sha": run.get("head_sha"),
+            "sha256": digest,
+            "measurement_runs": len(stored),
+        }
     if successful:
         raise ValueError("Successful measurement exists but its checkpoint is missing")
     print("First measurement on the default branch")
+    return None
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("folder", type=Path)
+    parser.add_argument("--provenance", type=Path, help="Write the checkpoint's provenance as JSON")
+    args = parser.parse_args(argv)
+    found = restore(os.environ["GITHUB_REPOSITORY"], os.environ["DEFAULT_BRANCH"], args.folder)
+    if args.provenance:
+        if not found:
+            raise SystemExit("No trusted checkpoint exists on the default branch")
+        args.provenance.write_text(json.dumps(found, indent=2) + "\n")
 
 
 if __name__ == "__main__":
-    restore(os.environ["GITHUB_REPOSITORY"], os.environ["DEFAULT_BRANCH"], Path(sys.argv[1]))
+    main()

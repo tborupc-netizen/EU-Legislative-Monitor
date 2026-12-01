@@ -54,7 +54,10 @@ jobs:
   supabase-image:
     # The real Supabase Postgres image, roles and default privileges, with Auth and PostgREST.
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
@@ -82,3 +85,24 @@ jobs:
             jq . "$RUNNER_TEMP/verify.json"; exit 1; }
           jq '{ok,applied,objects,rls_enabled_beyond_expected}' "$RUNNER_TEMP/verify.json"
           python -m scripts.supabase_install preflight --local-test
+      - name: Produktionsbaseline med det faktiske fase 1B-checkpoint og en begrænset indsamlerrolle
+        if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          mkdir "$RUNNER_TEMP/phase1b"
+          python scripts/checkpoint.py "$RUNNER_TEMP/phase1b" --provenance "$RUNNER_TEMP/provenance.json"
+          unset GH_TOKEN
+          eval "$("$RUNNER_TEMP/supabase-cli/supabase" status -o env)"
+          pw="$(openssl rand -hex 24)"
+          echo "::add-mask::$pw"
+          psql "$DB_URL" -qc "CREATE ROLE eulm_collector LOGIN PASSWORD '$pw' IN ROLE monitor_collector"
+          export MONITOR_DATABASE_URL="postgresql://eulm_collector:$pw@127.0.0.1:${DB_URL##*:}"
+          export REPORT_DIR="$RUNNER_TEMP/baseline" CHECKPOINT="$RUNNER_TEMP/phase1b/monitor.sqlite" PROVENANCE="$RUNNER_TEMP/provenance.json"
+          .github/scripts/production-baseline.sh dry-run --local-test
+          CONFIRM=local-test .github/scripts/production-baseline.sh apply --local-test
+          jq -e '.verification.ok and .verification.notifications==0 and .verification.integrity_equal==.verification.integrity_checks' "$REPORT_DIR/baseline.json"
+          set +e; .github/scripts/production-baseline.sh dry-run --local-test > /dev/null; code=$?; set -e
+          test "$code" -eq 2
+          ! grep -rq "$pw" "$REPORT_DIR" "$GITHUB_STEP_SUMMARY"

@@ -54,6 +54,8 @@ Svaret `"lineage": null` betyder, at databasen er klar til baseline.
 
 Produktionen fortsætter fra den seneste pålidelige måling, men som en **ny, særskilt historik**. Fase 1B-workflowen fortsætter uændret med sine egne artifacts. Bootstrap kopierer checkpointet, stempler kopien med et nyt lineage-id og registrerer artifactets SHA-256 som oprindelse. Derefter afviser databasen alle fase 1B-checkpoints, også senere, så to divergerende SQLite-historikker ikke kan blandes.
 
+**For det permanente projekt bruges den manuelle workflow _Fase 5C – etablér produktionsbaseline_.** Den henter checkpointet, registrerer proveniensen, kører dry-run som standard og importerer kun ved eksplicit apply med projektreferencen. Den bruger kun indsamlerens `MONITOR_DATABASE_URL` og verificerer resultatet. [Trinvis vejledning](production-baseline.md). Kommandoerne nedenfor beskriver det samme forløb for en lokal eller manuel opsætning.
+
 1. Hent det seneste betroede checkpoint. Kommandoen kræver læseadgang til repoets Actions-artifacts.
 
 ```sh
