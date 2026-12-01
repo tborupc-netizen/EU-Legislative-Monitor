@@ -159,3 +159,19 @@ Kun 4 af LD's 500 poster nævnte et interinstitutionelt sagsnummer. RSS kan derf
 ## Udvidet dokument-RSS, 1. december 2026
 
 Kl. 15.25 UTC hentede den isolerede målekørsel 22 EN- og 21 DA-endpoints med projektets sædvanlige User-Agent, ét serielt GET pr. kanal. Alle returnerede HTTP 200 og et RSS-channel. XML-parseren bevarer kildefelter og kildeoplyst dato separat fra modtagelsestid. Den besøger ingen links i posterne. Auditfilen angiver hver konkret adresse, UTC-tid, bytes, felter, serier, adgang, interval og overlap. Kontrolkommandoen var `python -m scripts.monitor.rss_audit --checkpoint <kopi-af-6b.sqlite> --measure-storage --output audit.json`. [Observationer](data/phase-6c-feed-audit.json) · [Kørsel](https://github.com/tborupc-netizen/EU-Legislative-Monitor/actions/runs/46678704138) · [Konklusioner og øvrige kilder](phase-6c-report.md)
+
+## Fase 6D, Østrigs parlaments EU-database, 1. december 2026
+
+Alle kald blev sendt serielt fra 21.05 til 21.39 UTC med en gennemsigtig User-Agent. Der var ingen cookies, login eller formularer. Svarene blev kun gemt i sessionens private mappe, ikke i repoet. [Rapport og måling](phase-6d-report.md) · [Måledata](data/phase-6d-at-audit.json)
+
+| Kald | Svar |
+|---|---|
+| `GET https://www.parlament.gv.at/robots.txt` | HTTP 200, `text/plain`. `User-agent: *` forbyder bl.a. `/eu-internationales/eu-datenbank/dokumentennummer`, `/suche` og enkelte sager fra XXV. GP, men hverken `/Filter/` eller `/gegenstand/XXVIII/EU/…`. |
+| `GET …/eu-internationales/eu-datenbank`, `…/leitfaden`, `…/recherchieren/open-data`, `…/daten-und-lizenz/index.html`, `…/services/hilfe/nutzungsbedingungen/index.html` | HTTP 200. Vejledning, open data-katalog (25 CC BY 4.0-datasæt uden EU-dokumentdatabasen) og generelle brugsvilkår (privat, ikke-kommerciel brug). |
+| `POST /Filter/api/json/post?jsMode=FIELDS&FBEZ=WFP_030` (samt `WFP_031`, `WFP_032`, `WFP_034`) | HTTP 200, `application/json`, formularfeltdefinitioner |
+| `POST /Filter/api/json/post?jsMode=EVAL&FBEZ=WFP_030&pageNumber=N&pagesize=100`, krop fx `{"R_07JM":["JM"],"JAMO":["2026"],"R_AEO":["A"],"R_TYP":["KRZL"],"EU":["true"],"SUCH":["public contracts and concessions"]}` | 67 kald, alle HTTP 200. Svartid 0,5–9,8 sekunder (gennemsnit 4,7). Op til 80.778 byte. |
+| `GET /gegenstand/{GP}/EU/{nr}?json=TRUE` | 376 kald: HTTP 200 (`application/json`) eller HTTP 303 til grunddokumentets side for versioner. De første ni kald fulgte omdirigeringen til HTML, og klienten blev rettet til ikke at følge den. |
+| CELLAR SPARQL, `bif:contains '"List of working papers"'` på rådsdokumenters titler | HTTP 200, 278 træffere fra 2017–2025, ingen fra arbejdsgrupperne for told, telekom eller udbud. ST 11462/2023 findes ikke i CELLAR. |
+| `GET https://data.consilium.europa.eu/doc/document/ST-11462-2023-INIT/en/pdf` og syv telekomlister | HTTP 200, `application/pdf`. Kun tekst, udtrukket i hukommelsen. 340.759 byte for ST 11462/2023. |
+
+Begrænsninger: Den robots-forbudte dokumentnummersøgning er ikke kaldt. LIMITE-mærkede WK-lister er ikke forsøgt hentet. Parlamentets dokumentfiler er ikke hentet. Kolonnelayoutet i søgningen er observeret, ikke en garanteret kontrakt.

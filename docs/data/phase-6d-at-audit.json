@@ -1,0 +1,3482 @@
+{
+  "observed": "2026-12-01T21:38:58.048954+00:00",
+  "checkpoint_sha256": "d93c9fb063d0aeea2443eae683f4978e0c03ea6b31a36679da7f381b964ecb0d",
+  "adapter": {
+    "mode": "live",
+    "status": "parsed",
+    "requests": 302,
+    "queries": {
+      "historical": 40
+    },
+    "items": 240,
+    "reason": null
+  },
+  "requests": {
+    "live": 0,
+    "cached": 303,
+    "elapsed_s": 0.1
+  },
+  "checks": {
+    "parlament_at:parsed": 40,
+    "parlament_at:skipped": 3
+  },
+  "problems": [],
+  "register_gaps_found": [
+    "CM 4828/2026 INIT",
+    "ST 15211/2026 INIT",
+    "ST 15694/2026 INIT",
+    "WK 15018/2026 INIT",
+    "WK 15445/2026 INIT",
+    "WK 16163/2026 INIT",
+    "WK 18045/2026 ADD 1",
+    "WK 18045/2026 INIT"
+  ],
+  "cases": {
+    "2023/0156(COD)": {
+      "search_terms": [
+        "2023/0156",
+        "COM(2023) 258",
+        "establishing the Union Customs Code and the European Union Customs Authority"
+      ],
+      "found": {
+        "bases": 77,
+        "versions": 96,
+        "by_series": {
+          "CM": {
+            "bases": 3,
+            "versions": 3
+          },
+          "COM": {
+            "bases": 1,
+            "versions": 1
+          },
+          "PE-CONS": {
+            "bases": 1,
+            "versions": 1
+          },
+          "ST": {
+            "bases": 50,
+            "versions": 67
+          },
+          "SWD": {
+            "bases": 2,
+            "versions": 2
+          },
+          "WK": {
+            "bases": 20,
+            "versions": 22
+          }
+        }
+      },
+      "by_confidence": {
+        "confirmed": 94,
+        "probable": 2,
+        "possible": 0
+      },
+      "baseline": {
+        "bases": 74,
+        "versions": 103,
+        "by_series": {
+          "CM": {
+            "bases": 26,
+            "versions": 26
+          },
+          "COM": {
+            "bases": 2,
+            "versions": 2
+          },
+          "SEC": {
+            "bases": 1,
+            "versions": 1
+          },
+          "ST": {
+            "bases": 42,
+            "versions": 71
+          },
+          "SWD": {
+            "bases": 2,
+            "versions": 2
+          },
+          "WK": {
+            "bases": 1,
+            "versions": 1
+          }
+        }
+      },
+      "baseline_found_by_source": 43,
+      "baseline_not_found": [
+        "CM 2096/2025 INIT",
+        "CM 2099/2025 INIT",
+        "CM 2101/2025 INIT",
+        "CM 2342/2025 INIT",
+        "CM 2343/2025 REV 1",
+        "CM 2588/2025 REV 1",
+        "CM 2589/2025 INIT",
+        "CM 2590/2025 INIT",
+        "CM 2709/2025 INIT",
+        "CM 2710/2025 INIT",
+        "CM 2712/2025 INIT",
+        "CM 2980/2025 INIT",
+        "CM 3084/2025 INIT",
+        "CM 3085/2025 INIT",
+        "CM 3086/2025 REV 1",
+        "CM 3203/2025 INIT",
+        "CM 3204/2025 INIT",
+        "CM 3529/2025 REV 2",
+        "CM 3759/2025 INIT",
+        "CM 4407/2025 INIT",
+        "CM 4440/2025 INIT",
+        "CM 4798/2025 INIT",
+        "CM 4960/2025 REV 1",
+        "CM 5038/2025 INIT",
+        "COM 436/2026 FINAL",
+        "SEC 198/2023 UNSPECIFIED",
+        "ST 10372/2025 REV 1",
+        "ST 10372/2025 REV 1 ADD 1",
+        "ST 10372/2025 REV 1 ADD 2",
+        "ST 10372/2025 REV 1 ADD 2 REV 1",
+        "ST 10603/2025 REV 1",
+        "ST 10603/2025 REV 1 ADD 1",
+        "ST 11318/2025 ADD 1",
+        "ST 11318/2025 ADD 2",
+        "ST 11318/2025 INIT",
+        "ST 13948/2025 REV 1",
+        "ST 13948/2025 REV 2",
+        "ST 15126/2025 REV 1",
+        "ST 15865/2025 REV 1",
+        "ST 16224/2025 REV 1 COR 1",
+        "ST 16224/2025 REV 2",
+        "ST 16224/2025 REV 2 COR 1",
+        "ST 16237/2024 INIT",
+        "ST 16267/2025 INIT",
+        "ST 16280/2025 REV 1",
+        "ST 16280/2025 REV 2",
+        "ST 16280/2025 REV 3",
+        "ST 16280/2025 REV 4",
+        "ST 16280/2025 REV 4 COR 1",
+        "ST 16280/2025 REV 4 COR 2",
+        "ST 16280/2025 REV 5",
+        "ST 16280/2025 REV 5 COR 1",
+        "ST 16390/2024 REV 1",
+        "ST 7127/2026 REV 1",
+        "ST 7856/2026 INIT",
+        "ST 8153/2026 INIT",
+        "ST 8153/2026 REV 1",
+        "ST 8879/2025 INIT",
+        "ST 9948/2025 INIT",
+        "WK 5273/2025 INIT"
+      ],
+      "new": {
+        "bases": 47,
+        "versions": 53,
+        "by_series": {
+          "CM": {
+            "bases": 1,
+            "versions": 1
+          },
+          "PE-CONS": {
+            "bases": 1,
+            "versions": 1
+          },
+          "ST": {
+            "bases": 25,
+            "versions": 29
+          },
+          "WK": {
+            "bases": 20,
+            "versions": 22
+          }
+        }
+      },
+      "new_by_confidence": {
+        "confirmed": 51,
+        "probable": 2
+      },
+      "new_bases": [
+        "CM 4328/2023",
+        "PE-CONS 62/2026",
+        "ST 11519/2025",
+        "ST 11643/2026",
+        "ST 11857/2026",
+        "ST 12888/2026",
+        "ST 12989/2026",
+        "ST 13634/2026",
+        "ST 14778/2025",
+        "ST 14985/2025",
+        "ST 17065/2025",
+        "ST 5449/2026",
+        "ST 5868/2026",
+        "ST 6409/2026",
+        "ST 6818/2025",
+        "ST 6899/2025",
+        "ST 6953/2025",
+        "ST 6979/2025",
+        "ST 7320/2025",
+        "ST 7326/2025",
+        "ST 7352/2025",
+        "ST 7494/2026",
+        "ST 7596/2026",
+        "ST 7950/2026",
+        "ST 8134/2026",
+        "ST 8190/2026",
+        "WK 10650/2026",
+        "WK 1683/2026",
+        "WK 1817/2026",
+        "WK 2854/2026",
+        "WK 2973/2026",
+        "WK 3036/2026",
+        "WK 3125/2026",
+        "WK 3322/2026",
+        "WK 3756/2026",
+        "WK 3810/2026",
+        "WK 3865/2026",
+        "WK 3975/2026",
+        "WK 4006/2026",
+        "WK 4269/2026",
+        "WK 4314/2026",
+        "WK 4413/2026",
+        "WK 4436/2026",
+        "WK 4496/2026",
+        "WK 908/2026",
+        "WK 926/2026"
+      ],
+      "markings": {
+        "PUBLIC": 28,
+        "LIMITE": 68
+      },
+      "parliament_file": {
+        "file_shown": 28,
+        "no_file": 68
+      },
+      "with_meeting_dates": 58,
+      "with_working_party": 58,
+      "languages": {
+        "en": 92,
+        "de": 20
+      },
+      "rss_6c_candidates": 12,
+      "rss_6c_candidates_found": [],
+      "rss_6c_candidates_not_found": [
+        "ST 10372/2025 INIT",
+        "ST 10603/2025 INIT",
+        "ST 13948/2025 INIT",
+        "ST 15126/2025 INIT",
+        "ST 15865/2025 INIT",
+        "ST 16224/2025 REV 1",
+        "ST 16280/2025 INIT",
+        "ST 16390/2024 INIT",
+        "ST 16390/2024 REV 2",
+        "ST 7127/2026 INIT",
+        "ST 7127/2026 REV 1 ADD 1",
+        "ST 8153/2026 REV 2"
+      ],
+      "new_not_in_rss_6c": 53,
+      "examples_new": [
+        {
+          "version": "CM 4328/2023 INIT",
+          "confidence": "confirmed",
+          "date": "2023-09-13",
+          "marking": "PUBLIC",
+          "file_shown_by_parliament": true,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/153227",
+          "title": "Consultation of the European Economic and Social Committee by the Council on a proposal for a Regulation of the European Parliament and of the Council establish"
+        },
+        {
+          "version": "PE-CONS 62/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-09-15",
+          "marking": "PUBLIC",
+          "file_shown_by_parliament": true,
+          "languages": [
+            "de",
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/91985",
+          "title": "VERORDNUNG DES EUROPÄISCHEN PARLAMENTS UND DES RATES ZUR FESTLEGUNG DES ZOLLKODEX DER UNION UND ZUR EINRICHTUNG DER ZOLLBEHÖRDE DER EUROPÄISCHEN UNION SOWIE ZUR"
+        },
+        {
+          "version": "ST 10017/2025 REV 1",
+          "confidence": "confirmed",
+          "date": "2025-06-20",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/23678",
+          "title": "Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        },
+        {
+          "version": "ST 11519/2025 INIT",
+          "confidence": "confirmed",
+          "date": "2025-07-14",
+          "marking": "PUBLIC",
+          "file_shown_by_parliament": true,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/28693",
+          "title": "Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        },
+        {
+          "version": "ST 11643/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-07-09",
+          "marking": "PUBLIC",
+          "file_shown_by_parliament": true,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/83228",
+          "title": "Council's position in view of the adoption of the proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code an"
+        },
+        {
+          "version": "ST 11857/2026 ADD 1",
+          "confidence": "confirmed",
+          "date": "2026-07-16",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "de",
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/84487",
+          "title": "Draft REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL establishing the Union Customs Code and the European Union Customs Authority, and repealing Regul"
+        },
+        {
+          "version": "ST 11857/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-07-16",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/84487",
+          "title": "Draft REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL establishing the Union Customs Code and the European Union Customs Authority, and repealing Regul"
+        },
+        {
+          "version": "ST 12888/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-09-08",
+          "marking": "PUBLIC",
+          "file_shown_by_parliament": true,
+          "languages": [
+            "de",
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/90599",
+          "title": "COMMUNICATION FROM THE COMMISSION TO THE EUROPEAN PARLIAMENT pursuant to Article 294(6) of the Treaty on the Functioning of the European Union concerning the po"
+        },
+        {
+          "version": "ST 12989/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-09-17",
+          "marking": "PUBLIC",
+          "file_shown_by_parliament": true,
+          "languages": [
+            "de",
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/96728",
+          "title": "ADOPTION OF LEGISLATIVE ACTS FOLLOWING THE EUROPEAN PARLIAMENT'S SECOND READING Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL establis"
+        },
+        {
+          "version": "ST 13634/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-09-30",
+          "marking": "PUBLIC",
+          "file_shown_by_parliament": true,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/94822",
+          "title": "Regulation (EU) 2026/2108 of the European Parliament and of the Council of 16 September 2026 establishing the Union Customs Code and the European Union Customs "
+        },
+        {
+          "version": "ST 14778/2025 INIT",
+          "confidence": "confirmed",
+          "date": "2025-11-09",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/43298",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        },
+        {
+          "version": "ST 14985/2025 INIT",
+          "confidence": "confirmed",
+          "date": "2025-11-09",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/43399",
+          "title": "Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        },
+        {
+          "version": "ST 17065/2025 INIT",
+          "confidence": "confirmed",
+          "date": "2025-12-18",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/51987",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        },
+        {
+          "version": "ST 5449/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-01-15",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/54019",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        },
+        {
+          "version": "ST 5868/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-01-29",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/56351",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        },
+        {
+          "version": "ST 6409/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-02-17",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/59603",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        },
+        {
+          "version": "ST 6818/2025 INIT",
+          "confidence": "confirmed",
+          "date": "2025-03-06",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/13613",
+          "title": "Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        },
+        {
+          "version": "ST 6899/2025 INIT",
+          "confidence": "confirmed",
+          "date": "2025-03-07",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/13771",
+          "title": "Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        },
+        {
+          "version": "ST 6953/2025 INIT",
+          "confidence": "confirmed",
+          "date": "2025-03-10",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/13942",
+          "title": "Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        },
+        {
+          "version": "ST 6979/2025 INIT",
+          "confidence": "confirmed",
+          "date": "2025-03-11",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/14071",
+          "title": "Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        },
+        {
+          "version": "ST 7320/2025 INIT",
+          "confidence": "confirmed",
+          "date": "2025-03-20",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/15047",
+          "title": "Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        },
+        {
+          "version": "ST 7326/2025 INIT",
+          "confidence": "confirmed",
+          "date": "2025-03-20",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/15049",
+          "title": "Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        },
+        {
+          "version": "ST 7352/2025 INIT",
+          "confidence": "confirmed",
+          "date": "2025-03-21",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/15202",
+          "title": "Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        },
+        {
+          "version": "ST 7494/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-03-17",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/64354",
+          "title": "Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        },
+        {
+          "version": "ST 7596/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-03-19",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/64781",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        },
+        {
+          "version": "ST 7950/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-03-31",
+          "marking": "PUBLIC",
+          "file_shown_by_parliament": true,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/66503",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        },
+        {
+          "version": "ST 8134/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-04-09",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/67125",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        },
+        {
+          "version": "ST 8190/2026 ADD 1",
+          "confidence": "confirmed",
+          "date": "2026-08-23",
+          "marking": "PUBLIC",
+          "file_shown_by_parliament": true,
+          "languages": [
+            "de",
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/88678",
+          "title": "Position of the Council at first reading with a view to the adoption ‎of a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL establishing the Union Custo"
+        },
+        {
+          "version": "ST 8190/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-08-23",
+          "marking": "PUBLIC",
+          "file_shown_by_parliament": true,
+          "languages": [
+            "de",
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/88678",
+          "title": "Standpunkt des Rates in erster Lesung für den Erlass der VERORDNUNG DES EUROPÄISCHEN PARLAMENTS UND DES RATES zur Festlegung des Zollkodex der Union und zur Ein"
+        },
+        {
+          "version": "ST 8190/2026 REV 2",
+          "confidence": "confirmed",
+          "date": "2026-09-03",
+          "marking": "PUBLIC",
+          "file_shown_by_parliament": true,
+          "languages": [
+            "de",
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/88678",
+          "title": "Standpunkt des Rates in erster Lesung für den Erlass der VERORDNUNG DES EUROPÄISCHEN PARLAMENTS UND DES RATES zur Festlegung des Zollkodex der Union und zur Ein"
+        },
+        {
+          "version": "ST 8190/2026 REV 2 ADD 1",
+          "confidence": "confirmed",
+          "date": "2026-09-02",
+          "marking": "PUBLIC",
+          "file_shown_by_parliament": true,
+          "languages": [
+            "de",
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/88678",
+          "title": "Position of the Council at first reading with a view to the adoption of a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL establishing the Union Custom"
+        },
+        {
+          "version": "WK 10650/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-07-15",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/84286",
+          "title": "Draft Statement of the Council's reasons on the Position of the Council at first reading with a view to the adoption of a Regulation of the European Parliament "
+        },
+        {
+          "version": "WK 10650/2026 REV 1",
+          "confidence": "confirmed",
+          "date": "2026-07-26",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/84286",
+          "title": "Revised draft Statement of the Council's reasons on the Position of the Council at first reading with a view to the adoption of a Regulation of the European Par"
+        },
+        {
+          "version": "WK 1683/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-02-02",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/56755",
+          "title": "Presidency compromise proposal for Article 18 and 18 c of the proposal for a Regulation of the European Parliament and of the Council establishing the Union Cus"
+        },
+        {
+          "version": "WK 1817/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-02-03",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/57132",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        },
+        {
+          "version": "WK 2854/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-02-19",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/59982",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority/Presidency "
+        },
+        {
+          "version": "WK 2973/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-02-22",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/60349",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        },
+        {
+          "version": "WK 3036/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-02-23",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/60511",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        },
+        {
+          "version": "WK 3125/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-02-24",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/60798",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        },
+        {
+          "version": "WK 3322/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-02-26",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/61289",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        },
+        {
+          "version": "WK 3756/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-03-08",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/62695",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        },
+        {
+          "version": "WK 3810/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-03-09",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/62866",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        },
+        {
+          "version": "WK 3865/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-03-09",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/63061",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        },
+        {
+          "version": "WK 3975/2026 INIT",
+          "confidence": "probable",
+          "date": "2026-03-11",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/63389",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        },
+        {
+          "version": "WK 4006/2026 INIT",
+          "confidence": "probable",
+          "date": "2026-03-12",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/63485",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        },
+        {
+          "version": "WK 4269/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-03-17",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/64287",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        },
+        {
+          "version": "WK 4314/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-03-20",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/64786",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        },
+        {
+          "version": "WK 4413/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-03-19",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/64736",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        },
+        {
+          "version": "WK 4436/2026 ADD 1",
+          "confidence": "confirmed",
+          "date": "2026-03-20",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/64780",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        },
+        {
+          "version": "WK 4436/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-03-19",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/64780",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        },
+        {
+          "version": "WK 4496/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-03-22",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/64976",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        },
+        {
+          "version": "WK 908/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-01-20",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/54536",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        },
+        {
+          "version": "WK 926/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-01-20",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/54559",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repeal"
+        }
+      ]
+    },
+    "2026/0265(COD)": {
+      "search_terms": [
+        "2026/0265",
+        "COM(2026) 590",
+        "Public Procurement Act",
+        "public contracts and concessions"
+      ],
+      "found": {
+        "bases": 21,
+        "versions": 36,
+        "by_series": {
+          "CM": {
+            "bases": 1,
+            "versions": 1
+          },
+          "COM": {
+            "bases": 1,
+            "versions": 1
+          },
+          "SEC": {
+            "bases": 1,
+            "versions": 1
+          },
+          "ST": {
+            "bases": 4,
+            "versions": 10
+          },
+          "SWD": {
+            "bases": 3,
+            "versions": 3
+          },
+          "WK": {
+            "bases": 11,
+            "versions": 20
+          }
+        }
+      },
+      "by_confidence": {
+        "confirmed": 32,
+        "probable": 4,
+        "possible": 0
+      },
+      "baseline": {
+        "bases": 25,
+        "versions": 32,
+        "by_series": {
+          "CM": {
+            "bases": 5,
+            "versions": 5
+          },
+          "COM": {
+            "bases": 1,
+            "versions": 1
+          },
+          "SEC": {
+            "bases": 1,
+            "versions": 1
+          },
+          "ST": {
+            "bases": 3,
+            "versions": 9
+          },
+          "SWD": {
+            "bases": 3,
+            "versions": 3
+          },
+          "WK": {
+            "bases": 12,
+            "versions": 13
+          }
+        }
+      },
+      "baseline_found_by_source": 20,
+      "baseline_not_found": [
+        "CM 4104/2026 INIT",
+        "CM 4305/2026 INIT",
+        "CM 4602/2026 INIT",
+        "CM 4835/2026 REV 2",
+        "CM 5033/2026 INIT",
+        "ST 15727/2026 REV 1",
+        "WK 13868/2026 INIT",
+        "WK 14815/2026 INIT",
+        "WK 15255/2026 INIT",
+        "WK 16561/2026 INIT",
+        "WK 17660/2026 INIT",
+        "WK 283/2026 REV 5"
+      ],
+      "new": {
+        "bases": 9,
+        "versions": 16,
+        "by_series": {
+          "CM": {
+            "bases": 1,
+            "versions": 1
+          },
+          "ST": {
+            "bases": 2,
+            "versions": 2
+          },
+          "WK": {
+            "bases": 6,
+            "versions": 13
+          }
+        }
+      },
+      "new_by_confidence": {
+        "confirmed": 12,
+        "probable": 4
+      },
+      "new_bases": [
+        "CM 4828/2026",
+        "ST 15211/2026",
+        "ST 15694/2026",
+        "WK 15018/2026",
+        "WK 15445/2026",
+        "WK 16163/2026",
+        "WK 18045/2026",
+        "WK 18616/2026"
+      ],
+      "markings": {
+        "LIMITE": 22,
+        "PUBLIC": 14
+      },
+      "parliament_file": {
+        "no_file": 22,
+        "file_shown": 14
+      },
+      "with_meeting_dates": 12,
+      "with_working_party": 12,
+      "languages": {
+        "en": 36,
+        "de": 6
+      },
+      "rss_6c_candidates": 12,
+      "rss_6c_candidates_found": [
+        "CM 4828/2026 INIT",
+        "ST 15211/2026 INIT",
+        "ST 15694/2026 INIT",
+        "WK 14963/2026 COR 1",
+        "WK 14963/2026 REV 1",
+        "WK 14963/2026 REV 1 ADD 1",
+        "WK 14963/2026 REV 1 ADD 2",
+        "WK 16163/2026 INIT"
+      ],
+      "rss_6c_candidates_not_found": [
+        "CM 4835/2026 INIT",
+        "CM 4835/2026 REV 1",
+        "ST 15727/2026 INIT",
+        "ST 15727/2026 REV 2"
+      ],
+      "new_not_in_rss_6c": 8,
+      "examples_new": [
+        {
+          "version": "CM 4828/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-10-29",
+          "marking": "PUBLIC",
+          "file_shown_by_parliament": true,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/100948",
+          "title": "Consultation of the European Economic and Social Committee by the Council on a Proposal for a Regulation of the European Parliament and of the Council on public"
+        },
+        {
+          "version": "ST 15211/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-11-04",
+          "marking": "PUBLIC",
+          "file_shown_by_parliament": true,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/101895",
+          "title": "Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL on public contracts and concessions, repealing Directives 2014/23/EU, 2014/24/EU and 201"
+        },
+        {
+          "version": "ST 15694/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-11-09",
+          "marking": "PUBLIC",
+          "file_shown_by_parliament": true,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/102685",
+          "title": "Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL on public contracts and concessions, repealing Directives 2014/23/EU, 2014/24/EU and 201"
+        },
+        {
+          "version": "WK 14963/2026 COR 1",
+          "confidence": "confirmed",
+          "date": "2026-10-20",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/95971",
+          "title": "Draft proposal for a Regulation on public contracts and concessions, repealing Directives 2014/23/EU, 2014/24/EU and 2014/25/EU, and amending Regulations (EC) N"
+        },
+        {
+          "version": "WK 14963/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-10-06",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/95971",
+          "title": "Draft proposal for a Regulation on public contracts and concessions, repealing Directives 2014/23/EU, 2014/24/EU and 2014/25/EU, and amending Regulations (EC) N"
+        },
+        {
+          "version": "WK 14963/2026 REV 1",
+          "confidence": "confirmed",
+          "date": "2026-10-06",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/95971",
+          "title": "Draft proposal for a Regulation on public contracts and concessions, repealing Directives 2014/23/EU, 2014/24/EU and 2014/25/EU, and amending Regulations (EC) N"
+        },
+        {
+          "version": "WK 14963/2026 REV 1 ADD 1",
+          "confidence": "confirmed",
+          "date": "2026-10-15",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/95971",
+          "title": "Draft proposal for a Regulation on public contracts and concessions, repealing Directives 2014/23/EU, 2014/24/EU and 2014/25/EU, and amending Regulations (EC) N"
+        },
+        {
+          "version": "WK 14963/2026 REV 1 ADD 2",
+          "confidence": "confirmed",
+          "date": "2026-10-20",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/95971",
+          "title": "Draft proposal for a Regulation on public contracts and concessions, repealing Directives 2014/23/EU, 2014/24/EU and 2014/25/EU, and amending Regulations (EC) N"
+        },
+        {
+          "version": "WK 14963/2026 REV 1 ADD 3",
+          "confidence": "confirmed",
+          "date": "2026-10-25",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/95971",
+          "title": "Draft proposal for a Regulation on public contracts and concessions, repealing Directives 2014/23/EU, 2014/24/EU and 2014/25/EU, and amending Regulations (EC) N"
+        },
+        {
+          "version": "WK 14963/2026 REV 1 ADD 4",
+          "confidence": "confirmed",
+          "date": "2026-10-26",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/95971",
+          "title": "Draft proposal for a Regulation on public contracts and concessions, repealing Directives 2014/23/EU, 2014/24/EU and 2014/25/EU, and amending Regulations (EC) N"
+        },
+        {
+          "version": "WK 15018/2026 INIT",
+          "confidence": "probable",
+          "date": "2026-09-28",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/94470",
+          "title": "Presentation by the Commission on the Public Procurement Act"
+        },
+        {
+          "version": "WK 15445/2026 INIT",
+          "confidence": "probable",
+          "date": "2026-10-06",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/96023",
+          "title": "Presentation by the Commission on the Public Procurement Act"
+        },
+        {
+          "version": "WK 16163/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-10-18",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/98767",
+          "title": "Draft proposal for a Regulation on public contracts and concessions, repealing Directives 2014/23/EU, 2014/24/EU and 2014/25/EU, and amending Regulations (EC) N"
+        },
+        {
+          "version": "WK 18045/2026 ADD 1",
+          "confidence": "probable",
+          "date": "2026-11-23",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/105225",
+          "title": "Draft proposal for a Regulation on public contracts and concessions, repealing Directives 2014/23/EU, 2014/24/EU and 2014/25/EU, and amending Regulations (EC) N"
+        },
+        {
+          "version": "WK 18045/2026 INIT",
+          "confidence": "probable",
+          "date": "2026-11-22",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/105225",
+          "title": "Draft proposal for a Regulation on public contracts and concessions, repealing Directives 2014/23/EU, 2014/24/EU and 2014/25/EU, and amending Regulations (EC) N"
+        },
+        {
+          "version": "WK 18616/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-11-30",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/107131",
+          "title": "Public Procurement Act: Proposal for a Regulation of the European Parliament and of the Council on public contracts and concessions, repealing Directive 2014/23"
+        }
+      ]
+    },
+    "2021/0106(COD)": {
+      "search_terms": [
+        "2021/0106",
+        "COM(2021) 206",
+        "LAYING DOWN HARMONISED RULES ON ARTIFICIAL INTELLIGENCE",
+        "Artificial Intelligence Act"
+      ],
+      "found": {
+        "bases": 68,
+        "versions": 89,
+        "by_series": {
+          "CM": {
+            "bases": 4,
+            "versions": 5
+          },
+          "COM": {
+            "bases": 1,
+            "versions": 1
+          },
+          "PE-CONS": {
+            "bases": 1,
+            "versions": 2
+          },
+          "ST": {
+            "bases": 37,
+            "versions": 56
+          },
+          "WK": {
+            "bases": 25,
+            "versions": 25
+          }
+        }
+      },
+      "by_confidence": {
+        "confirmed": 61,
+        "probable": 28,
+        "possible": 0
+      },
+      "baseline": {
+        "bases": 21,
+        "versions": 33,
+        "by_series": {
+          "COM": {
+            "bases": 1,
+            "versions": 1
+          },
+          "PE": {
+            "bases": 1,
+            "versions": 2
+          },
+          "SEC": {
+            "bases": 1,
+            "versions": 1
+          },
+          "ST": {
+            "bases": 16,
+            "versions": 27
+          },
+          "SWD": {
+            "bases": 2,
+            "versions": 2
+          }
+        }
+      },
+      "baseline_found_by_source": 22,
+      "baseline_not_found": [
+        "PE 24/2024 INIT",
+        "PE 24/2024 REV 1",
+        "SEC 167/2021 UNSPECIFIED",
+        "ST 15323/2022 INIT",
+        "ST 5673/2024 REV 2",
+        "ST 5673/2024 REV 2 COR 1",
+        "ST 9794/2024 INIT",
+        "ST 9823/2024 INIT",
+        "ST 9850/2024 INIT",
+        "SWD 84/2021 FINAL",
+        "SWD 85/2021 FINAL"
+      ],
+      "new": {
+        "bases": 56,
+        "versions": 67,
+        "by_series": {
+          "CM": {
+            "bases": 4,
+            "versions": 5
+          },
+          "PE-CONS": {
+            "bases": 1,
+            "versions": 2
+          },
+          "ST": {
+            "bases": 26,
+            "versions": 35
+          },
+          "WK": {
+            "bases": 25,
+            "versions": 25
+          }
+        }
+      },
+      "new_by_confidence": {
+        "confirmed": 39,
+        "probable": 28
+      },
+      "new_bases": [
+        "CM 3584/2021",
+        "CM 3805/2024",
+        "CM 4159/2021",
+        "CM 5193/2021",
+        "PE-CONS 24/2024",
+        "ST 10623/2025",
+        "ST 10710/2024",
+        "ST 11124/2022",
+        "ST 11320/2023",
+        "ST 11368/2021",
+        "ST 12206/2022",
+        "ST 12302/2022",
+        "ST 12549/2022",
+        "ST 12603/2024",
+        "ST 13102/2022",
+        "ST 13157/2023",
+        "ST 13802/2021",
+        "ST 13921/2023",
+        "ST 13955/2022",
+        "ST 14278/2021",
+        "ST 14336/2022",
+        "ST 14954/2022",
+        "ST 15688/2023",
+        "ST 15695/2023",
+        "ST 16097/2023",
+        "ST 16571/2025",
+        "ST 5662/2024",
+        "ST 5756/2022",
+        "ST 6980/2026",
+        "ST 7736/2026",
+        "ST 9674/2021",
+        "WK 10396/2021",
+        "WK 10399/2021",
+        "WK 10971/2021",
+        "WK 11117/2021",
+        "WK 11607/2024",
+        "WK 11729/2021",
+        "WK 11794/2021",
+        "WK 12092/2021",
+        "WK 12097/2021",
+        "WK 12798/2021",
+        "WK 12805/2021",
+        "WK 12904/2022",
+        "WK 13433/2021",
+        "WK 13875/2021",
+        "WK 14060/2021",
+        "WK 14062/2021",
+        "WK 14638/2021",
+        "WK 2047/2022",
+        "WK 6748/2021",
+        "WK 6771/2021",
+        "WK 7237/2021",
+        "WK 7619/2021",
+        "WK 8796/2023",
+        "WK 8862/2022",
+        "WK 9004/2021"
+      ],
+      "markings": {
+        "PUBLIC": 31,
+        "LIMITE": 58
+      },
+      "parliament_file": {
+        "file_shown": 31,
+        "no_file": 58
+      },
+      "with_meeting_dates": 50,
+      "with_working_party": 50,
+      "languages": {
+        "en": 75,
+        "de": 16
+      },
+      "rss_6c_candidates": 2,
+      "rss_6c_candidates_found": [],
+      "rss_6c_candidates_not_found": [
+        "ST 5673/2024 INIT",
+        "ST 5673/2024 REV 1"
+      ],
+      "new_not_in_rss_6c": 67,
+      "examples_new": [
+        {
+          "version": "CM 3584/2021 INIT",
+          "confidence": "confirmed",
+          "date": "2021-06-10",
+          "marking": "PUBLIC",
+          "file_shown_by_parliament": true,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/64520",
+          "title": "Consultation of the European Economic and Social Committee by the Council on a proposal for a Regulation of the European Parliament and of the Council laying do"
+        },
+        {
+          "version": "CM 3805/2024 INIT",
+          "confidence": "probable",
+          "date": "2024-07-18",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/193275",
+          "title": "Questions on the Artificial Intelligence Act to be answered by the Commission"
+        },
+        {
+          "version": "CM 4159/2021 COR 1",
+          "confidence": "probable",
+          "date": "2021-08-17",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/70324",
+          "title": "Workshops on the proposed Artificial Intelligence Act - SAVE THE DATES"
+        },
+        {
+          "version": "CM 4159/2021 INIT",
+          "confidence": "probable",
+          "date": "2021-07-27",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/70324",
+          "title": "Workshops on the proposed Artificial Intelligence Act - SAVE THE DATES"
+        },
+        {
+          "version": "CM 5193/2021 INIT",
+          "confidence": "confirmed",
+          "date": "2021-10-27",
+          "marking": "PUBLIC",
+          "file_shown_by_parliament": true,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/77915",
+          "title": "Consultation of the European Central Bank by the Council on a proposal for a Regulation of the European Parliament and of the Council laying down harmonised rul"
+        },
+        {
+          "version": "PE-CONS 24/2024 INIT",
+          "confidence": "confirmed",
+          "date": "2024-05-14",
+          "marking": "PUBLIC",
+          "file_shown_by_parliament": true,
+          "languages": [
+            "de",
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/184783",
+          "title": "REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL laying down harmonised rules on artificial intelligence and amending Regulations (EC) No 300/2008, (EU)"
+        },
+        {
+          "version": "PE-CONS 24/2024 REV 1",
+          "confidence": "confirmed",
+          "date": "2024-06-13",
+          "marking": "PUBLIC",
+          "file_shown_by_parliament": true,
+          "languages": [
+            "de",
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/184783",
+          "title": "VERORDNUNG DES EUROPÄISCHEN PARLAMENTS UND DES RATES ZUR FESTLEGUNG HARMONISIERTER VORSCHRIFTEN FÜR KÜNSTLICHE INTELLIGENZ UND ZUR ÄNDERUNG DER VERORDNUNGEN (EG"
+        },
+        {
+          "version": "ST 10623/2025 INIT",
+          "confidence": "confirmed",
+          "date": "2025-09-17",
+          "marking": "PUBLIC",
+          "file_shown_by_parliament": true,
+          "languages": [],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/33260",
+          "title": "Regulation (EU) 2024/1689 of the European Parliament and of the Council of 13 June 2024 laying down harmonised rules on artificial intelligence and amending Reg"
+        },
+        {
+          "version": "ST 10710/2024 INIT",
+          "confidence": "confirmed",
+          "date": "2024-06-26",
+          "marking": "PUBLIC",
+          "file_shown_by_parliament": true,
+          "languages": [],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/190645",
+          "title": "Regulation (EU) of the European Parliament and of the Council of 13 June 2024 laying down harmonised rules on artificial intelligence and amending Regulations ("
+        },
+        {
+          "version": "ST 11124/2022 INIT",
+          "confidence": "confirmed",
+          "date": "2022-07-15",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/108826",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council laying down harmonised rules on artificial intelligence (Artificial Intelligence Act) an"
+        },
+        {
+          "version": "ST 11320/2023 INIT",
+          "confidence": "confirmed",
+          "date": "2023-07-07",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/148487",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council laying down harmonised rules on artificial intelligence (Artificial Intelligence Act) an"
+        },
+        {
+          "version": "ST 11320/2023 REV 1",
+          "confidence": "confirmed",
+          "date": "2023-07-10",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/148487",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council laying down harmonised rules on artificial intelligence (Artificial Intelligence Act) an"
+        },
+        {
+          "version": "ST 11368/2021 INIT",
+          "confidence": "probable",
+          "date": "2021-09-08",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/72022",
+          "title": "Justice aspects of Artificial intelligence in the context of the proposal for a Regulation laying down harmonised rules on Artificial Intelligence (AI Act) - Di"
+        },
+        {
+          "version": "ST 12206/2022 INIT",
+          "confidence": "confirmed",
+          "date": "2022-09-07",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/112483",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council laying down harmonised rules on artificial intelligence (Artificial Intelligence Act) an"
+        },
+        {
+          "version": "ST 12206/2022 REV 1",
+          "confidence": "confirmed",
+          "date": "2022-09-16",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/112483",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council laying down harmonised rules on artificial intelligence (Artificial Intelligence Act) an"
+        },
+        {
+          "version": "ST 12302/2022 COR 1",
+          "confidence": "confirmed",
+          "date": "2022-10-13",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "de",
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/113664",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council laying down harmonised rules on artificial intelligence - Appropriateness of the legal b"
+        },
+        {
+          "version": "ST 12302/2022 INIT",
+          "confidence": "confirmed",
+          "date": "2022-09-12",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "de",
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/113664",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council laying down harmonised rules on artificial intelligence - Appropriateness of the legal b"
+        },
+        {
+          "version": "ST 12549/2022 INIT",
+          "confidence": "confirmed",
+          "date": "2022-09-23",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/113229",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council laying down harmonised rules on artificial intelligence (Artificial Intelligence Act) an"
+        },
+        {
+          "version": "ST 12603/2024 INIT",
+          "confidence": "probable",
+          "date": "2024-07-26",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/194049",
+          "title": "Questions on the Artificial Intelligence Act to be answered by the Commission - Compilation of questions and comments by delegations"
+        },
+        {
+          "version": "ST 13102/2022 INIT",
+          "confidence": "confirmed",
+          "date": "2022-10-19",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/116763",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council laying down harmonised rules on artificial intelligence (Artificial Intelligence Act) an"
+        },
+        {
+          "version": "ST 13157/2023 INIT",
+          "confidence": "confirmed",
+          "date": "2023-09-25",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/154677",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council laying down harmonised rules on artificial intelligence (Artificial Intelligence Act) an"
+        },
+        {
+          "version": "ST 13802/2021 INIT",
+          "confidence": "confirmed",
+          "date": "2021-11-19",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/80931",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council laying down harmonised rules on artificial intelligence (Artificial Intelligence Act) an"
+        },
+        {
+          "version": "ST 13802/2021 REV 1",
+          "confidence": "confirmed",
+          "date": "2021-11-22",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "de",
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/80931",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council laying down harmonised rules on artificial intelligence (Artificial Intelligence Act) an"
+        },
+        {
+          "version": "ST 13921/2023 INIT",
+          "confidence": "confirmed",
+          "date": "2023-10-17",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/157624",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council laying down harmonised rules on artificial intelligence (Artificial Intelligence Act) an"
+        },
+        {
+          "version": "ST 13955/2022 INIT",
+          "confidence": "confirmed",
+          "date": "2022-11-03",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/118366",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council laying down harmonised rules on artificial intelligence (Artificial Intelligence Act) an"
+        },
+        {
+          "version": "ST 14278/2021 INIT",
+          "confidence": "confirmed",
+          "date": "2021-11-29",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/82041",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council laying down harmonised rules on artificial intelligence (Artificial Intelligence Act) an"
+        },
+        {
+          "version": "ST 14336/2022 INIT",
+          "confidence": "confirmed",
+          "date": "2022-11-11",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/119757",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council laying down harmonised rules on artificial intelligence (Artificial Intelligence Act) an"
+        },
+        {
+          "version": "ST 14954/2022 ADD 1",
+          "confidence": "confirmed",
+          "date": "2022-11-25",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "de",
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/123214",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council laying down harmonised rules on artificial intelligence (Artificial Intelligence Act) an"
+        },
+        {
+          "version": "ST 14954/2022 INIT",
+          "confidence": "confirmed",
+          "date": "2022-11-25",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "de",
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/123214",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council laying down harmonised rules on artificial intelligence (Artificial Intelligence Act) an"
+        },
+        {
+          "version": "ST 15688/2023 COR 1",
+          "confidence": "confirmed",
+          "date": "2023-11-27",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/163758",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council laying down harmonised rules on artificial intelligence (Artificial Intelligence Act) an"
+        },
+        {
+          "version": "ST 15688/2023 COR 2",
+          "confidence": "confirmed",
+          "date": "2023-11-28",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/163758",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council laying down harmonised rules on artificial intelligence (Artificial Intelligence Act) an"
+        },
+        {
+          "version": "ST 15688/2023 INIT",
+          "confidence": "confirmed",
+          "date": "2023-11-24",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/163758",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council laying down harmonised rules on artificial intelligence (Artificial Intelligence Act) an"
+        },
+        {
+          "version": "ST 15695/2023 COR 1",
+          "confidence": "confirmed",
+          "date": "2023-11-30",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/163998",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council laying down harmonised rules on artificial intelligence (Artificial Intelligence Act) an"
+        },
+        {
+          "version": "ST 15695/2023 COR 2",
+          "confidence": "confirmed",
+          "date": "2023-12-01",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/163998",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council laying down harmonised rules on artificial intelligence (Artificial Intelligence Act) an"
+        },
+        {
+          "version": "ST 15695/2023 INIT",
+          "confidence": "confirmed",
+          "date": "2023-11-27",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/163998",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council laying down harmonised rules on artificial intelligence (Artificial Intelligence Act) an"
+        },
+        {
+          "version": "ST 16097/2023 INIT",
+          "confidence": "confirmed",
+          "date": "2023-11-28",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/164278",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council laying down harmonised rules on artificial intelligence (Artificial Intelligence Act) an"
+        },
+        {
+          "version": "ST 16571/2025 INIT",
+          "confidence": "confirmed",
+          "date": "2025-12-11",
+          "marking": "PUBLIC",
+          "file_shown_by_parliament": true,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/50637",
+          "title": "Regulation (EU) 2024/1689 of the European Parliament and of the Council of 13 June 2024 laying down harmonised rules on artificial intelligence and amending Reg"
+        },
+        {
+          "version": "ST 5662/2024 INIT",
+          "confidence": "confirmed",
+          "date": "2024-01-26",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/170765",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council laying down harmonised rules on artificial intelligence (Artificial Intelligence Act) an"
+        },
+        {
+          "version": "ST 5756/2022 INIT",
+          "confidence": "confirmed",
+          "date": "2022-02-03",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/88686",
+          "title": "Proposition de Règlement du Parlement européen et du Conseil établissant des règles harmonisées concernant l'intelligence artificielle (législation sur l'intell"
+        },
+        {
+          "version": "ST 6980/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-03-15",
+          "marking": "PUBLIC",
+          "file_shown_by_parliament": true,
+          "languages": [],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/63762",
+          "title": "Regulation (EU) 2024/1689 of the European Parliament and of the Council of 13 June 2024 laying down harmonised rules on artificial intelligence and amending Reg"
+        },
+        {
+          "version": "ST 7736/2026 INIT",
+          "confidence": "confirmed",
+          "date": "2026-04-16",
+          "marking": "PUBLIC",
+          "file_shown_by_parliament": true,
+          "languages": [],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/68087",
+          "title": "Regulation (EU) 2024/1689 of the European Parliament and of the Council of 13 June 2024 laying down harmonised rules on artificial intelligence and amending Reg"
+        },
+        {
+          "version": "ST 9674/2021 INIT",
+          "confidence": "confirmed",
+          "date": "2021-06-18",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/65777",
+          "title": "Proposal for a Regulation of the European Parliament and of the Council laying down harmonised rules on artificial intelligence (Artificial Intelligence Act) an"
+        },
+        {
+          "version": "WK 10396/2021 INIT",
+          "confidence": "probable",
+          "date": "2021-09-07",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/73149",
+          "title": "Artificial Intelligence Act proposal: Prohibited practices in Art. 5/Presentation by the Commission"
+        },
+        {
+          "version": "WK 10399/2021 INIT",
+          "confidence": "probable",
+          "date": "2021-09-07",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/73150",
+          "title": "Proposal for an Artificial Intelligence Act: Article 6 and Annex II/Presentation by the Commission"
+        },
+        {
+          "version": "WK 10971/2021 INIT",
+          "confidence": "probable",
+          "date": "2021-09-20",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/73325",
+          "title": "Artificial Intelligence Act: Working draft joint statement on semiconductors for the inaugural meeting of the Trade and Technology Council on 29 September 2021"
+        },
+        {
+          "version": "WK 11117/2021 INIT",
+          "confidence": "probable",
+          "date": "2021-09-21",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/74180",
+          "title": "Artificial Intelligence Act/Presentation by the Commission on Article 7, Annex III, Art. 16-23"
+        },
+        {
+          "version": "WK 11607/2024 INIT",
+          "confidence": "probable",
+          "date": "2024-09-18",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/196849",
+          "title": "Presentation by the Commission on the EU Artificial Intelligence Act and Critical Infrastructure"
+        },
+        {
+          "version": "WK 11729/2021 INIT",
+          "confidence": "probable",
+          "date": "2021-10-05",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/75621",
+          "title": "Artificial Intelligence Act: Articles 24-29/Presentation by the Commission"
+        },
+        {
+          "version": "WK 11794/2021 INIT",
+          "confidence": "probable",
+          "date": "2021-10-05",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/75620",
+          "title": "Artificial Intelligence Act: Articles 30-39/Presentation by the Commission"
+        },
+        {
+          "version": "WK 12092/2021 INIT",
+          "confidence": "probable",
+          "date": "2021-10-12",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/76835",
+          "title": "Artificial Intelligence Act: Title V - Support of Innovation/Presentation by the Commission"
+        },
+        {
+          "version": "WK 12097/2021 INIT",
+          "confidence": "probable",
+          "date": "2021-10-12",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/76834",
+          "title": "Artificial Intelligence Act: Articles 40-51/Presentation by the Commission"
+        },
+        {
+          "version": "WK 12798/2021 INIT",
+          "confidence": "probable",
+          "date": "2021-10-26",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/78418",
+          "title": "Artificial Intelligence Act: Feedback Initiative/Presentation by the Commission"
+        },
+        {
+          "version": "WK 12805/2021 INIT",
+          "confidence": "probable",
+          "date": "2021-10-26",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/78419",
+          "title": "Artificial Intelligence Act: Articles 56-59 and 63-68 (Governance and Enforcement)/Presentation by the Commission"
+        },
+        {
+          "version": "WK 12904/2022 INIT",
+          "confidence": "probable",
+          "date": "2022-09-29",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/114282",
+          "title": "Artificial Intelligence Act/The Netherlands position paper on Regulatory Sandboxes"
+        },
+        {
+          "version": "WK 13433/2021 INIT",
+          "confidence": "probable",
+          "date": "2021-11-09",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/79722",
+          "title": "Artificial Intelligence Act: Articles 60-62 and 70-72/Presentation by the Commission"
+        },
+        {
+          "version": "WK 13875/2021 INIT",
+          "confidence": "probable",
+          "date": "2021-11-16",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/80764",
+          "title": "Artificial Intelligence Act: Articles 73-85/Presentation by the Commission"
+        },
+        {
+          "version": "WK 14060/2021 INIT",
+          "confidence": "confirmed",
+          "date": "2021-11-18",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/81235",
+          "title": "Artificial Intelligence Act (Articles 1-29, Annexes I-IV)/Consolidated table of comments from Portugal, Poland, Bulgaria, Slovakia, Czech Republic, Italy, Malta"
+        },
+        {
+          "version": "WK 14062/2021 INIT",
+          "confidence": "confirmed",
+          "date": "2021-11-18",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/81236",
+          "title": "Artificial Intelligence Act (Articles 1-29, Annexes I-IV)/Consolidated table of comments from Hungary, Ireland and France (additional)"
+        },
+        {
+          "version": "WK 14638/2021 INIT",
+          "confidence": "probable",
+          "date": "2021-11-30",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/82677",
+          "title": "Artificial Intelligence Act compromise proposal (Articles 1-7 and Annexes I-III)/Presentation by the Presidency"
+        },
+        {
+          "version": "WK 2047/2022 INIT",
+          "confidence": "probable",
+          "date": "2022-02-11",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/90032",
+          "title": "European Central Bank (ECB) Opinion on EU Artificial Intelligence Act (AIA)/Presentation"
+        },
+        {
+          "version": "WK 6748/2021 INIT",
+          "confidence": "probable",
+          "date": "2021-05-20",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/62446",
+          "title": "Proposal for an Artificial Intelligence Act (Title III, Chapter 2)/Presentation by the Commission"
+        },
+        {
+          "version": "WK 6771/2021 INIT",
+          "confidence": "probable",
+          "date": "2021-05-20",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/62445",
+          "title": "Proposal for an Artificial Intelligence Act/Presentation by the Commission"
+        },
+        {
+          "version": "WK 7237/2021 INIT",
+          "confidence": "probable",
+          "date": "2021-06-01",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/64614",
+          "title": "Proposal for Artificial Intelligence Act (Articles 52 and 69)/Presentation by the Commission"
+        },
+        {
+          "version": "WK 7619/2021 INIT",
+          "confidence": "probable",
+          "date": "2021-06-09",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/65130",
+          "title": "Proposal for Artificial Intelligence Act (Article 3(1) and Annex I, Article 3 (2-3) and Article 2(1))/Presentation by the Commission"
+        },
+        {
+          "version": "WK 8796/2023 INIT",
+          "confidence": "probable",
+          "date": "2023-06-29",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/148391",
+          "title": "Preparatory discussion ahead of 2nd trilogue on the Artificial Intelligence Act"
+        },
+        {
+          "version": "WK 8862/2022 INIT",
+          "confidence": "probable",
+          "date": "2022-06-17",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/107745",
+          "title": "Options paper for the policy orientation debate on the Artificial Intelligence Act, prepared by the incoming Czech Presidency"
+        },
+        {
+          "version": "WK 9004/2021 INIT",
+          "confidence": "probable",
+          "date": "2021-07-06",
+          "marking": "LIMITE",
+          "file_shown_by_parliament": false,
+          "languages": [
+            "en"
+          ],
+          "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/68374",
+          "title": "Artificial Intelligence Act/Presentation on Articles 1-4"
+        }
+      ]
+    }
+  },
+  "wk_lists": [
+    {
+      "document": "ST 11462/2023 INIT",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-11462-2023-INIT/en/pdf",
+      "pages": 5,
+      "sha256_pdf": "f000e78a932e047750c50360cc1ec3a7cfa41834479afba58ddfdfa6b8af4c75",
+      "title": "List of working papers (WK) distributed in the Working Party on Customs Union in the period January - June 2023",
+      "working_party": "Working Party on Customs Union",
+      "rows": 72,
+      "unparsed": [],
+      "versions": {
+        "bases": 68,
+        "versions": 72,
+        "by_series": {
+          "WK": {
+            "bases": 68,
+            "versions": 72
+          }
+        }
+      },
+      "cases": {
+        "2023/0156(COD)": {
+          "candidates": [],
+          "listed_versions_in_checkpoint": 0,
+          "listed_versions_found_in_parliament_at": 0
+        },
+        "2026/0265(COD)": {
+          "candidates": [],
+          "listed_versions_in_checkpoint": 0,
+          "listed_versions_found_in_parliament_at": 0
+        },
+        "2021/0106(COD)": {
+          "candidates": [],
+          "listed_versions_in_checkpoint": 0,
+          "listed_versions_found_in_parliament_at": 0
+        }
+      }
+    },
+    {
+      "document": "ST 7921/2021 INIT",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-7921-2021-INIT/en/pdf",
+      "pages": 18,
+      "sha256_pdf": "e354463764d710e3536df17ba612233ce0aa19261886f43b5deefdda8360a920",
+      "title": "List of working papers (WK) distributed in the Working Parties on: Energy, Atomic Questions, Telecommunications and Information Society, Postal Services in the second semester of 2020",
+      "working_party": null,
+      "rows": 308,
+      "unparsed": [],
+      "versions": {
+        "bases": 299,
+        "versions": 308,
+        "by_series": {
+          "WK": {
+            "bases": 299,
+            "versions": 308
+          }
+        }
+      },
+      "cases": {
+        "2023/0156(COD)": {
+          "candidates": [],
+          "listed_versions_in_checkpoint": 0,
+          "listed_versions_found_in_parliament_at": 0
+        },
+        "2026/0265(COD)": {
+          "candidates": [],
+          "listed_versions_in_checkpoint": 0,
+          "listed_versions_found_in_parliament_at": 0
+        },
+        "2021/0106(COD)": {
+          "candidates": [],
+          "listed_versions_in_checkpoint": 0,
+          "listed_versions_found_in_parliament_at": 0
+        }
+      }
+    },
+    {
+      "document": "ST 11378/2021 INIT",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-11378-2021-INIT/en/pdf",
+      "pages": 31,
+      "sha256_pdf": "12d77acd8f68f84b064519a4f117ffde11272f0276bebe55dd5b63d39cd0c1e1",
+      "title": "List of working papers (WK) distributed in the Working Parties on: Energy, Atomic Questions, Telecommunications and Information Society, Postal Services in the first semester of 2021",
+      "working_party": null,
+      "rows": 646,
+      "unparsed": [],
+      "versions": {
+        "bases": 635,
+        "versions": 646,
+        "by_series": {
+          "WK": {
+            "bases": 635,
+            "versions": 646
+          }
+        }
+      },
+      "cases": {
+        "2023/0156(COD)": {
+          "candidates": [],
+          "listed_versions_in_checkpoint": 0,
+          "listed_versions_found_in_parliament_at": 0
+        },
+        "2026/0265(COD)": {
+          "candidates": [],
+          "listed_versions_in_checkpoint": 0,
+          "listed_versions_found_in_parliament_at": 0
+        },
+        "2021/0106(COD)": {
+          "candidates": [],
+          "listed_versions_in_checkpoint": 0,
+          "listed_versions_found_in_parliament_at": 4
+        }
+      }
+    },
+    {
+      "document": "ST 6172/2022 INIT",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf",
+      "pages": 19,
+      "sha256_pdf": "4d25768cda75b2dfed62b51d97cb72a4960c3610c154bbcf5c3bbe11a18d2283",
+      "title": "List of working papers (WK) distributed in the Working Parties on: Energy, Atomic Questions, Telecommunications and Information Society, Postal Services in the second semester of 2021",
+      "working_party": null,
+      "rows": 264,
+      "unparsed": [],
+      "versions": {
+        "bases": 259,
+        "versions": 264,
+        "by_series": {
+          "WK": {
+            "bases": 259,
+            "versions": 264
+          }
+        }
+      },
+      "cases": {
+        "2023/0156(COD)": {
+          "candidates": [],
+          "listed_versions_in_checkpoint": 0,
+          "listed_versions_found_in_parliament_at": 0
+        },
+        "2026/0265(COD)": {
+          "candidates": [],
+          "listed_versions_in_checkpoint": 0,
+          "listed_versions_found_in_parliament_at": 0
+        },
+        "2021/0106(COD)": {
+          "candidates": [
+            {
+              "version": "WK 15346/2021 INIT",
+              "created": "2021-12-13",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act : Slovakia's non-",
+              "context": "Artificial Intelligence Act : Slovakia's non- paper in relation to Governance model under Artificial Intelligence Act - European System of AI (Digital) Supervision",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 14638/2021 INIT",
+              "created": "2021-11-30",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act compromise proposal",
+              "context": "Artificial Intelligence Act compromise proposal by SI Presidency (Articles 1-7 and Annexes I- III)",
+              "in_checkpoint": false,
+              "in_parliament_at": true
+            },
+            {
+              "version": "WK 14182/2021 INIT",
+              "created": "2021-11-19",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - Additional PT",
+              "context": "Artificial Intelligence Act - Additional PT comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 14062/2021 INIT",
+              "created": "2021-11-18",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - Consolidated table",
+              "context": "Artificial Intelligence Act - Consolidated table of comments from HU, IE, FR(Additional)- (Articles 1-29, Annexes I-IV) (doc. 8115/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": true
+            },
+            {
+              "version": "WK 14060/2021 INIT",
+              "created": "2021-11-18",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - Consolidated table",
+              "context": "Artificial Intelligence Act - Consolidated table of comments from PT, PL, BG, SK, CZ, IT, MT, LV, AT, EE, DK, NL, BE, ES, FR, SE, FI (Articles 1-29, Annexes I-IV) (doc. 8115/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": true
+            },
+            {
+              "version": "WK 13875/2021 INIT",
+              "created": "2021-11-16",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act",
+              "context": "Artificial Intelligence Act - PowerPoint Presentation : Articles 73-85",
+              "in_checkpoint": false,
+              "in_parliament_at": true
+            },
+            {
+              "version": "WK 13239/2021 ADD 1",
+              "created": "2021-11-11",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - Additional FR",
+              "context": "Artificial Intelligence Act - Additional FR comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 13457/2021 INIT",
+              "created": "2021-11-09",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - FI comments",
+              "context": "Artificial Intelligence Act - FI comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 13455/2021 INIT",
+              "created": "2021-11-09",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - IE comments",
+              "context": "Artificial Intelligence Act - IE comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 13433/2021 INIT",
+              "created": "2021-11-09",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act",
+              "context": "Artificial Intelligence Act - PowerPoint Presentation : Articles 60-62, 70- 72",
+              "in_checkpoint": false,
+              "in_parliament_at": true
+            },
+            {
+              "version": "WK 13348/2021 INIT",
+              "created": "2021-11-08",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - PT comments",
+              "context": "Artificial Intelligence Act - PT comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 13182/2021 REV 1",
+              "created": "2021-11-05",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - Revised ES",
+              "context": "Artificial Intelligence Act - Revised ES comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 13298/2021 INIT",
+              "created": "2021-11-05",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - HU comments",
+              "context": "Artificial Intelligence Act - HU comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 13269/2021 INIT",
+              "created": "2021-11-04",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - SE comments",
+              "context": "Artificial Intelligence Act - SE comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 13239/2021 INIT",
+              "created": "2021-11-04",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - FR comments",
+              "context": "Artificial Intelligence Act - FR comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 13199/2021 INIT",
+              "created": "2021-11-03",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - IT comments",
+              "context": "Artificial Intelligence Act - IT comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 13197/2021 INIT",
+              "created": "2021-11-03",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - LV comments",
+              "context": "Artificial Intelligence Act - LV comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 13196/2021 INIT",
+              "created": "2021-11-03",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - PL comments",
+              "context": "Artificial Intelligence Act - PL comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 13195/2021 INIT",
+              "created": "2021-11-03",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - EE comments",
+              "context": "Artificial Intelligence Act - EE comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 13194/2021 INIT",
+              "created": "2021-11-03",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - DK comments",
+              "context": "Artificial Intelligence Act - DK comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 13191/2021 INIT",
+              "created": "2021-11-03",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - AT comments",
+              "context": "Artificial Intelligence Act - AT comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 13185/2021 INIT",
+              "created": "2021-11-03",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - BE comments",
+              "context": "Artificial Intelligence Act - BE comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 13184/2021 INIT",
+              "created": "2021-11-03",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - CZ comments",
+              "context": "Artificial Intelligence Act - CZ comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 13182/2021 INIT",
+              "created": "2021-11-03",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - ES comments",
+              "context": "Artificial Intelligence Act - ES comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 13178/2021 INIT",
+              "created": "2021-11-03",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - MT comments",
+              "context": "Artificial Intelligence Act - MT comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 13177/2021 INIT",
+              "created": "2021-11-03",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - NL comments",
+              "context": "Artificial Intelligence Act - NL comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 13176/2021 INIT",
+              "created": "2021-11-03",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - BG comments",
+              "context": "Artificial Intelligence Act - BG comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 13173/2021 INIT",
+              "created": "2021-11-03",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - SK comments",
+              "context": "Artificial Intelligence Act - SK comments Articles 1-29",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 12805/2021 INIT",
+              "created": "2021-10-26",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act",
+              "context": "Artificial Intelligence Act - PowerPoint Presentation : Articles 56-59, 63- 68",
+              "in_checkpoint": false,
+              "in_parliament_at": true
+            },
+            {
+              "version": "WK 12798/2021 INIT",
+              "created": "2021-10-26",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act",
+              "context": "Artificial Intelligence Act - PowerPoint Presentation : Feedback - Initiative",
+              "in_checkpoint": false,
+              "in_parliament_at": true
+            },
+            {
+              "version": "WK 12097/2021 INIT",
+              "created": "2021-10-12",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act",
+              "context": "Artificial Intelligence Act - PowerPoint Presentation : Articles 40-51",
+              "in_checkpoint": false,
+              "in_parliament_at": true
+            },
+            {
+              "version": "WK 12092/2021 INIT",
+              "created": "2021-10-12",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act",
+              "context": "Artificial Intelligence Act - PowerPoint Presentation : TITLE V - Support of Innovation",
+              "in_checkpoint": false,
+              "in_parliament_at": true
+            },
+            {
+              "version": "WK 11794/2021 INIT",
+              "created": "2021-10-05",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act",
+              "context": "Artificial Intelligence Act - PowerPoint Presentation : AI Act proposal: Articles 30-39",
+              "in_checkpoint": false,
+              "in_parliament_at": true
+            },
+            {
+              "version": "WK 11729/2021 INIT",
+              "created": "2021-10-05",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act",
+              "context": "Artificial Intelligence Act - PowerPoint Presentation : AI Act proposal: Articles 24-29",
+              "in_checkpoint": false,
+              "in_parliament_at": true
+            },
+            {
+              "version": "WK 11117/2021 INIT",
+              "created": "2021-09-21",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act",
+              "context": "Artificial Intelligence Act - PowerPoint Presentation : AI Act proposal: Article 7, Annex III, Art 16-23",
+              "in_checkpoint": false,
+              "in_parliament_at": true
+            },
+            {
+              "version": "WK 10971/2021 INIT",
+              "created": "2021-09-20",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act: Trade and",
+              "context": "Artificial Intelligence Act: Trade and Technology Council WG1 – working draft statement on semiconductors",
+              "in_checkpoint": false,
+              "in_parliament_at": true
+            },
+            {
+              "version": "WK 10809/2021 INIT",
+              "created": "2021-09-15",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act : Trade and",
+              "context": "Artificial Intelligence Act : Trade and Technology Council WG1 – working draft statement on AI",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 10581/2021 INIT",
+              "created": "2021-09-09",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act : PT comments",
+              "context": "Artificial Intelligence Act : PT comments",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 10567/2021 INIT",
+              "created": "2021-09-09",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act : CZ comments",
+              "context": "Artificial Intelligence Act : CZ comments (Articles 1-4)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 10399/2021 INIT",
+              "created": "2021-09-06",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act",
+              "context": "Artificial Intelligence Act - PowerPoint Presentation : AI Act proposal: Article 6 and Annex II",
+              "in_checkpoint": false,
+              "in_parliament_at": true
+            },
+            {
+              "version": "WK 10396/2021 INIT",
+              "created": "2021-09-06",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act",
+              "context": "Artificial Intelligence Act - PowerPoint Presentation : AI Act proposal: Prohibited practices in Art. 5",
+              "in_checkpoint": false,
+              "in_parliament_at": true
+            },
+            {
+              "version": "WK 9004/2021 INIT",
+              "created": "2021-07-06",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act",
+              "context": "Artificial Intelligence Act - PowerPoint Presentation : AI Articles 1-4",
+              "in_checkpoint": false,
+              "in_parliament_at": true
+            }
+          ],
+          "listed_versions_in_checkpoint": 0,
+          "listed_versions_found_in_parliament_at": 16
+        }
+      }
+    },
+    {
+      "document": "ST 5530/2023 INIT",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf",
+      "pages": 22,
+      "sha256_pdf": "381d2e1aabf3a86af6f9aeaa4302542c76de7a940e4903ec98b005efa07080c1",
+      "title": "List of working papers (WK) distributed in the Working Parties on: Energy, Atomic Questions, Telecommunications and Information Society in the first semester of 2022",
+      "working_party": null,
+      "rows": 659,
+      "unparsed": [],
+      "versions": {
+        "bases": 637,
+        "versions": 659,
+        "by_series": {
+          "WK": {
+            "bases": 637,
+            "versions": 659
+          }
+        }
+      },
+      "cases": {
+        "2023/0156(COD)": {
+          "candidates": [],
+          "listed_versions_in_checkpoint": 0,
+          "listed_versions_found_in_parliament_at": 0
+        },
+        "2026/0265(COD)": {
+          "candidates": [],
+          "listed_versions_in_checkpoint": 0,
+          "listed_versions_found_in_parliament_at": 0
+        },
+        "2021/0106(COD)": {
+          "candidates": [
+            {
+              "version": "WK 6191/2022 INIT",
+              "created": "2022-04-29",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - DE comments (doc. 14278/21)",
+              "context": "Artificial Intelligence Act - DE comments (doc. 14278/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 3209/2022 INIT",
+              "created": "2022-03-03",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - Additional SK comments",
+              "context": "Artificial Intelligence Act - Additional SK comments EE comments: European Declaration on Digital Rights and",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 1046/2022 INIT",
+              "created": "2022-01-25",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - AT comments (doc. 14278/21)",
+              "context": "Artificial Intelligence Act - AT comments (doc. 14278/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 868/2022 INIT",
+              "created": "2022-01-25",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - NL comments (doc. 14278/21)",
+              "context": "Artificial Intelligence Act - NL comments (doc. 14278/21) Opinion of the European Committe of the Regions European approach to artificial intelligence – Artificial",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 465/2022 INIT",
+              "created": "2022-01-14",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - DK comments (doc. 14278/21)",
+              "context": "Artificial Intelligence Act - DK comments (doc. 14278/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 419/2022 INIT",
+              "created": "2022-01-13",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - HU comments (doc. 14278/21)",
+              "context": "Artificial Intelligence Act - HU comments (doc. 14278/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 352/2022 INIT",
+              "created": "2022-01-12",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - CZ comments (doc. 14278/21)",
+              "context": "Artificial Intelligence Act - CZ comments (doc. 14278/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 350/2022 INIT",
+              "created": "2022-01-12",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - FI comments (doc. 14278/21)",
+              "context": "Artificial Intelligence Act - FI comments (doc. 14278/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 372/2022 INIT",
+              "created": "2022-01-12",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - EE comments (doc. 14278/21)",
+              "context": "Artificial Intelligence Act - EE comments (doc. 14278/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 255/2022 INIT",
+              "created": "2022-01-11",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - HR comments (doc. 14278/21)",
+              "context": "Artificial Intelligence Act - HR comments (doc. 14278/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 257/2022 INIT",
+              "created": "2022-01-11",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - SE comments (doc. 14278/21)",
+              "context": "Artificial Intelligence Act - SE comments (doc. 14278/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 251/2022 INIT",
+              "created": "2022-01-10",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - MT comments (doc. 14278/21)",
+              "context": "Artificial Intelligence Act - MT comments (doc. 14278/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 242/2022 INIT",
+              "created": "2022-01-10",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - IT comments (doc. 14278/21)",
+              "context": "Artificial Intelligence Act - IT comments (doc. 14278/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 224/2022 INIT",
+              "created": "2022-01-10",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - PL comments (doc. 14278/21)",
+              "context": "Artificial Intelligence Act - PL comments (doc. 14278/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 221/2022 INIT",
+              "created": "2022-01-10",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - LT comments (doc. 14278/21)",
+              "context": "Artificial Intelligence Act - LT comments (doc. 14278/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 213/2022 INIT",
+              "created": "2022-01-10",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - SI comments (doc. 14278/21)",
+              "context": "Artificial Intelligence Act - SI comments (doc. 14278/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 202/2022 INIT",
+              "created": "2022-01-10",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - LV comments (doc. 14278/21)",
+              "context": "Artificial Intelligence Act - LV comments (doc. 14278/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 192/2022 INIT",
+              "created": "2022-01-07",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - BG comments (doc. 14278/21)",
+              "context": "Artificial Intelligence Act - BG comments (doc. 14278/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 190/2022 INIT",
+              "created": "2022-01-07",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - PT comments (doc. 14278/21)",
+              "context": "Artificial Intelligence Act - PT comments (doc. 14278/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 132/2022 INIT",
+              "created": "2022-01-06",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - ES comments (doc. 14278/21)",
+              "context": "Artificial Intelligence Act - ES comments (doc. 14278/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 130/2022 INIT",
+              "created": "2022-01-06",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - IE comments (doc. 14278/21)",
+              "context": "Artificial Intelligence Act - IE comments (doc. 14278/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 128/2022 INIT",
+              "created": "2022-01-06",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - SK comments (doc. 14278/21)",
+              "context": "Artificial Intelligence Act - SK comments (doc. 14278/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 124/2022 INIT",
+              "created": "2022-01-06",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - BE comments (doc. 14278/21)",
+              "context": "Artificial Intelligence Act - BE comments (doc. 14278/21)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            }
+          ],
+          "listed_versions_in_checkpoint": 0,
+          "listed_versions_found_in_parliament_at": 2
+        }
+      }
+    },
+    {
+      "document": "ST 5635/2023 INIT",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf",
+      "pages": 24,
+      "sha256_pdf": "332028b0ab16ec88ae3bfda5f4060042998e244f2dd908ce11ac472121d07eeb",
+      "title": "List of working papers (WK) distributed in the Working Parties on: Energy, Atomic Questions, Telecommunications and Information Society in the second semester of 2022",
+      "working_party": null,
+      "rows": 756,
+      "unparsed": [],
+      "versions": {
+        "bases": 721,
+        "versions": 756,
+        "by_series": {
+          "WK": {
+            "bases": 721,
+            "versions": 756
+          }
+        }
+      },
+      "cases": {
+        "2023/0156(COD)": {
+          "candidates": [],
+          "listed_versions_in_checkpoint": 0,
+          "listed_versions_found_in_parliament_at": 0
+        },
+        "2026/0265(COD)": {
+          "candidates": [],
+          "listed_versions_in_checkpoint": 0,
+          "listed_versions_found_in_parliament_at": 0
+        },
+        "2021/0106(COD)": {
+          "candidates": [
+            {
+              "version": "WK 12224/2022 INIT",
+              "created": "2022-09-19",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - DE comments (ST 11124/22)",
+              "context": "Artificial Intelligence Act - DE comments (ST 11124/22) Artificial Intelligence Act - Consolidated table of comments",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 11910/2022 INIT",
+              "created": "2022-09-13",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - AT comments (ST 11124/22)",
+              "context": "Artificial Intelligence Act - AT comments (ST 11124/22) Artificial Intelligence Act - Additional EE comments (ST",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 11852/2022 INIT",
+              "created": "2022-09-12",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - EE comments (ST 11124/22)",
+              "context": "Artificial Intelligence Act - EE comments (ST 11124/22)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 11851/2022 INIT",
+              "created": "2022-09-12",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - NL comments (ST 11124/22)",
+              "context": "Artificial Intelligence Act - NL comments (ST 11124/22) Artificial Intelligence Act - Revised BE comments (ST",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 11792/2022 INIT",
+              "created": "2022-09-09",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - BE comments (ST 11124/22)",
+              "context": "Artificial Intelligence Act - BE comments (ST 11124/22) Opinion of the European Central Bank on a proposal for a Regulation on harmonised rules on fair access to and use of",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 11769/2022 INIT",
+              "created": "2022-09-09",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - DK comments (ST 11124/22)",
+              "context": "Artificial Intelligence Act - DK comments (ST 11124/22)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 11734/2022 INIT",
+              "created": "2022-09-09",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - MT comments (ST 11124/22)",
+              "context": "Artificial Intelligence Act - MT comments (ST 11124/22)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 11564/2022 INIT",
+              "created": "2022-09-06",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - PT comments (ST 11124/22)",
+              "context": "Artificial Intelligence Act - PT comments (ST 11124/22)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 11546/2022 INIT",
+              "created": "2022-09-06",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - SI comments (ST 11124/22)",
+              "context": "Artificial Intelligence Act - SI comments (ST 11124/22)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 11523/2022 INIT",
+              "created": "2022-09-06",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - ES comments (ST 11124/22)",
+              "context": "Artificial Intelligence Act - ES comments (ST 11124/22)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 11513/2022 INIT",
+              "created": "2022-09-06",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - HR comments (ST 11124/22)",
+              "context": "Artificial Intelligence Act - HR comments (ST 11124/22) Non-paper by Poland concerning the transactional aspect of",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 11481/2022 INIT",
+              "created": "2022-09-05",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - SE comments (ST 11124/22)",
+              "context": "Artificial Intelligence Act - SE comments (ST 11124/22)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 11475/2022 INIT",
+              "created": "2022-09-05",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - PL comments (ST 11124/22)",
+              "context": "Artificial Intelligence Act - PL comments (ST 11124/22)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 11473/2022 INIT",
+              "created": "2022-09-05",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - SK comments (ST 11124/22)",
+              "context": "Artificial Intelligence Act - SK comments (ST 11124/22)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 11471/2022 INIT",
+              "created": "2022-09-05",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - BG comments (ST 11124/22)",
+              "context": "Artificial Intelligence Act - BG comments (ST 11124/22)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 11419/2022 INIT",
+              "created": "2022-09-02",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - IE comments (ST 11124/22)",
+              "context": "Artificial Intelligence Act - IE comments (ST 11124/22)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 11383/2022 REV 1",
+              "created": "2022-09-02",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - Revised IT comments (ST 11124/22)",
+              "context": "Artificial Intelligence Act - Revised IT comments (ST 11124/22)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 11412/2022 INIT",
+              "created": "2022-09-02",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - LV comments (ST 11124/22)",
+              "context": "Artificial Intelligence Act - LV comments (ST 11124/22)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 11410/2022 INIT",
+              "created": "2022-09-02",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - FI comments (ST 11124/22)",
+              "context": "Artificial Intelligence Act - FI comments (ST 11124/22)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 11401/2022 INIT",
+              "created": "2022-09-02",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - HU comments (ST 11124/22)",
+              "context": "Artificial Intelligence Act - HU comments (ST 11124/22)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 11383/2022 INIT",
+              "created": "2022-09-02",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - IT comments (ST 11124/22)",
+              "context": "Artificial Intelligence Act - IT comments (ST 11124/22)",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 10261/2022 INIT",
+              "created": "2022-07-13",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - SI comments",
+              "context": "Artificial Intelligence Act - SI comments Technical discussion on eID: electronic ledgers, QWACs and electronic archiving : Power Point Presentation by the",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 10003/2022 INIT",
+              "created": "2022-07-08",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - PT comments",
+              "context": "Artificial Intelligence Act - PT comments",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            }
+          ],
+          "listed_versions_in_checkpoint": 0,
+          "listed_versions_found_in_parliament_at": 1
+        }
+      }
+    },
+    {
+      "document": "ST 5446/2024 INIT",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf",
+      "pages": 19,
+      "sha256_pdf": "25d12fe4aeb58d2fb810623598ba5537e46a099381be670704cde6bb64a0b8fc",
+      "title": "List of working papers (WK) distributed in the Working Parties on: Energy, Atomic Questions, Telecommunications and Information Society and Postal Services in the first semester of 2023",
+      "working_party": null,
+      "rows": 489,
+      "unparsed": [],
+      "versions": {
+        "bases": 484,
+        "versions": 489,
+        "by_series": {
+          "WK": {
+            "bases": 484,
+            "versions": 489
+          }
+        }
+      },
+      "cases": {
+        "2023/0156(COD)": {
+          "candidates": [],
+          "listed_versions_in_checkpoint": 0,
+          "listed_versions_found_in_parliament_at": 0
+        },
+        "2026/0265(COD)": {
+          "candidates": [],
+          "listed_versions_in_checkpoint": 0,
+          "listed_versions_found_in_parliament_at": 0
+        },
+        "2021/0106(COD)": {
+          "candidates": [
+            {
+              "version": "WK 8796/2023 INIT",
+              "created": "2023-06-29",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act",
+              "context": "Artificial Intelligence Act - Preparatory exchange of views ahead of the 2nd trilogue",
+              "in_checkpoint": false,
+              "in_parliament_at": true
+            },
+            {
+              "version": "WK 8800/2023 INIT",
+              "created": "2023-06-29",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act – 4-column document",
+              "context": "Artificial Intelligence Act – 4-column document",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            }
+          ],
+          "listed_versions_in_checkpoint": 0,
+          "listed_versions_found_in_parliament_at": 1
+        }
+      }
+    },
+    {
+      "document": "ST 6555/2024 INIT",
+      "url": "https://data.consilium.europa.eu/doc/document/ST-6555-2024-INIT/en/pdf",
+      "pages": 23,
+      "sha256_pdf": "89cfcd0fba6db98315b8d1a9b9f0104cccd5abd49bc44ff0ce497afd670bea91",
+      "title": "List of working papers (WK) distributed in the Working Parties on: Energy, Atomic Questions and Telecommunications and Information Society in the second semester of 2023",
+      "working_party": null,
+      "rows": 508,
+      "unparsed": [
+        "WK 15450 2023 COR 22/11/2023 EMD: Presidency note // Corrigendum",
+        "WK 14268 2023 REV 06/11/2023 Revised AT comments on the Electricity Market Design",
+        "WK 12199 2023 COR 29/09/2023 Energy Performance of Buildings Directive (recast) -"
+      ],
+      "versions": {
+        "bases": 502,
+        "versions": 508,
+        "by_series": {
+          "WK": {
+            "bases": 502,
+            "versions": 508
+          }
+        }
+      },
+      "cases": {
+        "2023/0156(COD)": {
+          "candidates": [],
+          "listed_versions_in_checkpoint": 0,
+          "listed_versions_found_in_parliament_at": 0
+        },
+        "2026/0265(COD)": {
+          "candidates": [],
+          "listed_versions_in_checkpoint": 0,
+          "listed_versions_found_in_parliament_at": 0
+        },
+        "2021/0106(COD)": {
+          "candidates": [
+            {
+              "version": "WK 13697/2023 INIT",
+              "created": "2023-10-23",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - EDPS opinion",
+              "context": "Artificial Intelligence Act - EDPS opinion",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            },
+            {
+              "version": "WK 10592/2023 INIT",
+              "created": "2023-08-21",
+              "confidence": "possible",
+              "basis": "Literal subject phrase: Artificial Intelligence Act",
+              "line": "Artificial Intelligence Act - IE initial comments on the",
+              "context": "Artificial Intelligence Act - IE initial comments on the compromise text of Articles 53 and 54",
+              "in_checkpoint": false,
+              "in_parliament_at": false
+            }
+          ],
+          "listed_versions_in_checkpoint": 0,
+          "listed_versions_found_in_parliament_at": 0
+        }
+      }
+    }
+  ]
+}
