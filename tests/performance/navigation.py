@@ -4,6 +4,11 @@ For each soft navigation (a click in the sidebar or on a case tab) the script re
   feedback_ms  time from click to the first DOM change (skeleton, pending indicator or new content)
   ready_ms     time from click until the URL, heading and route content are in place, with no skeleton
   calls        Supabase HTTP requests made by the Next.js server meanwhile (from latency_proxy.py)
+Two modes:
+  first visit  before each click the start page is loaded in full, which empties the client router
+               cache. Only prefetching (e.g. of a loading skeleton) can help. This is the typical case.
+  revisit      the routes are clicked in a loop, so each is revisited within seconds and may come
+               from the client router cache (Next.js staleTimes).
 It also records full page loads (TTFB, DOMContentLoaded) and JavaScript transferred on first load.
 Runs only against a local disposable stack.
 """
@@ -149,6 +154,24 @@ def run(args):
                             samples[label].append(sample)
                         page.wait_for_timeout(args.pause_ms)
                 result["navigation"] = {label: summary(s) for label, s in samples.items()}
+                # First visits: an empty client cache before every click.
+                case_page = "/sag/" + quote(CASE, safe="") + "?fane=overblik"
+                starts = {"Overblik": "/sager", "Fane Dokumenter": case_page, "Fane Møder": case_page,
+                          "Fane Datakilder": case_page}
+                cold = {label: [] for label, *_ in SIDEBAR}
+                for _ in range(args.cold_rounds):
+                    for label, text, target, check in SIDEBAR:
+                        page.goto(starts.get(label, "/"), wait_until="networkidle")
+                        page.wait_for_timeout(300)
+                        cold[label].append(navigate(page, label, text, target, check, args.proxy_control))
+                result["navigation_first_visit"] = {label: summary(s) for label, s in cold.items()}
+                cold_ready = [s["ready_ms"] for s in sum(cold.values(), [])]
+                cold_feedback = [s["feedback_ms"] for s in sum(cold.values(), [])]
+                result["overall_first_visit"] = {
+                    "median_ready_ms": round(statistics.median(cold_ready), 1),
+                    "p90_ready_ms": round(sorted(cold_ready)[int(len(cold_ready) * 0.9) - 1], 1),
+                    "median_feedback_ms": round(statistics.median(cold_feedback), 1),
+                    "p90_feedback_ms": round(sorted(cold_feedback)[int(len(cold_feedback) * 0.9) - 1], 1)}
                 all_ready = [s["ready_ms"] for s in sum(samples.values(), [])]
                 all_feedback = [s["feedback_ms"] for s in sum(samples.values(), [])]
                 result["overall"] = {"median_ready_ms": round(statistics.median(all_ready), 1),
@@ -160,7 +183,7 @@ def run(args):
             conn.execute("DELETE FROM auth.users WHERE id=%s", (uid,))
     with open(args.output, "w") as f:
         json.dump(result, f, indent=2, ensure_ascii=False)
-    print(json.dumps(result["overall"]), args.label)
+    print(json.dumps({"revisit": result["overall"], "first_visit": result["overall_first_visit"]}), args.label)
 
 
 if __name__ == "__main__":
@@ -170,6 +193,7 @@ if __name__ == "__main__":
     p.add_argument("--one-way-ms", type=float, default=0)
     p.add_argument("--proxy-control")
     p.add_argument("--rounds", type=int, default=5)
+    p.add_argument("--cold-rounds", type=int, default=3)
     p.add_argument("--pause-ms", type=int, default=400)
     p.add_argument("--output", required=True)
     run(p.parse_args())

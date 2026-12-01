@@ -33,19 +33,23 @@ def main():
         name, delay = scenario.split(":")
         before = json.loads((a.dir / f"nav-before-{name}.json").read_text())
         after = json.loads((a.dir / f"nav-after-{name}.json").read_text())
-        summary[name] = {"before": before["overall"], "after": after["overall"]}
-        lines += [f"## Navigation, scenarie {name} ({float(delay) * 2:g} ms ekstra pr. Supabase-kald)", ""]
-        rows = []
-        for route, b in before["navigation"].items():
-            n = after["navigation"][route]
-            rows.append([route, b["feedback_ms"], n["feedback_ms"], b["ready_ms"], n["ready_ms"], b["calls"], n["calls"]])
-        lines.append(table(rows, ["Menuskift", "Feedback før (ms)", "Feedback efter (ms)", "Klar før (ms)",
-                                  "Klar efter (ms)", "Supabase-kald før", "Supabase-kald efter"]))
-        lines += ["", table([["Median klar", before["overall"]["median_ready_ms"], after["overall"]["median_ready_ms"]],
-                             ["90-percentil klar", before["overall"]["p90_ready_ms"], after["overall"]["p90_ready_ms"]],
-                             ["Median feedback", before["overall"]["median_feedback_ms"], after["overall"]["median_feedback_ms"]],
-                             ["90-percentil feedback", before["overall"]["p90_feedback_ms"], after["overall"]["p90_feedback_ms"]]],
-                            ["Samlet (ms)", "Før", "Efter"]), ""]
+        for key, overall, title in (("navigation_first_visit", "overall_first_visit", "første besøg, tom router-cache"),
+                                    ("navigation", "overall", "gentaget besøg inden for 30 s")):
+            lines += [f"## Navigation, scenarie {name} ({float(delay) * 2:g} ms ekstra pr. Supabase-kald), {title}", ""]
+            rows = []
+            for route, b in before[key].items():
+                n = after[key][route]
+                rows.append([route, b["feedback_ms"], n["feedback_ms"], b["ready_ms"], n["ready_ms"], b["calls"], n["calls"]])
+            lines.append(table(rows, ["Menuskift", "Feedback før (ms)", "Feedback efter (ms)", "Klar før (ms)",
+                                      "Klar efter (ms)", "Supabase-kald før", "Supabase-kald efter"]))
+            o_b, o_a = before[overall], after[overall]
+            lines += ["", table([["Median klar", o_b["median_ready_ms"], o_a["median_ready_ms"]],
+                                 ["90-percentil klar", o_b["p90_ready_ms"], o_a["p90_ready_ms"]],
+                                 ["Median feedback", o_b["median_feedback_ms"], o_a["median_feedback_ms"]],
+                                 ["90-percentil feedback", o_b["p90_feedback_ms"], o_a["p90_feedback_ms"]]],
+                                ["Samlet (ms)", "Før", "Efter"]), ""]
+        summary[name] = {"first_visit": {"before": before["overall_first_visit"], "after": after["overall_first_visit"]},
+                         "revisit": {"before": before["overall"], "after": after["overall"]}}
         lines += ["Fuld sideindlæsning:", ""]
         rows = [[path, b["ttfb"], after["page_loads"][path]["ttfb"], b["dcl"], after["page_loads"][path]["dcl"]]
                 for path, b in before["page_loads"].items()]
@@ -56,13 +60,13 @@ def main():
             summary["js_" + label] = size
             lines.append(f"Klient-JavaScript {label}: {size['files']} filer, {size['bytes']:,} byte, "
                          f"{size['gzip_bytes']:,} byte gzip.")
-    db_before, db_after = a.dir / "db-before.json", a.dir / "db-after.json"
-    if db_before.exists() and db_after.exists():
-        b, n = json.loads(db_before.read_text()), json.loads(db_after.read_text())
-        rows = sorted(([k, b[k]["median_ms"], n[k]["median_ms"], n[k]["rows"]] for k in b), key=lambda r: -r[1])
-        lines += ["", "## Databaseforespørgsler (median, som authenticated med RLS)", "",
-                  table(rows, ["Forespørgsel", "Før indeks (ms)", "Efter indeks (ms)", "Rækker"])]
-        summary["db"] = {"before": b, "after": n}
+    db = a.dir / "db.json"
+    if db.exists():
+        b = json.loads(db.read_text())
+        rows = sorted(([k, b[k]["median_ms"], b[k]["rows"]] for k in b), key=lambda r: -r[1])
+        lines += ["", "## Databaseforespørgsler (median af 7, som authenticated med RLS)", "",
+                  table(rows, ["Forespørgsel", "Median (ms)", "Rækker"])]
+        summary["db"] = b
     a.output.write_text("\n".join(lines) + "\n")
     (a.output.with_suffix(".json")).write_text(json.dumps(summary, indent=2, ensure_ascii=False))
     print("\n".join(lines))
