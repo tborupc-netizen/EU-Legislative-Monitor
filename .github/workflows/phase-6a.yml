@@ -68,11 +68,11 @@ jobs:
             echo "PUBLIC_KEY=${PUBLISHABLE_KEY:-$ANON_KEY}"
           } >> "$GITHUB_ENV"
           MONITOR_DATABASE_URL="$DB_URL" python -m scripts.backend import-sqlite "$RUNNER_TEMP/phase1b/monitor.sqlite" > /dev/null
-          MONITOR_DATABASE_URL="$DB_URL" python tests/performance/query_benchmark.py --output "$RUNNER_TEMP/perf/db-before.json"
+          MONITOR_DATABASE_URL="$DB_URL" python tests/performance/query_benchmark.py --output "$RUNNER_TEMP/perf/db-before.json" --plans "$RUNNER_TEMP/perf/plans-before.txt"
           for f in "$RUNNER_TEMP"/new-migrations/*.sql; do
             [[ -f "$f" ]] && psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f "$f"
           done
-          MONITOR_DATABASE_URL="$DB_URL" python tests/performance/query_benchmark.py --output "$RUNNER_TEMP/perf/db-after.json"
+          MONITOR_DATABASE_URL="$DB_URL" python tests/performance/query_benchmark.py --output "$RUNNER_TEMP/perf/db-after.json" --plans "$RUNNER_TEMP/perf/plans-after.txt"
       - name: Byg standardbranchen og denne branch mod latensproxyen
         env:
           NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54400

@@ -31,7 +31,7 @@ SIDEBAR = [
     ("Mine sager", "Mine lovgivningssager", "/sager", "h1:Mine lovgivningssager"),
     ("Tilføj sag", "Tilføj lovgivningssag", "/tilfoej", "h1:Tilføj lovgivningssag"),
     ("Indstillinger", "Indstillinger", "/indstillinger", "h1:Indstillinger"),
-    ("Sag (toldreform)", "EU’s toldreform", "/sag/" + quote(CASE, safe=""), "text:Sagsoplysninger"),
+    ("Sag (toldreform)", "EU’s toldreform", "/sag/" + CASE, "text:Sagsoplysninger"),
     ("Fane Dokumenter", "Dokumenter", "fane=dokumenter", "text:grunddokumenter"),
     ("Fane Møder", "Møder", "fane=moeder", "text:registrerede møderelationer"),
     ("Fane Datakilder", "Datakilder", "fane=datakilder", "text:Kildedækning"),
@@ -50,7 +50,7 @@ SETUP = """(el) => {
 }"""
 
 READY = """([target, check]) => {
-  const here = location.pathname + location.search;
+  const here = decodeURIComponent(location.pathname) + location.search;
   const atTarget = target === '/' ? location.pathname === '/' : here.includes(target);
   if (!atTarget || document.querySelector('[data-loading]')) return false;
   const [kind, text] = [check.slice(0, check.indexOf(':')), check.slice(check.indexOf(':') + 1)];
@@ -90,7 +90,10 @@ def navigate(page, label, text, target, check, control):
     link.wait_for(state="visible")
     before = proxy_count(control)
     page.evaluate(SETUP, link.element_handle())
-    page.wait_for_function(READY, arg=[target, check], polling="raf", timeout=60000)
+    try:
+        page.wait_for_function(READY, arg=[target, check], polling="raf", timeout=60000)
+    except Exception as error:
+        raise RuntimeError(f"Navigation '{label}' did not complete; at {page.url}") from error
     m = page.evaluate("window.__m")
     after = proxy_count(control)
     first = m["first"] if m["first"] is not None else m["ready"]

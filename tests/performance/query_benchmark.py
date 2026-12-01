@@ -63,6 +63,7 @@ def main():
     p.add_argument("--runs", type=int, default=7)
     p.add_argument("--explain")
     p.add_argument("--output")
+    p.add_argument("--plans", help="Write EXPLAIN ANALYZE for queries slower than 5 ms to this file")
     args = p.parse_args()
     with psycopg.connect(os.environ["MONITOR_DATABASE_URL"], autocommit=True) as conn:
         uid = uuid.uuid4()
@@ -86,6 +87,15 @@ def main():
                     rows = conn.execute(sql, params).fetchall()
                     times.append((time.perf_counter() - t) * 1000)
                 results[name] = {"median_ms": round(statistics.median(times), 2), "rows": len(rows)}
+            if args.plans:
+                with open(args.plans, "w") as f:
+                    for name, r in sorted(results.items(), key=lambda kv: -kv[1]["median_ms"]):
+                        if r["median_ms"] < 5:
+                            continue
+                        sql, params = QUERIES[name]
+                        f.write(f"== {name} ({r['median_ms']} ms)\n")
+                        for line in conn.execute("EXPLAIN (ANALYZE, BUFFERS) " + sql, params):
+                            f.write(line[0] + "\n")
             conn.execute("RESET ROLE")
         finally:
             conn.execute("RESET ROLE")
