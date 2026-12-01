@@ -1,0 +1,354 @@
+/**
+ * Pure presentation helpers: document types, a short meaningful title, the derived topic, sender and
+ * recipient. Nothing here changes source data. Derived values are marked as derived in the UI.
+ */
+
+export type Tone =
+  "blue" | "amber" | "teal" | "violet" | "rose" | "slate" | "green";
+
+/** Tailwind classes per tone. Status is never conveyed by colour alone: every badge has a label. */
+export const toneClass: Record<Tone, string> = {
+  blue: "border-sky-200 bg-sky-50 text-sky-800",
+  amber: "border-amber-200 bg-amber-50 text-amber-800",
+  teal: "border-teal-200 bg-teal-50 text-teal-800",
+  violet: "border-violet-200 bg-violet-50 text-violet-800",
+  rose: "border-rose-200 bg-rose-50 text-rose-800",
+  slate: "border-slate-200 bg-slate-50 text-slate-700",
+  green: "border-emerald-200 bg-emerald-50 text-emerald-800",
+};
+
+export const documentTypes: Record<
+  string,
+  { short: string; label: string; tone: Tone }
+> = {
+  ST: {
+    short: "Rådsdokument",
+    label: "Rådets standarddokument (ST)",
+    tone: "blue",
+  },
+  WK: {
+    short: "Arbejdsdokument",
+    label: "Arbejdsdokument i Rådets arbejdsgrupper (WK)",
+    tone: "amber",
+  },
+  CM: {
+    short: "Mødedokument",
+    label: "Meddelelse fra Rådets generalsekretariat, fx dagsorden (CM)",
+    tone: "teal",
+  },
+  COM: {
+    short: "Kommissionen",
+    label: "Dokument fra Europa-Kommissionen (COM)",
+    tone: "violet",
+  },
+  SWD: {
+    short: "Kommissionen",
+    label: "Arbejdsdokument fra Kommissionens tjenestegrene (SWD)",
+    tone: "violet",
+  },
+  SEC: {
+    short: "Kommissionen",
+    label: "Dokument fra Kommissionens generalsekretariat (SEC)",
+    tone: "violet",
+  },
+  JOIN: {
+    short: "Kommissionen",
+    label: "Fælles meddelelse (JOIN)",
+    tone: "violet",
+  },
+  PE: {
+    short: "Parlamentet",
+    label: "Dokument i Europa-Parlamentets serie (PE)",
+    tone: "rose",
+  },
+  "PE-CONS": {
+    short: "Fælles tekst",
+    label: "Fælles tekst fra Europa-Parlamentet og Rådet (PE-CONS)",
+    tone: "rose",
+  },
+};
+export function documentType(series: string) {
+  return (
+    documentTypes[series] ?? {
+      short: series || "Dokument",
+      label: "Officiel dokumentserie " + series,
+      tone: "slate" as Tone,
+    }
+  );
+}
+
+/** Topic of a document, from the PDF heading, the source's subject label or literal title words. */
+const topics: [RegExp, string][] = [
+  [/provisional agenda|draft agenda|\bagenda\b|dagsorden/i, "Dagsorden"],
+  [/four[- ]column|4-column/i, "Firkolonnedokument"],
+  [/compromise|kompromis/i, "Kompromistekst"],
+  [/mandate for negotiations|partial mandate|forhandlingsmandat/i, "Mandat"],
+  [/general approach|generel indstilling/i, "Generel indstilling"],
+  [
+    /position of the council|council['’]s position|rådets holdning|standpunkt des rates/i,
+    "Rådets holdning",
+  ],
+  [/trilogue|trilog/i, "Trilog"],
+  [/outcome of (the )?proceedings|debriefing|outcome of the/i, "Resultat"],
+  [/presidency flash|\bflash\b/i, "Flash fra formandskabet"],
+  [/progress report|state of play|statusrapport/i, "Status"],
+  [/policy debate|orientation debate|debate/i, "Politisk drøftelse"],
+  [/non-paper|position paper/i, "Non-paper"],
+  [/\bcomments?\b|bemærkninger|questions/i, "Bemærkninger"],
+  [/presentation|præsentation/i, "Præsentation"],
+  [/impact assessment|konsekvensanalyse|scrutiny board/i, "Konsekvensanalyse"],
+  [
+    /consultation of the european economic|consultation of the committee|høring/i,
+    "Høring",
+  ],
+  [/\bopinion\b|udtalelse/i, "Udtalelse"],
+  [/adoption of the legislative act|voting result|vedtagelse/i, "Vedtagelse"],
+  [/cover note|følgeskrivelse/i, "Følgeskrivelse"],
+  [/\bannex(es)?\b|bilag/i, "Bilag"],
+  [/i\/a item note|'i' item note|‘i’ item note|i item note/i, "Punktnotat"],
+  [/proposal for|forslag til|vorschlag/i, "Forslag"],
+  [/\bnote\b|notat/i, "Notat"],
+];
+export function topicOf(...texts: (string | null | undefined)[]) {
+  for (const text of texts) {
+    if (!text) continue;
+    for (const [pattern, label] of topics) if (pattern.test(text)) return label;
+  }
+  return null;
+}
+
+const separators = [" - ", " – ", " — "];
+
+/**
+ * A short, meaningful title. Council titles usually repeat the whole proposal title before the part
+ * that says what the document is ("… repealing Regulation (EU) No 952/2013 - Four column table").
+ * Austrian EU database titles use "/" instead ("… (Public Procurement Act)/Comments by Poland").
+ */
+export function shortTitle(title: string) {
+  let t = title.replace(/\s+/g, " ").trim();
+  if (!t) return "";
+  // "Public Procurement Act: Proposal for a REGULATION …" carries a short name before the proposal.
+  t = t.replace(/^[^:]{3,60}:\s+(?=(draft )?proposal for)/i, "");
+  t = t
+    .replace(/^PERMANENT REPRESENTATIVES COMMITTEE \(Part 1\)/i, "Coreper I")
+    .replace(/^PERMANENT REPRESENTATIVES COMMITTEE \(Part 2\)/i, "Coreper II")
+    .replace(/^COUNCIL OF THE EUROPEAN UNION \((.+)\)$/i, "Rådsmøde ($1)");
+  // The last segment after a separator, when everything before it is a long proposal title.
+  const cut = Math.max(
+    ...separators.map((s) => t.lastIndexOf(s)),
+    t.search(/(?<=[)a-z])\/(?=[A-Z])(?!.*(?<=[)a-z])\/(?=[A-Z]))/),
+  );
+  if (cut > 60) {
+    const tail = t
+      .slice(cut)
+      .replace(/^\s*[-–—/]\s*/, "")
+      .trim();
+    const head = t.slice(0, cut);
+    if (
+      tail.length >= 3 &&
+      tail.length <= 180 &&
+      /(proposal for|regulation|directive|decision|forordning|direktiv)/i.test(
+        head,
+      )
+    )
+      return tail.charAt(0).toUpperCase() + tail.slice(1);
+  }
+  if (/^(draft )?proposal for a/i.test(t) && t.length > 120) return "";
+  return t;
+}
+
+/** Senders and recipients in short Danish form. Personal names are dropped, bodies kept. */
+const parties: [RegExp, string][] = [
+  [/presidency|formandskab/i, "Formandskabet"],
+  [
+    /general secretariat|secretary-general of the council|generalsekret\S* for rådet|rådets generalsekretariat/i,
+    "Rådets generalsekretariat",
+  ],
+  [/european commission|commission|kommissionen/i, "Kommissionen"],
+  [
+    /permanent representatives committee|coreper|de faste repræsentanters/i,
+    "Coreper",
+  ],
+  [/delegations|delegationerne/i, "Delegationerne"],
+  [/european parliament|europa-parlamentet/i, "Europa-Parlamentet"],
+  [/^council$|^the council$|^rådet$/i, "Rådet"],
+];
+export function party(value: string | null | undefined) {
+  if (!value) return null;
+  let v = value.replace(/\s+/g, " ").trim();
+  const working = v.match(/working party on [^,;]+/i);
+  if (working) return working[0].replace(/^working party/i, "Working Party");
+  for (const [pattern, label] of parties) if (pattern.test(v)) return label;
+  v = v.replace(/^(mr|ms|mrs|hr\.|fru)\s+/i, "");
+  return v.length > 70 ? v.slice(0, 67) + "…" : v;
+}
+
+const countries: Record<string, string> = {
+  austria: "Østrig",
+  belgium: "Belgien",
+  bulgaria: "Bulgarien",
+  croatia: "Kroatien",
+  cyprus: "Cypern",
+  czechia: "Tjekkiet",
+  "czech republic": "Tjekkiet",
+  denmark: "Danmark",
+  estonia: "Estland",
+  finland: "Finland",
+  france: "Frankrig",
+  germany: "Tyskland",
+  greece: "Grækenland",
+  hungary: "Ungarn",
+  ireland: "Irland",
+  italy: "Italien",
+  latvia: "Letland",
+  lithuania: "Litauen",
+  luxembourg: "Luxembourg",
+  malta: "Malta",
+  netherlands: "Nederlandene",
+  "the netherlands": "Nederlandene",
+  poland: "Polen",
+  portugal: "Portugal",
+  romania: "Rumænien",
+  slovakia: "Slovakiet",
+  slovenia: "Slovenien",
+  spain: "Spanien",
+  sweden: "Sverige",
+};
+/** A sender named in the title itself, e.g. "Comments by Poland" or "Presentation by the Commission". */
+const codes: Record<string, string> = {
+  AT: "Østrig",
+  BE: "Belgien",
+  BG: "Bulgarien",
+  HR: "Kroatien",
+  CY: "Cypern",
+  CZ: "Tjekkiet",
+  DK: "Danmark",
+  EE: "Estland",
+  FI: "Finland",
+  FR: "Frankrig",
+  DE: "Tyskland",
+  EL: "Grækenland",
+  HU: "Ungarn",
+  IE: "Irland",
+  IT: "Italien",
+  LV: "Letland",
+  LT: "Litauen",
+  LU: "Luxembourg",
+  MT: "Malta",
+  NL: "Nederlandene",
+  PL: "Polen",
+  PT: "Portugal",
+  RO: "Rumænien",
+  SK: "Slovakiet",
+  SI: "Slovenien",
+  ES: "Spanien",
+  SE: "Sverige",
+};
+export function senderFromTitle(title: string) {
+  const code = title.match(
+    /^([A-Z]{2})\b(?= (general )?(comments|non-paper|position|proposal|drafting|questions))/i,
+  );
+  if (code && codes[code[1].toUpperCase()]) return codes[code[1].toUpperCase()];
+  const m = title.match(
+    /\b(?:by|from) (?:the )?([A-Z][A-Za-z ]{2,40}?)(?:$|[,.;:(/]| on | and | in | at )/,
+  );
+  if (!m) return null;
+  const name = m[1].trim().toLowerCase();
+  if (countries[name]) return countries[name];
+  if (/^(presidency|commission|council|general secretariat)/.test(name))
+    return party(m[1]);
+  return null;
+}
+
+export type Header = {
+  kind: string | null;
+  from: string | null;
+  to: string | null;
+  subject: string | null;
+};
+
+const kinds: Record<string, string> = {
+  "COVER NOTE": "Følgeskrivelse",
+  NOTE: "Notat",
+  "INFORMATION NOTE": "Informationsnotat",
+  PROPOSAL: "Forslag",
+  "OUTCOME OF PROCEEDINGS": "Resultat",
+  REPORT: "Rapport",
+  OPINION: "Udtalelse",
+  "I/A ITEM NOTE": "Punktnotat",
+  '"I/A" ITEM NOTE': "Punktnotat",
+  '"I" ITEM NOTE': "Punktnotat",
+  "“I/A” ITEM NOTE": "Punktnotat",
+  "“I” ITEM NOTE": "Punktnotat",
+  FØLGESKRIVELSE: "Følgeskrivelse",
+  NOTAT: "Notat",
+  FORSLAG: "Forslag",
+  "RESULTAT AF DRØFTELSERNE": "Resultat",
+};
+
+/**
+ * The heading block of a Council document's first page, as extracted by pdftotext -layout:
+ *   COVER NOTE
+ *   From:      Secretary-General of the European Commission, signed by …
+ *   To:        Ms … , Secretary-General of the Council of the European Union
+ *   Subject:   ANNEX to the Proposal for a Regulation …
+ * Danish documents use "fra:", "til:" and "Vedr.:". Continuation lines are indented.
+ */
+export function parseHeader(text: string | null | undefined): Header {
+  const empty = { kind: null, from: null, to: null, subject: null };
+  if (!text) return empty;
+  const lines = text.split("\n");
+  const fields: Record<string, string> = {};
+  let current: string | null = null;
+  let kind: string | null = null;
+  for (const raw of lines.slice(0, 120)) {
+    const line = raw.replace(/\s+$/, "");
+    const label = line.match(
+      /^(From|To|Subject|fra|til|Vedr\.|Vedrørende|No\. prev\. doc\.|No\. Cion doc\.|date of receipt|modtaget|Komm\. dok\. nr\.)\s*:\s*(.*)$/i,
+    );
+    if (label) {
+      const key = label[1].toLowerCase().replace(/\.$/, "");
+      current =
+        (
+          {
+            fra: "from",
+            til: "to",
+            vedr: "subject",
+            vedrørende: "subject",
+          } as Record<string, string>
+        )[key] ?? key;
+      fields[current] = label[2].trim();
+      continue;
+    }
+    if (!line.trim()) {
+      if (current === "subject" && fields.subject) break;
+      current = null;
+      continue;
+    }
+    if (current && /^\s{6,}\S/.test(line)) {
+      fields[current] = (fields[current] + " " + line.trim()).trim();
+      continue;
+    }
+    current = null;
+    const caps = line.trim();
+    if (
+      !kind &&
+      /^[A-ZÆØÅ"“”/ ]{4,40}$/.test(caps) &&
+      !/EUROPEAN|UNION|COUNCIL OF THE/.test(caps)
+    )
+      kind = caps;
+  }
+  const subject = fields.subject?.replace(/\s+/g, " ").trim() || null;
+  const from = fields.from
+    ?.replace(/,? signed by .*$/i, "")
+    .replace(/^.*?på vegne af\s+/i, "");
+  const to = fields.to
+    ?.replace(/^(mr|ms|mrs)\s+[^,]+,\s*/i, "")
+    .replace(/^[^,]+?,\s*(?=generalsekretær)/i, "");
+  return {
+    kind: kind ? (kinds[kind] ?? null) : null,
+    from: party(from),
+    to: party(to),
+    subject,
+  };
+}

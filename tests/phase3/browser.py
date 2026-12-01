@@ -64,7 +64,6 @@ def protected_urls(page):
     for path in [
         "/",
         "/sager",
-        "/moeder",
         "/soeg?q=customs",
         "/indstillinger",
         "/tilfoej",
@@ -226,9 +225,7 @@ def phase4_checks(page, conn, folder, user_id):
     row.get_by_role("button", name="Prøv igen").click()
     expect(page).to_have_url(re.compile("status=vent"))
     page.goto("/")
-    expect(page.get_by_role("heading", name="Nye sagsanmodninger")).to_be_visible()
-    expect(page.get_by_text("2199/0002(COD)", exact=True)).to_be_visible()
-    expect(page.get_by_role("heading", name="Indsamlingsstatus")).to_be_visible()
+    expect(page.get_by_text(re.compile(r"afventer første indsamling"))).to_be_visible()
     status = conn.execute("SELECT count(*) FROM public.monitor_collection_status").fetchone()[0]
     upcoming = conn.execute(
         """SELECT count(*) FROM public.monitor_meetings m JOIN public.monitor_watches w USING(case_id)
@@ -236,9 +233,7 @@ def phase4_checks(page, conn, folder, user_id):
         (user_id,),
     ).fetchone()[0]
     if upcoming:
-        first = page.get_by_test_id("upcoming-meeting").first
-        expect(first).to_contain_text(re.compile(r"\d{4}/\d{4}\([A-Z]+\)"))
-    page.get_by_role("heading", name="Indsamlingsstatus").scroll_into_view_if_needed()
+        expect(page.get_by_test_id("upcoming-meeting").first).to_be_visible()
     snapshot(page, folder, "overblik-status")
     # Notification settings are personal and persist.
     page.goto("/indstillinger")
@@ -264,49 +259,39 @@ def phase4_checks(page, conn, folder, user_id):
         "SELECT email_enabled FROM public.monitor_notification_settings WHERE user_id=%s", (user_id,)
     ).fetchone()[0] is False
     snapshot(page, folder, "indstillinger")
-    # Document filters, PDF languages separate from metadata languages, and subject labels.
+    # Document filters: type, published text and derived topics.
     page.goto(case_url(CUSTOMS, "dokumenter"))
-    total = page.get_by_text(re.compile(r"^\d+ grunddokumenter$"))
+    total = page.get_by_text(re.compile(r"^\d+ dokumenter$"))
     expect(total).to_be_visible()
     before = int(total.inner_text().split()[0])
     page.get_by_label("Dokumenttype", exact=True).select_option("CM")
-    expect(total).not_to_have_text(f"{before} grunddokumenter")
+    expect(total).not_to_have_text(f"{before} dokumenter")
     cm = int(total.inner_text().split()[0])
     expected = conn.execute(
         "SELECT count(DISTINCT base_id) FROM public.monitor_versions WHERE case_id=%s AND series='CM'", (CUSTOMS,)
     ).fetchone()[0]
     assert cm == expected, (cm, expected)
-    page.get_by_label("Dokumenttype", exact=True).select_option("")
-    page.get_by_label("Sprog", exact=True).select_option("pdf:da")
-    pdf_da = int(total.inner_text().split()[0])
-    expected = conn.execute(
-        """SELECT count(DISTINCT v.base_id) FROM public.monitor_versions v JOIN public.monitor_editions e USING(version_id)
-           WHERE v.case_id=%s AND e.language='da' AND e.has_published_file""",
-        (CUSTOMS,),
-    ).fetchone()[0]
-    assert pdf_da == expected, (pdf_da, expected)
-    page.get_by_label("Sprog", exact=True).select_option("")
-    page.get_by_label("Dokumentdato fra").fill("2025-06-01")
-    page.get_by_label("Dokumentdato til").fill("2025-06-30")
-    june = int(total.inner_text().split()[0])
-    expected = conn.execute(
-        """SELECT count(DISTINCT base_id) FROM public.monitor_versions WHERE case_id=%s
-           AND document_date BETWEEN '2025-06-01' AND '2025-06-30'""",
-        (CUSTOMS,),
-    ).fetchone()[0]
-    assert june == expected, (june, expected)
-    expect(page.get_by_role("columnheader", name="PDF")).to_be_visible()
-    expect(page.get_by_role("columnheader", name="Sprog i metadata")).to_be_visible()
-    snapshot(page, folder, "dokumentfiltre")
-    page.get_by_label("Dokumentdato fra").fill("")
-    page.get_by_label("Dokumentdato til").fill("")
     labelled = conn.execute(
-        """SELECT count(*) FROM public.monitor_versions WHERE case_id=%s AND subject_label IS NOT NULL""",
+        """SELECT count(*) FROM public.monitor_versions WHERE case_id=%s AND series='CM' AND subject_label IS NOT NULL""",
         (CUSTOMS,),
     ).fetchone()[0]
     if labelled:
-        page.get_by_role("textbox", name="Søg i dokumenter").fill("agenda")
-        expect(page.get_by_test_id("subject-label").first).to_be_visible()
+        expect(page.get_by_test_id("document-row").filter(has_text="Dagsorden").first).to_be_visible()
+    page.get_by_label("Dokumenttype", exact=True).select_option("")
+    page.get_by_label("Adgang", exact=True).select_option("open")
+    expected = conn.execute(
+        """SELECT count(DISTINCT v.base_id) FROM public.monitor_versions v JOIN public.monitor_editions e USING(version_id)
+           WHERE v.case_id=%s AND e.language IN ('da','en') AND e.has_published_file""",
+        (CUSTOMS,),
+    ).fetchone()[0]
+    expect(total).to_have_text(f"{expected} dokumenter")
+    pdf = page.get_by_role("link", name=re.compile(r"^Åbn PDF på (engelsk|dansk)"))
+    if expected:
+        expect(pdf.first).to_be_visible()
+        assert "europa.eu" in (pdf.first.get_attribute("href") or "")
+    page.get_by_label("Adgang", exact=True).select_option("")
+    expect(page.get_by_role("columnheader", name="Tekst")).to_be_visible()
+    snapshot(page, folder, "dokumentfiltre")
     # Search hits open the PDF on the matching page.
     page.goto("/soeg?" + urlencode({"q": "toldmyndighederne", "sag": CUSTOMS, "sprog": "da"}))
     link = page.get_by_role("link", name=re.compile(r"^Åbn PDF på side \d+"))
@@ -318,7 +303,7 @@ def phase4_checks(page, conn, folder, user_id):
            ON m.case_id=d.case_id AND m.meeting_id=d.meeting_id ORDER BY d.case_id LIMIT 1"""
     ).fetchone()
     if dup:
-        page.goto(case_url(dup[0], "moeder") + "&relation=" + dup[1])
+        page.goto(case_url(dup[0], "moeder") + ("" if dup[1] == "confirmed" else "&alle=1"))
         expect(page.get_by_test_id("meeting-duplicate").first).to_be_visible()
         snapshot(page, folder, "moededubletter")
     page.goto(case_url(CUSTOMS, "datakilder"))
@@ -334,6 +319,24 @@ def phase4_checks(page, conn, folder, user_id):
     )
 
 
+def start_case(page):
+    """A chosen start case opens directly; "Mine sager" still shows every case; the choice can be undone."""
+    page.goto(case_url(CUSTOMS))
+    page.get_by_role("button", name="Gør til startside").click()
+    expect(page.get_by_role("button", name="Startside")).to_be_visible()
+    page.goto("/")
+    # The router may or may not percent-encode the parentheses of the procedure number.
+    expect(page).to_have_url(re.compile(r"/sag/2023%2F0156(\(|%28)COD(\)|%29)"))
+    page.goto("/sager")
+    expect(page.get_by_test_id("case-card")).to_have_count(len(CASES))
+    page.goto(case_url(CUSTOMS))
+    page.get_by_role("button", name="Startside").click()
+    expect(page.get_by_role("button", name="Gør til startside")).to_be_visible()
+    page.goto("/")
+    expect(page).to_have_url(re.compile(r"/$"))
+    print("PASS start case opens directly and can be removed")
+
+
 def router_cache_isolation(page, first, second):
     """Client navigations only: a second user in the same tab must not see the first user's pages."""
     menu = lambda text: page.locator('[data-sidebar="menu-button"]', has_text=text).first  # noqa: E731
@@ -346,13 +349,13 @@ def router_cache_isolation(page, first, second):
 
     page.set_viewport_size({"width": 1440, "height": 1000})  # The sidebar is a sheet on mobile.
     page.goto("/")
-    menu("Mine lovgivningssager").click()
+    menu("Mine sager").click()
     expect(page.get_by_text(CUSTOMS, exact=True).first).to_be_visible()
     menu("Indstillinger").click()
     page.get_by_role("button", name="Log ud").click()
     expect(page).to_have_url(re.compile(r"/login(?:\?|$)"))
     sign_in(second)
-    menu("Mine lovgivningssager").click()
+    menu("Mine sager").click()
     expect(page.get_by_role("heading", name="Mine lovgivningssager")).to_be_visible()
     expect(page.get_by_text("Du følger ingen sager endnu.")).to_be_visible()
     expect(page.get_by_text(CUSTOMS, exact=True)).to_have_count(0)
@@ -410,9 +413,10 @@ def run(args):
         expect(page.get_by_text("Fuldstændig dækning er ikke dokumenteret", exact=False)).to_be_visible()
         document_checks(page, conn, args.screenshots)
         page.goto(case_url(CUSTOMS, "moeder"))
-        page.get_by_test_id("meeting-open").first.click()
-        expect(page.get_by_role("heading", name="Dagsorden og dokumenter")).to_be_visible()
+        expect(page.get_by_role("heading", name="Afholdte møder")).to_be_visible()
+        expect(page.get_by_test_id("meeting").first).to_be_visible()
         snapshot(page, args.screenshots, "moedeoversigt")
+        start_case(page)
         search_checks(page, conn, args.screenshots)
         page.set_viewport_size({"width": 390, "height": 844})
         page.goto("/")

@@ -1,389 +1,334 @@
 import Link from "next/link";
 import {
-  ArrowRight,
-  FolderOpen,
-  FileText,
   CalendarDays,
-  Activity,
+  ChevronRight,
+  FileText,
+  FolderOpen,
+  Hourglass,
+  Lock,
   Plus,
-  Clock3,
+  Sparkles,
 } from "lucide-react";
 import { getClient } from "@/lib/server";
 import { myCases } from "@/lib/data";
 import {
   caseName,
   caseUrl,
-  rows,
   date,
+  recentSince,
+  rows,
   status,
-  disclosures,
 } from "@/lib/format";
-import type { Database } from "@/lib/database.types";
+import { docDate, translateSubject } from "@/lib/document-labels";
+import { documentType, shortTitle, toneClass } from "@/lib/present";
+import { openRequest } from "@/lib/requests";
+import { bodyKind } from "@/components/meetings";
 import { Button } from "@/components/ui/button";
-import {
-  openRequest,
-  requestStatus,
-  runStatus,
-  structuralLimits,
-} from "@/lib/requests";
-type Case = Database["public"]["Views"]["monitor_my_cases"]["Row"];
-export function CaseList({ cases }: { cases: Case[] }) {
+
+export function StatusBadge({ details }: { details: unknown }) {
+  const label = status(details);
+  const tone =
+    label === "Vedtaget"
+      ? toneClass.green
+      : label === "Under behandling"
+        ? toneClass.blue
+        : toneClass.slate;
   return (
-    <section className="panel">
-      <div className="panel-head">
-        <h2>Mine lovgivningssager</h2>
-        <span className="tag">{cases.length}</span>
+    <span
+      className={
+        "rounded-full border px-2 py-0.5 text-[11px] font-semibold " + tone
+      }
+    >
+      {label}
+    </span>
+  );
+}
+
+const NEW_EVENTS = [
+  "new_document",
+  "new_version",
+  "new_revision",
+  "new_addendum",
+  "new_corrigendum",
+];
+
+type CaseRow = Awaited<ReturnType<typeof myCases>>[number];
+type DocRow = {
+  base_id: string | null;
+  version_id: string | null;
+  title: string | null;
+  subject_label: string | null;
+  series: string | null;
+  document_date: string | null;
+  access: string | null;
+};
+type NextMeeting = {
+  meeting_date: string | null;
+  body: string | null;
+  title: string | null;
+  event_id: string | null;
+} | null;
+
+export function CaseCard({
+  c,
+  latest,
+  meeting,
+  fresh,
+}: {
+  c: CaseRow;
+  latest: DocRow[];
+  meeting: NextMeeting;
+  fresh: number;
+}) {
+  const id = c.case_id!;
+  const kind = meeting
+    ? bodyKind(meeting.body ?? meeting.title ?? "", Boolean(meeting.event_id))
+    : null;
+  return (
+    <article className="panel flex flex-col" data-testid="case-card">
+      <Link
+        href={caseUrl(id)}
+        className="group flex items-start gap-3 border-b px-5 py-4 hover:bg-accent/40"
+      >
+        <FolderOpen
+          className="size-9 shrink-0 rounded-md bg-secondary p-2 text-primary"
+          aria-hidden="true"
+        />
+        <span className="min-w-0 flex-1">
+          <span className="flex flex-wrap items-center gap-2">
+            <strong className="text-base group-hover:underline">
+              {caseName(id, c.short_title || c.title)}
+            </strong>
+            <StatusBadge details={c.details} />
+          </span>
+          <span className="block font-mono text-xs text-muted-foreground">
+            {id}
+          </span>
+        </span>
+        <ChevronRight
+          className="mt-2 size-4 text-muted-foreground"
+          aria-hidden="true"
+        />
+      </Link>
+      <div className="grid grid-cols-2 divide-x border-b text-sm">
+        <div className="flex items-center gap-2 px-5 py-3">
+          <CalendarDays
+            className="size-4 shrink-0 text-teal-700"
+            aria-hidden="true"
+          />
+          <span className="min-w-0">
+            <span className="block text-xs text-muted-foreground">
+              Næste møde
+            </span>
+            {meeting ? (
+              <span
+                className="block truncate"
+                data-testid="upcoming-meeting"
+                title={meeting.body ?? meeting.title ?? ""}
+              >
+                <strong>{date(meeting.meeting_date)}</strong> · {kind!.label}
+              </span>
+            ) : (
+              <span className="block text-muted-foreground">
+                Intet planlagt
+              </span>
+            )}
+          </span>
+        </div>
+        <div className="flex items-center gap-2 px-5 py-3">
+          <Sparkles
+            className="size-4 shrink-0 text-emerald-700"
+            aria-hidden="true"
+          />
+          <span>
+            <span className="block text-xs text-muted-foreground">
+              Nyt (14 dage)
+            </span>
+            <strong>{fresh}</strong>{" "}
+            <span className="text-muted-foreground">
+              af {c.document_count ?? 0} dokumenter
+            </span>
+          </span>
+        </div>
       </div>
-      {cases.map((c) => (
-        <Link
-          className="lineitem hover:bg-accent/50"
-          key={c.case_id}
-          href={caseUrl(c.case_id!)}
-        >
-          <span className="flex min-w-0 items-center gap-3">
-            <FolderOpen className="size-8 shrink-0 rounded-md bg-secondary p-2 text-primary" />
-            <span>
-              <strong>{caseName(c.case_id, c.short_title || c.title)}</strong>
-              <small className="block subtle">{c.case_id}</small>
-            </span>
-          </span>
-          <span className="flex items-center gap-3">
-            <span className="tag">{status(c.details)}</span>
-            <span className="hidden text-sm subtle sm:inline">
-              {c.document_count ?? 0} dokumenter
-            </span>
-            <ArrowRight size={15} />
-          </span>
-        </Link>
-      ))}
+      <ul className="divide-y">
+        {latest.map((d) => {
+          const t = documentType(d.series ?? "");
+          const title =
+            shortTitle(d.title ?? "") ||
+            translateSubject(d.subject_label) ||
+            (d.title ? "Forslagets tekst" : "Titel ikke oplyst");
+          return (
+            <li key={d.version_id}>
+              <Link
+                href={
+                  caseUrl(id) + "&dokument=" + encodeURIComponent(d.base_id!)
+                }
+                className="flex items-center gap-2 px-5 py-2 text-sm hover:bg-accent/40"
+              >
+                <span
+                  className={
+                    "w-12 shrink-0 rounded border px-1 py-0.5 text-center font-mono text-[11px] font-semibold " +
+                    toneClass[t.tone]
+                  }
+                  title={t.label}
+                >
+                  {d.series}
+                </span>
+                <span className="min-w-0 flex-1 truncate" title={d.title ?? ""}>
+                  {title}
+                </span>
+                {d.access === "public" ? (
+                  <FileText
+                    className="size-3.5 shrink-0 text-emerald-700"
+                    aria-label="Offentlig"
+                  />
+                ) : (
+                  <Lock
+                    className="size-3.5 shrink-0 text-slate-400"
+                    aria-label="Ikke offentliggjort"
+                  />
+                )}
+                <time className="w-20 shrink-0 text-right text-xs text-muted-foreground">
+                  {docDate(d.document_date)}
+                </time>
+              </Link>
+            </li>
+          );
+        })}
+        {!latest.length && <li className="empty">Ingen dokumenter endnu.</li>}
+      </ul>
+    </article>
+  );
+}
+
+export async function Overview() {
+  const [db, cases] = await Promise.all([getClient(), myCases()]);
+  const ids = cases.flatMap((c) => (c.case_id ? [c.case_id] : []));
+  const since = recentSince();
+  const none = { data: [], error: null };
+  const [docs, meetings, changes, requests] = await Promise.all([
+    // Per case, so a case with older documents still shows its latest ones.
+    Promise.all(
+      ids.map((id) =>
+        db
+          .from("monitor_versions")
+          .select(
+            "case_id,base_id,version_id,title,subject_label,series,document_date,access",
+          )
+          .eq("case_id", id)
+          .order("document_date", { ascending: false, nullsFirst: false })
+          .order("version_id")
+          .limit(12)
+          .then(rows),
+      ),
+    ).then((lists) => ({ data: lists.flat(), error: null })),
+    ids.length
+      ? db
+          .from("monitor_meetings")
+          .select("case_id,meeting_date,body,title,event_id")
+          .in("case_id", ids)
+          .eq("confidence", "confirmed")
+          .eq("timing", "upcoming_or_today")
+          .order("meeting_date")
+          .limit(10 * ids.length)
+      : none,
+    ids.length
+      ? db
+          .from("monitor_recent_changes")
+          .select("case_id,subject_key")
+          .in("case_id", ids)
+          .in("event_type", NEW_EVENTS)
+          .gte("observed", since)
+          .limit(2000)
+      : none,
+    db.from("monitor_my_requests").select("identifier,status"),
+  ]);
+  const waiting = rows(requests).filter((r) => openRequest(r.status));
+  const last = cases
+    .map((c) => c.last_success ?? "")
+    .sort()
+    .at(-1);
+  const active = cases.filter((c) => c.active);
+  const paused = cases.filter((c) => !c.active);
+  return (
+    <>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1>Mine lovgivningssager</h1>
+          <p className="subtle mt-1 text-sm">Opdateret {date(last, true)}</p>
+        </div>
+        <Button asChild>
+          <Link href="/tilfoej">
+            <Plus />
+            Tilføj sag
+          </Link>
+        </Button>
+      </div>
+      {waiting.length > 0 && (
+        <p className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900">
+          <Hourglass className="size-4" aria-hidden="true" />
+          {waiting.length === 1
+            ? "1 sag afventer første indsamling."
+            : waiting.length + " sager afventer første indsamling."}
+          <Link className="ms-auto font-medium underline" href="/tilfoej">
+            Se status
+          </Link>
+        </p>
+      )}
       {!cases.length && (
-        <p className="empty">
+        <p className="rounded-lg border border-dashed px-5 py-8 text-center text-sm text-muted-foreground">
           Du følger ingen sager endnu.{" "}
           <Link className="textlink" href="/tilfoej">
             Tilføj din første sag
           </Link>
         </p>
       )}
-    </section>
-  );
-}
-export function ChangesList({
-  changes,
-}: {
-  changes: Database["public"]["Views"]["monitor_recent_changes"]["Row"][];
-}) {
-  const labels: Record<string, string> = {
-    access_changed: "Ændret adgang",
-    language_access_changed: "Ændret sprogadgang",
-    new_document: "Nyt dokument",
-    new_revision: "Ny revision",
-    new_addendum: "Nyt tillæg",
-    new_corrigendum: "Ny rettelse",
-    new_language: "Ny sprogudgave",
-    new_meeting: "Nyt møde",
-    new_version: "Ny version",
-  };
-  return (
-    <>
-      {changes.map((r) => (
-        <div className="lineitem" key={r.case_id + ":" + r.source_row}>
-          <div>
-            <strong>{r.subject_key}</strong>
-            <p className="subtle">
-              {labels[r.event_type ?? ""] ?? r.event_type} ·{" "}
-              {caseName(r.case_id)}{" "}
-              {typeof r.old_value === "string" && disclosures[r.old_value]
-                ? " · " +
-                  disclosures[r.old_value] +
-                  " → " +
-                  (disclosures[String(r.new_value)] ?? "Uafklaret")
-                : ""}
-            </p>
-          </div>
-          <time>{date(r.observed, true)}</time>
-        </div>
-      ))}
-      {!changes.length && (
-        <p className="empty">Ingen registrerede ændringer i udvalget.</p>
-      )}
-    </>
-  );
-}
-export async function Overview() {
-  const [db, cases] = await Promise.all([getClient(), myCases()]);
-  const active = cases.filter((c) => c.active),
-    ids = active.flatMap((c) => (c.case_id ? [c.case_id] : []));
-  const [docs, meetings, changes, issues, quality, production, requests] =
-    await Promise.all([
-      ids.length
-        ? db
-            .from("monitor_versions")
-            .select("case_id,version_id,base_id,title,document_date")
-            .in("case_id", ids)
-            .order("document_date", { ascending: false, nullsFirst: false })
-            .order("version_id")
-            .limit(7)
-        : { data: [], error: null },
-      ids.length
-        ? db
-            .from("monitor_meetings")
-            .select("case_id,meeting_id,title,meeting_date,body,event_id")
-            .in("case_id", ids)
-            .eq("confidence", "confirmed")
-            .eq("timing", "upcoming_or_today")
-            .order("meeting_date")
-            .limit(5)
-        : { data: [], error: null },
-      ids.length
-        ? db
-            .from("monitor_recent_changes")
-            .select("*")
-            .in("case_id", ids)
-            .in("event_type", ["access_changed", "language_access_changed"])
-            .order("observed", { ascending: false })
-            .limit(5)
-        : { data: [], error: null },
-      ids.length
-        ? db
-            .from("monitor_source_coverage")
-            .select("*")
-            .in("case_id", ids)
-            .in("latest_outcome", [
-              "failed",
-              "partial",
-              "blocked",
-              "download_error",
-              "extract_error",
-            ])
-            .limit(6)
-        : { data: [], error: null },
-      db
-        .from("monitor_run_quality")
-        .select("gaps,complete,observed")
-        .order("observed", { ascending: false })
-        .limit(1),
-      db
-        .from("monitor_collection_status")
-        .select("*")
-        .order("started_at", { ascending: false })
-        .limit(1),
-      db
-        .from("monitor_my_requests")
-        .select("identifier,status,case_id")
-        .order("created_at", { ascending: false }),
-    ]);
-  const last = active
-      .map((c) => c.last_success ?? "")
-      .sort()
-      .at(-1),
-    run = rows(quality)[0],
-    latest = rows(production)[0],
-    waiting = rows(requests).filter((r) => openRequest(r.status));
-  const caseNames = new Map(
-    cases.map((c) => [
-      c.case_id,
-      caseName(c.case_id, c.short_title || c.title),
-    ]),
-  );
-  return (
-    <>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1>Overblik</h1>
-          <p className="subtle mt-1">
-            Lovgivningsarbejdet i Rådet for dine overvågede sager.
-          </p>
-        </div>
-        <Button asChild>
-          <Link href="/tilfoej">
-            <Plus />
-            Tilføj lovgivningssag
-          </Link>
-        </Button>
-      </div>
-      <div className="grid grid-cols-1 divide-y rounded-lg border bg-sidebar/60 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-        {[
-          [FolderOpen, "Aktive overvågninger", active.length],
-          [
-            FileText,
-            "Dokumenter i fulgte sager",
-            active.reduce((n, c) => n + (c.document_count ?? 0), 0),
-          ],
-          [Clock3, "Seneste vellykkede opdatering", date(last, true)],
-        ].map(([Icon, label, v]) => {
-          const I = Icon as typeof Clock3;
+      <div className="grid gap-4 xl:grid-cols-2">
+        {active.map((c) => {
+          const id = c.case_id!;
           return (
-            <div className="px-5 py-4" key={String(label)}>
-              <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                <I size={15} />
-                {String(label)}
-              </div>
-              <p className="mt-1.5 text-xl font-semibold">
-                {v as string | number}
-              </p>
-            </div>
+            <CaseCard
+              key={id}
+              c={c}
+              latest={[
+                ...new Map(
+                  rows(docs)
+                    .filter((d) => d.case_id === id)
+                    .map((d) => [d.base_id, d]),
+                ).values(),
+              ].slice(0, 4)}
+              meeting={rows(meetings).find((m) => m.case_id === id) ?? null}
+              fresh={
+                new Set(
+                  rows(changes)
+                    .filter((r) => r.case_id === id)
+                    .map((r) => r.subject_key),
+                ).size
+              }
+            />
           );
         })}
       </div>
-      <CaseList cases={cases} />
-      <div className="grid gap-5 xl:grid-cols-[3fr_2fr]">
-        <section className="panel">
-          <h2 className="panel-head">Seneste dokumenter</h2>
-          {rows(docs).map((d) => (
-            <Link
-              className="lineitem hover:bg-accent/50"
-              key={d.case_id + d.version_id!}
-              href={
-                caseUrl(d.case_id!, "dokumenter") +
-                "&dokument=" +
-                encodeURIComponent(d.base_id!)
-              }
-            >
-              <span className="min-w-0 flex-1">
-                <strong className="text-primary">{d.version_id}</strong>
-                <span className="block truncate subtle">
-                  {d.title || "Titel ikke oplyst"}
-                </span>
-              </span>
-              <time className="text-xs subtle">{date(d.document_date)}</time>
-            </Link>
-          ))}
-          {!docs.data?.length && (
-            <p className="empty">Ingen dokumenter i de aktive overvågninger.</p>
-          )}
-        </section>
-        <div className="space-y-5">
-          <section className="panel">
-            <div className="panel-head">
-              <h2>Kommende møder</h2>
-              <CalendarDays size={17} />
-            </div>
-            {rows(meetings).map((m) => (
-              <Link
-                href={caseUrl(m.case_id!, "moeder")}
-                className="lineitem hover:bg-accent/50"
-                key={m.case_id + m.meeting_id!}
-                data-testid="upcoming-meeting"
-              >
-                <span className="min-w-0">
-                  <strong className="block text-sm">
-                    {m.body || m.title || "Organ uafklaret"}
-                  </strong>
-                  <span className="block truncate text-xs subtle">
-                    {caseNames.get(m.case_id) ?? caseName(m.case_id)} ·{" "}
-                    {m.case_id}
-                    {m.event_id ? " · Procedurehændelse" : ""}
-                  </span>
-                </span>
-                <time className="text-xs subtle">{date(m.meeting_date)}</time>
-              </Link>
+      {paused.length > 0 && (
+        <section className="space-y-2">
+          <h2 className="text-sm font-semibold text-muted-foreground">
+            Sat på pause
+          </h2>
+          <ul className="flex flex-wrap gap-2">
+            {paused.map((c) => (
+              <li key={c.case_id}>
+                <Link
+                  className="tag hover:bg-accent"
+                  href={caseUrl(c.case_id!)}
+                >
+                  {caseName(c.case_id, c.short_title || c.title)}
+                </Link>
+              </li>
             ))}
-            {!meetings.data?.length && (
-              <p className="empty">
-                Ingen kommende møder med bekræftet sagsbehandling er
-                registreret.
-              </p>
-            )}
-          </section>
-          <section className="panel">
-            <div className="panel-head">
-              <h2>Datakvalitet</h2>
-              <Activity size={17} />
-            </div>
-            {rows(issues).map((i) => (
-              <Link
-                href={caseUrl(i.case_id!, "datakilder")}
-                className="lineitem"
-                key={i.source + i.case_id!}
-              >
-                {i.source} · {caseName(i.case_id)}{" "}
-                <span className="tag">Kildeproblem</span>
-              </Link>
-            ))}
-            {run?.gaps?.map((g) => (
-              <p key={g} className="lineitem">
-                {g}
-              </p>
-            ))}
-            {!issues.data?.length && !run?.gaps?.length && (
-              <p className="empty">
-                {!run
-                  ? "Ingen kørselsmåling."
-                  : run.complete
-                    ? "Ingen registrerede dækningsadvarsler i seneste måling."
-                    : "Seneste måling var ufuldstændig."}
-              </p>
-            )}
-          </section>
-        </div>
-      </div>
-      <div className="grid gap-5 xl:grid-cols-2">
-        <section className="panel" aria-labelledby="collection-title">
-          <div className="panel-head">
-            <h2 id="collection-title">Indsamlingsstatus</h2>
-            <span className="tag">
-              {latest
-                ? (runStatus[latest.status ?? ""] ?? latest.status)
-                : "Ingen produktionskørsel"}
-            </span>
-          </div>
-          <div className="space-y-2 px-5 py-4 text-sm">
-            {latest ? (
-              <p>
-                Seneste automatiske indsamling startede{" "}
-                {date(latest.started_at, true)}
-                {latest.finished_at
-                  ? " og sluttede " + date(latest.finished_at, true)
-                  : ""}
-                . {latest.cases ?? 0} sager, {latest.problems ?? 0} registrerede
-                kildeproblemer.
-              </p>
-            ) : (
-              <p className="subtle">
-                Den daglige produktionsindsamling har ikke kørt endnu.
-              </p>
-            )}
-            {Array.isArray(latest?.gaps) && latest.gaps.length > 0 && (
-              <p className="text-amber-800">
-                Mulige dækningshuller: {latest.gaps.map(String).join(" · ")}
-              </p>
-            )}
-            <details className="pt-1">
-              <summary className="cursor-pointer font-medium">
-                Kendte strukturelle dækningsbegrænsninger
-              </summary>
-              <ul className="mt-2 list-disc space-y-1 ps-5 subtle">
-                {structuralLimits.map((l) => (
-                  <li key={l}>{l}</li>
-                ))}
-              </ul>
-            </details>
-          </div>
+          </ul>
         </section>
-        <section className="panel" aria-labelledby="requests-progress">
-          <div className="panel-head">
-            <h2 id="requests-progress">Nye sagsanmodninger</h2>
-            <span className="tag">{waiting.length}</span>
-          </div>
-          {waiting.slice(0, 5).map((r) => (
-            <Link
-              href="/tilfoej"
-              className="lineitem hover:bg-accent/50"
-              key={r.identifier}
-            >
-              <span className="font-mono text-sm">{r.identifier}</span>
-              <span className="tag">
-                {requestStatus[r.status ?? ""] ?? r.status}
-              </span>
-            </Link>
-          ))}
-          {!waiting.length && <p className="empty">Ingen åbne anmodninger.</p>}
-        </section>
-      </div>
-      <section className="panel">
-        <h2 className="panel-head">Ændringer i offentlighedsstatus</h2>
-        <ChangesList changes={rows(changes)} />
-      </section>
+      )}
     </>
   );
 }

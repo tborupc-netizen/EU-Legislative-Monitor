@@ -18,18 +18,22 @@ ISSUES = ["failed", "partial", "blocked", "download_error", "extract_error"]
 QUERIES = {
     "layout.my_cases": ("SELECT case_id,short_title FROM public.monitor_my_cases ORDER BY case_id", ()),
     "overview.my_cases": ("SELECT * FROM public.monitor_my_cases ORDER BY case_id", ()),
-    "overview.documents": ("""SELECT case_id,version_id,base_id,title,document_date FROM public.monitor_versions
-        WHERE case_id = ANY(%s) ORDER BY document_date DESC NULLS LAST,version_id LIMIT 7""", (CASES,)),
-    "overview.meetings": ("""SELECT case_id,meeting_id,title,meeting_date,body,event_id FROM public.monitor_meetings
-        WHERE case_id = ANY(%s) AND confidence='confirmed' AND timing='upcoming_or_today' ORDER BY meeting_date LIMIT 5""", (CASES,)),
-    "overview.access_changes": ("""SELECT * FROM public.monitor_recent_changes WHERE case_id = ANY(%s)
-        AND event_type IN ('access_changed','language_access_changed') ORDER BY observed DESC LIMIT 5""", (CASES,)),
-    "overview.coverage_issues": ("""SELECT * FROM public.monitor_source_coverage WHERE case_id = ANY(%s)
-        AND latest_outcome = ANY(%s) LIMIT 6""", (CASES, ISSUES)),
-    "overview.run_quality": ("SELECT gaps,complete,observed FROM public.monitor_run_quality ORDER BY observed DESC LIMIT 1", ()),
-    "overview.collection_status": ("SELECT * FROM public.monitor_collection_status ORDER BY started_at DESC LIMIT 1", ()),
-    "overview.requests": ("SELECT identifier,status,case_id FROM public.monitor_my_requests ORDER BY created_at DESC", ()),
+    "overview.latest_per_case": ("""SELECT case_id,base_id,version_id,title,subject_label,series,document_date,access
+        FROM public.monitor_versions WHERE case_id=%s ORDER BY document_date DESC NULLS LAST,version_id LIMIT 12""",
+        (CASES[1],)),
+    "overview.meetings": ("""SELECT case_id,meeting_date,body,title,event_id FROM public.monitor_meetings
+        WHERE case_id = ANY(%s) AND confidence='confirmed' AND timing='upcoming_or_today' ORDER BY meeting_date LIMIT 30""", (CASES,)),
+    "overview.new_events": ("""SELECT case_id,subject_key FROM public.monitor_recent_changes WHERE case_id = ANY(%s)
+        AND event_type IN ('new_document','new_version','new_revision','new_addendum','new_corrigendum')
+        AND observed >= now() - interval '14 days' LIMIT 2000""", (CASES,)),
+    "overview.requests": ("SELECT identifier,status FROM public.monitor_my_requests", ()),
     "case.header": ("SELECT * FROM public.monitor_cases WHERE case_id=%s", (CASES[1],)),
+    "case.document_count": ("SELECT count(*) FROM public.monitor_documents WHERE case_id=%s", (CASES[1],)),
+    "documents.first_pages_30": ("""SELECT version_id,language,component,body FROM public.monitor_first_pages
+        WHERE version_id IN (SELECT version_id FROM public.monitor_versions WHERE case_id=%s ORDER BY version_id LIMIT 30)
+        ORDER BY version_id,language,component LIMIT 400""", (CASES[1],)),
+    "documents.case_meetings": ("""SELECT meeting_id,meeting_date,body,title,confidence FROM public.monitor_meetings
+        WHERE case_id=%s ORDER BY meeting_id LIMIT 400""", (CASES[1],)),
     "documents.versions": ("""SELECT base_id,version_id,version_label,title,series,category,access,document_date,subject_label
         FROM public.monitor_versions WHERE case_id=%s ORDER BY version_id LIMIT 400""", (CASES[1],)),
     "documents.meeting_links": ("""SELECT version_id,meeting_id FROM public.monitor_meeting_documents WHERE case_id=%s
@@ -38,11 +42,12 @@ QUERIES = {
         FROM public.monitor_editions WHERE version_id IN (
           SELECT version_id FROM public.monitor_versions WHERE case_id=%s ORDER BY version_id LIMIT 30)
         ORDER BY version_id,language,component LIMIT 400""", (CASES[1],)),
-    "meetings.case_confirmed": ("""SELECT meeting_id,case_id,meeting_date,title,body,details,meeting_number,event_id,source_url,timing,confidence,
-        count(*) OVER () FROM public.monitor_meetings WHERE confidence='confirmed' AND case_id=%s
-        ORDER BY meeting_date DESC NULLS LAST,meeting_id,case_id LIMIT 20""", (CASES[1],)),
+    "meetings.case_confirmed": ("""SELECT meeting_id,meeting_date,title,body,details,meeting_number,event_id,source_url,timing,confidence
+        FROM public.monitor_meetings WHERE confidence='confirmed' AND case_id=%s
+        ORDER BY meeting_date NULLS LAST,meeting_id LIMIT 1000""", (CASES[1],)),
+    "meetings.documents": ("""SELECT meeting_id,base_id,version_id,title FROM public.monitor_meeting_documents
+        WHERE case_id=%s ORDER BY version_id LIMIT 2000""", (CASES[1],)),
     "meetings.duplicates": ("SELECT * FROM public.monitor_meeting_duplicates WHERE case_id=%s", (CASES[2],)),
-    "changes.page": ("""SELECT * FROM public.monitor_recent_changes ORDER BY observed DESC,source_row DESC,case_id LIMIT 31""", ()),
     "search.cases": ("SELECT case_id,short_title,title FROM public.monitor_cases ORDER BY case_id LIMIT 1000", ()),
     "search.meetings": ("""SELECT meeting_id,body,title,meeting_date FROM public.monitor_meetings
         ORDER BY meeting_date DESC NULLS LAST LIMIT 300""", ()),

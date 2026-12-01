@@ -191,6 +191,10 @@
       true
     ],
     [
+      "public.monitor_first_pages",
+      true
+    ],
+    [
       "public.monitor_meeting_documents",
       true
     ],
@@ -1714,6 +1718,11 @@
     [
       "public.monitor_evidence",
       "monitor_collector",
+      "SELECT"
+    ],
+    [
+      "public.monitor_first_pages",
+      "authenticated",
       "SELECT"
     ],
     [

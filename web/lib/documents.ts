@@ -1,6 +1,8 @@
 import "server-only";
 import { sourceLink } from "@/lib/document-labels";
+import { parseHeader, type Header } from "@/lib/present";
 import { getClient } from "@/lib/server";
+import { recentSince } from "@/lib/format";
 
 /** The ranges and deterministic ordering preserve rows above PostgREST's response cap. */
 async function pages<T>(
@@ -34,9 +36,27 @@ async function byIds<T>(ids: string[], read: (keys: string[]) => Promise<T[]>) {
   return results.flat();
 }
 
+/** Reads that only enrich the view. A missing view (migration not yet installed) is not fatal. */
+async function optional<T>(read: () => Promise<T[]>): Promise<T[]> {
+  try {
+    return await read();
+  } catch {
+    return [];
+  }
+}
+
+const NEW_EVENTS = [
+  "new_document",
+  "new_version",
+  "new_revision",
+  "new_addendum",
+  "new_corrigendum",
+];
+
 export async function documentGroups(caseId: string) {
   const db = await getClient();
-  const [versions, meetings] = await Promise.all([
+  const since = recentSince();
+  const [versions, links, meetings, recent] = await Promise.all([
     pages((a, b) =>
       db
         .from("monitor_versions")
@@ -56,22 +76,81 @@ export async function documentGroups(caseId: string) {
         .order("meeting_id")
         .range(a, b),
     ),
-  ]);
-  const ids = versions.flatMap((v) => (v.version_id ? [v.version_id] : []));
-  const editions = await byIds(ids, (keys) =>
     pages((a, b) =>
       db
-        .from("monitor_editions")
-        .select(
-          "version_id,language,index_status,component,has_published_file,url,release_kind",
-        )
-        .in("version_id", keys)
-        .order("version_id")
-        .order("language")
-        .order("component")
+        .from("monitor_meetings")
+        .select("meeting_id,meeting_date,body,title,confidence")
+        .eq("case_id", caseId)
+        .order("meeting_id")
         .range(a, b),
     ),
+    optional(() =>
+      pages((a, b) =>
+        db
+          .from("monitor_recent_changes")
+          .select("subject_key")
+          .eq("case_id", caseId)
+          .in("event_type", NEW_EVENTS)
+          .gte("observed", since)
+          .order("source_row")
+          .range(a, b),
+      ),
+    ),
+  ]);
+  const ids = versions.flatMap((v) => (v.version_id ? [v.version_id] : []));
+  const [editions, firstPages] = await Promise.all([
+    byIds(ids, (keys) =>
+      pages((a, b) =>
+        db
+          .from("monitor_editions")
+          .select(
+            "version_id,language,index_status,component,has_published_file,url,release_kind",
+          )
+          .in("version_id", keys)
+          .order("version_id")
+          .order("language")
+          .order("component")
+          .range(a, b),
+      ),
+    ),
+    optional(() =>
+      byIds(ids, (keys) =>
+        pages((a, b) =>
+          db
+            .from("monitor_first_pages")
+            .select("version_id,language,component,body")
+            .in("version_id", keys)
+            .order("version_id")
+            .order("language")
+            .order("component")
+            .range(a, b),
+        ),
+      ),
+    ),
+  ]);
+  const meetingInfo = new Map(
+    meetings.map((m) => [
+      m.meeting_id,
+      {
+        date: m.meeting_date ?? "",
+        body: m.body ?? m.title ?? "",
+        confidence: m.confidence ?? "possible",
+      },
+    ]),
   );
+  const fresh = new Set(recent.map((r) => r.subject_key));
+  // English first, then Danish; the main component before annexes.
+  const headers = new Map<string, Header>();
+  for (const p of [...firstPages].sort(
+    (a, b) =>
+      Number(a.language !== "en") - Number(b.language !== "en") ||
+      String(a.component).localeCompare(String(b.component)),
+  )) {
+    if (!p.version_id || headers.has(p.version_id)) continue;
+    const parsed = parseHeader(p.body);
+    if (parsed.subject || parsed.from || parsed.kind)
+      headers.set(p.version_id, parsed);
+  }
   const rows = versions.flatMap((v) =>
     v.version_id && v.base_id
       ? [
@@ -81,10 +160,12 @@ export async function documentGroups(caseId: string) {
             label: v.version_label ?? v.version_id,
             title: v.title ?? "",
             subject: v.subject_label ?? null,
+            header: headers.get(v.version_id) ?? null,
             type: v.series ?? "",
             category: v.category ?? "",
             date: v.document_date ?? "",
             access: String(v.access ?? "unknown"),
+            isNew: fresh.has(v.version_id) || fresh.has(v.base_id),
             languages: [
               ...new Set(
                 editions
@@ -113,21 +194,14 @@ export async function documentGroups(caseId: string) {
             }),
             meetings: [
               ...new Set(
-                meetings
+                links
                   .filter((m) => m.version_id === v.version_id && m.meeting_id)
                   .map((m) => m.meeting_id!),
               ),
-            ],
-            indexIssue: editions.some(
-              (e) =>
-                e.version_id === v.version_id &&
-                [
-                  "download_error",
-                  "extract_error",
-                  "no_text",
-                  "partial_text",
-                ].includes(e.index_status ?? ""),
-            ),
+            ].flatMap((id) => {
+              const m = meetingInfo.get(id);
+              return m ? [{ id, ...m }] : [];
+            }),
           },
         ]
       : [],

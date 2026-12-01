@@ -28,19 +28,18 @@ from playwright.sync_api import sync_playwright
 CASE = "2023/0156(COD)"
 CASES = ("2026/0265(COD)", "2021/0106(COD)", CASE)
 LOOPBACK = {"127.0.0.1", "localhost"}
-# (label, link text to click, expected path+query prefix, readiness check in the page)
+# (label, link texts to click, expected path+query prefix, readiness check in the page).
+# The same script measures the default branch and this branch, so a link can have alternative texts
+# ("|"), and a readiness check can list alternatives. The order makes every click change the page.
 SIDEBAR = [
-    ("Alle møder", "Alle møder", "/moeder", "h1:Alle møder"),
-    ("Søgning", "Søgning", "/soeg", "h1:Søgning"),
-    ("Seneste ændringer", "Seneste ændringer", "/aendringer", "h1:Seneste ændringer"),
-    ("Mine sager", "Mine lovgivningssager", "/sager", "h1:Mine lovgivningssager"),
-    ("Tilføj sag", "Tilføj lovgivningssag", "/tilfoej", "h1:Tilføj lovgivningssag"),
+    ("Søgning", "Søg|Søgning", "/soeg", "h1:Søgning"),
+    ("Mine sager", "Mine sager|Mine lovgivningssager", "/sager", "h1:Mine lovgivningssager"),
+    ("Tilføj sag", "Tilføj sag|Tilføj lovgivningssag", "/tilfoej", "h1:Tilføj lovgivningssag"),
     ("Indstillinger", "Indstillinger", "/indstillinger", "h1:Indstillinger"),
-    ("Sag (toldreform)", "EU’s toldreform", "/sag/" + CASE, "text:Sagsoplysninger"),
-    ("Fane Dokumenter", "Dokumenter", "fane=dokumenter", "text:grunddokumenter"),
-    ("Fane Møder", "Møder", "fane=moeder", "text:registrerede møderelationer"),
-    ("Fane Datakilder", "Datakilder", "fane=datakilder", "text:Kildedækning"),
-    ("Overblik", "Overblik", "/", "h1:Overblik"),
+    ("Sag (toldreform)", "EU’s toldreform", "/sag/" + CASE, "text:" + CASE),
+    ("Fane Møder", "Møder", "fane=moeder", "text:registrerede møderelationer|Kommende møder"),
+    ("Fane Dokumenter", "Dokumenter", "fane=dokumenter", "sel:input[aria-label='Søg i dokumenter']"),
+    ("Fane Datakilder", "Datakilder|Kildestatus", "fane=datakilder", "text:Kildedækning"),
 ]
 
 SETUP = """(el) => {
@@ -59,9 +58,11 @@ READY = """([target, check]) => {
   const atTarget = target === '/' ? location.pathname === '/' : here.includes(target);
   if (!atTarget || document.querySelector('[data-loading]')) return false;
   const [kind, text] = [check.slice(0, check.indexOf(':')), check.slice(check.indexOf(':') + 1)];
-  const ok = kind === 'h1'
-    ? [...document.querySelectorAll('h1')].some(h => h.textContent.trim() === text)
-    : document.querySelector('main') && document.querySelector('main').textContent.includes(text);
+  const main = document.querySelector('main');
+  const ok = text.split('|').some(t => kind === 'h1'
+    ? [...document.querySelectorAll('h1')].some(h => h.textContent.trim() === t)
+    : kind === 'sel' ? Boolean(main && main.querySelector(t))
+    : Boolean(main && main.textContent.includes(t)));
   if (ok && window.__m.ready === null) window.__m.ready = performance.now();
   return ok;
 }"""
@@ -85,9 +86,12 @@ def create_user(api, admin_key):
 
 
 def click_target(page, label, text):
-    if label.startswith("Fane"):
-        return page.locator("nav.tabs a", has_text=text).first
-    return page.locator('[data-sidebar="menu-button"]', has_text=text).first
+    scope = "nav.tabs a" if label.startswith("Fane") else '[data-sidebar="menu-button"]'
+    for option in text.split("|"):
+        link = page.locator(scope, has_text=option).first
+        if link.count():
+            return link
+    raise RuntimeError(f"No link for '{label}' ({text})")
 
 
 def navigate(page, label, text, target, check, control):
@@ -136,7 +140,7 @@ def run(args):
                 page.wait_for_load_state("networkidle")
                 # Full page loads: server response and first JavaScript.
                 loads = {}
-                for path in ("/", "/sag/" + quote(CASE, safe="") + "?fane=dokumenter", "/moeder"):
+                for path in ("/", "/sag/" + quote(CASE, safe="") + "?fane=dokumenter", "/sager"):
                     page.goto(path, wait_until="load")
                     nav = page.evaluate("""() => { const n = performance.getEntriesByType('navigation')[0];
                       const js = performance.getEntriesByType('resource').filter(r => r.initiatorType === 'script'
@@ -155,9 +159,9 @@ def run(args):
                         page.wait_for_timeout(args.pause_ms)
                 result["navigation"] = {label: summary(s) for label, s in samples.items()}
                 # First visits: an empty client cache before every click.
-                case_page = "/sag/" + quote(CASE, safe="") + "?fane=overblik"
-                starts = {"Overblik": "/sager", "Fane Dokumenter": case_page, "Fane Møder": case_page,
-                          "Fane Datakilder": case_page}
+                case_page = "/sag/" + quote(CASE, safe="") + "?fane="
+                starts = {"Mine sager": "/soeg", "Fane Dokumenter": case_page + "moeder",
+                          "Fane Møder": case_page + "datakilder", "Fane Datakilder": case_page + "dokumenter"}
                 cold = {label: [] for label, *_ in SIDEBAR}
                 for _ in range(args.cold_rounds):
                     for label, text, target, check in SIDEBAR:

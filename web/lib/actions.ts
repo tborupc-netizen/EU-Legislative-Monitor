@@ -1,6 +1,8 @@
 "use server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
+import { START_CASE } from "./format";
 import { getClient, session } from "./server";
 import { eventCategories } from "./requests";
 
@@ -94,4 +96,20 @@ export async function mailSettings(form: FormData) {
   if (error) throw Error("Mailindstillingen kunne ikke gemmes");
   revalidatePath("/indstillinger");
   redirect("/indstillinger?status=gemt");
+}
+
+/** The case the app opens on. Stored per browser in a cookie; the case must be one the user follows. */
+export async function setStartCase(form: FormData) {
+  const id = String(form.get("case_id") ?? "");
+  const jar = await cookies();
+  if (form.get("clear") === "1") jar.delete(START_CASE);
+  else if (/^[0-9]{4}\/[0-9]{4}\([A-Z]{2,5}\)$/.test(id))
+    jar.set(START_CASE, id, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 365,
+    });
+  revalidatePath("/", "layout");
 }
