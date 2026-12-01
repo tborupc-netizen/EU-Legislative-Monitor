@@ -344,6 +344,7 @@ def router_cache_isolation(page, first, second):
         page.get_by_role("button", name="Log ind", exact=True).click()
         expect(page).to_have_url(re.compile(r"/$"))
 
+    page.set_viewport_size({"width": 1440, "height": 1000})  # The sidebar is a sheet on mobile.
     page.goto("/")
     menu("Mine lovgivningssager").click()
     expect(page.get_by_text(CUSTOMS, exact=True).first).to_be_visible()
