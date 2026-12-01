@@ -1,23 +1,16 @@
 "use client";
 import { Fragment, useMemo, useState } from "react";
 import {
-  flexRender,
-  getCoreRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  useReactTable,
-  type ColumnDef,
-  type SortingState,
-} from "@tanstack/react-table";
-import {
-  ArrowDown,
-  ArrowUp,
-  ArrowUpDown,
+  CalendarDays,
   ChevronDown,
-  ChevronRight,
   ChevronLeft,
+  ChevronRight,
+  EyeOff,
+  FileText,
+  Lock,
   Search,
-  TriangleAlert,
+  Send,
+  Sparkles,
 } from "lucide-react";
 import {
   Table,
@@ -30,53 +23,215 @@ import {
 import {
   Tooltip,
   TooltipContent,
-  TooltipTrigger,
   TooltipProvider,
+  TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { docDate, translateSubject } from "@/lib/document-labels";
 import {
-  accessLabels,
-  seriesLabels,
-  docDate,
-  describeTitle,
-} from "@/lib/document-labels";
+  documentType,
+  senderFromTitle,
+  shortTitle,
+  toneClass,
+  topicOf,
+} from "@/lib/present";
 import type { DocumentGroup } from "@/lib/documents";
 import { DocumentSheet } from "./document-sheet";
 
-export function AccessMark({ value }: { value: string }) {
-  const tone: Record<string, string> = {
-    public: "bg-emerald-600",
-    partial: "bg-amber-500",
-    not_public: "bg-slate-700",
-    unknown: "bg-slate-300",
+type Version = DocumentGroup["versions"][number];
+type Release = Version["releases"][number];
+
+const PAGE = 25;
+/** Series filter groups, coarse enough for a quick look. */
+const groupsOfSeries: Record<string, string[]> = {
+  ST: ["ST"],
+  WK: ["WK"],
+  CM: ["CM"],
+  KOM: ["COM", "SWD", "SEC", "JOIN"],
+};
+
+/** What the reader needs to identify a document at a glance. Derived values are marked as such. */
+export function describe(group: { versions: Version[] }) {
+  const latest = group.versions[0];
+  // The main text (INIT or REV) names the document; addenda and corrigenda come after it.
+  const main = [
+    ...group.versions.filter((v) => !/\b(ADD|COR)\b/.test(v.label)),
+    ...group.versions,
+  ];
+  const header = main.find((v) => v.header)?.header ?? null;
+  const raw = header?.subject || main.find((v) => v.title)?.title || "";
+  const subject = translateSubject(
+    group.versions.find((v) => v.subject)?.subject ?? null,
+  );
+  const short = shortTitle(raw);
+  const title =
+    short || (raw ? "Forslagets tekst" : subject || "Titel ikke oplyst");
+  const topic =
+    topicOf(short) ?? topicOf(subject) ?? header?.kind ?? topicOf(raw);
+  const from = header?.from ?? senderFromTitle(short);
+  return {
+    type: documentType(latest.type),
+    title,
+    fullTitle: raw,
+    topic,
+    from,
+    fromDerived: !header?.from && Boolean(from),
+    to: header?.to ?? null,
   };
+}
+
+function TypeBadge({ series }: { series: string }) {
+  const t = documentType(series);
   return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs">
-      <span
-        aria-hidden="true"
-        className={"size-1.5 rounded-full " + (tone[value] ?? tone.unknown)}
-      />
-      {accessLabels[value] ?? "Uafklaret"}
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span
+          tabIndex={0}
+          className={
+            "inline-flex shrink-0 items-center gap-1 rounded border px-1.5 py-0.5 text-[11px] font-semibold " +
+            toneClass[t.tone]
+          }
+        >
+          <span className="font-mono">{series}</span>
+          <span className="font-medium">{t.short}</span>
+        </span>
+      </TooltipTrigger>
+      <TooltipContent>{t.label}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+function PdfLinks({ releases, id }: { releases: Release[]; id: string }) {
+  const byLanguage = ["en", "da"].flatMap((lang) => {
+    const files = releases.filter((r) => r.language === lang);
+    return files.map((f, i) => ({ ...f, part: files.length > 1 ? i + 1 : 0 }));
+  });
+  return (
+    <span className="flex flex-wrap gap-1.5">
+      {byLanguage.map((f) => (
+        <a
+          key={f.url}
+          href={f.url}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={
+            "Åbn PDF på " +
+            (f.language === "da" ? "dansk" : "engelsk") +
+            " – " +
+            id +
+            (f.part ? " del " + f.part : "") +
+            (f.kind === "partial" ? " (offentliggjort del)" : "")
+          }
+          className="inline-flex items-center gap-1 rounded-md border border-emerald-300 bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+        >
+          <FileText className="size-3.5" aria-hidden="true" />
+          {f.language.toUpperCase()}
+          {f.part ? " " + f.part : ""}
+          {f.kind === "partial" ? " (del)" : ""}
+        </a>
+      ))}
     </span>
   );
 }
 
-function Series({ code }: { code: string }) {
+/** Access in words with an icon; never colour alone. */
+export function Availability({
+  versions,
+  compact = false,
+}: {
+  versions: Version[];
+  compact?: boolean;
+}) {
+  const latest = versions[0];
+  const published = versions.find((v) => v.releases.length);
+  if (published)
+    return (
+      <span className="grid justify-items-start gap-1">
+        <PdfLinks releases={published.releases} id={published.id} />
+        {!compact && published !== latest && (
+          <span className="text-[11px] text-muted-foreground">
+            Fra {published.label}. Nyeste version er ikke offentliggjort.
+          </span>
+        )}
+      </span>
+    );
+  const state: Record<
+    string,
+    { icon: typeof Lock; label: string; className: string }
+  > = {
+    not_public: {
+      icon: Lock,
+      label: "Ikke offentlig",
+      className: "border-slate-300 bg-slate-100 text-slate-800",
+    },
+    partial: {
+      icon: EyeOff,
+      label: "Delvist offentlig",
+      className: "border-amber-300 bg-amber-50 text-amber-900",
+    },
+    public: {
+      icon: FileText,
+      label: "Offentlig, intet direkte link",
+      className: "border-emerald-200 bg-white text-emerald-800",
+    },
+    unknown: {
+      icon: EyeOff,
+      label: "Ikke offentliggjort",
+      className: "border-dashed border-slate-300 bg-white text-slate-600",
+    },
+  };
+  const s = state[latest.access] ?? state.unknown;
+  const Icon = s.icon;
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <button
-          type="button"
-          className="rounded border px-1.5 py-0.5 font-mono text-xs text-muted-foreground"
-        >
-          {code}
-        </button>
-      </TooltipTrigger>
-      <TooltipContent>
-        {seriesLabels[code] ?? "Officiel dokumentserie " + code}
-      </TooltipContent>
-    </Tooltip>
+    <span
+      className={
+        "inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-2 py-1 text-xs font-medium " +
+        s.className
+      }
+      title={
+        latest.access === "unknown"
+          ? "Ingen offentliggjort fil er fundet i kilderne. Det betyder ikke nødvendigvis, at dokumentet er lukket."
+          : undefined
+      }
+    >
+      <Icon className="size-3.5" aria-hidden="true" />
+      {s.label}
+    </span>
+  );
+}
+
+function meetingDay(value: string) {
+  return value
+    ? new Intl.DateTimeFormat("da-DK", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC",
+      }).format(new Date(value + "T12:00:00Z"))
+    : "Dato uafklaret";
+}
+
+function MeetingChip({ versions }: { versions: Version[] }) {
+  const all = [
+    ...new Map(
+      versions.flatMap((v) => v.meetings).map((m) => [m.id, m]),
+    ).values(),
+  ].sort((a, b) => b.date.localeCompare(a.date));
+  if (!all.length)
+    return <span className="text-xs text-muted-foreground">—</span>;
+  const m = all[0];
+  return (
+    <span
+      className="inline-flex items-center gap-1 whitespace-nowrap text-xs"
+      title={all.map((x) => meetingDay(x.date) + " · " + x.body).join("\n")}
+    >
+      <CalendarDays className="size-3.5 text-teal-700" aria-hidden="true" />
+      {meetingDay(m.date)}
+      {all.length > 1 && (
+        <span className="text-muted-foreground">+{all.length - 1}</span>
+      )}
+    </span>
   );
 }
 
@@ -90,452 +245,265 @@ export function DocumentTable({
   initialDocument?: string;
 }) {
   const [query, setQuery] = useState(""),
-    [access, setAccess] = useState(""),
     [series, setSeries] = useState(""),
-    [language, setLanguage] = useState(""),
-    [from, setFrom] = useState(""),
-    [to, setTo] = useState(""),
-    [onlyLoose, setOnlyLoose] = useState(unlinked);
-  const types = useMemo(
-    () =>
-      [...new Set(groups.flatMap((g) => g.versions.map((v) => v.type)))]
-        .filter(Boolean)
-        .sort(),
-    [groups],
-  );
-  const [expanded, setExpanded] = useState<string[]>([]),
+    [access, setAccess] = useState(""),
+    [onlyLoose, setOnlyLoose] = useState(unlinked),
+    [onlyNew, setOnlyNew] = useState(false),
+    [page, setPage] = useState(0),
+    [expanded, setExpanded] = useState<string[]>([]),
     [selected, setSelected] = useState<string | null>(
       groups.some((g) => g.id === initialDocument) ? initialDocument! : null,
     );
-  const [sorting, setSorting] = useState<SortingState>([
-    { id: "date", desc: true },
-  ]);
-  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 15 });
-  const data = useMemo(
-    () =>
-      groups.flatMap((group) => {
+  const described = useMemo(
+    () => new Map(groups.map((g) => [g.id, describe(g)] as const)),
+    [groups],
+  );
+  const present = useMemo(() => {
+    const types = new Set(groups.flatMap((g) => g.versions.map((v) => v.type)));
+    return Object.entries(groupsOfSeries).filter(([, list]) =>
+      list.some((t) => types.has(t)),
+    );
+  }, [groups]);
+  const data = useMemo(() => {
+    const needle = query.trim().toLocaleLowerCase("da");
+    const allowed = series ? groupsOfSeries[series] : null;
+    return groups
+      .flatMap((group) => {
         const versions = onlyLoose
           ? group.versions.filter((v) => !v.meetings.length)
           : group.versions;
         if (!versions.length) return [];
-        const needle = query.trim().toLocaleLowerCase("da");
-        const [kind, code] = language.split(":");
-        if (
-          !versions.some(
-            (v) =>
-              (!access || v.access === access) &&
-              (!series || v.type === series) &&
-              (!from || (v.date && v.date >= from)) &&
-              (!to || (v.date && v.date <= to)) &&
-              (!language ||
-                (kind === "pdf"
-                  ? v.releases.some((r) => r.language === code)
-                  : v.languages.includes(code))) &&
-              [v.id, v.title, v.category, v.subject]
-                .join(" ")
-                .toLocaleLowerCase("da")
-                .includes(needle),
-          )
-        )
-          return [];
+        const d = described.get(group.id)!;
+        const published = versions.some((v) => v.releases.length);
+        if (allowed && !allowed.includes(versions[0].type)) return [];
+        if (access === "open" && !published) return [];
+        if (access === "closed" && published) return [];
+        if (onlyNew && !versions.some((v) => v.isNew)) return [];
+        const haystack = [
+          group.id,
+          d.title,
+          d.fullTitle,
+          d.topic,
+          d.from,
+          d.to,
+          ...versions.map((v) => v.id + " " + v.title),
+        ]
+          .join(" ")
+          .toLocaleLowerCase("da");
+        if (needle && !haystack.includes(needle)) return [];
         return [{ id: group.id, versions }];
-      }),
-    [groups, query, access, series, language, from, to, onlyLoose],
-  );
-  const cols = useMemo<ColumnDef<DocumentGroup>[]>(
-    () => [
-      {
-        id: "id",
-        accessorKey: "id",
-        header: "Dokumentnummer",
-        cell: ({ row }) => (
-          <button
-            className="font-mono font-semibold text-primary hover:underline"
-            onClick={() => setSelected(row.original.id)}
-          >
-            {row.original.id}
-          </button>
-        ),
-      },
-      {
-        id: "title",
-        accessorFn: (g) => g.versions.find((v) => v.title)?.title ?? "",
-        header: "Titel",
-        cell: ({ row, getValue }) => {
-          const described = describeTitle(
-            String(getValue()),
-            row.original.versions.find((v) => v.subject)?.subject ?? null,
-          );
-          return (
-            <span className="block min-w-44 max-w-96 whitespace-normal">
-              <span
-                title={described.title}
-                className="line-clamp-2 text-sm leading-5"
-              >
-                {described.title}
-              </span>
-              {described.subject && (
-                <span
-                  className="block text-xs text-muted-foreground"
-                  data-testid="subject-label"
-                >
-                  Emne ifølge kildens dokumentlink: {described.subject}
-                </span>
-              )}
-            </span>
-          );
-        },
-      },
-      {
-        id: "type",
-        accessorFn: (g) => g.versions[0].type,
-        header: "Type",
-        cell: ({ getValue }) => <Series code={String(getValue())} />,
-      },
-      {
-        id: "date",
-        accessorFn: (g) => g.versions[0].date,
-        header: "Seneste dato",
-        cell: ({ getValue }) => docDate(String(getValue())),
-      },
-      {
-        id: "access",
-        accessorFn: (g) =>
-          [...new Set(g.versions.map((v) => v.access))].sort().join(" "),
-        header: "Adgang",
-        cell: ({ getValue }) => (
-          <span className="grid gap-1">
-            {String(getValue())
-              .split(" ")
-              .map((s) => (
-                <AccessMark key={s} value={s} />
-              ))}
-          </span>
-        ),
-      },
-      {
-        id: "pdf",
-        accessorFn: (g) =>
-          [
-            ...new Set(
-              g.versions.flatMap((v) => v.releases.map((r) => r.language)),
-            ),
-          ]
-            .sort()
-            .join(" · ")
-            .toUpperCase(),
-        header: "PDF",
-        cell: ({ getValue }) => (
-          <span title="Offentliggjorte PDF-udgaver med verificeret link">
-            {String(getValue()) || "—"}
-          </span>
-        ),
-      },
-      {
-        id: "languages",
-        accessorFn: (g) =>
-          [...new Set(g.versions.flatMap((v) => v.languages))]
-            .sort()
-            .join(", "),
-        header: "Sprog i metadata",
-        cell: ({ getValue }) => {
-          const codes = String(getValue())
-            .toUpperCase()
-            .split(", ")
-            .filter(Boolean);
-          const primary = codes.filter((c) => ["DA", "EN"].includes(c));
-          const display = primary.length ? primary : codes.slice(0, 2);
-          return (
-            <span title={"Sprog i kildens metadata: " + codes.join(", ")}>
-              {display.join(" · ") || "—"}
-              {codes.length > display.length
-                ? " +" + (codes.length - display.length)
-                : ""}
-            </span>
-          );
-        },
-      },
-      {
-        id: "versions",
-        accessorFn: (g) => g.versions.length,
-        header: "Versioner",
-      },
-      {
-        id: "meetings",
-        accessorFn: (g) => new Set(g.versions.flatMap((v) => v.meetings)).size,
-        header: "Møder",
-        cell: ({ getValue }) => (getValue() ? String(getValue()) : "—"),
-      },
-    ],
-    [],
-  );
-  // This shadcn data table consumes TanStack v8's stateful instance directly.
-  // eslint-disable-next-line react-hooks/incompatible-library
-  const table = useReactTable({
-    data,
-    columns: cols,
-    getRowId: (g) => g.id,
-    state: { sorting, pagination },
-    onSortingChange: setSorting,
-    onPaginationChange: setPagination,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-  });
-  function first() {
-    setPagination((p) => ({ ...p, pageIndex: 0 }));
+      })
+      .sort(
+        (a, b) =>
+          b.versions[0].date.localeCompare(a.versions[0].date) ||
+          b.id.localeCompare(a.id, "da", { numeric: true }),
+      );
+  }, [groups, described, query, series, access, onlyLoose, onlyNew]);
+  const pages = Math.max(1, Math.ceil(data.length / PAGE));
+  const current = Math.min(page, pages - 1);
+  const shown = data.slice(current * PAGE, current * PAGE + PAGE);
+  const field = "h-9 rounded-md border bg-background px-2 text-sm";
+  function reset<T>(set: (v: T) => void) {
+    return (v: T) => {
+      set(v);
+      setPage(0);
+    };
   }
   return (
     <TooltipProvider>
       <section aria-label="Dokumentoversigt" className="space-y-3">
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-48 max-w-sm grow">
             <Search className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground" />
             <Input
               aria-label="Søg i dokumenter"
-              placeholder="Søg i dokumenter…"
+              placeholder="Søg i titel, nummer, afsender…"
               className="pl-9"
               value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                first();
-              }}
+              onChange={(e) => reset(setQuery)(e.target.value)}
             />
           </div>
           <select
-            className="h-9 rounded-md border bg-background px-2 text-sm"
-            aria-label="Adgangsstatus"
-            value={access}
-            onChange={(e) => {
-              setAccess(e.target.value);
-              first();
-            }}
-          >
-            <option value="">Alle adgangsstatusser</option>
-            {Object.entries(accessLabels).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </select>
-          <select
-            className="h-9 rounded-md border bg-background px-2 text-sm"
+            className={field}
             aria-label="Dokumenttype"
             value={series}
-            onChange={(e) => {
-              setSeries(e.target.value);
-              first();
-            }}
+            onChange={(e) => reset(setSeries)(e.target.value)}
           >
-            <option value="">Alle dokumenttyper</option>
-            {types.map((t) => (
-              <option key={t} value={t}>
-                {t} · {seriesLabels[t] ?? "Officiel dokumentserie"}
+            <option value="">Alle typer</option>
+            {present.map(([k]) => (
+              <option key={k} value={k}>
+                {k === "KOM"
+                  ? "Kommissionen"
+                  : k + " · " + documentType(k).short}
               </option>
             ))}
           </select>
           <select
-            className="h-9 rounded-md border bg-background px-2 text-sm"
-            aria-label="Sprog"
-            value={language}
-            onChange={(e) => {
-              setLanguage(e.target.value);
-              first();
-            }}
+            className={field}
+            aria-label="Adgang"
+            value={access}
+            onChange={(e) => reset(setAccess)(e.target.value)}
           >
-            <option value="">Alle sprog</option>
-            <option value="pdf:da">Offentliggjort PDF på dansk</option>
-            <option value="pdf:en">Offentliggjort PDF på engelsk</option>
-            <option value="meta:da">Dansk i metadata</option>
-            <option value="meta:en">Engelsk i metadata</option>
+            <option value="">Alle</option>
+            <option value="open">Med offentlig PDF</option>
+            <option value="closed">Uden offentlig PDF</option>
           </select>
           <label className="flex items-center gap-1.5 text-sm">
-            Fra
-            <Input
-              type="date"
-              className="h-9 w-auto"
-              aria-label="Dokumentdato fra"
-              value={from}
-              onChange={(e) => {
-                setFrom(e.target.value);
-                first();
-              }}
+            <input
+              type="checkbox"
+              checked={onlyNew}
+              onChange={(e) => reset(setOnlyNew)(e.target.checked)}
             />
+            Kun nye
           </label>
           <label className="flex items-center gap-1.5 text-sm">
-            Til
-            <Input
-              type="date"
-              className="h-9 w-auto"
-              aria-label="Dokumentdato til"
-              value={to}
-              onChange={(e) => {
-                setTo(e.target.value);
-                first();
-              }}
-            />
-          </label>
-          <label className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"
               checked={onlyLoose}
-              onChange={(e) => {
-                setOnlyLoose(e.target.checked);
-                first();
-              }}
+              onChange={(e) => reset(setOnlyLoose)(e.target.checked)}
             />
             Kun uden mødetilknytning
           </label>
         </div>
-        <div className="overflow-hidden rounded-lg border">
+        <div className="overflow-x-auto rounded-lg border bg-white">
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/60">
-                <TableHead className="w-7">
-                  <span className="sr-only">Udfold</span>
+                <TableHead>Dokument</TableHead>
+                <TableHead className="hidden w-28 md:table-cell">
+                  Dato
                 </TableHead>
-                {table.getHeaderGroups()[0].headers.map((header) => {
-                  const order = header.column.getIsSorted(),
-                    Icon =
-                      order === "asc"
-                        ? ArrowUp
-                        : order === "desc"
-                          ? ArrowDown
-                          : ArrowUpDown;
-                  return (
-                    <TableHead
-                      key={header.id}
-                      aria-sort={
-                        order === "asc"
-                          ? "ascending"
-                          : order === "desc"
-                            ? "descending"
-                            : "none"
-                      }
-                    >
-                      <button
-                        className="inline-flex items-center gap-1 text-xs font-semibold"
-                        onClick={header.column.getToggleSortingHandler()}
-                      >
-                        {flexRender(
-                          header.column.columnDef.header,
-                          header.getContext(),
-                        )}
-                        <Icon className="size-3 opacity-60" />
-                      </button>
-                    </TableHead>
-                  );
-                })}
+                <TableHead className="hidden w-32 md:table-cell">
+                  Møde
+                </TableHead>
+                <TableHead className="hidden w-44 md:table-cell">
+                  Tekst
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {table.getRowModel().rows.map((row) => {
-                const open = expanded.includes(row.id),
-                  Chevron = open ? ChevronDown : ChevronRight;
+              {shown.map((row) => {
+                const d = described.get(row.id)!;
+                const open = expanded.includes(row.id);
+                const isNew = row.versions.some((v) => v.isNew);
                 return (
                   <Fragment key={row.id}>
-                    <TableRow>
-                      <TableCell className="px-1">
-                        <Button
-                          variant="ghost"
-                          size="icon-xs"
-                          aria-expanded={open}
-                          aria-label={
-                            (open ? "Skjul" : "Vis") +
-                            " versioner for " +
-                            row.id
-                          }
-                          onClick={() =>
-                            setExpanded((prev) =>
-                              open
-                                ? prev.filter((id) => id !== row.id)
-                                : [...prev, row.id],
-                            )
-                          }
-                        >
-                          <Chevron />
-                        </Button>
-                      </TableCell>
-                      {row.getVisibleCells().map((cell) => (
-                        <TableCell key={cell.id} className="py-2.5 text-xs">
-                          {flexRender(
-                            cell.column.columnDef.cell,
-                            cell.getContext(),
+                    <TableRow className="align-top" data-testid="document-row">
+                      <TableCell className="whitespace-normal py-2.5 md:min-w-72">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <TypeBadge series={row.versions[0].type} />
+                          {d.topic && (
+                            <span
+                              className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-foreground/80"
+                              title="Udledt af titel eller dokumenthoved"
+                            >
+                              {d.topic}
+                            </span>
                           )}
-                        </TableCell>
-                      ))}
+                          {isNew && (
+                            <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-600 px-2 py-0.5 text-[11px] font-semibold text-white">
+                              <Sparkles className="size-3" aria-hidden="true" />
+                              Ny
+                            </span>
+                          )}
+                        </div>
+                        <p
+                          className="mt-1 line-clamp-2 text-sm leading-5 font-semibold"
+                          title={d.fullTitle || d.title}
+                        >
+                          {d.title}
+                        </p>
+                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
+                          <button
+                            type="button"
+                            className="font-mono text-primary hover:underline"
+                            onClick={() => setSelected(row.id)}
+                          >
+                            {row.id}
+                          </button>
+                          {(d.from || d.to) && (
+                            <span
+                              className="inline-flex items-center gap-1"
+                              title={
+                                d.fromDerived
+                                  ? "Afsender udledt af titlen"
+                                  : "Fra dokumentets forside"
+                              }
+                            >
+                              <Send className="size-3" aria-hidden="true" />
+                              {d.from ?? "?"}
+                              {d.to ? " → " + d.to : ""}
+                            </span>
+                          )}
+                          {row.versions.length > 1 ? (
+                            <button
+                              type="button"
+                              aria-expanded={open}
+                              aria-label={
+                                (open ? "Skjul" : "Vis") +
+                                " versioner for " +
+                                row.id
+                              }
+                              className="inline-flex items-center gap-0.5 hover:text-foreground"
+                              onClick={() =>
+                                setExpanded((prev) =>
+                                  open
+                                    ? prev.filter((id) => id !== row.id)
+                                    : [...prev, row.id],
+                                )
+                              }
+                            >
+                              {open ? (
+                                <ChevronDown className="size-3.5" />
+                              ) : (
+                                <ChevronRight className="size-3.5" />
+                              )}
+                              {row.versions.length} versioner
+                            </button>
+                          ) : (
+                            <span>{row.versions[0].label}</span>
+                          )}
+                        </div>
+                        <div className="mt-2 flex flex-wrap items-center gap-3 text-xs md:hidden">
+                          <span>{docDate(row.versions[0].date)}</span>
+                          <MeetingChip versions={row.versions} />
+                          <Availability versions={row.versions} compact />
+                        </div>
+                      </TableCell>
+                      <TableCell className="hidden py-2.5 text-xs whitespace-nowrap md:table-cell">
+                        {docDate(row.versions[0].date)}
+                      </TableCell>
+                      <TableCell className="hidden py-2.5 md:table-cell">
+                        <MeetingChip versions={row.versions} />
+                      </TableCell>
+                      <TableCell className="hidden py-2.5 md:table-cell">
+                        <Availability versions={row.versions} />
+                      </TableCell>
                     </TableRow>
                     {open &&
-                      row.original.versions.map((v) => (
-                        <TableRow key={v.id} className="bg-muted/35">
-                          <TableCell />
-                          <TableCell colSpan={2}>
-                            <button
-                              className="whitespace-normal text-left font-mono text-xs hover:underline"
-                              onClick={() => setSelected(row.id)}
-                            >
-                              {v.id}
-                            </button>
-                            {v.releases.length > 0 && (
-                              <div className="mt-1 flex flex-wrap gap-x-2 text-xs">
-                                {v.releases.map((f) => (
-                                  <a
-                                    key={f.url}
-                                    href={f.url}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="text-primary underline"
-                                    aria-label={[
-                                      v.id,
-                                      f.language.toUpperCase(),
-                                      f.component,
-                                      f.kind === "partial"
-                                        ? "Offentlig del"
-                                        : "PDF",
-                                    ]
-                                      .filter(Boolean)
-                                      .join(" · ")}
-                                  >
-                                    {f.language.toUpperCase()}{" "}
-                                    {f.kind === "partial"
-                                      ? "delvis PDF"
-                                      : "PDF"}
-                                    {v.releases.filter(
-                                      (r) => r.language === f.language,
-                                    ).length > 1
-                                      ? " · " + f.component
-                                      : ""}
-                                  </a>
-                                ))}
-                              </div>
-                            )}
-                          </TableCell>
-                          <TableCell>
-                            <Series code={v.type} />
-                          </TableCell>
-                          <TableCell className="text-xs">
-                            {docDate(v.date)}
-                          </TableCell>
-                          <TableCell>
-                            <AccessMark value={v.access} />
-                          </TableCell>
-                          <TableCell className="text-xs">
-                            {[...new Set(v.releases.map((r) => r.language))]
-                              .join(" · ")
-                              .toUpperCase() || "—"}
-                          </TableCell>
-                          <TableCell className="max-w-40 whitespace-normal text-xs">
-                            {v.languages.join(" · ").toUpperCase() || "—"}
-                          </TableCell>
-                          <TableCell>
-                            {v.indexIssue && (
-                              <span className="flex items-center gap-1 text-xs">
-                                <TriangleAlert className="size-3.5" />
-                                Indeksering
+                      row.versions.map((v) => (
+                        <TableRow key={v.id} className="bg-muted/30">
+                          <TableCell className="py-2 pl-8 text-xs whitespace-normal">
+                            <span className="font-mono">{v.id}</span>
+                            {v.isNew && (
+                              <span className="ms-2 font-semibold text-emerald-700">
+                                Ny
                               </span>
                             )}
+                            <div className="mt-1 flex flex-wrap items-center gap-3 md:hidden">
+                              <span>{docDate(v.date)}</span>
+                              <Availability versions={[v]} compact />
+                            </div>
                           </TableCell>
-                          <TableCell>{v.meetings.length || "—"}</TableCell>
+                          <TableCell className="hidden py-2 text-xs md:table-cell">
+                            {docDate(v.date)}
+                          </TableCell>
+                          <TableCell className="hidden py-2 md:table-cell">
+                            <MeetingChip versions={[v]} />
+                          </TableCell>
+                          <TableCell className="hidden py-2 md:table-cell">
+                            <Availability versions={[v]} compact />
+                          </TableCell>
                         </TableRow>
                       ))}
                   </Fragment>
@@ -544,10 +512,10 @@ export function DocumentTable({
               {!data.length && (
                 <TableRow>
                   <TableCell
-                    colSpan={10}
+                    colSpan={4}
                     className="h-24 text-center text-muted-foreground"
                   >
-                    Ingen dokumenter matcher denne visning.
+                    Ingen dokumenter matcher.
                   </TableCell>
                 </TableRow>
               )}
@@ -555,27 +523,26 @@ export function DocumentTable({
           </Table>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-          <span>{data.length} grunddokumenter</span>
+          <span>{data.length} dokumenter</span>
           <div className="flex items-center gap-2">
             <Button
               variant="outline"
               size="icon-sm"
               aria-label="Forrige side"
-              disabled={!table.getCanPreviousPage()}
-              onClick={() => table.previousPage()}
+              disabled={current === 0}
+              onClick={() => setPage(current - 1)}
             >
               <ChevronLeft />
             </Button>
             <span>
-              Side {table.getPageCount() ? pagination.pageIndex + 1 : 0} af{" "}
-              {table.getPageCount()}
+              Side {current + 1} af {pages}
             </span>
             <Button
               variant="outline"
               size="icon-sm"
               aria-label="Næste side"
-              disabled={!table.getCanNextPage()}
-              onClick={() => table.nextPage()}
+              disabled={current >= pages - 1}
+              onClick={() => setPage(current + 1)}
             >
               <ChevronRight />
             </Button>
@@ -586,6 +553,7 @@ export function DocumentTable({
             key={selected}
             id={selected}
             onClose={() => setSelected(null)}
+            summary={described.get(selected)}
           />
         )}
       </section>

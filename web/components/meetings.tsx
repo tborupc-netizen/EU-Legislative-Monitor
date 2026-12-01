@@ -1,27 +1,40 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import {
-  CalendarDays,
-  ChevronDown,
-  ChevronRight,
+  ExternalLink,
   FileText,
-  Link2,
+  Landmark,
+  Users,
+  UsersRound,
+  Workflow,
 } from "lucide-react";
 import { getClient } from "@/lib/server";
-import { observedTime, SourceLink, sourceName } from "@/components/coverage";
+import { caseUrl } from "@/lib/format";
+import { shortTitle, toneClass, type Tone } from "@/lib/present";
+import { sourceLink } from "@/lib/document-labels";
 
-const timing: Record<string, string> = {
-  upcoming_or_today: "Kommende",
-  past: "Afholdte",
-  cancelled: "Aflyste",
-  undated: "Uden dato",
-};
 const levels: Record<string, string> = {
   confirmed: "Bekræftet",
   probable: "Sandsynlig",
   possible: "Mulig",
 };
-const pageSize = 20;
+
+/** The kind of Council body, from its name. Every badge also has a text label. */
+export function bodyKind(name: string, procedureEvent = false) {
+  const n = name.toLowerCase();
+  if (/coreper|permanent representatives|faste repræsentanter/.test(n))
+    return { label: "Coreper", tone: "teal" as Tone, icon: UsersRound };
+  if (/working party|\bwp\b|attach|arbejdsgruppe/.test(n))
+    return { label: "Arbejdsgruppe", tone: "amber" as Tone, icon: Users };
+  if (/council|rådet|rådsmøde/.test(n))
+    return { label: "Ministerråd", tone: "violet" as Tone, icon: Landmark };
+  if (procedureEvent)
+    return {
+      label: "Procedurehændelse",
+      tone: "slate" as Tone,
+      icon: Workflow,
+    };
+  return { label: "Møde", tone: "slate" as Tone, icon: Users };
+}
 
 function strings(value: unknown, key: string): string[] {
   if (!value || typeof value !== "object" || !(key in value)) return [];
@@ -31,440 +44,311 @@ function strings(value: unknown, key: string): string[] {
     : [];
 }
 
-function meetingDate(value: string | null) {
-  return value
-    ? new Intl.DateTimeFormat("da-DK", {
-        dateStyle: "medium",
-        timeZone: "UTC",
-      }).format(new Date(value + "T12:00:00Z"))
-    : "Dato uafklaret";
-}
-
-async function MeetingDetail({
-  caseId,
-  meetingId,
-  details,
-  meetingNumber,
-  eventId,
-  sourceUrl,
-  duplicates = [],
+function DateBlock({
+  value,
+  upcoming,
 }: {
-  caseId: string;
-  meetingId: string;
-  details: unknown;
-  meetingNumber: string | null;
-  eventId: string | null;
-  sourceUrl: string | null;
-  duplicates?: { other: string; basis: string }[];
+  value: string | null;
+  upcoming: boolean;
 }) {
-  const db = await getClient();
-  const [versions, relation, recordEvidence] = await Promise.all([
-    db
-      .from("monitor_meeting_documents")
-      .select("base_id,version_id,title,document_confidence")
-      .eq("meeting_id", meetingId)
-      .eq("case_id", caseId)
-      .order("version_id"),
-    db
-      .from("monitor_relations")
-      .select("relation_id,automatic_confidence,decision,confidence")
-      .eq("kind", "case_meeting")
-      .eq("meeting_id", meetingId)
-      .eq("case_id", caseId)
-      .eq("accepted", true)
-      .maybeSingle(),
-    db
-      .from("monitor_evidence")
-      .select("source,url,basis,observed")
-      .eq("kind", "meeting")
-      .eq("entity_key", meetingId)
-      .order("observed", { ascending: false })
-      .limit(10),
-  ]);
-  if (versions.error || relation.error || recordEvidence.error)
-    throw new Error("Mødeoplysningerne kunne ikke hentes.");
-  const facts = relation.data?.relation_id
-    ? await db
-        .from("monitor_evidence")
-        .select("source,url,basis,observed")
-        .eq("relation_id", relation.data.relation_id)
-        .order("observed", { ascending: false })
-        .limit(10)
-    : { data: [], error: null };
-  if (facts.error) throw new Error("Mødets kildebelæg kunne ikke hentes.");
-  const agendaIds = strings(details, "agenda_versions");
-  const topics = strings(details, "agenda");
-  const citations = [...(facts.data ?? []), ...recordEvidence.data];
-  const evidence = [
-    ...new Map(
-      citations.map((e) => [[e.url, e.basis, e.observed].join("|"), e]),
-    ).values(),
-  ];
+  if (!value)
+    return (
+      <span className="grid size-14 shrink-0 place-items-center rounded-lg border border-dashed text-center text-[11px] text-muted-foreground">
+        Uden dato
+      </span>
+    );
+  const d = new Date(value + "T12:00:00Z");
+  const part = (o: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat("da-DK", { ...o, timeZone: "UTC" }).format(d);
   return (
-    <div className="space-y-4 border-t bg-muted/25 p-4 text-sm md:px-6">
-      <section>
-        <h3 className="font-semibold">Sagens behandling</h3>
-        <p className="mt-1">
-          {meetingNumber
-            ? "Officielt mødenummer " + meetingNumber
-            : eventId
-              ? "Procedurehændelse uden bekræftet fysisk mødenummer"
-              : "Møderegistrering uden officielt mødenummer"}{" "}
-          · {levels[relation.data?.confidence ?? ""] ?? "Uafklaret"}{" "}
-          sagsrelation
-        </p>
-        {relation.data?.decision === "approved" && <p>Manuelt godkendt</p>}
-        {duplicates.length > 0 && (
-          <p className="mt-1">
-            Muligvis samme fysiske møde som{" "}
-            {duplicates
-              .map(
-                (t) =>
-                  t.other +
-                  (t.basis === "shared_document"
-                    ? " (samme dokumentversion er knyttet til begge)"
-                    : " (samme dato og organ i to kildefamilier)"),
-              )
-              .join(", ")}
-            . Registreringerne bevares hver for sig med deres egne kildebelæg.
-          </p>
-        )}
-        <Link
-          className="underline underline-offset-4"
-          href={"/sag/" + encodeURIComponent(caseId)}
-        >
-          {caseId}
-        </Link>
-        {sourceUrl && (
-          <div className="mt-1">
-            <SourceLink url={sourceUrl} label="Officiel mødeside" />
-          </div>
-        )}
-      </section>
-      <section>
-        <h3 className="font-semibold">Dagsorden og dokumenter</h3>
-        {topics.length > 0 && (
-          <ul className="mt-1 list-disc space-y-1 ps-5">
-            {topics.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
-        )}
-        {agendaIds.length > 0 && (
-          <p className="mt-1">
-            Registrerede dagsordener · {agendaIds.join(" · ")}
-          </p>
-        )}
-        {!topics.length && !agendaIds.length && (
-          <p className="text-muted-foreground">
-            Dagsordenen er uafklaret i de registrerede kilder.
-          </p>
-        )}
-        <ul className="mt-2 divide-y border-y">
-          {versions.data.map((doc) => (
-            <li className="flex items-start gap-2 py-2" key={doc.version_id}>
-              <FileText
-                className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <div>
-                <Link
-                  className="font-medium underline decoration-muted-foreground/40 underline-offset-4"
-                  href={
-                    "/sag/" +
-                    encodeURIComponent(caseId) +
-                    "?" +
-                    new URLSearchParams({
-                      fane: "dokumenter",
-                      dokument: doc.base_id ?? "",
-                    })
-                  }
-                >
-                  {doc.version_id}
-                </Link>
-                <span className="ms-2 text-xs text-muted-foreground">
-                  {levels[doc.document_confidence ?? ""] ?? "Uafklaret"}{" "}
-                  dokumentrelation
-                </span>
-                {doc.title && (
-                  <p className="text-muted-foreground">{doc.title}</p>
-                )}
-              </div>
-            </li>
-          ))}
-        </ul>
-        {!versions.data.length && (
-          <p className="mt-1 text-muted-foreground">
-            Ingen dokumentversioner knyttet til mødet i denne sag.
-          </p>
-        )}
-      </section>
-      <section>
-        <h3 className="flex items-center gap-1.5 font-semibold">
-          <Link2 className="size-4" aria-hidden="true" />
-          Kildebelæg
-        </h3>
-        <ul className="mt-1 space-y-2">
-          {evidence.map((e, i) => (
-            <li key={i}>
-              <SourceLink url={e.url} label={sourceName(e.source)} />
-              <span className="ms-2 text-xs text-muted-foreground">
-                {observedTime(e.observed)}
-              </span>
-              <p className="break-words text-muted-foreground">{e.basis}</p>
-            </li>
-          ))}
-        </ul>
-        {!evidence.length && (
-          <p className="text-muted-foreground">
-            Ingen kildehenvisning registreret.
-          </p>
-        )}
-      </section>
-    </div>
+    <time
+      dateTime={value}
+      className={
+        "grid h-fit w-14 shrink-0 justify-items-center rounded-lg border py-1 leading-tight " +
+        (upcoming
+          ? "border-teal-300 bg-teal-50 text-teal-900"
+          : "border-slate-200 bg-slate-50 text-slate-700")
+      }
+    >
+      <span className="text-[10px] font-semibold uppercase">
+        {part({ month: "short" }).replace(".", "")}
+      </span>
+      <span className="text-lg font-bold">{part({ day: "numeric" })}</span>
+      <span className="text-[10px]">{part({ year: "numeric" })}</span>
+    </time>
   );
 }
+
+export type MeetingRow = {
+  meeting_id: string | null;
+  meeting_date: string | null;
+  title: string | null;
+  body: string | null;
+  details: unknown;
+  meeting_number: string | null;
+  event_id: string | null;
+  source_url: string | null;
+  timing: string | null;
+  confidence: string | null;
+};
+type MeetingDoc = { base: string; id: string; title: string };
 
 export async function Meetings({
   caseId,
   params,
 }: {
-  caseId?: string;
+  caseId: string;
   params: Record<string, string | undefined>;
 }) {
   const db = await getClient();
-  const level =
-    params.relation === "probable" || params.relation === "possible"
-      ? params.relation
-      : "confirmed";
-  const period =
-    params.periode && Object.hasOwn(timing, params.periode)
-      ? params.periode
-      : "";
-  const page = Math.max(
-    1,
-    Math.min(1000000, parseInt(params.side ?? "", 10) || 1),
-  );
-  let query = db
-    .from("monitor_meetings")
-    .select(
-      "meeting_id,case_id,meeting_date,title,body,details,meeting_number,event_id,source_url,timing,confidence",
-      { count: "exact" },
-    )
-    .eq("confidence", level);
-  if (caseId) query = query.eq("case_id", caseId);
-  if (period) query = query.eq("timing", period);
-  const { data, error, count } = await query
-    .order("meeting_date", {
-      ascending: period === "upcoming_or_today",
-      nullsFirst: false,
-    })
-    .order("meeting_id")
-    .order("case_id")
-    .range((page - 1) * pageSize, page * pageSize - 1);
-  if (error) throw new Error("Møderne kunne ikke hentes.");
-  const ids = [...new Set(data.map((m) => m.meeting_id ?? ""))].filter(Boolean);
-  const [left, right] = ids.length
-    ? await Promise.all([
-        db.from("monitor_meeting_duplicates").select("*").in("meeting_id", ids),
-        db
-          .from("monitor_meeting_duplicates")
-          .select("*")
-          .in("duplicate_id", ids),
-      ])
-    : [
-        { data: [], error: null },
-        { data: [], error: null },
-      ];
-  if (left.error || right.error)
-    throw new Error("Mødeafstemningen kunne ikke hentes.");
-  const twins = new Map<string, { other: string; basis: string }[]>();
-  for (const d of [...(left.data ?? []), ...(right.data ?? [])]) {
-    for (const [self, other] of [
-      [d.meeting_id, d.duplicate_id],
-      [d.duplicate_id, d.meeting_id],
-    ]) {
-      const key = d.case_id + "|" + self;
-      if (!twins.has(key)) twins.set(key, []);
-      if (!twins.get(key)!.some((t) => t.other === other))
-        twins.get(key)!.push({ other: other ?? "", basis: d.basis ?? "" });
-    }
+  const wide = params.alle === "1";
+  const [meetings, documents, duplicates] = await Promise.all([
+    db
+      .from("monitor_meetings")
+      .select(
+        "meeting_id,meeting_date,title,body,details,meeting_number,event_id,source_url,timing,confidence",
+      )
+      .eq("case_id", caseId)
+      .in(
+        "confidence",
+        wide ? ["confirmed", "probable", "possible"] : ["confirmed"],
+      )
+      .order("meeting_date", { ascending: true, nullsFirst: false })
+      .order("meeting_id")
+      .limit(1000),
+    db
+      .from("monitor_meeting_documents")
+      .select("meeting_id,base_id,version_id,title")
+      .eq("case_id", caseId)
+      .order("version_id")
+      .limit(2000),
+    db
+      .from("monitor_meeting_duplicates")
+      .select("meeting_id,duplicate_id")
+      .eq("case_id", caseId),
+  ]);
+  if (meetings.error || documents.error || duplicates.error)
+    throw new Error("Møderne kunne ikke hentes.");
+  const docs: Record<string, MeetingDoc[]> = {};
+  for (const d of documents.data) {
+    if (!d.meeting_id || !d.version_id) continue;
+    (docs[d.meeting_id] ??= []).push({
+      base: d.base_id ?? "",
+      id: d.version_id,
+      title: d.title ?? "",
+    });
   }
-  const base = caseId ? "/sag/" + encodeURIComponent(caseId) : "/moeder";
-  function url(newPage: number, meeting?: string, owner?: string) {
-    const q = new URLSearchParams({ relation: level, side: String(newPage) });
-    if (caseId) q.set("fane", "moeder");
-    if (period) q.set("periode", period);
-    if (meeting && owner) {
-      q.set("moede", meeting);
-      q.set("moedesag", owner);
-    }
-    return base + "?" + q.toString();
-  }
-  const field = "rounded-md border bg-background px-2.5 py-1.5 text-sm";
   return (
-    <section className="space-y-4">
-      <form
-        action={base}
-        className="flex flex-wrap items-end gap-3 border-b pb-4"
-      >
-        {caseId && <input type="hidden" name="fane" value="moeder" />}
-        <label className="grid gap-1 text-xs font-medium text-muted-foreground">
-          Sagsrelation
-          <select className={field} name="relation" defaultValue={level}>
-            {Object.entries(levels).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v} behandling
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="grid gap-1 text-xs font-medium text-muted-foreground">
-          Periode
-          <select className={field} name="periode" defaultValue={period}>
-            <option value="">Alle perioder</option>
-            {Object.entries(timing).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </select>
-        </label>
-        <Button type="submit" variant="outline" size="sm">
-          Anvend filtre
-        </Button>
-      </form>
-      <p className="text-sm text-muted-foreground">
-        {count ?? 0} registrerede møderelationer · {levels[level]} behandling
-      </p>
-      {Object.entries(timing).map(([key, title]) => {
-        const group = data.filter((row) => row.timing === key);
-        if (!group.length) return null;
-        return (
-          <section key={key}>
-            <h2 className="mb-2 text-base font-semibold">{title}</h2>
-            <div className="divide-y overflow-hidden rounded-md border">
-              {group.map((row) => {
-                const id = row.meeting_id ?? "",
-                  owner = row.case_id ?? "";
-                const open = params.moede === id && params.moedesag === owner;
-                return (
-                  <article key={id + "|" + owner}>
-                    <Link
-                      scroll={false}
-                      aria-expanded={open}
-                      data-testid="meeting-open"
-                      className="flex items-start gap-3 px-3 py-3 hover:bg-muted/60 sm:items-center"
-                      href={open ? url(page) : url(page, id, owner)}
-                    >
-                      <span className="hidden w-28 shrink-0 items-center gap-2 text-sm tabular-nums text-muted-foreground sm:inline-flex">
-                        <CalendarDays className="size-4" />
-                        {meetingDate(row.meeting_date)}
+    <MeetingList
+      caseId={caseId}
+      meetings={meetings.data}
+      docs={docs}
+      twins={duplicates.data.flatMap((d) => [
+        d.meeting_id ?? "",
+        d.duplicate_id ?? "",
+      ])}
+      wide={wide}
+      allPast={params.afholdte === "alle"}
+    />
+  );
+}
+
+export function MeetingList({
+  caseId,
+  meetings,
+  docs,
+  twins: twinList,
+  wide,
+  allPast,
+}: {
+  caseId: string;
+  meetings: MeetingRow[];
+  docs: Record<string, MeetingDoc[]>;
+  twins: string[];
+  wide: boolean;
+  allPast: boolean;
+}) {
+  const twins = new Set(twinList);
+  const upcoming = meetings.filter((m) => m.timing === "upcoming_or_today");
+  const past = meetings
+    .filter((m) => m.timing !== "upcoming_or_today")
+    .reverse();
+  const shownPast = allPast ? past : past.slice(0, 25);
+  const href = (extra: Record<string, string>) =>
+    caseUrl(caseId, "moeder") +
+    "&" +
+    new URLSearchParams({ ...(wide ? { alle: "1" } : {}), ...extra });
+
+  function Row({ m }: { m: MeetingRow }) {
+    const name = m.body ?? m.title ?? "Organ uafklaret";
+    const kind = bodyKind(name, Boolean(m.event_id) && !m.meeting_number);
+    const Icon = kind.icon;
+    // One chip per base document; the versions discussed are listed in its tooltip.
+    const bases = new Map<
+      string,
+      { id: string; title: string; versions: string[] }
+    >();
+    for (const d of docs[m.meeting_id ?? ""] ?? []) {
+      const base = d.base || d.id;
+      const entry = bases.get(base) ?? { id: base, title: "", versions: [] };
+      entry.versions.push(d.id);
+      entry.title ||= shortTitle(d.title) || "";
+      bases.set(base, entry);
+    }
+    const list = [...bases.values()];
+    const topics = strings(m.details, "agenda");
+    const page = sourceLink(m.source_url);
+    return (
+      <li className="flex gap-3 px-4 py-3" data-testid="meeting">
+        <DateBlock
+          value={m.meeting_date}
+          upcoming={m.timing === "upcoming_or_today"}
+        />
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span
+              className={
+                "inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[11px] font-semibold " +
+                toneClass[kind.tone]
+              }
+            >
+              <Icon className="size-3" aria-hidden="true" />
+              {kind.label}
+            </span>
+            {m.confidence !== "confirmed" && (
+              <span className="tag">
+                {levels[m.confidence ?? ""] ?? "Uafklaret"}
+              </span>
+            )}
+            {m.timing === "cancelled" && <span className="tag">Aflyst</span>}
+            {twins.has(m.meeting_id ?? "") && (
+              <span
+                className="tag"
+                data-testid="meeting-duplicate"
+                title="Samme møde kan være registreret i to kilder. Registreringerne bevares hver for sig."
+              >
+                Mulig dublet
+              </span>
+            )}
+          </div>
+          <p className="flex items-start gap-1.5 text-sm font-semibold">
+            <span className="min-w-0 break-words">{name}</span>
+            {page && (
+              <a
+                href={page}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={"Rådets mødeside: " + name}
+                className="mt-0.5 text-muted-foreground hover:text-primary"
+              >
+                <ExternalLink className="size-3.5" />
+              </a>
+            )}
+          </p>
+          {topics.length > 0 && (
+            <details className="text-xs">
+              <summary className="text-muted-foreground">
+                Dagsordenspunkter ({topics.length})
+              </summary>
+              <ul className="mt-1 list-disc space-y-0.5 ps-5">
+                {topics.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+            </details>
+          )}
+          {list.length > 0 && (
+            <ul className="flex flex-wrap gap-1.5">
+              {list.map((d) => (
+                <li key={d.id}>
+                  <Link
+                    href={
+                      caseUrl(caseId, "dokumenter") +
+                      "&dokument=" +
+                      encodeURIComponent(d.id)
+                    }
+                    title={
+                      d.versions.join(", ") + (d.title ? " · " + d.title : "")
+                    }
+                    className="inline-flex max-w-96 items-center gap-1 rounded-md border bg-white px-2 py-0.5 text-xs hover:border-primary"
+                  >
+                    <FileText className="size-3 shrink-0 text-muted-foreground" />
+                    <span className="whitespace-nowrap font-mono">{d.id}</span>
+                    {d.versions.length > 1 && (
+                      <span className="whitespace-nowrap text-muted-foreground">
+                        ({d.versions.length} versioner)
                       </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-xs text-muted-foreground sm:hidden">
-                          {meetingDate(row.meeting_date)}
-                        </span>
-                        <span className="block break-words text-sm font-medium">
-                          {row.body ?? row.title ?? "Organ uafklaret"}
-                        </span>
-                        <span className="block break-words text-xs text-muted-foreground">
-                          {row.title && row.title !== row.body
-                            ? row.title + " · "
-                            : ""}
-                          {!caseId && owner + " · "}
-                          {row.meeting_number
-                            ? "Møde nr. " + row.meeting_number
-                            : row.event_id
-                              ? "Procedurehændelse"
-                              : "Møderegistrering"}
-                        </span>
-                      </span>
-                      {twins.has(owner + "|" + id) && (
-                        <span
-                          className="tag shrink-0"
-                          data-testid="meeting-duplicate"
-                          title={twins
-                            .get(owner + "|" + id)!
-                            .map(
-                              (t) =>
-                                t.other +
-                                ": " +
-                                (t.basis === "shared_document"
-                                  ? "samme dokumentversion er knyttet til begge registreringer"
-                                  : "samme dato og samme organ i to kildefamilier"),
-                            )
-                            .join("; ")}
-                        >
-                          Mulig dublet
-                        </span>
-                      )}
-                      {open ? (
-                        <ChevronDown className="size-4 shrink-0" />
-                      ) : (
-                        <ChevronRight className="size-4 shrink-0" />
-                      )}
-                    </Link>
-                    {open && (
-                      <MeetingDetail
-                        caseId={owner}
-                        meetingId={id}
-                        details={row.details}
-                        meetingNumber={row.meeting_number}
-                        eventId={row.event_id}
-                        sourceUrl={row.source_url}
-                        duplicates={twins.get(owner + "|" + id) ?? []}
-                      />
                     )}
-                  </article>
-                );
-              })}
-            </div>
-          </section>
-        );
-      })}
-      {!data.length && (
-        <p className="rounded-md border border-dashed p-5 text-sm">
-          Ingen registrerede møder med de valgte filtre.
-        </p>
-      )}
-      {(page > 1 || (count ?? 0) > pageSize) && (
-        <nav
-          aria-label="Sider med møder"
-          className="flex items-center gap-4 text-sm"
-        >
-          {page > 1 && (
-            <Link href={url(page - 1)} className="underline">
-              Forrige side
-            </Link>
+                    {d.title && (
+                      <span className="truncate text-muted-foreground">
+                        {d.title}
+                      </span>
+                    )}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           )}
-          <span>
-            Side {page} af {Math.max(1, Math.ceil((count ?? 0) / pageSize))}
-          </span>
-          {page * pageSize < (count ?? 0) && (
-            <Link href={url(page + 1)} className="underline">
-              Næste side
-            </Link>
-          )}
-        </nav>
-      )}
-      {caseId && (
+        </div>
+      </li>
+    );
+  }
+
+  return (
+    <section className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <span className="text-muted-foreground">
+          {wide
+            ? "Alle registrerede møder, også med sandsynlig eller mulig behandling"
+            : "Møder med bekræftet behandling af sagen"}
+        </span>
         <Link
-          href={
-            "/sag/" +
-            encodeURIComponent(caseId) +
-            "?fane=dokumenter&udenMoede=1"
-          }
-          className="inline-flex items-center gap-2 text-sm underline underline-offset-4"
+          className="textlink"
+          href={wide ? caseUrl(caseId, "moeder") : href({})}
         >
-          <FileText className="size-4" />
-          Dokumenter uden mødetilknytning
+          {wide ? "Vis kun bekræftede" : "Vis også mulige møder"}
         </Link>
-      )}
-      <p className="text-xs text-muted-foreground">
-        Historisk dækning varierer mellem organer og kilder. Der kan have været
-        behandling ved andre møder.
-      </p>
+      </div>
+      <section aria-labelledby="kommende">
+        <h2 id="kommende" className="mb-2 text-base">
+          Kommende møder
+        </h2>
+        {upcoming.length ? (
+          <ul className="divide-y rounded-lg border bg-white">
+            {upcoming.map((m) => (
+              <Row key={m.meeting_id} m={m} />
+            ))}
+          </ul>
+        ) : (
+          <p className="rounded-lg border border-dashed px-4 py-3 text-sm text-muted-foreground">
+            Ingen kommende møder registreret.
+          </p>
+        )}
+      </section>
+      <section aria-labelledby="afholdte">
+        <h2 id="afholdte" className="mb-2 text-base">
+          Afholdte møder
+        </h2>
+        {shownPast.length ? (
+          <ul className="divide-y rounded-lg border bg-white">
+            {shownPast.map((m) => (
+              <Row key={m.meeting_id} m={m} />
+            ))}
+          </ul>
+        ) : (
+          <p className="rounded-lg border border-dashed px-4 py-3 text-sm text-muted-foreground">
+            Ingen afholdte møder registreret.
+          </p>
+        )}
+        {!allPast && past.length > shownPast.length && (
+          <Link
+            className="textlink mt-2 inline-block text-sm"
+            href={href({ afholdte: "alle" })}
+          >
+            Vis alle {past.length} afholdte møder
+          </Link>
+        )}
+      </section>
     </section>
   );
 }

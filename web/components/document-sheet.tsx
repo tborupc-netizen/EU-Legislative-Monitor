@@ -140,9 +140,17 @@ function Review({ id, onSaved }: { id: string; onSaved: () => void }) {
 export function DocumentSheet({
   id,
   onClose,
+  summary,
 }: {
   id: string;
   onClose: () => void;
+  /** What the list already shows: short title, derived topic, sender and recipient. */
+  summary?: {
+    title: string;
+    topic: string | null;
+    from: string | null;
+    to: string | null;
+  };
 }) {
   const [data, setData] = useState<DocumentDetails | null>(null),
     [error, setError] = useState(false),
@@ -190,6 +198,16 @@ export function DocumentSheet({
             Dokumentdetaljer
           </div>
           <SheetTitle className="font-mono text-xl">{id}</SheetTitle>
+          {summary && (
+            <div className="space-y-1">
+              <p className="text-base font-semibold">{summary.title}</p>
+              <p className="flex flex-wrap gap-x-3 text-xs text-muted-foreground">
+                {summary.topic && <span>Emne: {summary.topic}</span>}
+                {summary.from && <span>Fra: {summary.from}</span>}
+                {summary.to && <span>Til: {summary.to}</span>}
+              </p>
+            </div>
+          )}
           <SheetDescription id="doc-description">
             {versions.find((v) => v.title)?.title ||
               "Versioner, sprogudgaver og kildebelæg"}
