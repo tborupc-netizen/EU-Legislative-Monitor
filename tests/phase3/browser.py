@@ -405,6 +405,9 @@ def run(args):
         page.goto(case_url(CUSTOMS, "datakilder"))
         expect(page.get_by_role("heading", name="Kildedækning")).to_be_visible()
         expect(page.get_by_role("heading", name="Kørselskvalitet")).to_be_visible()
+        # The register status is always shown, and complete coverage is never claimed.
+        expect(page.get_by_test_id("register-status")).to_be_visible()
+        expect(page.get_by_text("Fuldstændig dækning er ikke dokumenteret", exact=False)).to_be_visible()
         document_checks(page, conn, args.screenshots)
         page.goto(case_url(CUSTOMS, "moeder"))
         page.get_by_test_id("meeting-open").first.click()

@@ -76,7 +76,64 @@ const outcomes: Record<string, string> = {
   extract_error: "Tekstudtræk fejlede",
   no_text: "Ingen udtrækkelig tekst",
   partial_text: "Delvist tekstudtræk",
+  disabled: "Deaktiveret",
+  budget: "Forespørgselsbudget brugt",
+  unchanged: "Uændret siden sidst",
 };
+
+const active = new Set([
+  "parsed",
+  "indexed",
+  "saved_html",
+  "received",
+  "unchanged",
+]);
+
+function sourceStatus(outcome: string | null) {
+  if (!outcome) return "Ikke observeret";
+  if (outcome === "disabled") return "Deaktiveret";
+  if (active.has(outcome)) return "Aktiv";
+  return "Fejl ved seneste forsøg";
+}
+
+type CoverageRow = {
+  case_id: string | null;
+  source: string | null;
+  latest_outcome: string | null;
+  last_success: string | null;
+  observed_versions: number | null;
+};
+
+function registerState(rows: CoverageRow[]) {
+  const own = rows.filter((r) => r.source === "register");
+  const specific = own.find(
+    (r) => r.case_id && active.has(r.latest_outcome ?? ""),
+  );
+  const shared = own.find((r) => !r.case_id);
+  const row = specific ?? shared ?? own[0];
+  if (!row)
+    return {
+      label: "Ikke konfigureret",
+      text: "Ingen kørsel har registreret status for registerintegrationen.",
+    };
+  if (row.latest_outcome === "disabled")
+    return {
+      label: "Deaktiveret",
+      text: "Registeret er sagens primære kilde, men den automatiske integration er slået fra, indtil Rådets adgangsvilkår er afklaret, og ejeren har godkendt aktiveringen. Dokumenter og offentlighedsstatus kommer indtil da fra de supplerende kilder.",
+    };
+  if (active.has(row.latest_outcome ?? ""))
+    return {
+      label:
+        row.latest_outcome === "saved_html"
+          ? "Daterede kontrolopslag"
+          : "Aktiv",
+      text: `Seneste vellykkede registeropslag ${observedTime(row.last_success)}.`,
+    };
+  return {
+    label: outcomes[row.latest_outcome ?? ""] ?? "Fejl",
+    text: "Seneste registeropslag lykkedes ikke. Indsamlingen stopper ved blokering og forsøger igen ved næste kørsel.",
+  };
+}
 
 export async function Coverage({ caseId }: { caseId: string }) {
   const db = await getClient();
@@ -105,8 +162,23 @@ export async function Coverage({ caseId }: { caseId: string }) {
   if (specific.error || shared.error || runs.error || production.error)
     throw new Error("Kildedækningen kunne ikke hentes.");
   const coverage = [...specific.data, ...shared.data];
+  const register = registerState(coverage);
   return (
     <div className="space-y-7">
+      <section aria-labelledby="register-title">
+        <h2 id="register-title" className="text-lg font-semibold">
+          Rådets dokumentregister
+        </h2>
+        <p className="mt-1 text-sm" data-testid="register-status">
+          <span className="tag me-2">{register.label}</span>
+          {register.text}
+        </p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Fuldstændig dækning er ikke dokumenteret for denne sag. Tallene
+          nedenfor viser, hvad hver kilde faktisk har leveret, ikke en
+          dækningsgrad.
+        </p>
+      </section>
       <section aria-labelledby="production-title">
         <h2 id="production-title" className="text-lg font-semibold">
           Automatisk indsamling
@@ -166,6 +238,7 @@ export async function Coverage({ caseId }: { caseId: string }) {
                 <tr>
                   {[
                     "Kilde",
+                    "Status",
                     "Seneste forsøg",
                     "Seneste succes",
                     "Dokumenter / versioner",
@@ -192,6 +265,9 @@ export async function Coverage({ caseId }: { caseId: string }) {
                         </small>
                       )}
                     </th>
+                    <td className="px-3 py-2 whitespace-nowrap">
+                      {sourceStatus(r.latest_outcome)}
+                    </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       {observedTime(r.last_attempt)}
                     </td>
