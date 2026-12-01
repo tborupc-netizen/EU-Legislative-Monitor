@@ -7,7 +7,7 @@ Det østrigske parlaments EU-database (EU-Datenbank) er en brugbar, maskinlæsba
 | Spørgsmål | Svar |
 |---|---|
 | Teknisk adgang | Ja. Offentlig JSON-søgning med POST og JSON-sagssider med GET. Alle 443 loggede kald gav HTTP 200 eller 303. Der var ingen blokering, browserkontrol eller rate limit. |
-| Tilladt brug | Betinget. EU-databasen er **ikke** et af parlamentets 25 CC BY 4.0-datasæt. Webstedets generelle brugsvilkår tillader private, ikke-kommercielle formål med kildeangivelse. Ejeren skal bekræfte, at projektet fortsat er privat og ikke-kommercielt, før aktivering. |
+| Tilladt brug | Betinget. EU-databasen er **ikke** et af parlamentets 25 CC BY 4.0-datasæt. Webstedets generelle brugsvilkår tillader private, ikke-kommercielle formål med kildeangivelse. Ejeren bekræftede den 1. december 2026, at projektet er til privat og ikke-kommerciel brug. Ved ændret formål skal vilkårene vurderes igen. |
 | Robots | `/Filter/`, `/gegenstand/` og `?json=TRUE` er tilladt. Dokumentnummersøgningen `/eu-internationales/eu-datenbank/dokumentennummer` og `/suche` er forbudt. De bruges ikke. |
 | Dækning | Væsentlig forbedring. WK- og ikke-offentlige dokumenter for alle tre sager, versioner via »samemat«, mødedatoer og arbejdsgruppe. Fuld WK-strøm findes først fra oktober 2025. Før da er WK-dokumenterne et udvalg. |
 | Anbefaling | Ejeren aktiverer med `MONITOR_AT_MODE=live` efter bekræftelse af formålet. Titelfund (sandsynlige) gennemgås i den eksisterende relationsgennemgang. |
@@ -164,7 +164,7 @@ Listerne gav **92 unikke WK-kandidater for AI-sagen**. 17 af dem fandt EU-databa
 ## Idriftsættelse
 
 1. Gennemgå og merge PR'en. Repository-variablen `MONITOR_AT_MODE` er tom, så adapteren er slået fra. Produktionen rapporterer `parliament_at: {mode: off}`.
-2. Ejeren bekræfter, at brugen er privat og ikke-kommerciel efter parlamentets brugsvilkår.
+2. Ejeren har bekræftet privat, ikke-kommerciel brug (1. december 2026). Ændres formålet, slås adapteren fra, og vilkårene vurderes igen.
 3. Sæt `MONITOR_AT_MODE=live` under **Settings → Secrets and variables → Actions → Variables**. Valgfrit kan `MONITOR_AT_INTERVAL` (3–120 s, standard 4), `MONITOR_AT_MAX_REQUESTS` (standard 60) og `MONITOR_AT_MAX_ITEMS` (standard 40) sættes. Næste ordinære kørsel læser det aktuelle år for alle sager. Historikken for en sag hentes, når den oprettes som ny sag. For de tre eksisterende sager kan historikken hentes gradvist, ved at budgettet midlertidigt hæves (fx 400/300).
 4. Sandsynlige fund gennemgås i den eksisterende relationsgennemgang.
 5. For at standse sættes variablen til `off`. De gemte fakta bevares.
