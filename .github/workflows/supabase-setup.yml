@@ -62,31 +62,25 @@ jobs:
           SUPABASE_ADMIN_DB_URL: ${{ secrets.SUPABASE_ADMIN_DB_URL }}
           MODE: ${{ inputs.mode }}
           CONFIRM: ${{ inputs.confirm_project }}
-        run: |
-          python -m scripts.supabase_install push --mode "$MODE" --confirm "$CONFIRM" \
-            --cli "$RUNNER_TEMP/supabase-cli/supabase" --report "$RUNNER_TEMP/push.json"
+          REPORT_DIR: ${{ runner.temp }}/reports
+          SUPABASE_CLI_BIN: ${{ runner.temp }}/supabase-cli/supabase
+        run: .github/scripts/supabase-setup.sh push "$MODE"
       - name: Verificér migrationshistorik, objekter, rettigheder og RLS
+        # Also after a failed push, so the report shows the actual state. Before installation an
+        # incomplete verification is expected; refusals and database errors still fail the step.
         if: always()
         env:
           SUPABASE_ADMIN_DB_URL: ${{ secrets.SUPABASE_ADMIN_DB_URL }}
           MODE: ${{ inputs.mode }}
-        run: |
-          set +e
-          python -m scripts.supabase_install verify --report "$RUNNER_TEMP/verify.json" > /dev/null
-          code=$?
-          set -e
-          jq -r '"Tilstand: " + env.MODE + ". Verifikation: " + (if .ok then "bestået" elif .refused then "afvist: " + .refused else "ikke bestået" end)' "$RUNNER_TEMP/verify.json" >> "$GITHUB_STEP_SUMMARY"
-          jq -r '(.missing_migrations // [] | if length>0 then "Mangler: " + join(", ") else empty end), (.problems // [] | .[:30][] | "- " + .)' "$RUNNER_TEMP/verify.json" >> "$GITHUB_STEP_SUMMARY"
-          jq '{ok,applied,missing_migrations,objects,rls_enabled_beyond_expected,problems,refused}' "$RUNNER_TEMP/verify.json"
-          # Before installation the verification is informative. After installation it must pass.
-          if [[ "$MODE" == "apply" ]]; then exit $code; fi
+          REPORT_DIR: ${{ runner.temp }}/reports
+        run: .github/scripts/supabase-setup.sh verify "$MODE"
       - name: Gem rapport uden hemmeligheder
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: supabase-setup-${{ inputs.mode }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            ${{ runner.temp }}/push.json
-            ${{ runner.temp }}/verify.json
+            ${{ runner.temp }}/reports/push.json
+            ${{ runner.temp }}/reports/verify.json
           retention-days: 30
           if-no-files-found: ignore

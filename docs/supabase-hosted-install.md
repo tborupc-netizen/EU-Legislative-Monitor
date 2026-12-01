@@ -54,7 +54,19 @@ gh secret set SUPABASE_ADMIN_DB_URL --env supabase-setup --repo tborupc-netizen/
 1. **Actions → Fase 5A – installér migrationer i hosted Supabase → Run workflow**.
 2. Vælg branch `main` og `mode` `dry-run`. Lad `confirm_project` være tom.
 3. Godkend kørslen, hvis miljøet kræver godkendelse.
-4. Forventet resultat på det nye projekt: trinnet med dry-run viser **Would push these migrations** med de fire filer `20261129000100_monitor.sql`, `20261129000200_read_api.sql`, `20261130000100_web.sql` og `20261201000100_production.sql`. Verifikationen er informativ før installationen og viser de manglende migrationer. Jobbet er grønt.
+4. Forventet resultat på det nye projekt: trinnet med dry-run viser **Would push these migrations** med de fire filer `20261129000100_monitor.sql`, `20261129000200_read_api.sql`, `20261130000100_web.sql` og `20261201000100_production.sql`. Verifikationstrinnet skriver **Verifikation: ikke installeret endnu**, de fire manglende migrationer og de første 30 af de manglende objekter. Hele listen står i artifactet. Jobbet er grønt.
+
+Verifikationen er informativ før installationen, men kun for en ufuldstændig installation. En afvisning, en databasefejl eller en manglende rapport får jobbet til at fejle, også ved dry-run:
+
+| Exitkode | Betydning | Dry-run | Apply |
+|---:|---|---|---|
+| 0 | Alt er installeret og verificeret | Grøn | Grøn |
+| 2 | Migrationer eller objekter mangler eller afviger | Grøn, informativ | Fejler |
+| 3 | Afvist af en sikkerhedsregel, f.eks. forbindelse, projekt eller historik | Fejler | Fejler |
+| 4 | Databasefejl, f.eks. manglende rettighed | Fejler | Fejler |
+| 5 | Uventet fejl | Fejler | Fejler |
+
+Rapporten skrives ved alle udfald. Fejlmeddelelser forkortes til første linje og renses for forbindelsesstrenge og password.
 
 Afviser workflowen forbindelsen, står årsagen i jobresuméet og i artifactet `supabase-setup-dry-run-…`, f.eks. manglende `sslmode=require`, forkert projekt eller port 6543. Ret secret, og kør igen.
 
@@ -91,6 +103,7 @@ Installationen opretter kun skemaet, inklusive rollen `monitor_collector` uden l
 [CI-workflowen for fase 5A](../.github/workflows/phase-5a.yml) kører ved hver pull request:
 
 - Offline tests af forbindelsesregler, maskering, CLI-kald og workflowens sikkerhedsregler.
-- PostgreSQL 16 med TLS og password på runneren: tom database → dry-run → afvist installation uden korrekt bekræftelse → installation → bestået verifikation → ny dry-run uden ventende migrationer → idempotent genkørsel. Passwordet må ikke optræde i outputtet.
+- PostgreSQL 16 med TLS og password på runneren. Workflowens egne trin i [supabase-setup.sh](../.github/scripts/supabase-setup.sh) køres i rækkefølgen: preflight, dry-run, selvstændig verifikation af den tomme database, afvist installation uden korrekt bekræftelse, installation, verifikation, ny dry-run uden ventende migrationer og idempotent genkørsel. Hverken log, jobresumé eller rapporter må indeholde passwordet eller en forbindelsesstreng.
+- Verifikation af en helt tom database, også uden Supabase Auth. En databasefejl giver exitkode 4, og en manglende rapport får trinnet til at fejle.
 - Hele PostgreSQL-testsuiten med og uden simulering af hosted-indstillingerne.
 - Supabases eget Postgres-billede via `supabase start`, hvor verifikationen skal bestå med Supabases roller og standardrettigheder.

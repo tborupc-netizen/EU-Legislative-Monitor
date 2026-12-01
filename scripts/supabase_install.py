@@ -10,6 +10,9 @@ Commands:
   push       preflight, then ``supabase db push`` as dry-run or approved installation
   verify     compare migration history and schema objects with supabase/expected-schema.json
   manifest   print the schema manifest of a database (used to maintain the expected file)
+
+Exit codes: 0 passed, 2 verification incomplete or failed, 3 refused by a safety rule,
+4 database error, 5 unexpected error. Every exit writes the JSON report given with --report.
 """
 
 import argparse
@@ -265,10 +268,18 @@ def verify(conn, require_complete=True):
         conn.execute("SET TRANSACTION READ ONLY")
         history = remote_history(conn) or {}
         actual = manifest(conn)
-        api = conn.execute(
-            """SELECT has_schema_privilege('authenticated','public','USAGE'),
-                      has_schema_privilege('anon','monitor','USAGE')"""
+        # A database before installation has no monitor schema. Privilege functions raise an error
+        # for a missing schema or role, so check existence first and report what is missing.
+        schema_present, roles = conn.execute(
+            """SELECT to_regnamespace('monitor') IS NOT NULL,
+                      array(SELECT rolname::text FROM pg_roles WHERE rolname IN ('anon','authenticated'))"""
         ).fetchone()
+        public_usage = "authenticated" in roles and conn.execute(
+            "SELECT has_schema_privilege('authenticated','public','USAGE')"
+        ).fetchone()[0]
+        anon_monitor = schema_present and "anon" in roles and conn.execute(
+            "SELECT has_schema_privilege('anon','monitor','USAGE')"
+        ).fetchone()[0]
     local = local_versions()
     problems = []
     missing = sorted(set(local) - set(history))
@@ -276,19 +287,25 @@ def verify(conn, require_complete=True):
         problems.append("migrations not applied: " + ", ".join(missing))
     names = {v: n for v, n in history.items() if v in local and local[v] != n}
     problems += [f"migration {v} is recorded as {n}" for v, n in names.items()]
-    if not api[0]:
+    if not schema_present:
+        problems.append("schema monitor does not exist")
+    problems += [f"role {r} does not exist" for r in ("anon", "authenticated") if r not in roles]
+    if "authenticated" in roles and not public_usage:
         problems.append("authenticated lacks USAGE on schema public (Data API cannot reach the views)")
-    if api[1]:
+    if anon_monitor:
         problems.append("anon has USAGE on schema monitor")
     schema_problems, extra_rls = compare(json.loads(EXPECTED.read_text()), actual)
     problems += schema_problems
     counts = {k: len(v) for k, v in actual.items()}
     return {
         "ok": not problems,
+        "installed": bool(history),
+        "schema_present": schema_present,
         "applied": sorted(history),
         "missing_migrations": missing,
         "objects": counts,
         "rls_enabled_beyond_expected": extra_rls,
+        "problem_count": len(problems),
         "problems": problems,
     }
 
@@ -331,6 +348,16 @@ def main(argv=None):
     except Refused as error:
         report.update(refused=redact(str(error)))
         code = 3
+    except psycopg.Error as error:
+        # A real database error is reported and fails the step. Only the first line is kept, redacted.
+        first = (str(error).strip().splitlines() or [""])[0]
+        report.update(error=redact(f"{type(error).__name__}: {first}"[:500]))
+        code = 4
+    except Exception as error:  # noqa: BLE001 - report every unexpected failure instead of a traceback
+        report.update(error=redact(f"Uventet fejl: {type(error).__name__}: {error}"[:500]))
+        code = 5
+    if args.command != "manifest" or code:
+        report["exit_code"] = code
     text = redact(json.dumps(report, ensure_ascii=False, indent=2, default=str))
     print(text)
     if args.report:
