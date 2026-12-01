@@ -155,3 +155,7 @@ Den 1. december 2026 blev Rådets registerkanaler undersøgt med projektets User
 | ca. 14.00 og 14.11 | `GET https://data.europa.eu/api/hub/search/…` for datasættene `metadata-council-public-register` og `public-access-requests` | HTTP 200. Begge titler begynder med »[DISCONTINUED]«, ændret 10. marts 2025. |
 
 Kun 4 af LD's 500 poster nævnte et interinstitutionelt sagsnummer. RSS kan derfor ikke erstatte en sagsnummersøgning i registeret. Feedvinduernes udskiftning mellem de automatiske målinger og eftermiddagens aflæsning er beskrevet i registerbeskrivelsen.
+
+## Udvidet dokument-RSS, 1. december 2026
+
+Kl. 15.25 UTC hentede den isolerede målekørsel 22 EN- og 21 DA-endpoints med projektets sædvanlige User-Agent, ét serielt GET pr. kanal. Alle returnerede HTTP 200 og et RSS-channel. XML-parseren bevarer kildefelter og kildeoplyst dato separat fra modtagelsestid. Den besøger ingen links i posterne. Auditfilen angiver hver konkret adresse, UTC-tid, bytes, felter, serier, adgang, interval og overlap. Kontrolkommandoen var `python -m scripts.monitor.rss_audit --checkpoint <kopi-af-6b.sqlite> --measure-storage --output audit.json`. [Observationer](data/phase-6c-feed-audit.json) · [Kørsel](https://github.com/tborupc-netizen/EU-Legislative-Monitor/actions/runs/46678704138) · [Konklusioner og øvrige kilder](phase-6c-report.md)

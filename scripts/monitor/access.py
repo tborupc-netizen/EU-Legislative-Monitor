@@ -4,7 +4,7 @@ import re
 from collections import defaultdict
 from datetime import UTC, datetime
 
-from .model import pdf_ref
+from .model import RSS_DOCUMENT_BASIS, pdf_ref
 
 RANK = {
     "cellar": 20,
@@ -89,13 +89,18 @@ def announcements(rows):
     # A GUID still present in the rolling feed is the same announcement. Its repeated
     # appearance does not re-announce publication after a subsequent register withdrawal.
     previous_rss = {}
+    seen_signatures = set()
     for r in sorted(rows, key=lambda r: (r["observed"], priority(r))):
         if r["source"] == "rss":
             origin = (r["url"], r["locator"])
             signature = (r["access"], r["file_url"], r["release"])
-            if previous_rss.get(origin) == signature:
-                continue
+            repeated = previous_rss.get(origin) == signature
+            mirrored = (r.get("basis") == RSS_DOCUMENT_BASIS
+                        and origin not in previous_rss and (r["locator"], signature) in seen_signatures)
             previous_rss[origin] = signature
+            seen_signatures.add((r["locator"], signature))
+            if repeated or mirrored:
+                continue
         yield r
 
 

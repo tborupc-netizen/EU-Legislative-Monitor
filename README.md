@@ -20,6 +20,10 @@ Migrationerne installeres i det permanente Supabase-projekt med en manuel workfl
 
 `identify` læser kun officielle kilder og skriver intet. De øvrige kommandoer kræver `MONITOR_DATABASE_URL` i servermiljøet. En database får sin produktionshistorik én gang med `checkpoint bootstrap` fra et fase 1B-checkpoint, eller med `--initialize` på en tom database. Herefter afvises fase 1B-checkpoints, så to historikker ikke blandes.
 
+## Udvidet RSS-dækning (fase 6C)
+
+Efter ejerens aktivering aflæser en særskilt workflow 43 danske og engelske dokumentfeeds hver fjerde time. Den daglige indsamling knytter også tidligere ufordelte feedposter til aktive sager. Ved idriftsættelse installeres migrationen først, hvorefter ejeren kan sætte repository-variablen `MONITOR_RSS_ENABLED=true`. [Datakvalitet, opbevaring og trinvis opsætning](docs/phase-6c-report.md) · [RSS-workflow](.github/workflows/document-rss.yml)
+
 ## Rådets dokumentregister (fase 6B)
 
 Rådets dokumentregister er den primære kilde til Rådets dokumenter og offentlighedsstatus. Registeradapteren søger på sagsnummer, COM-henvisning, dokumentnummer og titelord med fuld pagination og inkrementel opdatering. Den er deaktiveret som standard, fordi Rådets robots.txt ikke tillader automatisk hentning, og webstedet svarer med en browserkontrol. Daterede, manuelt gemte opslag kan indlæses uden netværk. [Register og aktivering](docs/council-register.md) · [Fase 6B-rapport og datakvalitet](docs/phase-6b-report.md)

@@ -154,6 +154,13 @@ def project_history(conn, batch, studies, known, prior):
         issue, stale = recent.get(channel, (None, True))
         if issue or stale:
             batch.check("rss", url, "partial", error=issue or "missing_recent_poll")
+    # Preserve transient gaps that a successful subsequent poll has already cleared.
+    for channel, observed, issue in conn.execute(
+        """SELECT channel,observed,issue FROM monitor.rss_poll
+           WHERE observed >= now()-interval '24 hours' AND issue IS NOT NULL ORDER BY observed"""
+    ):
+        batch.check("rss", feeds.CHANNELS[channel], "partial", feed=channel, observed=observed.isoformat(),
+                    error=issue)
     batch.check("rss", feeds.CHANNELS["en/LD"], "parsed", feed="retained_document_history", matches=dict(hits))
 
 

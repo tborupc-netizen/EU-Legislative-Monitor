@@ -1,15 +1,11 @@
 name: Fase 6C – datakvalitetsmåling
 on:
-  pull_request:
-    types: [synchronize]
-    paths: ['scripts/monitor/rss_audit.py']
   workflow_dispatch:
 permissions:
   contents: read
   actions: read
 jobs:
   audit:
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     services:
@@ -29,15 +25,20 @@ jobs:
           for script in tests/postgres/auth_fixture.sql supabase/migrations/*.sql; do
             psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -f "$script" > /dev/null
           done
-      - name: Hent den arkiverede fase 6B-reference til en midlertidig mappe
+      - name: Hent det seneste betroede målecheckpoint til en midlertidig mappe
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh run download 46636730163 -n production-checkpoint-46636730163-1 -D "$RUNNER_TEMP/phase6b"
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/baseline"
+          python scripts/checkpoint.py "$RUNNER_TEMP/baseline" --provenance provenance.json
       - name: Sammenlign officielle feeds med referencecheckpointet
-        run: python -m scripts.monitor.rss_audit --checkpoint "$RUNNER_TEMP/phase6b/monitor.sqlite" --measure-storage --output audit.json
+        run: python -m scripts.monitor.rss_audit --checkpoint "$RUNNER_TEMP/baseline/monitor.sqlite" --measure-storage --output audit.json
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: rss-coverage
-          path: audit.json
+          path: |
+            audit.json
+            provenance.json
           retention-days: 14

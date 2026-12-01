@@ -10,7 +10,6 @@ from .http import Client
 from .model import Batch, utcnow
 from .report import case_versions, relations
 from .sources.document_feeds import CHANNELS, MIME, Matcher, access_block, parse
-from .store import Store
 from .targets import SQLiteTarget
 
 GAPS = {"CM 4828", "CM 4853", "ST 15211", "ST 15694", "WK 15018", "WK 15445", "WK 16163", "WK 18045"}
@@ -27,11 +26,10 @@ def audit(checkpoint, database=None):
     client = Client(batch, interval=1)
     view = {}
     if checkpoint:
-        store = Store(checkpoint)
-        try:
+        from scripts.backend.importer import snapshot
+
+        with snapshot(checkpoint) as (store, _digest):
             view = store.view()
-        finally:
-            store.db.close()
     studies = SQLiteTarget().studies()
     matchers, known, matches = {}, {}, defaultdict(dict)
     for case, study in studies.items():
@@ -85,6 +83,8 @@ def audit(checkpoint, database=None):
         cases[case] = {"baseline": len(known[case]) if checkpoint else None, "matched": len(hits),
                        "new_versions": fresh, "new_series": dict(Counter(k.split()[0] for k in fresh or [])),
                        "not_public": sorted(k for k in hits if "not_public" in hits[k]["access"]),
+                       "baseline_access_for_differences": {k: known[case][k]["access"] for k, v in hits.items()
+                           if k in known[case] and known[case][k]["access"] not in v["access"]},
                        "different_known_access": {k: sorted(v["access"]) for k,v in hits.items()
                            if k in known[case] and known[case][k]["access"] not in v["access"]},
                        "evidence": {k:v["evidence"] for k,v in hits.items()}}

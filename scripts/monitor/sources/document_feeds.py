@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 from lxml import etree
 
-from ..model import PROCEDURE, Evidence, compact, pdf_ref, reference
+from ..model import PROCEDURE, RSS_DOCUMENT_BASIS, Evidence, compact, pdf_ref, reference
 
 CODES = (
     "LD LPD AGNDCONS AGNDCRP1 AGNDCRP2 AGNDCSA AGNDCATS AGNDTXCM ACT MINLA MING "
@@ -64,7 +64,8 @@ def parse(xml):
             access = "partial" if "EXT " in ref.version else "public"
         else:
             access = "unknown"
-        guid = first("guid") or "derived:" + digest([title, link] if title or link else fields)
+        fallback = ref.key if ref else [title, link] if title or link else fields
+        guid = first("guid") or "derived:" + digest(fallback)
         records.append(dict(guid=guid, base=ref.base if ref else "", version=ref.key if ref else "",
                             access=access, source_time=first("updated") or first("pubDate"),
                             fields=fields))
@@ -108,7 +109,8 @@ class Matcher:
         f = row["fields"]
         subject = " ".join(s for k in ("description", "title", "subject", "category", "content")
                            for s in f.get(k, ()))
-        cases = {re.sub(r"\s+", "", m[0]) for m in PROCEDURE.finditer(subject.upper())}
+        cases = {re.sub(r"\s+", "", m[0]) for m in PROCEDURE.finditer(subject.upper())
+                 if m.start() == 0 or not subject[m.start() - 1].isalnum()}
         if self.case in cases:
             return "confirmed", "Exact interinstitutional procedure in RSS metadata"
         if row["version"] in self.versions:
@@ -139,7 +141,7 @@ def project(batch, channel, when, row, matches):
     fields = row["fields"]
     first_fact = len(batch.facts)
     url = CHANNELS[channel]
-    evidence = Evidence("rss", url, row["guid"], "Document metadata in official Council RSS channel")
+    evidence = Evidence("rss", url, row["guid"], RSS_DOCUMENT_BASIS)
     details = dict(rss_channel=channel, guid=row["guid"], feed_updated=row["source_time"],
                    title=next(iter(fields.get("description", [])), ""),
                    rss_categories=fields.get("category", []))
@@ -148,9 +150,12 @@ def project(batch, channel, when, row, matches):
     linked = bool(pdf and pdf[0] == ref)
     batch.document(ref, evidence, access=row["access"], listed_pdf=linked, **details)
     if linked and pdf[1] in ("da", "en") and row["access"] in ("partial", "public"):
+        notice = " ".join(fields.get("content", [])).casefold()
+        extract = "EXT " in ref.version or any(label in notice for label in (
+            "redacted version", "partially accessible version", "delvist offentlig udgave"))
         batch.language(ref, pdf[1], evidence, row["access"], url=link,
-                       published_partial=row["access"] == "partial", rss_channel=channel,
-                       title=details["title"])
+                       published_partial=extract, rss_channel=channel,
+                       title=details["title"] if channel.startswith(pdf[1] + "/") else None)
     for case, (confidence, basis) in matches.items():
         proof = Evidence("rss", url, row["guid"], basis)
         batch.relate("case_document", case, ref.key, proof, confidence)

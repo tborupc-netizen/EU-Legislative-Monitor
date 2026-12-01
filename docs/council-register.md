@@ -40,15 +40,9 @@ Gennemgangen bygger på de daterede opslag fra 29. november 2026 i [opslagsmanif
 - **Genbrug.** Rådet tillader gengivelse med kildeangivelse, bevaret mening og tydelig markering af ændringer. Tredjepartsmateriale kan have særlige vilkår. Det nedlagte datasæt var udgivet under Kommissionens genbrugsbeslutning 2011/833/EU. [Ophavsret](https://www.consilium.europa.eu/en/about-site/copyright/)
 - **Metadata og indhold.** Forordning (EF) nr. 1049/2001, artikel 11, pålægger Rådet at føre et elektronisk register med henvisninger til dokumenterne. Registerets metadata er derfor offentlige, også når selve dokumentet ikke er det. Adgang til indholdet følger undtagelserne i artikel 4. Systemet gemmer metadata for ikke-offentlige dokumenter, men forsøger aldrig at hente lukket indhold. Kun offentligt linkede DA/EN-filer behandles midlertidigt.
 
-### Behov for tilladelse
+### Driftsgrundlag efter fase 6C
 
-Med den nuværende robots.txt og browserkontrollen kræver automatiseret registerlæsning, at Rådets generalsekretariat giver tilladelse. Det kan ske på en af tre måder:
-
-1. Rådet udbyder et maskinlæsbart register-API eller et udtræk igen.
-2. robots.txt tillader udtrykkeligt brugeragenten `EU-Legislative-Monitor` for søgestien, og browserkontrollen undtager den.
-3. Rådet giver skriftlig tilladelse til en bestemt, begrænset forespørgselsmængde, og den tekniske adgang åbnes for den.
-
-Indtil da kan registeret kun bruges via **daterede, manuelle opslag**, som ejeren selv foretager og gemmer i en browser. Det er samme metode som i fase 1.
+Den fuldautomatiske drift bruger Rådets dokumentfeeds, Law Tracker og CELLAR. Ejeren har valgt at lade HTML-adapteren stå på `off`. Henvendelser til generalsekretariatet og nye manuelle registeropslag indgår ikke i driften. Eksisterende daterede opslag kan bruges til at kontrollere historiske målinger. [RSS og idriftsættelse](phase-6c-report.md)
 
 ## 2. Registeradapteren
 
@@ -75,7 +69,7 @@ Adapteren er adskilt fra normalisering, lagring og præsentation. Den skriver de
 
 - **Historisk.** Når en sag tilføjes, kører adapteren en komplet sagsnummersøgning, COM-søgning og titelsøgning og slår rådsdokumenter op, som kendes fra andre kilder, men mangler i registeret. Sagsnummersøgningen giver hele sagens forløb fra Kommissionens forslag uafhængigt af Law Tracker og CELLAR.
 - **Løbende.** Hver kørsel læser første side af sagsnummersøgningen. Er antallet og første side uændret siden sidste komplette gennemløb, stopper søgningen der. Ellers pagineres hele resultatet. En fuld genopfriskning sker efter et konfigurerbart antal dage (standard 7) og fanger ændringer på ældre sider, fx ændret offentlighed. Dokumenter fra sagen, der dukker op i de aktuelle RSS-vinduer, udløser et målrettet nummeropslag. Tilstanden ligger i indsamlerens checkpoint i tabellen `register_queries`.
-- **Budget.** Alle sager deler ét budget pr. kørsel (standard 40 forespørgsler). Sagerne behandles på skift, så hver sag får sin første side før dybere pagination. En ufærdig søgning genoptages ved næste kørsel.
+- **Budget.** Alle sager deler ét budget pr. kørsel (standard 40 forespørgsler). Sagerne behandles på skift, så hver sag får sin første side før dybere pagination. Ved næste kørsel starter en ufærdig søgning på første side. Der er ingen vedvarende sidecursor.
 
 ### Ansvarlig adgang
 
@@ -87,7 +81,7 @@ Adapteren er adskilt fra normalisering, lagring og præsentation. Den skriver de
 | Frekvens | Højst én forespørgsel ad gangen og mindst 5 sekunder imellem (standard 6) |
 | robots.txt | Læses før første registeropslag i live-tilstand. Kan filen ikke læses, kræver den en browserkontrol eller forbyder den stien, sendes ingen søgning. |
 | Stop | HTTP 401, 403, 407 eller 429, `Retry-After` eller en browser- eller CAPTCHA-side stopper registeret for resten af kørslen |
-| Backoff | Den fælles klient forsøger én gang igen ved 502, 503 og 504 uden `Retry-After`. En ufærdig søgning genoptages næste dag. |
+| Backoff | Den fælles klient forsøger én gang igen ved 502, 503 og 504 uden `Retry-After`. Næste kørsel forsøger søgningen fra første side. |
 | Caching | Samme URL hentes én gang pr. kørsel. Antal og første side gemmes, så historiske sider ikke hentes dagligt. |
 | Godkendelse | `live` kræver `MONITOR_REGISTER_APPROVAL` med en henvisning til ejerens godkendelse. Uden den sendes intet. |
 
@@ -120,10 +114,6 @@ LD havde i alle vinduer omkring 250 poster pr. arbejdsdag efter kildens dato: 26
 
 **Anbefaling.** En let feedkørsel hver 4. time på hverdage mellem kl. 07 og 21 dansk tid (fire ekstra kørsler) vil gøre et tab af LD-poster usandsynligt. Den behøver kun to GET-kald og omkring 0,5 MB pr. gang. Den bør kun gemme GUID-vinduet og sagsrelevante poster og ikke køre den fulde indsamling. Det kræver en særskilt workflow med egen lås og en lille tabel til feedvinduer i PostgreSQL. Det er ikke implementeret i denne fase, fordi produktionsworkflowen og databasen ikke skulle ændres. Datagrundlaget er to arbejdsdage, så forslaget bør efterprøves med flere ugers vinduer.
 
-## 4. Aktivering trin for trin
+## 4. Produktionsindstillinger
 
-1. **Afklar vilkårene.** Kontakt Rådets generalsekretariat (åbenhed og aktindsigt). Spørg, om der findes eller planlægges et maskinlæsbart registeradgangspunkt. Ellers spørg om tilladelse til højst 40 serielle forespørgsler pr. dag med den transparente User-Agent. Gem svaret.
-2. **Indtil svaret foreligger: daterede kontrolopslag.** Ejeren kan søge på sagsnummeret i en almindelig browser, gemme resultatsiderne som HTML og angive URL og tidspunkt i et manifest. `python -m scripts.monitor --db kopi.sqlite register --captures manifest.json --historical` indlæser dem i en kopi af et checkpoint uden netværk, og `register-quality` sammenligner bagefter. Det giver det verificerede sammenligningsgrundlag, som datakvalitetsrapporten mangler.
-3. **Teknisk kontrol.** Kontroller, at robots.txt kan læses uden browserkontrol og tillader `EU-Legislative-Monitor` på søgestien.
-4. **Aktivering.** Først efter skriftlig godkendelse fra ejeren: Sæt `MONITOR_REGISTER_MODE=live` og `MONITOR_REGISTER_APPROVAL=<henvisning>` som variabler i produktionsmiljøet. Start med `MONITOR_REGISTER_MAX_REQUESTS=10` i en uge. Følg kildestatus på datakildesiden og kørselsloggen.
-5. **Udvidelse.** Hæv budgettet, når de første kørsler er stabile. Ved blokering stopper adapteren selv, og en driftsadvarsel oprettes.
+Produktionsworkflowen videregiver de otte `MONITOR_REGISTER_*`-variabler ovenfor til Python-trinnet. De indstilles som GitHub Actions-variabler. `captures` kræver, at både manifest og de refererede filer allerede findes i runnerens filsystem. Eksempelmanifestet i repoet dokumenterer tidligere opslag, men omfatter ikke HTML-filerne. `live` kræver en ejerreference samt tilladt teknisk adgang efter robots-kontrollen. Den valgte produktionsindstilling er **off**. Den uafhængige RSS-indsamling har sin egen aktiveringsvariabel og vejledning. [Fase 6C](phase-6c-report.md#idriftsættelse)

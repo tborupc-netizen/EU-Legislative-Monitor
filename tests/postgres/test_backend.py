@@ -105,6 +105,14 @@ class BackendTests(unittest.TestCase):
         cls.admin.execute(sql.SQL("DROP DATABASE {}").format(sql.Identifier(cls.name)))
         cls.admin.close()
 
+    def test_rss_writer_skips_overlapping_writer(self):
+        from scripts.backend.rss_inbox import RSS_LOCK, poll
+
+        self.conn.execute("SELECT pg_advisory_xact_lock(%s)", (RSS_LOCK,))
+        dsn = make_conninfo(os.environ["MONITOR_TEST_DATABASE_URL"], dbname=self.name)
+        with psycopg.connect(dsn, autocommit=True) as concurrent:
+            self.assertEqual(poll(concurrent), {"status": "skipped", "reason": "another_rss_poll"})
+
     def test_document_feed_archive_and_late_case_match(self):
         from scripts.backend.rss_inbox import project_history, save_window
         from scripts.monitor.targets import Study

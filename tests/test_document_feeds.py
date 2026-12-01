@@ -59,9 +59,12 @@ class DocumentFeeds(TestCase):
         for when, row in [("2026-11-25T10:00:00+00:00", item(CASE, link=url)),
                           ("2026-11-26T10:00:00+00:00", item(CASE, access="Not public"))]:
             rss.project(batch, "en/LD", when, row, {CASE: self.matcher.match(row)})
+        # A slower subject feed starts carrying the same old publication after withdrawal.
+        mirror = item(CASE, link=url)
+        rss.project(batch, "en/THMCOM", "2026-11-27T10:00:00+00:00", mirror, {CASE: self.matcher.match(mirror)})
         store.apply(batch)
         store.apply(batch)
         self.assertEqual(store.view()["version"]["ST 42/2023 INIT"]["access"], "not_public")
         self.assertNotIn("url", store.view()["language"]["ST 42/2023 INIT@en"])
         stamps = store.db.execute("SELECT DISTINCT substr(observed,1,10) FROM access_log ORDER BY 1").fetchall()
-        self.assertEqual([r[0] for r in stamps], ["2026-11-25", "2026-11-26"])
+        self.assertEqual([r[0] for r in stamps], ["2026-11-25", "2026-11-26", "2026-11-27"])

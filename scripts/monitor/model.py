@@ -18,6 +18,7 @@ DOCUMENT_FEED_ID = re.compile(
 COMMISSION = re.compile(r"(COM|SWD|SEC|JOIN)/(\d{4})/(\d+)(?:/(FINAL))?", re.IGNORECASE)
 PROCEDURE = re.compile(r"(\d{4})/(\d{4})\s*\(([A-Z]{2,5})\)")
 PDF_PATH = re.compile(r"/doc/document/([^/]+)/([a-z]{2})/pdf", re.IGNORECASE)
+RSS_DOCUMENT_BASIS = "Document metadata in official Council RSS channel"
 LEVELS = {"possible": 1, "probable": 2, "confirmed": 3}
 
 
