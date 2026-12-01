@@ -182,6 +182,34 @@ def collect(store, args, case):
     return 2 if problems else 0
 
 
+def register_captures(store, args):
+    """Register-only collection from dated captures. No network. Use it on a copy of a checkpoint."""
+    from .sources import council_register
+    from .targets import Study
+
+    view = store.view()
+    studies = {}
+    for case, record in sorted(view["case"].items()):
+        celex, terms, bodies = STUDIES.get(case, (record.get("celex"), [], []))
+        studies[case] = Study(celex, terms, bodies, record.get("commission_reference"))
+    known = {
+        case: {r["right"] for r in report.relations(view, "case_document", case) if r["confidence"] == "confirmed"}
+        for case in studies
+    }
+    batch = Batch()
+    settings = council_register.RegisterSettings(mode="captures", captures=args.captures)
+    outcome = council_register.collect(
+        batch, store, studies, known, settings, view=view,
+        priority_cases=tuple(studies) if args.historical else (),
+    )
+    run, changes = store.apply(batch)
+    if outcome.state:
+        council_register.save_state(store.db, outcome.state)
+    output({"run": run, "events": len(changes), "register": outcome.summary(),
+            "checks": [c for c in batch.checks if c["source"] == "register" and c["status"] != "saved_html"]})
+    return 0 if outcome.status == "parsed" else 2
+
+
 def main():
     parser = argparse.ArgumentParser(description="EU Legislative Monitor — lokal fase 1")
     parser.add_argument("--db", default="monitor.sqlite")
@@ -219,6 +247,12 @@ def main():
     review.add_argument("decision", choices=("approved", "rejected", "reset"))
     review.add_argument("--reviewer", required=True)
     review.add_argument("--reason", required=True)
+    reg = cmd.add_parser("register", help="Read the Council register for the cases in this checkpoint")
+    reg.add_argument("--captures", required=True, help="Manifest of dated, manually saved register lookups")
+    reg.add_argument("--historical", action="store_true", help="Plan every case as a newly added case")
+    quality = cmd.add_parser("register-quality", help="Compare the register with the supplementary sources")
+    quality.add_argument("--output", type=Path, required=True)
+    quality.add_argument("--only", action="append", type=procedure, default=[], help="Case (repeatable)")
     cmd.add_parser("changes")
     cmd.add_parser("checks")
     args = parser.parse_args()
@@ -234,6 +268,22 @@ def main():
                     for k in ("run", "observed", "complete", "gaps", "resources", "complete_weekdays")
                 }
             )
+            return 0
+        if args.cmd == "register":
+            return register_captures(store, args)
+        if args.cmd == "register-quality":
+            from .register_quality import compare, markdown
+
+            view = store.view()
+            cases = args.only or sorted(view["case"]) or sorted(STUDIES)
+            results = [compare(store, view, case) for case in cases]
+            observed = store.db.execute("SELECT max(observed) FROM runs").fetchone()[0]
+            args.output.mkdir(parents=True, exist_ok=True)
+            (args.output / "register-quality.json").write_text(
+                json.dumps({"observed": observed, "cases": results}, ensure_ascii=False, indent=2) + "\n"
+            )
+            (args.output / "register-quality.md").write_text(markdown(results, observed))
+            output({r["case"]: {k: r[k] for k in ("bases", "versions")} for r in results})
             return 0
         if args.cmd == "review":
             from .model import utcnow

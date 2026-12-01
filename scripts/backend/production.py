@@ -21,6 +21,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 from scripts.monitor.measurement import collect
+from scripts.monitor.sources.council_register import RegisterSettings
 from scripts.monitor.store import Store
 
 from . import case_requests, checkpoints
@@ -33,7 +34,7 @@ from .target import PostgresTarget
 COPENHAGEN = ZoneInfo("Europe/Copenhagen")
 RUN_LOCK = 7226030157
 EARLIEST_LOCAL_HOUR = 6
-ALERT_SOURCES = ("tracker", "cellar", "rss", "identity", "tracker_xml", "eurlex")
+ALERT_SOURCES = ("tracker", "cellar", "rss", "identity", "tracker_xml", "eurlex", "register")
 
 
 class ProductionTarget(PostgresTarget):
@@ -190,8 +191,11 @@ def run(
     now=None,
     keep=checkpoints.KEEP,
     checkpoint_copy=None,
+    register=None,
 ):
     now = _now(now)
+    # Disabled unless the environment configures it. Fase 1B never passes register settings.
+    register = register or RegisterSettings.from_env()
     day = now.astimezone(COPENHAGEN).date()
     mail = mail or MailSettings.from_env()
     output = Path(output)
@@ -233,6 +237,7 @@ def run(
                     target=target,
                     priority_cases=requests["collecting"],
                     priority_limit=priority_limit,
+                    register=register,
                 )
             if checkpoint_copy:
                 shutil.copyfile(state_path, checkpoint_copy)
@@ -244,6 +249,7 @@ def run(
             cases=len(report.get("cases", {})),
             problems=len(report.get("problems", [])),
             publication={k: publication.get(k) for k in ("digest", "already_imported", "versions", "checkpoint")},
+            register=report.get("register") or {"mode": register.mode, "status": "not_reported"},
         )
         # A queued case that the run attempted but could not evidence returns to the retry queue.
         if publication.get("digest"):
