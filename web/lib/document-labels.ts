@@ -58,7 +58,7 @@ export function evidenceLink(value: string | null | undefined) {
 export function docDate(value: string | null | undefined, withTime = false) {
   if (!value) return "—";
   return new Intl.DateTimeFormat("da-DK", {
-    day: "2-digit",
+    day: "numeric",
     month: "short",
     year: "numeric",
     ...(withTime ? ({ hour: "2-digit", minute: "2-digit" } as const) : {}),
@@ -86,6 +86,15 @@ const subjects: Record<string, string> = {
   "summary of impact assessment": "Resumé af konsekvensanalyse",
   "opinion on impact assessment": "Udtalelse om konsekvensanalyse",
 };
+
+/** The source's subject label in Danish, e.g. "Provisional agenda" -> "Foreløbig dagsorden". */
+export function translateSubject(subject: string | null | undefined) {
+  const key = subject
+    ?.trim()
+    .toLowerCase()
+    .replace(/[‘’'"]/g, "");
+  return key ? (subjects[key] ?? subject!.trim()) : null;
+}
 
 /** A title that is only the document code, as in EU Law Tracker's "CM_2096_2025_INIT (…)". */
 const codeLabel = /^[A-Z]{2,4}([_/ -]+[A-Z0-9]+){2,}\s*(\(|$)/;

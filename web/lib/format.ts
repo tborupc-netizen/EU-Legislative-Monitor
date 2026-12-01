@@ -6,7 +6,8 @@ export const names: Record<string, string> = {
 export function caseName(id: string | null, title?: string | null) {
   return names[id ?? ""] || title || id || "Uden titel";
 }
-export const caseUrl = (id: string, tab = "overblik") =>
+export const START_CASE = "startsag";
+export const caseUrl = (id: string, tab = "dokumenter") =>
   "/sag/" + encodeURIComponent(id) + "?fane=" + tab;
 export function date(value?: string | null, time = false) {
   return value
@@ -26,7 +27,7 @@ export function status(details: unknown) {
     .split("/")
     .pop();
   return raw === "PROP_ADOPTED"
-    ? "Afsluttet · vedtaget"
+    ? "Vedtaget"
     : raw === "PROP_PENDING"
       ? "Under behandling"
       : raw || "Status uafklaret";
@@ -48,4 +49,8 @@ export function cleanParams(
 export function rows<T>(response: { data: T[] | null; error: unknown }): T[] {
   if (response.error) throw Error("Databaseopslag mislykkedes");
   return response.data ?? [];
+}
+/** Start of the "new" window: documents and versions first seen in the last 14 days. */
+export function recentSince(days = 14) {
+  return new Date(Date.now() - days * 86400000).toISOString();
 }
