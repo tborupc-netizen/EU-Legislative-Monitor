@@ -84,12 +84,43 @@ class Cli(unittest.TestCase):
         cli.assert_not_called()
 
 
+class Errors(unittest.TestCase):
+    def run_main(self, failure):
+        with mock.patch.dict("os.environ", {"SUPABASE_ADMIN_DB_URL": POOLER, "GITHUB_ACTIONS": ""}), \
+             mock.patch.object(si, "connect") as connect, \
+             mock.patch.object(si, "verify", side_effect=failure), \
+             mock.patch("builtins.print") as out:
+            connect.return_value.__enter__.return_value = object()
+            code = si.main(["verify", "--project-ref", REF])
+        printed = " ".join(str(c) for c in out.call_args_list)
+        return code, printed
+
+    def test_database_and_unexpected_errors_fail_with_a_redacted_report(self):
+        error = psycopg.errors.InsufficientPrivilege(f"permission denied, see {POOLER}\nDETAIL: {PW}")
+        code, printed = self.run_main(error)
+        self.assertEqual(code, 4)
+        self.assertIn("InsufficientPrivilege", printed)
+        self.assertIn('"exit_code": 4', printed)
+        code, printed2 = self.run_main(RuntimeError(f"broken {PW}"))
+        self.assertEqual(code, 5)
+        for text in (printed, printed2):
+            self.assertNotIn(PW, text)
+            self.assertNotIn("pooler.supabase.com:5432", text)
+
+
+    def test_actions_mask_instruction_is_the_only_place_the_password_is_written(self):
+        with mock.patch.dict("os.environ", {"GITHUB_ACTIONS": "true"}), mock.patch("builtins.print") as out:
+            si.mask_for_actions(POOLER)
+        self.assertEqual(out.call_args.args[0], "::add-mask::" + PW)
+
+
 class Workflow(unittest.TestCase):
     def setUp(self):
         self.text = WORKFLOW.read_text()
 
     def test_no_destructive_or_broadening_commands(self):
-        code = "\n".join(line for line in self.text.splitlines() if not line.strip().startswith("#"))
+        steps = (ROOT / ".github/scripts/supabase-setup.sh").read_text()
+        code = "\n".join(line for line in (self.text + "\n" + steps).splitlines() if not line.strip().startswith("#"))
         for forbidden in ("db reset", "migration repair", "--include-all", "--include-seed", "--include-roles",
                           "supabase link", "db pull", "drop ", "truncate", "set -x"):
             self.assertNotIn(forbidden, code.lower())
@@ -110,6 +141,16 @@ class Workflow(unittest.TestCase):
         # The pinned CLI is checksum-verified.
         self.assertRegex(self.text, r"gh release download v2\.75\.0 -R supabase/cli")
         self.assertRegex(self.text, r"[0-9a-f]{64}  supabase_linux_amd64\.tar\.gz")
+
+    def test_workflow_runs_the_tested_step_script_and_fails_on_real_errors(self):
+        self.assertIn('run: .github/scripts/supabase-setup.sh push "$MODE"', self.text)
+        self.assertIn('run: .github/scripts/supabase-setup.sh verify "$MODE"', self.text)
+        steps = (ROOT / ".github/scripts/supabase-setup.sh").read_text()
+        # Dry-run tolerates only an incomplete installation (exit code 2), never refusals or errors.
+        self.assertIn('if [[ "$code" -ne 0 && "$code" -ne 2 ]]; then', steps)
+        self.assertIn('read_report "$report" || exit 1', steps)
+        self.assertIn("set -euo pipefail", steps)
+        self.assertNotIn("set -x", steps)
 
     def test_expected_manifest_covers_every_migration_object(self):
         import json

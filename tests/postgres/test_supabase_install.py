@@ -9,7 +9,10 @@ import contextlib
 import io
 import json
 import os
+import subprocess
+import tempfile
 import unittest
+from pathlib import Path
 import uuid
 from unittest import mock
 
@@ -58,7 +61,10 @@ class InstallTests(unittest.TestCase):
 
     def run_tool(self, url, *args):
         out = io.StringIO()
-        with mock.patch.dict(os.environ, {"SUPABASE_ADMIN_DB_URL": url}), contextlib.redirect_stdout(out):
+        # GITHUB_ACTIONS off: the '::add-mask::' instruction would otherwise print the password for
+        # GitHub's log masking, and these tests check the tool's own redaction.
+        with mock.patch.dict(os.environ, {"SUPABASE_ADMIN_DB_URL": url, "GITHUB_ACTIONS": ""}), \
+                contextlib.redirect_stdout(out):
             code = si.main([*args, "--local-test", "--cli", CLI or "supabase-cli-not-configured"])
         text = out.getvalue()
         start = text.rfind("\n{\n") + 1 if "\n{\n" in text else text.find("{")
@@ -137,6 +143,96 @@ class InstallTests(unittest.TestCase):
         code, report, output = self.run_tool(url, "push", "--mode", "apply", "--confirm", "local-test")
         self.assertEqual(code, 0, output)
         self.assertNotIn("Applying migration", output)
+
+
+    def test_standalone_verify_on_an_empty_database_before_migrations(self):
+        for fixture in (True, False):
+            with self.subTest(supabase_roles_and_auth=fixture):
+                url, conn = self.database(migrate=False)
+                if not fixture:
+                    conn.execute("DROP SCHEMA auth CASCADE")
+                code, report, text = self.run_tool(url, "verify")
+                self.assertEqual(code, 2, text)
+                self.assertEqual((report["ok"], report["installed"], report["schema_present"]), (False, False, False))
+                self.assertEqual(report["missing_migrations"], sorted(si.local_versions()))
+                self.assertIn("schema monitor does not exist", report["problems"])
+                self.assertIn("missing table monitor.version", report["problems"])
+                self.assertEqual(report["problem_count"], len(report["problems"]))
+                self.assertNotIn("error", report)
+
+    def test_database_errors_are_reported_and_fail(self):
+        url, conn = self.database(migrate=True, history=True)
+        role, password = "eulm_noaccess_" + uuid.uuid4().hex[:8], uuid.uuid4().hex
+        self.admin.execute(sql.SQL("CREATE ROLE {} LOGIN PASSWORD {}").format(sql.Identifier(role), sql.Literal(password)))
+        self.addCleanup(self.admin.execute, sql.SQL("DROP ROLE IF EXISTS {}").format(sql.Identifier(role)))
+        weak = make_conninfo(url, user=role, password=password)
+        code, report, text = self.run_tool(weak, "verify")
+        self.assertEqual(code, 4, text)
+        self.assertTrue(report["error"].startswith("InsufficientPrivilege"), report)
+        self.assertNotIn(password, text)
+        result = self.workflow_step(weak, "verify", "dry-run")
+        self.assertEqual(result.returncode, 4, result.stdout + result.stderr)
+
+    def workflow_step(self, url, step, mode, confirm="", extra=("--local-test",)):
+        env = {**os.environ, "SUPABASE_ADMIN_DB_URL": url, "REPORT_DIR": self.reports,
+               "GITHUB_STEP_SUMMARY": self.summary, "CONFIRM": confirm,
+               "SUPABASE_CLI_BIN": CLI or "supabase-cli-not-configured"}
+        env.pop("GITHUB_ACTIONS", None)
+        return subprocess.run([str(ROOT / ".github/scripts/supabase-setup.sh"), step, mode, *extra],
+                              cwd=ROOT, env=env, capture_output=True, text=True, timeout=600)
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.reports = folder.name + "/reports"
+        self.summary = folder.name + "/summary.md"
+        Path(self.summary).write_text("")
+
+    def test_missing_report_fails_the_workflow_step(self):
+        url, _ = self.database(migrate=False)
+        result = self.workflow_step(url, "verify", "dry-run", extra=("--unknown-argument",))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("verify.json mangler", Path(self.summary).read_text())
+
+    @unittest.skipUnless(CLI, "Set SUPABASE_CLI to run supabase db push")
+    def test_workflow_sequence_with_the_workflow_script(self):
+        """preflight, dry-run, standalone verify, refused and confirmed apply, verify, idempotent rerun."""
+        self.require_tls()
+        url, conn = self.database(migrate=False)
+        logs = []
+
+        def step(name, mode, confirm="", expected=0):
+            result = self.workflow_step(url, name, mode, confirm)
+            logs.append(result.stdout + result.stderr)
+            self.assertEqual(result.returncode, expected, logs[-1])
+            return json.loads((Path(self.reports) / f"{'push' if name == 'push' else 'verify'}.json").read_text())
+
+        code, report, text = self.run_tool(url, "preflight")
+        logs.append(text)
+        self.assertEqual((code, report["pending"]), (0, sorted(si.local_versions())))
+        self.assertEqual(step("push", "dry-run")["pending"], sorted(si.local_versions()))
+        self.assertEqual(step("verify", "dry-run")["exit_code"], 2)
+        self.assertIn("ikke installeret endnu", Path(self.summary).read_text())
+        self.assertIn("refused", step("push", "apply", "wrong", expected=3))
+        self.assertFalse(step("verify", "apply", expected=2)["schema_present"])
+        self.assertIsNone(conn.execute("SELECT to_regnamespace('monitor')").fetchone()[0])
+        installed = step("push", "apply", "local-test")
+        self.assertTrue(installed["verification"]["ok"], installed["verification"]["problems"])
+        self.assertTrue(step("verify", "apply")["ok"])
+        self.assertEqual(step("push", "dry-run")["pending"], [])
+        self.assertTrue(step("verify", "dry-run")["ok"])
+        step("push", "apply", "local-test")
+        self.assertNotIn("Applying migration", logs[-1])
+        self.assertIn("Remote database is up to date", "\n".join(logs[-4:]))
+        self.assertEqual(dict(conn.execute("SELECT version,name FROM supabase_migrations.schema_migrations")),
+                         si.local_versions())
+        # Nothing that leaves the step may contain the password or a connection string.
+        password = conninfo_to_dict(url).get("password") or "no-password-configured"
+        outputs = [*logs, Path(self.summary).read_text(),
+                   *(p.read_text() for p in Path(self.reports).glob("*.json"))]
+        for text in outputs:
+            self.assertNotIn(password, text)
+            self.assertNotRegex(text, r"postgres(ql)?://[^*]")
 
 
 if __name__ == "__main__":
