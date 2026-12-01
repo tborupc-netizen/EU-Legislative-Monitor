@@ -15,7 +15,10 @@ HOSTS = {
     "eur-lex.europa.eu",
     "publications.europa.eu",
     "op.europa.eu",
+    # Austrian Parliament EU database: JSON metadata only, never document files (phase 6D).
+    "www.parlament.gv.at",
 }
+PARLAMENT = "www.parlament.gv.at"
 
 
 def official(url):
@@ -30,11 +33,21 @@ class Redirects(HTTPRedirectHandler):
         target = urlsplit(official(newurl))
         if target.netloc == "www.consilium.europa.eu" and newurl != req.full_url:
             raise SourceError("Council HTML redirect requires a separate robots-permitted lookup")
+        if target.netloc == PARLAMENT:
+            # The Austrian EU database redirects a version page to its base item as HTML. The adapter
+            # decides whether and how to read the target, after its own robots check.
+            raise Redirected(newurl)
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 class SourceError(ValueError):
     pass
+
+
+class Redirected(SourceError):
+    def __init__(self, location):
+        super().__init__(f"Redirected to {location}")
+        self.location = location
 
 
 class Client:
@@ -45,13 +58,21 @@ class Client:
         self.opener = build_opener(Redirects())
 
     def get(self, source, url, accept, limit=5_000_000):
-        req = Request(
-            official(url),
-            headers={
-                "Accept": accept,
-                "User-Agent": "EU-Legislative-Monitor/0.1 (+https://github.com/tborupc-netizen/EU-Legislative-Monitor)",
-            },
-        )
+        return self._fetch(source, url, accept, limit)
+
+    def post_json(self, source, url, payload, limit=5_000_000):
+        """A read-only search submitted as a JSON body. Used only where a source documents POST."""
+        body = json.dumps(payload, ensure_ascii=False, sort_keys=True).encode()
+        return json.loads(self._fetch(source, url, "application/json", limit, body))
+
+    def _fetch(self, source, url, accept, limit, body=None):
+        headers = {
+            "Accept": accept,
+            "User-Agent": "EU-Legislative-Monitor/0.1 (+https://github.com/tborupc-netizen/EU-Legislative-Monitor)",
+        }
+        if body is not None:
+            headers["Content-Type"] = "application/json"
+        req = Request(official(url), data=body, headers=headers, method="POST" if body is not None else "GET")
         for attempt in range(2):
             time.sleep(max(0, self.last + self.interval - time.monotonic()))
             self.last = time.monotonic()
@@ -88,6 +109,9 @@ class Client:
                         chunks.append(chunk)
                         size += len(chunk)
                     raise SourceError("Byte or time limit reached")
+            except Redirected as moved:
+                self.batch.check(source, url, "redirected", location=moved.location, attempt=attempt + 1)
+                raise
             except HTTPError as error:
                 http = error.code
                 reason = str(error)
