@@ -1,7 +1,5 @@
 import Link from "next/link";
-import { Suspense } from "react";
 import { LinkPending } from "@/components/link-pending";
-import { SectionSkeleton } from "@/components/page-skeleton";
 import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 import { getClient } from "@/lib/server";
@@ -73,21 +71,15 @@ export default async function Page({
         ))}
       </nav>
       {tab === "dokumenter" ? (
-        <Suspense key={tab} fallback={<SectionSkeleton rows={10} />}>
-          <Documents
-            caseId={id}
-            unlinked={p.udenMoede === "1"}
-            initialDocument={p.dokument}
-          />
-        </Suspense>
+        <Documents
+          caseId={id}
+          unlinked={p.udenMoede === "1"}
+          initialDocument={p.dokument}
+        />
       ) : tab === "moeder" ? (
-        <Suspense key={tab} fallback={<SectionSkeleton rows={8} />}>
-          <Meetings caseId={id} params={p} />
-        </Suspense>
+        <Meetings caseId={id} params={p} />
       ) : tab === "datakilder" ? (
-        <Suspense key={tab} fallback={<SectionSkeleton rows={6} />}>
-          <Coverage caseId={id} />
-        </Suspense>
+        <Coverage caseId={id} />
       ) : (
         <section className="panel">
           <h2 className="panel-head">Sagsoplysninger</h2>
