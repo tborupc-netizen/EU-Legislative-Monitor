@@ -52,6 +52,7 @@ Kilderne er identificeret i den tidligere research. Tilgængelighed, dækning, v
 | 2 | https://data.europa.eu/data/datasets/eurovoc | Flersprogede emneord |
 | 2 | https://video.consilium.europa.eu/ | Links til offentlige mødeoptagelser, ingen videoopbevaring |
 | 2 | https://github.com/swp-berlin/ceu_votes | Offentlige afstemningsresultater som senere supplement |
+| 2 | https://www.parlament.gv.at/eu-internationales/eu-datenbank | Fase 6D: Rådets metadata via det østrigske parlament (Delegates Portal), inkl. LIMITE og WK. Supplerende kilde, deaktiveret som standard, kun metadata, privat ikke-kommerciel brug efter parlamentets brugsvilkår. Se docs/phase-6d-report.md |
 
 Teknisk inspiration: https://github.com/aborruso/opencli (Law Tracker, verificér aktuel sti/API), https://github.com/michalovadek/eurlex (CELLAR), https://github.com/parltrack/parltrack (ændringsregistrering). Tredjepartsklient https://github.com/Beresol-BV/brubru-EU-scraper-library kan afhænge af betalt API; ingen nødvendig kommerciel dataleverandør. Kontrollér licenser inden genbrug. Rådets tidligere SPARQL/ZIP-datasæt er ikke en forudsætning; tidligere undersøgelser pegede på nedlæggelse. data.europa.eu er primært katalog, ikke dokumentindeks.
 

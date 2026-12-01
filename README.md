@@ -24,6 +24,15 @@ Migrationerne installeres i det permanente Supabase-projekt med en manuel workfl
 
 Efter ejerens aktivering aflæser en særskilt workflow 43 danske og engelske dokumentfeeds hver fjerde time. Den daglige indsamling knytter også tidligere ufordelte feedposter til aktive sager. Ved idriftsættelse installeres migrationen først, hvorefter ejeren kan sætte repository-variablen `MONITOR_RSS_ENABLED=true`. [Datakvalitet, opbevaring og trinvis opsætning](docs/phase-6c-report.md) · [RSS-workflow](.github/workflows/document-rss.yml)
 
+## Østrigs parlaments EU-database (fase 6D)
+
+Det østrigske parlaments EU-database modtager Rådets dokumenter fra Delegates Portal, herunder metadata for LIMITE-dokumenter. En separat adapter læser databasens offentlige JSON-søgning og sagssider. Den henter aldrig dokumentfiler og respekterer parlamentets robots.txt. Den er deaktiveret som standard og aktiveres med repository-variablen `MONITOR_AT_MODE=live`. [Undersøgelse, måling og aktivering](docs/phase-6d-report.md)
+
+```sh
+python -m scripts.monitor.at_audit --checkpoint /sti/til/kopi.sqlite --rss-audit docs/data/phase-6c-feed-audit.json \
+  --cache /privat/mappe --output at-audit.json --wk-list "ST 11462/2023 INIT"
+```
+
 ## Rådets dokumentregister (fase 6B)
 
 Rådets dokumentregister er den primære kilde til Rådets dokumenter og offentlighedsstatus. Registeradapteren søger på sagsnummer, COM-henvisning, dokumentnummer og titelord med fuld pagination og inkrementel opdatering. Den er deaktiveret som standard, fordi Rådets robots.txt ikke tillader automatisk hentning, og webstedet svarer med en browserkontrol. Daterede, manuelt gemte opslag kan indlæses uden netværk. [Register og aktivering](docs/council-register.md) · [Fase 6B-rapport og datakvalitet](docs/phase-6b-report.md)

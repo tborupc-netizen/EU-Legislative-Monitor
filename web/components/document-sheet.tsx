@@ -16,6 +16,7 @@ import {
   accessLabels,
   seriesLabels,
   sourceLink,
+  evidenceLink,
   docDate,
   indexLabels,
 } from "@/lib/document-labels";
@@ -39,15 +40,18 @@ const sources: Record<string, string> = {
   tracker: "EU Law Tracker",
   tracker_xml: "EU Law Tracker XML",
   reference_pdf: "Rådsdokument",
+  parlament_at: "Østrigs parlament, EU-database",
 };
 function OfficialLink({
   url,
   children,
+  allow = sourceLink,
 }: {
   url: string | null;
   children: ReactNode;
+  allow?: (value: string | null) => string | null;
 }) {
-  const href = sourceLink(url);
+  const href = allow(url);
   return href ? (
     <a
       href={href}
@@ -71,7 +75,7 @@ function Evidence({
     <ul className="space-y-2 border-l pl-3">
       {items.map((s, i) => (
         <li key={i} className="break-words text-xs">
-          <OfficialLink url={s.url}>
+          <OfficialLink url={s.url} allow={evidenceLink}>
             {sources[s.source ?? ""] ?? s.source ?? "Kilde"}
           </OfficialLink>{" "}
           · {docDate(s.observed, true)}

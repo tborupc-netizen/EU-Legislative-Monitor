@@ -22,6 +22,7 @@ from psycopg.types.json import Jsonb
 
 from scripts.monitor.measurement import collect
 from scripts.monitor.sources.council_register import RegisterSettings
+from scripts.monitor.sources.parlament_at import AtSettings
 from scripts.monitor.store import Store
 
 from . import case_requests, checkpoints
@@ -198,10 +199,12 @@ def run(
     keep=checkpoints.KEEP,
     checkpoint_copy=None,
     register=None,
+    parliament_at=None,
 ):
     now = _now(now)
     # Disabled unless the environment configures it. Fase 1B never passes register settings.
     register = register or RegisterSettings.from_env()
+    parliament_at = parliament_at or AtSettings.from_env()
     day = now.astimezone(COPENHAGEN).date()
     mail = mail or MailSettings.from_env()
     output = Path(output)
@@ -244,6 +247,7 @@ def run(
                     priority_cases=requests["collecting"],
                     priority_limit=priority_limit,
                     register=register,
+                    parliament_at=parliament_at,
                 )
             if checkpoint_copy:
                 shutil.copyfile(state_path, checkpoint_copy)
@@ -256,6 +260,7 @@ def run(
             problems=len(report.get("problems", [])),
             publication={k: publication.get(k) for k in ("digest", "already_imported", "versions", "checkpoint")},
             register=report.get("register") or {"mode": register.mode, "status": "not_reported"},
+            parliament_at=report.get("parliament_at") or {"mode": parliament_at.mode, "status": "not_reported"},
         )
         # A queued case that the run attempted but could not evidence returns to the retry queue.
         if publication.get("digest"):
