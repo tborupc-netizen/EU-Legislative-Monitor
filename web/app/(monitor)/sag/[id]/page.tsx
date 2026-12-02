@@ -40,12 +40,9 @@ export default async function Page({
     db.from("monitor_cases").select("*").eq("case_id", id).maybeSingle(),
     // The next confirmed meeting date, from the same consolidated blocks as the meeting tab.
     db
-      .from("monitor_meeting_blocks")
+      .from("monitor_next_meetings")
       .select("meeting_date,bodies,meeting_evidence")
       .eq("case_id", id)
-      .eq("confidence", "confirmed")
-      .eq("timing", "upcoming_or_today")
-      .order("meeting_date")
       .limit(1),
     db
       .from("monitor_documents")

@@ -105,6 +105,14 @@ select case_id, block_id, min(meeting_date) as meeting_date, max(end_date) as en
     order by confidence, (body_key like 'council%') desc, (body_key like 'coreper%') desc, body_key) as bodies
 from bodies group by case_id, block_id;
 
+-- The next confirmed meeting date of each case: one row per case, read in one request by the case
+-- cards and the case header.
+create view public.monitor_next_meetings with (security_invoker=true) as
+select distinct on (case_id) case_id, block_id, meeting_date, end_date, bodies, meeting_evidence
+from public.monitor_meeting_blocks
+where confidence='confirmed' and timing='upcoming_or_today'
+order by case_id, meeting_date, block_id;
+
 -- 5. The documents of a block: each version once, with its strongest document relation and the
 --    registrations that list it. No version of any registration is lost. Built on the base tables
 --    with one review lookup: the security-invoker views with a lateral review lookup per relation
@@ -283,7 +291,7 @@ declare v text;
 begin
   foreach v in array array['monitor_meeting_registrations','monitor_meeting_blocks',
     'monitor_meeting_block_documents','monitor_history_status','monitor_case_editions',
-    'monitor_case_first_pages'] loop
+    'monitor_case_first_pages','monitor_next_meetings'] loop
     execute format('revoke all on public.%I from public,anon,authenticated',v);
     execute format('grant select on public.%I to authenticated',v);
     execute format('grant select on public.%I to monitor_collector',v);

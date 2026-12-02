@@ -255,6 +255,10 @@
       true
     ],
     [
+      "public.monitor_next_meetings",
+      true
+    ],
+    [
       "public.monitor_procedure_events",
       true
     ],
@@ -1958,6 +1962,16 @@
     ],
     [
       "public.monitor_my_requests",
+      "monitor_collector",
+      "SELECT"
+    ],
+    [
+      "public.monitor_next_meetings",
+      "authenticated",
+      "SELECT"
+    ],
+    [
+      "public.monitor_next_meetings",
       "monitor_collector",
       "SELECT"
     ],

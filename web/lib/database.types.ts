@@ -867,6 +867,32 @@ export type Database = {
           },
         ]
       }
+      monitor_next_meetings: {
+        Row: {
+          block_id: string | null
+          bodies: Json | null
+          case_id: string | null
+          end_date: string | null
+          meeting_date: string | null
+          meeting_evidence: boolean | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "relation_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "monitor_cases"
+            referencedColumns: ["case_id"]
+          },
+          {
+            foreignKeyName: "relation_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "monitor_my_cases"
+            referencedColumns: ["case_id"]
+          },
+        ]
+      }
       monitor_procedure_events: {
         Row: {
           case_id: string | null

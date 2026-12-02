@@ -225,21 +225,11 @@ export async function Overview() {
       ),
     ).then((lists) => ({ data: lists.flat(), error: null })),
     ids.length
-      ? // The next confirmed meeting date per case, one query per case: a busy case cannot push
-        // another case's next meeting out of a shared row limit.
-        Promise.all(
-          ids.map((id) =>
-            db
-              .from("monitor_meeting_blocks")
-              .select("case_id,meeting_date,bodies,meeting_evidence")
-              .eq("case_id", id)
-              .eq("confidence", "confirmed")
-              .eq("timing", "upcoming_or_today")
-              .order("meeting_date")
-              .limit(1)
-              .then(rows),
-          ),
-        ).then((lists) => ({ data: lists.flat(), error: null }))
+      ? // The next confirmed meeting date per case (one row per case, from the meeting blocks).
+        db
+          .from("monitor_next_meetings")
+          .select("case_id,meeting_date,bodies,meeting_evidence")
+          .in("case_id", ids)
       : none,
     ids.length
       ? db
