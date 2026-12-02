@@ -24,6 +24,7 @@ from scripts.backend.importer import import_checkpoint
 from scripts.backend.mail import MailSettings, MemoryTransport, deliver
 from scripts.backend.resolver import Identity, TechnicalFailure, Unidentified
 from scripts.monitor.model import Batch, Evidence, reference
+from scripts.monitor.sources import parlament_at as at
 from scripts.monitor.store import Store
 from tests.postgres.fixtures import setup_files
 
@@ -475,7 +476,7 @@ class ProductionTests(unittest.TestCase):
         self.run_day(1, mail=DRY)
         self.assertEqual(self.digests(), [])
 
-    def test_least_privilege_collector_role(self):
+    def collector_login(self):
         role = "eulm_collector_" + uuid.uuid4().hex[:8]
         password = uuid.uuid4().hex  # Servers with password authentication need one, also in tests.
         self.admin.execute(
@@ -485,17 +486,109 @@ class ProductionTests(unittest.TestCase):
         )
         self.addCleanup(self.admin.execute, sql.SQL("DROP ROLE IF EXISTS {}").format(sql.Identifier(role)))
         self.addCleanup(self.drop, self.name)  # Drop the database (and its grants) before the role.
-        self.bootstrap()
-        self.as_user(U1, "SELECT public.monitor_follow_or_request(%s)", ("KOM(2020) 825",))
         params = conninfo_to_dict(self.dsn)
         params.update(user=role, password=password)
-        with psycopg.connect(make_conninfo(**params), autocommit=True) as collector:
-            self.assertFalse(collector.execute("SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname=current_user").fetchone()[0])
-            result = self.run_day(0, conn=collector, mail=DRY)
-            self.assertEqual(result["status"], "succeeded", result)
-            with self.assertRaises(psycopg.errors.InsufficientPrivilege):
-                collector.execute("CREATE TABLE public.intrusion(x int)")
+        collector = psycopg.connect(make_conninfo(**params), autocommit=True)
+        self.addCleanup(collector.close)
+        self.assertEqual(collector.execute(
+            """SELECT session_user, current_user, rolsuper, rolbypassrls,
+                      pg_has_role(current_user,'monitor_collector','USAGE'),
+                      row_security_active('monitor.collection_queue')
+               FROM pg_roles WHERE rolname=current_user"""
+        ).fetchone(), (role, role, False, False, True, True))
+        return collector
+
+    def test_least_privilege_collector_role(self):
+        collector = self.collector_login()
+        self.bootstrap()
+        self.as_user(U1, "SELECT public.monitor_follow_or_request(%s)", ("KOM(2020) 825",))
+        result = self.run_day(0, conn=collector, mail=DRY)
+        self.assertEqual(result["status"], "succeeded", result)
+        with self.assertRaises(psycopg.errors.InsufficientPrivilege):
+            collector.execute("CREATE TABLE public.intrusion(x int)")
         self.assertEqual(self.scalar("SELECT count(*) FROM public.monitor_watches WHERE case_id=%s", (NEW,)), 1)
+
+    def test_queue_publication_rollback_and_resume(self):
+        self.bootstrap()
+        collector = self.collector_login()
+        self.as_user(U1, "SELECT public.monitor_follow_or_request(%s)", (CASE,))
+        urls = [at.ITEM.format(gp="XXVIII", inr=n) for n in (100, 101, 102)]
+
+        def collect_queue(store, output, limit, *, target, **settings):
+            queue = at.load_queue(store.db)
+            resumed = bool(queue.pending)
+            batch = Batch(observed=(START + timedelta(days=int(resumed))).isoformat())
+            self.sources.case_facts(batch, CASE)
+            ref, meeting = (ADD, "event:followup") if resumed else (REV, "event:negotiation")
+            batch.document(ref, EV, access="public", title="Negotiating text")
+            batch.relate("case_document", CASE, ref.key, EV)
+            batch.add("meeting", meeting, EV, date="2026-12-11", body="Coreper II")
+            batch.relate("case_meeting", CASE, meeting, EV)
+            batch.relate("meeting_document", meeting, ref.key, EV)
+            key = "term:2025:synthetic"
+            task = at.Task(CASE, key, "term", {"JAMO": ["2025"], "SUCH": ["synthetic"]}, "historical",
+                           "complete" if resumed else "items_pending", total=2, items=urls[:2],
+                           created=START.isoformat(), updated=batch.observed, results_complete=batch.observed)
+            queue.tasks[CASE, key] = task
+            # The third item was discovered by a link, outside the search.
+            for url, state in zip(urls, ("processed", "processed", "processed") if resumed
+                                  else ("processed", "pending", "failed")):
+                linked = url == urls[2]
+                queue.pending[CASE, url] = at.Pending(
+                    CASE, url, None if linked else key, "link" if linked else "term",
+                    state=state, discovered=START.isoformat(), attempts=int(state != "pending"),
+                    last_error="HTTP 503" if state == "failed" else None)
+            store.apply(batch, hook=lambda db: at.save_queue(db, queue))
+            return {"complete": True, "publication": target.publish(store)}
+
+        def run(day):
+            return production.run(collector, self.dir / f"queue-{day}", mail=DRY, collect_fn=collect_queue,
+                                  trigger="schedule", now=START + timedelta(days=day))
+
+        def published():
+            # Observe committed state through an independent connection, including checkpoint bytes.
+            tables = ("collection_queue", "collection_run", "import_receipt", "collector_checkpoint",
+                      "version", "meeting", "case_document", "case_meeting", "meeting_document",
+                      "source_observation", "case_change")
+            return {t: self.conn.execute(sql.SQL("SELECT * FROM monitor.{} ORDER BY 1,2").format(
+                sql.Identifier(t))).fetchall() for t in tables}
+
+        history = """SELECT complete,tasks,complete_tasks,searches_with_open_items,open_items,failed_items
+                     FROM public.monitor_history_status WHERE case_id=%s AND source='parlament_at'"""
+        first = run(0)
+        self.assertEqual(first["status"], "succeeded", first)
+        self.assertEqual(self.conn.execute(history, (CASE,)).fetchone(), (False, 2, 0, 2, 2, 1))
+        saved = published()
+        restored_path = self.dir / "replay.sqlite"
+        restored = checkpoints.restore(collector, restored_path)
+        self.assertEqual(restored["digest"], first["publication"]["checkpoint"])
+        replay = import_checkpoint(collector, restored_path)
+        self.assertTrue(replay["already_imported"])
+        self.assertEqual(replay["digest"], restored["digest"])
+        self.assertEqual(published(), saved)
+
+        # The production-run link is the final write, after the receipt and checkpoint blob.
+        self.conn.execute("""ALTER TABLE monitor.production_run ADD CONSTRAINT simulated_failure
+                             CHECK (collection_run IS NULL) NOT VALID""")
+        failed = run(1)
+        self.assertEqual(failed["status"], "failed", failed)
+        self.assertIn("simulated_failure", failed["error"])
+        self.assertEqual(published(), saved)
+        self.assertEqual(self.conn.execute(
+            "SELECT collection_run,checkpoint_digest FROM monitor.production_run WHERE status='failed'"
+        ).fetchall(), [(None, None)])
+        self.conn.execute("ALTER TABLE monitor.production_run DROP CONSTRAINT simulated_failure")
+        recovered = run(1)
+        self.assertEqual(recovered["status"], "succeeded", recovered)
+        self.assertEqual(recovered["restored"], {"initialized": False, "last_run": restored["last_run"]})
+        self.assertEqual(self.conn.execute(history, (CASE,)).fetchone(), (True, 1, 1, 0, 0, 0))
+        self.assertEqual(self.conn.execute(
+            "SELECT meeting_id,version_id FROM monitor.meeting_document ORDER BY meeting_id"
+        ).fetchall(), [("event:followup", ADD.key), ("event:negotiation", REV.key)])
+        self.assertEqual(self.scalar("SELECT count(*) FROM public.monitor_watches WHERE user_id=%s", (U1,)), 1)
+        final = checkpoints.restore(collector, self.dir / "recovered.sqlite")
+        self.assertEqual((final["lineage"], final["last_run"], final["digest"]),
+                         (restored["lineage"], restored["last_run"] + 1, recovered["publication"]["checkpoint"]))
 
 
 if __name__ == "__main__":
