@@ -65,6 +65,7 @@ def extract(data):
 
 
 FINISHED = {"indexed", "partial_text", "no_text"}
+ACCEPT = "application/pdf,application/octet-stream,*/*;q=0.1"
 
 
 def index_one(store, client, key, info):
@@ -72,7 +73,9 @@ def index_one(store, client, key, info):
     start = monotonic()
     cpu = resource.getrusage(resource.RUSAGE_CHILDREN)
     try:
-        data = client.get("pdf", url, "application/pdf,application/octet-stream", 16 * 1024**2)
+        # CELLAR answers 406 to "application/pdf" for PDF/A files (application/pdf;type=pdfa2a); the
+        # low-priority wildcard is safe because extract() requires the PDF signature.
+        data = client.get("pdf", url, ACCEPT, 16 * 1024**2)
         result = extract(data)
         del data
     except ValueError as err:
