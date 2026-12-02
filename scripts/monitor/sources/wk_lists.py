@@ -567,11 +567,25 @@ def discover(batch, client, view=None, feed_rows=(), at_rows=()):
     return found
 
 
-def _priority(info, cases):
-    """Lists of the cases' period first, then lists naming a case body, newest first."""
+def body_phrases(bodies):
+    """The distinctive part of Council body names: "Working Party on Customs Union" -> "customs union"."""
+    out = set()
+    for name in bodies or []:
+        m = re.search(r"\b(?:working party|working parties|group)\s+(?:on\s+(?:the\s+)?)?(.+)$", name or "", re.I)
+        phrase = compact(re.sub(r"\(.*?\)", "", m[1] if m else "")).casefold()
+        if len(phrase) >= 6:
+            out.add(phrase)
+    return out
+
+
+def _priority(info, cases, phrases=frozenset()):
+    """Lists naming one of the cases' working parties first, then lists of the cases' period, newest
+    first. Every public list is read eventually; the order only decides which runs read it."""
     year = int((info.get("listed") or "0000")[:4] or 0)
     start = min((int(c[:4]) for c in cases), default=0)
-    return (year >= start, info.get("listed") or "", info["list_key"])
+    title = (info.get("title") or "").casefold()
+    named = any(p in title for p in phrases)
+    return (named and year >= start, year >= start, info.get("listed") or "", info["list_key"])
 
 
 def read_list(client, ref):
@@ -606,7 +620,7 @@ def candidates_for(case, info, rows, terms, phrase):
     return layout_candidates(wk, case, terms, phrase)
 
 
-def collect(batch, store, studies, titles, client, settings, *, view=None, feed_rows=(), at_rows=()):
+def collect(batch, store, studies, titles, client, settings, *, view=None, feed_rows=(), at_rows=(), bodies=None):
     """Discover, read a bounded number of public lists, and match all stored rows to every case."""
     from .parlament_at import relevance_terms, title_phrase
 
@@ -633,8 +647,10 @@ def collect(batch, store, studies, titles, client, settings, *, view=None, feed_
         outcome.discovered[key] = sources
     from ..model import reference
 
+    phrases = body_phrases([b for c in studies for b in (bodies or {}).get(c, [])]
+                           + [b for s in studies.values() for b in (s.bodies or [])])
     queue = sorted((e for e in lists.values() if e["state"] in ("pending", "failed") and e["attempts"] < 3
-                    and e.get("public") != 0), key=lambda e: _priority(e, studies), reverse=True)
+                    and e.get("public") != 0), key=lambda e: _priority(e, studies, phrases), reverse=True)
     for entry in queue[: settings.max_lists]:
         ref = reference(entry["list_key"])
         entry["url"] = pdf_url(ref)

@@ -300,8 +300,15 @@ def collect(
         feed_rows = target.wk_list_feed() if hasattr(target, "wk_list_feed") else ()
         at_rows, wk_years = ([], {}) if wk.mode == "off" else wk_lists.at_discovery(
             batch, store, parliament_at, studies, datetime.fromisoformat(batch.observed))
+        council = {}
+        for case in studies:
+            details = [prior["case"].get(case, {})] + [v for kind, key, _, v in batch.facts
+                                                      if kind == "case" and key == case]
+            council[case] = [p.get("value") for d in details for i in d.get("institutions") or []
+                             if i.get("header") == "Council of the European Union"
+                             for p in i.get("properties") or [] if p.get("value")]
         wk_outcome = wk_lists.collect(batch, store, studies, titles, client, wk, view=prior,
-                                      feed_rows=feed_rows, at_rows=at_rows)
+                                      feed_rows=feed_rows, at_rows=at_rows, bodies=council)
     for case in studies:
         meetings.from_events(batch, case)
 
