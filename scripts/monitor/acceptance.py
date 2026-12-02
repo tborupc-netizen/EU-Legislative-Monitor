@@ -338,7 +338,7 @@ def seed_wk_state(checkpoint, source, target):
 
 
 def pipeline(database, checkpoint, cache, rss, output, runs=6, at_budget=1500, pdf_limit=24, wk_lists=20,
-             seed_wk=None):
+             seed_wk=None, min_runs=1):
     import psycopg
 
     from scripts.backend import checkpoints, production
@@ -392,7 +392,8 @@ def pipeline(database, checkpoint, cache, rss, output, runs=6, at_budget=1500, p
                           or years[y][1] > 1]
             log["runs"][-1]["open_list_search_years"] = open_years
             (output / "pipeline.json").write_text(json.dumps(log, ensure_ascii=False, indent=1, default=str))
-            if done and not backlog and not open_years and summary.get("status") in ("succeeded", "partial"):
+            if i + 1 >= min_runs and done and not backlog and not open_years \
+                    and summary.get("status") in ("succeeded", "partial"):
                 break
     log["finished"] = utcnow()
     (output / "pipeline.json").write_text(json.dumps(log, ensure_ascii=False, indent=1, default=str))
@@ -872,6 +873,7 @@ def main(argv=None):
     pl.add_argument("--runs", type=int, default=6)
     pl.add_argument("--at-budget", type=int, default=1500)
     pl.add_argument("--pdf-limit", type=int, default=24)
+    pl.add_argument("--min-runs", type=int, default=1, help="Runs before stopping (the PDF backlog advances per run)")
     pl.add_argument("--seed-wk", type=Path, help="Checkpoint of an earlier 6E run whose WK-list state is reused")
     cl = sub.add_parser("classify")
     cl.add_argument("--frozen", type=Path, required=True)
@@ -904,7 +906,7 @@ def main(argv=None):
         print(json.dumps(Counter((r["case"], r["relevance"]) for r in data["references"]).most_common(), default=str))
     elif args.cmd == "pipeline":
         log = pipeline(args.database, args.checkpoint, args.at_cache, args.rss, args.output, args.runs,
-                       args.at_budget, args.pdf_limit, seed_wk=args.seed_wk)
+                       args.at_budget, args.pdf_limit, seed_wk=args.seed_wk, min_runs=args.min_runs)
         print(json.dumps(log["runs"][-1] if log["runs"] else log, ensure_ascii=False, default=str)[:4000])
     elif args.cmd == "classify":
         data = classify(args.frozen, args.phase_6cd, args.final, args.audit, args.output)
