@@ -355,6 +355,7 @@ export function MeetingList({
                         (d.title ? " · " + d.title : "")
                       }
                       data-testid="meeting-document"
+                      data-base={d.base}
                       className="inline-flex max-w-96 items-center gap-1 rounded-md border bg-white px-2 py-0.5 text-xs hover:border-primary"
                     >
                       <FileText className="size-3 shrink-0 text-muted-foreground" />

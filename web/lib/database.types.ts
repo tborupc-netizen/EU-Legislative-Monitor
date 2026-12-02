@@ -148,6 +148,115 @@ export type Database = {
           },
         ]
       }
+      monitor_case_editions: {
+        Row: {
+          case_id: string | null
+          component: string | null
+          has_published_file: boolean | null
+          index_status: string | null
+          language: string | null
+          release_kind: string | null
+          url: string | null
+          version_id: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "edition_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "monitor_meeting_block_documents"
+            referencedColumns: ["version_id"]
+          },
+          {
+            foreignKeyName: "edition_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "monitor_meeting_documents"
+            referencedColumns: ["version_id"]
+          },
+          {
+            foreignKeyName: "edition_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "monitor_unlinked_versions"
+            referencedColumns: ["version_id"]
+          },
+          {
+            foreignKeyName: "edition_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "monitor_versions"
+            referencedColumns: ["version_id"]
+          },
+          {
+            foreignKeyName: "relation_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "monitor_cases"
+            referencedColumns: ["case_id"]
+          },
+          {
+            foreignKeyName: "relation_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "monitor_my_cases"
+            referencedColumns: ["case_id"]
+          },
+        ]
+      }
+      monitor_case_first_pages: {
+        Row: {
+          body: string | null
+          case_id: string | null
+          component: string | null
+          language: string | null
+          version_id: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "edition_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "monitor_meeting_block_documents"
+            referencedColumns: ["version_id"]
+          },
+          {
+            foreignKeyName: "edition_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "monitor_meeting_documents"
+            referencedColumns: ["version_id"]
+          },
+          {
+            foreignKeyName: "edition_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "monitor_unlinked_versions"
+            referencedColumns: ["version_id"]
+          },
+          {
+            foreignKeyName: "edition_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "monitor_versions"
+            referencedColumns: ["version_id"]
+          },
+          {
+            foreignKeyName: "relation_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "monitor_cases"
+            referencedColumns: ["case_id"]
+          },
+          {
+            foreignKeyName: "relation_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "monitor_my_cases"
+            referencedColumns: ["case_id"]
+          },
+        ]
+      }
       monitor_cases: {
         Row: {
           case_id: string | null
@@ -520,6 +629,62 @@ export type Database = {
             referencedRelation: "monitor_my_cases"
             referencedColumns: ["case_id"]
           },
+          {
+            foreignKeyName: "relation_meeting_id_fkey"
+            columns: ["meeting_id"]
+            isOneToOne: false
+            referencedRelation: "monitor_meeting_duplicates"
+            referencedColumns: ["duplicate_id"]
+          },
+          {
+            foreignKeyName: "relation_meeting_id_fkey"
+            columns: ["meeting_id"]
+            isOneToOne: false
+            referencedRelation: "monitor_meeting_duplicates"
+            referencedColumns: ["meeting_id"]
+          },
+          {
+            foreignKeyName: "relation_meeting_id_fkey"
+            columns: ["meeting_id"]
+            isOneToOne: false
+            referencedRelation: "monitor_meeting_registrations"
+            referencedColumns: ["meeting_id"]
+          },
+          {
+            foreignKeyName: "relation_meeting_id_fkey"
+            columns: ["meeting_id"]
+            isOneToOne: false
+            referencedRelation: "monitor_meetings"
+            referencedColumns: ["meeting_id"]
+          },
+          {
+            foreignKeyName: "version_base_id_fkey"
+            columns: ["base_id"]
+            isOneToOne: false
+            referencedRelation: "monitor_documents"
+            referencedColumns: ["base_id"]
+          },
+          {
+            foreignKeyName: "version_base_id_fkey"
+            columns: ["base_id"]
+            isOneToOne: false
+            referencedRelation: "monitor_meeting_block_documents"
+            referencedColumns: ["base_id"]
+          },
+          {
+            foreignKeyName: "version_base_id_fkey"
+            columns: ["base_id"]
+            isOneToOne: false
+            referencedRelation: "monitor_unlinked_versions"
+            referencedColumns: ["base_id"]
+          },
+          {
+            foreignKeyName: "version_base_id_fkey"
+            columns: ["base_id"]
+            isOneToOne: false
+            referencedRelation: "monitor_versions"
+            referencedColumns: ["base_id"]
+          },
         ]
       }
       monitor_meeting_duplicates: {
@@ -838,13 +1003,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "monitor_procedure_events"
             referencedColumns: ["event_id"]
-          },
-          {
-            foreignKeyName: "relation_meeting_id_fkey"
-            columns: ["meeting_id"]
-            isOneToOne: false
-            referencedRelation: "monitor_meeting_documents"
-            referencedColumns: ["meeting_id"]
           },
           {
             foreignKeyName: "relation_meeting_id_fkey"

@@ -150,6 +150,17 @@ join monitor.accepted_relations cd on cd.kind='case_document' and cd.case_id=cm.
 join monitor.version ver on ver.version_id=md.version_id
 where cm.kind='case_meeting';
 
+-- Editions and first pages of a case's documents, filtered by case: a case with thousands of
+-- versions is read in a few pages instead of hundreds of key chunks (phase 6E load test).
+create view public.monitor_case_editions with (security_invoker=true) as
+select a.case_id, e.version_id, e.language, e.index_status, e.component, e.has_published_file, e.url, e.release_kind
+from monitor.accepted_relations a join public.monitor_editions e using(version_id)
+where a.kind='case_document';
+create view public.monitor_case_first_pages with (security_invoker=true) as
+select a.case_id, p.version_id, p.language, p.component, p.body
+from monitor.accepted_relations a join public.monitor_first_pages p using(version_id)
+where a.kind='case_document';
+
 -- 6. Phase 6E collection queue (the Austrian EU database). The collector publishes it from the
 --    checkpoint in the import transaction. A case's history is complete only without open work.
 create table monitor.collection_queue (
@@ -259,7 +270,8 @@ do $$
 declare v text;
 begin
   foreach v in array array['monitor_meeting_registrations','monitor_meeting_blocks',
-    'monitor_meeting_block_documents','monitor_history_status'] loop
+    'monitor_meeting_block_documents','monitor_history_status','monitor_case_editions',
+    'monitor_case_first_pages'] loop
     execute format('revoke all on public.%I from public,anon,authenticated',v);
     execute format('grant select on public.%I to authenticated',v);
     execute format('grant select on public.%I to monitor_collector',v);

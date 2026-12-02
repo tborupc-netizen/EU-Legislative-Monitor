@@ -183,6 +183,14 @@
       true
     ],
     [
+      "public.monitor_case_editions",
+      true
+    ],
+    [
+      "public.monitor_case_first_pages",
+      true
+    ],
+    [
       "public.monitor_cases",
       true
     ],
@@ -1755,6 +1763,26 @@
     ],
     [
       "public.monitor_access_history",
+      "monitor_collector",
+      "SELECT"
+    ],
+    [
+      "public.monitor_case_editions",
+      "authenticated",
+      "SELECT"
+    ],
+    [
+      "public.monitor_case_editions",
+      "monitor_collector",
+      "SELECT"
+    ],
+    [
+      "public.monitor_case_first_pages",
+      "authenticated",
+      "SELECT"
+    ],
+    [
+      "public.monitor_case_first_pages",
       "monitor_collector",
       "SELECT"
     ],

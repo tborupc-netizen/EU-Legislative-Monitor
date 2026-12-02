@@ -388,7 +388,12 @@ export function DocumentTable({
                 const isNew = row.versions.some((v) => v.isNew);
                 return (
                   <Fragment key={row.id}>
-                    <TableRow className="align-top" data-testid="document-row">
+                    <TableRow
+                      className="align-top"
+                      data-testid="document-row"
+                      data-base={row.id}
+                      data-versions={row.versions.length}
+                    >
                       <TableCell className="whitespace-normal py-2.5 md:min-w-72">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <TypeBadge series={row.versions[0].type} />
@@ -482,7 +487,12 @@ export function DocumentTable({
                     </TableRow>
                     {open &&
                       row.versions.map((v) => (
-                        <TableRow key={v.id} className="bg-muted/30">
+                        <TableRow
+                          key={v.id}
+                          className="bg-muted/30"
+                          data-testid="version-row"
+                          data-version={v.id}
+                        >
                           <TableCell className="py-2 pl-8 text-xs whitespace-normal">
                             <span className="font-mono">{v.id}</span>
                             {v.isNew && (
@@ -523,7 +533,7 @@ export function DocumentTable({
           </Table>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-          <span>{data.length} dokumenter</span>
+          <span data-testid="document-count">{data.length} dokumenter</span>
           <div className="flex items-center gap-2">
             <Button
               variant="outline"

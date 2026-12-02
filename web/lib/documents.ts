@@ -68,34 +68,30 @@ export async function documentGroups(caseId: string) {
       ),
     ),
   ]);
-  const ids = versions.flatMap((v) => (v.version_id ? [v.version_id] : []));
+  // Editions and first pages filtered by case: a few pages even for thousands of versions.
   const [editions, firstPages] = await Promise.all([
-    byIds(ids, (keys) =>
+    pages((a, b) =>
+      db
+        .from("monitor_case_editions")
+        .select(
+          "version_id,language,index_status,component,has_published_file,url,release_kind",
+        )
+        .eq("case_id", caseId)
+        .order("version_id")
+        .order("language")
+        .order("component")
+        .range(a, b),
+    ),
+    optional(() =>
       pages((a, b) =>
         db
-          .from("monitor_editions")
-          .select(
-            "version_id,language,index_status,component,has_published_file,url,release_kind",
-          )
-          .in("version_id", keys)
+          .from("monitor_case_first_pages")
+          .select("version_id,language,component,body")
+          .eq("case_id", caseId)
           .order("version_id")
           .order("language")
           .order("component")
           .range(a, b),
-      ),
-    ),
-    optional(() =>
-      byIds(ids, (keys) =>
-        pages((a, b) =>
-          db
-            .from("monitor_first_pages")
-            .select("version_id,language,component,body")
-            .in("version_id", keys)
-            .order("version_id")
-            .order("language")
-            .order("component")
-            .range(a, b),
-        ),
       ),
     ),
   ]);
@@ -110,6 +106,21 @@ export async function documentGroups(caseId: string) {
     ]),
   );
   const fresh = new Set(recent.map((r) => r.subject_key));
+  // Lookups by version, so thousands of versions are grouped in linear time.
+  const editionsOf = new Map<string, typeof editions>();
+  for (const e of editions) {
+    if (!e.version_id) continue;
+    const list = editionsOf.get(e.version_id) ?? [];
+    list.push(e);
+    editionsOf.set(e.version_id, list);
+  }
+  const linksOf = new Map<string, string[]>();
+  for (const m of links) {
+    if (!m.version_id || !m.block_id) continue;
+    const list = linksOf.get(m.version_id) ?? [];
+    list.push(m.block_id);
+    linksOf.set(m.version_id, list);
+  }
   // English first, then Danish; the main component before annexes.
   const headers = new Map<string, Header>();
   for (const p of [...firstPages].sort(
@@ -139,14 +150,13 @@ export async function documentGroups(caseId: string) {
             isNew: fresh.has(v.version_id) || fresh.has(v.base_id),
             languages: [
               ...new Set(
-                editions
-                  .filter((e) => e.version_id === v.version_id && e.language)
+                (editionsOf.get(v.version_id) ?? [])
+                  .filter((e) => e.language)
                   .map((e) => e.language!),
               ),
             ].sort(),
-            releases: editions.flatMap((e) => {
+            releases: (editionsOf.get(v.version_id) ?? []).flatMap((e) => {
               if (
-                e.version_id !== v.version_id ||
                 !e.has_published_file ||
                 !(e.language === "da" || e.language === "en")
               )
@@ -164,11 +174,7 @@ export async function documentGroups(caseId: string) {
                 : [];
             }),
             meetings: [
-              ...new Set(
-                links
-                  .filter((m) => m.version_id === v.version_id && m.block_id)
-                  .map((m) => m.block_id!),
-              ),
+              ...new Set(linksOf.get(v.version_id) ?? []),
             ].flatMap((id) => {
               const m = meetingInfo.get(id);
               return m ? [{ id, ...m }] : [];
