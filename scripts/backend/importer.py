@@ -102,6 +102,11 @@ def import_entities(conn, view):
         {(r["base"], r["institution"], r["series"], r["number"], r["year"]) for r in versions.values()},
     )
     docs, metadata, editions = [], [], []
+    # Phase 6E column; a database before that migration is imported without it.
+    with_markings = conn.execute(
+        """SELECT EXISTS(SELECT FROM information_schema.columns
+           WHERE table_schema='monitor' AND table_name='version' AND column_name='markings')"""
+    ).fetchone()[0]
     translations = defaultdict(dict)
     for key, rec in view["language"].items():
         translations[rec["document"]][rec["language"]] = rec.get("title") or ""
@@ -138,22 +143,22 @@ def import_entities(conn, view):
             next((e["url"] for e in reversed(ev) if e["source"] == "register"), ev[-1]["url"]),
         )
         label = re.search(r"\(([^()]{3,80})\)\s*$", rec.get("source_label") or "")
-        docs.append(
-            (
-                key,
-                rec["base"],
-                rec["version"],
-                title,
-                rec.get("category"),
-                rec.get("date") or None,
-                text,
-                url,
-                rec["access"],
-                rec.get("access_evidence", {}).get("observed"),
-                bool(rec.get("access_evidence", {}).get("strong")),
-                label[1] if label else None,
-            )
+        row = (
+            key,
+            rec["base"],
+            rec["version"],
+            title,
+            rec.get("category"),
+            rec.get("date") or None,
+            text,
+            url,
+            rec["access"],
+            rec.get("access_evidence", {}).get("observed"),
+            bool(rec.get("access_evidence", {}).get("strong")),
+            label[1] if label else None,
         )
+        markings = sorted({m for m in rec.get("markings") or [] if isinstance(m, str) and m})
+        docs.append(row + (markings,) if with_markings else row)
         metadata.append((key, "", text))
         metadata.extend(
             (key, lang, text + " " + local)
@@ -163,7 +168,8 @@ def import_entities(conn, view):
     merge(
         conn,
         "version",
-        "version_id base_id version_label title category document_date metadata source_url access access_observed strong_evidence subject_label",
+        "version_id base_id version_label title category document_date metadata source_url access access_observed "
+        "strong_evidence subject_label" + (" markings" if with_markings else ""),
         "version_id",
         docs,
     )

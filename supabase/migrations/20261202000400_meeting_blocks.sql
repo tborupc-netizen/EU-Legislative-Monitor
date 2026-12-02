@@ -161,6 +161,18 @@ select a.case_id, p.version_id, p.language, p.component, p.body
 from monitor.accepted_relations a join public.monitor_first_pages p using(version_id)
 where a.kind='case_document';
 
+-- Distribution markings (LIMITE, RESTREINT) per version, kept apart from the access status. A
+-- marking says how the Council distributed the document; it is not a statement about disclosure.
+alter table monitor.version add column markings text[] not null default '{}';
+create or replace view public.monitor_versions with (security_invoker=true) as
+select r.case_id, d.base_id, d.series, d.number, d.year, v.version_id, v.version_label,
+  coalesce(v.title,(select e.title from monitor.edition e where e.version_id=v.version_id and e.title is not null
+    order by (e.language='en') desc,(e.language='da') desc,e.language limit 1)) as title,
+  v.category, v.document_date, v.access, v.access_observed, v.source_url, r.confidence, v.subject_label,
+  v.markings
+from public.monitor_relations r join monitor.version v using(version_id) join monitor.document d using(base_id)
+where r.kind='case_document' and r.accepted;
+
 -- 6. Phase 6E collection queue (the Austrian EU database). The collector publishes it from the
 --    checkpoint in the import transaction. A case's history is complete only without open work.
 create table monitor.collection_queue (

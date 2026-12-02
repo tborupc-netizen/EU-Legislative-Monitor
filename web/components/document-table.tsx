@@ -397,6 +397,15 @@ export function DocumentTable({
                       <TableCell className="whitespace-normal py-2.5 md:min-w-72">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <TypeBadge series={row.versions[0].type} />
+                          {row.versions[0].markings.length > 0 && (
+                            <span
+                              className="tag"
+                              data-testid="marking"
+                              title="Rådets distributionsmærkning. Siger ikke i sig selv, om dokumentet er offentligt."
+                            >
+                              {row.versions[0].markings.join(", ")}
+                            </span>
+                          )}
                           {d.topic && (
                             <span
                               className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-foreground/80"
@@ -495,6 +504,11 @@ export function DocumentTable({
                         >
                           <TableCell className="py-2 pl-8 text-xs whitespace-normal">
                             <span className="font-mono">{v.id}</span>
+                            {v.markings.length > 0 && (
+                              <span className="tag ms-2" title="Rådets distributionsmærkning">
+                                {v.markings.join(", ")}
+                              </span>
+                            )}
                             {v.isNew && (
                               <span className="ms-2 font-semibold text-emerald-700">
                                 Ny

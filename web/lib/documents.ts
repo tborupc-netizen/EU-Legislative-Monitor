@@ -31,7 +31,7 @@ export async function documentGroups(caseId: string) {
       db
         .from("monitor_versions")
         .select(
-          "base_id,version_id,version_label,title,series,category,access,document_date,subject_label",
+          "base_id,version_id,version_label,title,series,category,access,document_date,subject_label,markings",
         )
         .eq("case_id", caseId)
         .order("version_id")
@@ -147,6 +147,8 @@ export async function documentGroups(caseId: string) {
             category: v.category ?? "",
             date: v.document_date ?? "",
             access: String(v.access ?? "unknown"),
+            // Council distribution marking (LIMITE), shown apart from the access status.
+            markings: v.markings ?? [],
             isNew: fresh.has(v.version_id) || fresh.has(v.base_id),
             languages: [
               ...new Set(

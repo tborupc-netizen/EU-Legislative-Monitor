@@ -248,6 +248,15 @@ class MeetingBlocks(unittest.TestCase):
                          {"WK 1200/2026 INIT", "WK 1201/2026 INIT"})
         self.assertEqual(block["registration_count"], 2)
 
+    def test_limite_is_a_marking_and_not_an_access_status(self):
+        def build(b):
+            ref = doc("WK 1400 2026 INIT")
+            b.document(ref, ev("parlament_at", "wk1400"), title="Synthetic note", markings=["LIMITE"], access="unknown")
+            b.relate("case_document", CASE, ref.key, ev("parlament_at", "wk1400"))
+        self.publish(build)
+        [row] = self.rows("SELECT access::text,markings FROM public.monitor_versions WHERE version_id='WK 1400/2026 INIT'")
+        self.assertEqual((row["access"], row["markings"]), ("unknown", ["LIMITE"]))
+
     def test_no_relation_is_lost_by_consolidation(self):
         five = [f"WK {n} 2026 INIT" for n in range(1300, 1305)]
         self.publish(lambda b: (

@@ -291,6 +291,9 @@ export function DocumentSheet({
                     <div className="text-xs text-muted-foreground">
                       {docDate(v.document_date)} ·{" "}
                       {accessLabels[v.access ?? "unknown"]}
+                      {v.markings && v.markings.length > 0
+                        ? " · Mærkning: " + v.markings.join(", ")
+                        : ""}
                       {v.category ? " · " + v.category : ""}
                     </div>
                     <p>{v.title || "Titel ikke oplyst"}</p>

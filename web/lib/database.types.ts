@@ -1170,6 +1170,7 @@ export type Database = {
           category: string | null
           confidence: "confirmed" | "probable" | "possible" | null
           document_date: string | null
+          markings: string[] | null
           number: number | null
           series: string | null
           source_url: string | null
