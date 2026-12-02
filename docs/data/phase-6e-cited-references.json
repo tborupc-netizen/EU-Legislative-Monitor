@@ -1,0 +1,166 @@
+{
+ "frozen_at": "2026-12-02T14:33:48.536564+00:00",
+ "method": "Documents confirmed for the case in the frozen production checkpoint (1 December 2026 11:28 UTC) whose public DA/EN text was extracted during the phase 6E acceptance run. Every ST number cited in that text (pattern acceptance.CITATION) from the procedure year on is a reference. Citations are not checked for relevance; they are reported separately from the verified list.",
+ "cited_in": {
+  "2026/0265(COD)": [
+   "CM 4602/2026 INIT"
+  ],
+  "2021/0106(COD)": [
+   "ST 11205/2021 INIT",
+   "ST 12778/2021 REV 1"
+  ],
+  "2023/0156(COD)": [
+   "CM 3931/2026 INIT",
+   "ST 10461/2025 INIT",
+   "ST 16005/2025 COR 1",
+   "ST 7127/2026 REV 1",
+   "ST 8153/2026 REV 1"
+  ]
+ },
+ "references": [
+  {
+   "case": "2026/0265(COD)",
+   "base": "ST 12969/2026",
+   "version": null,
+   "relevance": "cited",
+   "source": "Public text of CM 4602/2026 INIT p.1",
+   "sources": [
+    "Public text of CM 4602/2026 INIT p.1"
+   ],
+   "basis": "Council document cited in a document confirmed before phase 6E",
+   "context": "ective (EU) 2019/882, Directive (EU) 2022/2381, Regulation (EU) 2024/1735, and Regulation (EU) 2024/2847 Docs ST 12969/26, ADD1, ADD2, ADD3, ADD4 - Cont"
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "ST 8115/2021",
+   "version": null,
+   "relevance": "cited",
+   "source": "Public text of ST 11205/2021 INIT p.1",
+   "sources": [
+    "Public text of ST 11205/2021 INIT p.1"
+   ],
+   "basis": "Council document cited in a document confirmed before phase 6E",
+   "context": "ARTIFICIAL INTELLIGENCE ACT) AND AMENDING CERTAIN UNION LEGISLATIVE ACTS [doc. 8115/21 - COM(2021) 206 final]"
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "ST 8334/2021",
+   "version": null,
+   "relevance": "cited",
+   "source": "Public text of ST 12778/2021 REV 1 p.1",
+   "sources": [
+    "Public text of ST 12778/2021 REV 1 p.1"
+   ],
+   "basis": "Council document cited in a document confirmed before phase 6E",
+   "context": "OF THE REGIONS Fostering a European approach to Artificial Intelligence [doc. 8334/21 - COM(2021) 205 final]"
+  },
+  {
+   "case": "2023/0156(COD)",
+   "base": "ST 10017/2025",
+   "version": "ST 10017/2025 REV 1",
+   "relevance": "cited",
+   "source": "Public text of ST 10461/2025 INIT p.2",
+   "sources": [
+    "Public text of ST 10461/2025 INIT p.2"
+   ],
+   "basis": "Council document cited in a document confirmed before phase 6E",
+   "context": "the handling fee) are excluded from mandate for negotiations with the European Parliament. 2 ST 10017/1/25 REV1. 10461/25"
+  },
+  {
+   "case": "2023/0156(COD)",
+   "base": "ST 10462/2025",
+   "version": null,
+   "relevance": "cited",
+   "source": "Public text of ST 10461/2025 INIT p.3",
+   "sources": [
+    "Public text of ST 10461/2025 INIT p.3"
+   ],
+   "basis": "Council document cited in a document confirmed before phase 6E",
+   "context": "10. The Permanent Representatives Committee is invited to confirm agreement on the text as set out in document 10462/25 which shall constitute the partial mand"
+  },
+  {
+   "case": "2023/0156(COD)",
+   "base": "ST 15005/2025",
+   "version": null,
+   "relevance": "cited",
+   "source": "Public text of ST 16005/2025 COR 1 p.1",
+   "sources": [
+    "Public text of ST 16005/2025 COR 1 p.1"
+   ],
+   "basis": "Council document cited in a document confirmed before phase 6E",
+   "context": "and repealing Regulation (EU) No 952/2013 - Preparation for the trilogue on 10 December 2025 In document 15005/25 INIT, page 10, paragraph 39 should read"
+  },
+  {
+   "case": "2023/0156(COD)",
+   "base": "ST 5981/2026",
+   "version": null,
+   "relevance": "cited",
+   "source": "Public text of ST 7127/2026 REV 1 p.6",
+   "sources": [
+    "Public text of ST 7127/2026 REV 1 p.6"
+   ],
+   "basis": "Council document cited in a document confirmed before phase 6E",
+   "context": "ncial Services Committee (FSC) on 8 April 2026 EF Approval Transparency 50. Public access to documents 5981/26 Confirmatory application No 05/c"
+  },
+  {
+   "case": "2023/0156(COD)",
+   "base": "ST 6507/2026",
+   "version": null,
+   "relevance": "cited",
+   "source": "Public text of ST 8153/2026 REV 1 p.5",
+   "sources": [
+    "Public text of ST 8153/2026 REV 1 p.5"
+   ],
+   "basis": "Council document cited in a document confirmed before phase 6E",
+   "context": "Asylum and Migration (EMWP) on 29 April 2026 MIGR Approval Transparency 40. Public access to documents 6507/26 + ADD 1 Confirmatory application"
+  },
+  {
+   "case": "2023/0156(COD)",
+   "base": "ST 6985/2026",
+   "version": null,
+   "relevance": "cited",
+   "source": "Public text of ST 7127/2026 REV 1 p.5",
+   "sources": [
+    "Public text of ST 7127/2026 REV 1 p.5"
+   ],
+   "basis": "Council document cited in a document confirmed before phase 6E",
+   "context": "JUR Information note 40. Case T-464/25, request of authorisation to produce documents 6985/26 before the Court"
+  },
+  {
+   "case": "2023/0156(COD)",
+   "base": "ST 8190/2026",
+   "version": null,
+   "relevance": "cited",
+   "source": "Public text of CM 3931/2026 INIT p.1",
+   "sources": [
+    "Public text of CM 3931/2026 INIT p.1"
+   ],
+   "basis": "Council document cited in a document confirmed before phase 6E",
+   "context": "e Union Customs Code and the European Union Customs Authority, and repealing Regulation (EU) No 952/2013, as set out in document 8190/26 and of the Statement of the Council's r"
+  },
+  {
+   "case": "2023/0156(COD)",
+   "base": "ST 8190/2026",
+   "version": "ST 8190/2026 ADD 1",
+   "relevance": "cited",
+   "source": "Public text of CM 3931/2026 INIT p.1",
+   "sources": [
+    "Public text of CM 3931/2026 INIT p.1"
+   ],
+   "basis": "Council document cited in a document confirmed before phase 6E",
+   "context": "egulation (EU) No 952/2013, as set out in document 8190/26 and of the Statement of the Council's reasons, as set out in document 8190/26 ADD 1. Please answer YES, NO or ABSTENTION."
+  },
+  {
+   "case": "2023/0156(COD)",
+   "base": "ST 9596/2023",
+   "version": null,
+   "relevance": "cited",
+   "source": "Public text of ST 10461/2025 INIT p.1",
+   "sources": [
+    "Public text of ST 10461/2025 INIT p.1"
+   ],
+   "basis": "Council document cited in a document confirmed before phase 6E",
+   "context": "he financial and non-financial interest of the EU and its Member States as well as the Single Market. 1 ST 9596/23 +ADD 1 + ADD 2 + ADD 3 + ADD 4. 10461/"
+  }
+ ]
+}

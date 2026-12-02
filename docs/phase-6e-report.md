@@ -41,9 +41,15 @@ Testene dækker meget små budgetter (3–4 forespørgsler) med to sager, afbrud
 |---|---|
 | Bekræftet | Sagsnummer under »Interinstitutionelle Dossiers«, sagsnummer i titlen, eksakt version kendt fra anden kilde, eller en officiel dagsorden (CM), der lister et dokument, som er bekræftet for sagen |
 | Sandsynlig | Den karakteristiske titelfrase eller første søgeord i titlen, eller siden angiver et bekræftet sagsdokument som sit Kommissionsforslag (`proposal`) |
-| Mulig | Andet søgeord i titlen, siden henviser til et bekræftet sagsdokument, eller dokumentet er fordelt til en session, hvis officielle dagsorden kun angiver denne sags dokumenter |
+| Mulig | Andet søgeord i titlen, eller siden henviser til et bekræftet sagsdokument (ikke blot til en dagsorden) |
 
 Begrundelsen gemmes i belægget og vises i dokumentdetaljerne.
+
+**Rettet efter præcisionsgennemgangen.** Den manuelle gennemgang af den første fulde accept-kørsel (afsnit 11) fandt tre fejl i reglerne for links:
+
+1. En side regnedes for sagens, når en *anden* version i dens versionsliste var bekræftet. WK 283/2026 REV 5 (en oversigt over sektorlovgivning med udbudsregler) er med rette bekræftet via CELLAR og Law Tracker, men siden for januar-versionen blev derefter fulgt til arbejdsgruppens møder i januar og marts. Nu gemmes resultatet for sidens *egen* version, og kun det bruges til kendte versioner, sessionssøgninger og videre links.
+2. Links peger på grunddokumenter, så tidligere versioner fra før forslaget arvede relationen. En side dateret før sagens Kommissionsforslag knyttes nu aldrig til sagen alene gennem links. Eksakte belæg (sagsnummer, eksakt version) påvirkes ikke.
+3. Reglerne »fordelt til en session, hvor sagen blev behandlet« og »henvist til fra et sagsdokument« gav 70 mulige relationer, hvoraf udsnittet hovedsageligt var andre punkter fra samme arbejdsgruppe: WCO-holdninger i toldgruppen, digitale partnerskaber og BEREC i telekomgruppen, formandskabsprogrammer i udbudsgruppen. Reglerne er fjernet. Links følges stadig, men en fulgt side bliver kun sagens på eget belæg. En henvisning til en dagsorden (CM) tæller ikke længere som en henvisning til et sagsdokument.
 
 **Møder fra sessioner.** En officiel dagsorden, der lister et bekræftet sagsdokument, bekræfter sagens behandling på den session. Et bekræftet eller sandsynligt sagsdokument, som kilden har tilknyttet en session, gør behandlingen sandsynlig; selve dokument-session-tilknytningen er eksplicit i kilden og registreres som bekræftet. En dokumentdato opretter aldrig et møde. Dette ændrer fase 6D's mere forsigtige regel (mødedatoer kun som metadata) i overensstemmelse med opgavens afsnit 10.
 
