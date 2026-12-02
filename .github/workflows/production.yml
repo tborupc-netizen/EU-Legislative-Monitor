@@ -16,8 +16,8 @@ on:
       mail_mode:
         description: 'Mailtilstand. send kræver også variablen MONITOR_PRODUCTION_EMAILS=enabled'
         type: choice
-        options: [dry-run, off, send]
-        default: dry-run
+        options: ['dry-run', 'off', 'send']
+        default: 'dry-run'
       pdf_limit:
         description: 'PDF-filer i den fælles batch (0-48)'
         type: number
