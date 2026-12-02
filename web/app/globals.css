@@ -2,36 +2,77 @@
 @import "tw-animate-css";
 @custom-variant dark (&:is(.dark *));
 @theme inline {
+  /* Redesign 2a: neutral, light palette with the app's own green as the brand colour. */
   --color-background: #fff;
-  --color-foreground: #202e30;
+  --color-foreground: #1b1f1d;
   --color-card: #fff;
-  --color-card-foreground: #20302f;
+  --color-card-foreground: #1b1f1d;
   --color-primary: #14584e;
   --color-primary-foreground: #fff;
-  --color-secondary: #eef3f1;
-  --color-secondary-foreground: #26423d;
-  --color-accent: #edf4f1;
-  --color-accent-foreground: #154e44;
-  --color-muted: #f4f6f5;
-  --color-muted-foreground: #546563;
-  --color-border: #d9e1df;
-  --color-input: #cad5d1;
+  --color-secondary: #f0f1ed;
+  --color-secondary-foreground: #2b302d;
+  --color-accent: oklch(0.93 0.025 170);
+  --color-accent-foreground: #1b1f1d;
+  --color-muted: #f5f6f4;
+  --color-muted-foreground: #5b615e;
+  --color-border: #e3e5e1;
+  --color-input: #d9dbd6;
   --color-ring: #33796d;
   --color-destructive: #a53731;
   --color-popover: #fff;
-  --color-popover-foreground: #202e30;
-  --color-sidebar: #f6f8f7;
-  --color-sidebar-primary: #15574d;
+  --color-popover-foreground: #1b1f1d;
+  --color-sidebar: #f5f6f4;
+  --color-sidebar-primary: #14584e;
   --color-sidebar-primary-foreground: #fff;
-  --color-sidebar-foreground: #324642;
-  --color-sidebar-accent: #e0ece7;
-  --color-sidebar-accent-foreground: #104c40;
-  --color-sidebar-border: #d7e1dc;
+  --color-sidebar-foreground: #3b413e;
+  --color-sidebar-accent: oklch(0.93 0.025 170);
+  --color-sidebar-accent-foreground: #1b1f1d;
+  --color-sidebar-border: #e3e5e1;
   --color-sidebar-ring: #4d8374;
-  --radius-sm: 0.3rem;
-  --radius-md: 0.45rem;
-  --radius-lg: 0.6rem;
-  --radius-xl: 0.8rem;
+
+  /* Brand, phase and text levels. "faint" is the design's tertiary grey, kept at WCAG AA. */
+  --color-brand: #14584e;
+  --color-brand-tint: oklch(0.93 0.025 170);
+  --color-brand-ink: oklch(0.32 0.07 170);
+  --color-phase-current: oklch(0.55 0.1 230);
+  --color-ink-2: #525855;
+  --color-faint: #646a67;
+  --color-idle: #e3e5e1;
+  /* Lines and surfaces. */
+  --color-line: #e3e5e1;
+  --color-line-soft: #eceee9;
+  --color-line-row: #f0f1ed;
+  --color-spine: #e1e3df;
+  --color-surface-subtle: #fafbf9;
+  --color-surface-hover: #f7f8f6;
+  --color-surface-next: oklch(0.96 0.02 170);
+  --color-next-ink: oklch(0.36 0.07 170);
+  /* Document series chips: ST, WK, CM; every other series is neutral. */
+  --color-series-st: oklch(0.95 0.03 230);
+  --color-series-st-ink: oklch(0.4 0.1 230);
+  --color-series-wk: oklch(0.95 0.05 85);
+  --color-series-wk-ink: oklch(0.45 0.1 65);
+  --color-series-cm: oklch(0.95 0.035 170);
+  --color-series-cm-ink: oklch(0.38 0.07 170);
+  --color-series-other: #f0f1ed;
+  --color-series-other-ink: #525855;
+  /* "Ny", "Kommende" and published text. */
+  --color-fresh: oklch(0.94 0.04 170);
+  --color-fresh-ink: oklch(0.36 0.08 170);
+  --color-published: oklch(0.96 0.03 170);
+  --color-published-line: oklch(0.85 0.05 170);
+  --color-unpublished-line: #cfd2cd;
+
+  --radius-sm: 0.25rem;
+  --radius-md: 0.4375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.625rem;
+}
+/* Redesign 2a breakpoints: case cards and the phase stepper stack below "tab"; the documents'
+   right column moves above the feed below "desk". Named, so they sort with sm/md/lg. */
+@theme {
+  --breakpoint-tab: 47.5rem;
+  --breakpoint-desk: 68.75rem;
 }
 @layer base {
   * {
@@ -59,15 +100,15 @@
     cursor: default;
   }
   h1 {
-    font-size: clamp(24px, 2.6vw, 34px);
+    font-size: clamp(24px, 2.4vw, 30px);
     line-height: 1.2;
-    letter-spacing: -0.04em;
-    font-weight: 650;
+    letter-spacing: -0.015em;
+    font-weight: 600;
   }
   h2 {
     font-size: 18px;
-    letter-spacing: -0.025em;
-    font-weight: 650;
+    letter-spacing: -0.015em;
+    font-weight: 600;
   }
   h3 {
     font-size: 15px;
@@ -112,12 +153,12 @@
     @apply grid gap-1.5 text-sm font-medium;
   }
   .tabs {
-    @apply flex flex-wrap gap-5 border-b;
+    @apply flex flex-wrap gap-x-5 tab:gap-x-7;
   }
   .tabs a {
-    @apply border-b-2 border-transparent py-2 text-muted-foreground;
+    @apply -mb-px border-b-2 border-transparent py-3 text-sm text-muted-foreground hover:text-foreground;
   }
   .tabs a[aria-current="page"] {
-    @apply border-primary font-semibold text-primary;
+    @apply border-brand font-semibold text-brand-ink;
   }
 }
