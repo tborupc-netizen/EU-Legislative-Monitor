@@ -108,6 +108,22 @@ class Errors(unittest.TestCase):
             self.assertNotIn("pooler.supabase.com:5432", text)
 
 
+    def test_unparsable_connection_string_is_refused_with_a_report(self):
+        # A truncated query parameter, as in a pasted secret that ends with "?sslm".
+        broken = POOLER.replace("sslmode=require", "sslm")
+        for command in ("push", "verify"):
+            with self.subTest(command=command), \
+                 mock.patch.dict("os.environ", {"SUPABASE_ADMIN_DB_URL": broken, "GITHUB_ACTIONS": "true"}), \
+                 mock.patch.object(si, "connect") as connect, mock.patch("builtins.print") as out:
+                code = si.main([command, "--project-ref", REF])
+            printed = " ".join(str(c) for c in out.call_args_list)
+            self.assertEqual(code, 3)
+            self.assertIn("not a valid PostgreSQL connection string", printed)
+            self.assertIn('"exit_code": 3', printed)
+            self.assertNotIn(PW, printed)
+            self.assertNotIn("sslm", printed.replace("sslmode=require", ""))
+            connect.assert_not_called()
+
     def test_actions_mask_instruction_is_the_only_place_the_password_is_written(self):
         with mock.patch.dict("os.environ", {"GITHUB_ACTIONS": "true"}), mock.patch("builtins.print") as out:
             si.mask_for_actions(POOLER)

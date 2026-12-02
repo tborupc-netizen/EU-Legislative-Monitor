@@ -41,9 +41,18 @@ class Refused(RuntimeError):
     """A safety rule stopped the command. The message never contains secrets."""
 
 
+def parts_of(url):
+    """The parsed connection string, or {} if it cannot be parsed. psycopg's parse errors can quote
+    fragments of the string, so they are never shown; describe_target refuses the string instead."""
+    try:
+        return conninfo_to_dict(url) if url else {}
+    except psycopg.ProgrammingError:
+        return {}
+
+
 class Redactor:
     def __init__(self, url):
-        parts = conninfo_to_dict(url) if url else {}
+        parts = parts_of(url)
         self.secrets = sorted({s for s in (url, parts.get("password")) if s and len(s) >= 4}, key=len, reverse=True)
 
     def __call__(self, text):
@@ -55,7 +64,7 @@ class Redactor:
 def mask_for_actions(url):
     """Ask GitHub Actions to mask derived values too. The full secret is masked automatically."""
     if os.environ.get("GITHUB_ACTIONS") == "true" and url:
-        password = conninfo_to_dict(url).get("password")
+        password = parts_of(url).get("password")
         if password:
             print(f"::add-mask::{password}", flush=True)
 
@@ -67,7 +76,10 @@ def describe_target(url, project_ref, local_test=False):
     try:
         p = conninfo_to_dict(url)
     except psycopg.ProgrammingError:
-        raise Refused("SUPABASE_ADMIN_DB_URL is not a valid PostgreSQL connection string") from None
+        raise Refused(
+            "SUPABASE_ADMIN_DB_URL is not a valid PostgreSQL connection string. Check that it ends with "
+            "?sslmode=require and that special characters in the password are percent-encoded"
+        ) from None
     host, user = p.get("host") or "", p.get("user") or ""
     port, dbname, sslmode = str(p.get("port") or "5432"), p.get("dbname") or "", p.get("sslmode") or ""
     if "," in host or "," in port:
