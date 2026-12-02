@@ -547,6 +547,19 @@ class Queue(AtCase):
         self.assertIn(("POST", "202611", "EUST:WPSYN"), client.calls)
         self.assertNotIn(at.ROOT + "/gegenstand/XXVIII/EU/602?json=TRUE", [c[1] for c in client.calls if c[0] == "GET"])
 
+    def test_sessions_only_for_a_recorded_own_version(self):
+        """A page whose own version is not relevant, but whose later version is, links no session to the
+        unrecorded version (PostgreSQL would reject a relation to an unknown version)."""
+        items = dict(ITEMS)
+        items["/gegenstand/XXVIII/EU/100"] = page(
+            100, "WK 900/26", "Unrelated first draft", sessions=("17.11.2026",),
+            samemat=[copy(101, "WK 900/26 REV  1", WK_TITLE + " revised")])
+        self.run_at(items=items)
+        view = self.store.view()
+        for rel in report.relations(view, "meeting_document") + report.relations(view, "case_document"):
+            self.assertIn(rel["right"], view["version"], rel)
+        self.assertNotIn("WK 900/2026 INIT", {r["right"] for r in report.relations(view, "meeting_document")})
+
     def test_changed_row_is_read_again(self):
         self.run_at()
         rows = [row(200, "12345/26 COR1", "Proposal for a REGULATION on synthetic markets and fictional services", "EUST")
@@ -613,3 +626,24 @@ class WkLists(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Publication(unittest.TestCase):
+    def test_relations_to_unknown_endpoints_are_dropped_not_fatal(self):
+        from scripts.monitor.measurement import drop_dangling
+        from scripts.monitor.model import Evidence, reference
+
+        ev = Evidence("parlament_at", "https://www.parlament.gv.at/gegenstand/XXVIII/EU/1", "x", "basis")
+        batch = Batch(observed=T0)
+        known = reference("WK 1 2026 INIT", document_feed=True)
+        batch.document(known, ev, title="Known")
+        batch.relate("case_document", CASE, known.key, ev)
+        batch.relate("meeting_document", "at:X:2026-11-17", known.key, ev)  # unknown meeting
+        batch.relate("case_document", CASE, "WK 2/2026 INIT", ev)  # unknown version
+        batch.fact_times[2] = "2026-11-30T06:00:00+00:00"
+        empty = {k: {} for k in ("version", "meeting", "event")}
+        dropped = drop_dangling(batch, empty)
+        self.assertEqual(len(dropped), 2)
+        self.assertEqual([f[0] for f in batch.facts], ["version", "relation"])
+        self.assertEqual(batch.fact_times, {})
+        self.assertEqual(sum(c["status"] == "failed" for c in batch.checks), 2)

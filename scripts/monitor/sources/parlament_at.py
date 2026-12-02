@@ -1239,6 +1239,7 @@ def evaluate(batch, queue, run, entry, page, settings, stamp):
     if parent:
         entry.info["parent"] = parent
     best = None
+    own = None  # the relation of the page's own copy, the only version its sessions describe
     for copy in copies_of(page, None):
         procedures = page.procedures if copy.ref.base == page.ref.base else []
         result = relevance(copy.title, procedures, copy.ref.key, case, run.known, run.terms, copy.ref.year, run.phrase)
@@ -1254,15 +1255,17 @@ def evaluate(batch, queue, run, entry, page, settings, stamp):
             run.known.add(copy.ref.key)
             run.known_bases.add(copy.ref.base)
         if copy.url == page.url and (best is None or LEVELS[level] > LEVELS[best[0]]):
-            best = result
+            best = own = result
     if best is None:
         levels = [run.found.get(c.ref.key) for c in copies_of(page, None)]
         best = max(((lvl, "") for lvl in levels if lvl), key=lambda r: LEVELS[r[0]], default=None)
     entry.result = best[0] if best else "irrelevant"
     if best and best[0] == "confirmed":
         run.anchors.update(entry.info["proposal"])
+    if own and own[0] in ("confirmed", "probable"):
+        # Only a recorded own version can be linked to the page's sessions.
+        run.meetings.update(record_sessions(batch, page, case, own[0], own[1]))
     if best and best[0] in ("confirmed", "probable"):
-        run.meetings.update(record_sessions(batch, page, case, best[0], best[1]))
         follow(queue, case, page, entry, best[0], settings, stamp)
 
 

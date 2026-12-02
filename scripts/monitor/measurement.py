@@ -165,6 +165,38 @@ def case_summary(store, view, case, today):
     return result
 
 
+def drop_dangling(batch, prior):
+    """Relations must point to known versions and meetings; PostgreSQL enforces this, SQLite does not.
+    A relation to an unknown endpoint would make the whole publication fail, so it is dropped and
+    recorded as a source problem instead. Returns the dropped relation keys."""
+    versions = set(prior["version"]) | {key for kind, key, _, _ in batch.facts if kind == "version"}
+    meetings = set(prior["meeting"]) | {key for kind, key, _, _ in batch.facts if kind == "meeting"}
+    events = set(prior["event"]) | {key for kind, key, _, _ in batch.facts if kind == "event"}
+    facts, times, dropped = [], {}, []
+    for index, fact in enumerate(batch.facts):
+        kind, key, ev, data = fact
+        if kind == "relation":
+            rel, left, right = data["relation"], data["left"], data["right"]
+            missing = (
+                (rel in ("case_document", "meeting_document", "event_document") and right not in versions)
+                or (rel == "case_meeting" and right not in meetings)
+                or (rel == "meeting_document" and left not in meetings)
+                or (rel == "event_document" and left not in events)
+            )
+            if missing:
+                dropped.append(key)
+                batch.check(ev.source, ev.url, "failed", error="Relation to an unknown endpoint dropped",
+                            relation=rel, left=left, right=right)
+                continue
+        if index in batch.fact_times:
+            times[len(facts)] = batch.fact_times[index]
+        facts.append(fact)
+    batch.facts[:] = facts
+    batch.fact_times.clear()
+    batch.fact_times.update(times)
+    return dropped
+
+
 def collect(
     store,
     output_dir,
@@ -320,6 +352,7 @@ def collect(
             batch.check("wk_list_run", wk_lists.CELLAR, "failed", error=f"{type(error).__name__}: {error}"[:500])
     for case in studies:
         meetings.from_events(batch, case)
+    drop_dangling(batch, prior)
 
     def source_state(db):
         # The Austrian queue is written in the same transaction as the facts it produced.
