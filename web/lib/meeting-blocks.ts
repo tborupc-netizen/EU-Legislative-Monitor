@@ -5,6 +5,7 @@
  * their confidence stay inside each block.
  */
 import type { Json } from "@/lib/database.types";
+import { bodyLabel } from "@/lib/phase";
 
 export type Confidence = "confirmed" | "probable" | "possible";
 
@@ -123,4 +124,35 @@ export function nextMeeting(
     // A block that only rests on procedure events is shown as such, never as a physical meeting.
     event_id: block.meeting_evidence ? null : "procedure_event",
   };
+}
+
+/** A generic name ("Working party", "Council", "Coreper I") says no more than the kind itself. */
+export function isGenericBody(name: string) {
+  return /^(working party|wp|council|rat|gruppe|arbeitsgruppe|coreper( ?(i|ii|1|2))?)$/i.test(
+    name.trim(),
+  );
+}
+
+/**
+ * The heading of a block: the kind of body ("Arbejdsgruppe", "Coreper I", "Ministerråd") and the
+ * forum named by the source ("Working Party on Public Procurement"). Several bodies on one date are
+ * listed together.
+ */
+export function blockHeading(bodies: BlockBody[]) {
+  const kinds = [
+    ...new Set(bodies.map((b) => bodyLabel(b.key, b.name, b.meeting_evidence))),
+  ];
+  const forums = [
+    ...new Set(
+      bodies
+        .map((b) => b.name?.trim())
+        .filter((n): n is string => !!n && !isGenericBody(n)),
+    ),
+  ];
+  return { kind: kinds.join(" · ") || "Møde", forum: forums.join(" · ") };
+}
+
+/** The base document of a version key: "ST 15648/2026 REV 1" -> "ST 15648/2026". */
+export function baseOf(key: string) {
+  return key.match(/^[A-Z][A-Z-]* \d+\/\d{4}/)?.[0] ?? key;
 }

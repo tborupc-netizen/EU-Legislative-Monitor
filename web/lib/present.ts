@@ -6,17 +6,6 @@
 export type Tone =
   "blue" | "amber" | "teal" | "violet" | "rose" | "slate" | "green";
 
-/** Tailwind classes per tone. Status is never conveyed by colour alone: every badge has a label. */
-export const toneClass: Record<Tone, string> = {
-  blue: "border-sky-200 bg-sky-50 text-sky-800",
-  amber: "border-amber-200 bg-amber-50 text-amber-800",
-  teal: "border-teal-200 bg-teal-50 text-teal-800",
-  violet: "border-violet-200 bg-violet-50 text-violet-800",
-  rose: "border-rose-200 bg-rose-50 text-rose-800",
-  slate: "border-slate-200 bg-slate-50 text-slate-700",
-  green: "border-emerald-200 bg-emerald-50 text-emerald-800",
-};
-
 export const documentTypes: Record<
   string,
   { short: string; label: string; tone: Tone }
@@ -75,6 +64,39 @@ export function documentType(series: string) {
       tone: "slate" as Tone,
     }
   );
+}
+
+/** Series chip colours (redesign 2a): ST, WK and CM have their own; every other series is neutral. */
+const seriesChips: Record<string, string> = {
+  ST: "bg-series-st text-series-st-ink",
+  WK: "bg-series-wk text-series-wk-ink",
+  CM: "bg-series-cm text-series-cm-ink",
+};
+export function seriesChipClass(series: string) {
+  return seriesChips[series] ?? "bg-series-other text-series-other-ink";
+}
+
+/**
+ * EU Law Tracker names documents by their file name or reference, with the official subject in
+ * parentheses: "ST_15727_2026_REV_1 (Provisional agenda)", "SWD/2026/591/FINAL (Impact assessment)".
+ * The file name is not a title.
+ */
+const fileLabel = /^[A-Z]{2,7}(?:[_/][A-Z0-9]+){2,}\s*(?:\((.*)\))?\s*$/;
+export function isFileLabel(title: string) {
+  return fileLabel.test(title.replace(/\s+/g, " ").trim());
+}
+/** A readable, original title: the subject of a file-name label, otherwise the short title. */
+export function readableTitle(title: string) {
+  const t = title.replace(/\s+/g, " ").trim();
+  const m = t.match(fileLabel);
+  return shortTitle(m ? (m[1] ?? "") : t);
+}
+/** The formatted number of a version: "ST 15727/2026 REV 1"; the initial version has no suffix. */
+export function versionNumber(base: string, label: string | null | undefined) {
+  const l = (label ?? "").trim();
+  return !l || l === "INIT" || l === "UNSPECIFIED" || base.endsWith(" " + l)
+    ? base
+    : base + " " + l;
 }
 
 /** Topic of a document, from the PDF heading, the source's subject label or literal title words. */
