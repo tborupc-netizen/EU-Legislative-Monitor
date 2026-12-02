@@ -75,7 +75,27 @@ I udbudssagen viste den tidligere mødefane 16 datoer flere gange, fx 3. decembe
 
 ### Efter fase 6E-indsamlingen
 
-PENDING_6E_MEETINGS
+Slutcheckpointet fra accept-indsamlingen (afsnit 2 i [dokumentrapporten](document-coverage-acceptance.md)), gendannet i en lokal Supabase-database, 2. december. [Måledata](data/phase-6e-meetings.json)
+
+| Sag | Kilderegistreringer | Unikke datoer | Blokke | Sammenlagte registreringer | Blokke med flere organer | Gentagne datoblokke | Kun procedurehændelser | Relationer før / efter | Mødetilknyttede versioner før / efter | Kildebelæg før / efter |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Udbud 2026/0265(COD) | 70 | 41 | 41 | 29 | 15 | 0 | 0 | 82 / 82 | 34 / 34 | 79 / 79 |
+| AI 2021/0106(COD) | 51 | 48 | 48 | 3 | 1 | 0 | 0 | 92 / 92 | 89 / 89 | 52 / 52 |
+| Told 2023/0156(COD) | 111 | 80 | 80 | 31 | 6 | 0 | 10 | 193 / 193 | 136 / 136 | 149 / 149 |
+| ECF 2025/0555(COD) | 106 | 64 | 64 | 42 | 37 | 0 | 16 | 285 / 285 | 164 / 164 | 161 / 161 |
+| Data Act 2022/0047(COD) | 39 | 38 | 38 | 1 | 0 | 0 | 0 | 60 / 60 | 56 / 56 | 39 / 39 |
+
+Nul gentagne datoblokke og nul tabte relationer, versioner eller kildebelæg i alle fem sager. Østrigs sessioner og dagsordener gav mange nye registreringer, som nu lægges sammen med Law Tracker, CELLAR og RSS på samme dato: i ECF-sagen 106 registreringer på 64 datoer, heraf 37 dage med flere organer (fx Ad hoc-gruppen og Coreper samme dag). Uden konsolideringen ville mødefanen have vist 42 ekstra rækker for allerede viste datoer i ECF-sagen, 31 i toldsagen og 29 i udbudssagen.
+
+| Sag | Blokke: bekræftet / sandsynlig / mulig |
+|---|---|
+| Udbud | 11 / 1 / 29 |
+| AI | 28 / 20 / 0 |
+| Told | 44 / 10 / 26 |
+| ECF | 56 / 4 / 4 |
+| Data Act | 19 / 19 / 0 |
+
+Standardvisningen viser kun blokke med en bekræftet registrering; »Vis også mulige møder« viser resten. Mødefanen og databasen gav samme blokke for alle fem sager i browsertesten ([konsistens](data/phase-6e-ui-consistency.json)); hvert grunddokument blev vist én gang, og ingen dato gik igen.
 
 ## Store datamængder
 
