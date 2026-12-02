@@ -7,7 +7,7 @@ permissions:
 jobs:
   frontend:
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
+    timeout-minutes: 25
     env:
       NEXT_TELEMETRY_DISABLED: '1'
     permissions:
@@ -66,11 +66,20 @@ jobs:
           done
           MONITOR_DATABASE_URL="$DB_URL" MONITOR_TEST_ADMIN_KEY="$SERVICE_ROLE_KEY" \
             python tests/phase3/browser.py --screenshots "$RUNNER_TEMP/screenshots"
+          # Phase 6E/7A: the web app against an independent database read, with a synthetic load case
+          # (1,000 bases, 3,000 versions, 1,500 meeting registrations, 3,000 meeting-document links).
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f tests/phase3/load_fixture.sql
+          psql "$DB_URL" -q -c "ANALYZE monitor.relation, monitor.meeting, monitor.version, monitor.document"
+          MONITOR_DATABASE_URL="$DB_URL" MONITOR_TEST_ADMIN_KEY="$SERVICE_ROLE_KEY" SUPABASE_API="$API_URL" \
+            python tests/phase3/consistency.py --case '2099/0001(COD)' --case '2026/0265(COD)' \
+              --case '2021/0106(COD)' --case '2023/0156(COD)' --output "$RUNNER_TEMP/screenshots/consistency.json"
       - name: Gem dokumentationsbilleder
         if: success() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: phase-3-screenshots
-          path: ${{ runner.temp }}/screenshots/*.png
+          path: |
+            ${{ runner.temp }}/screenshots/*.png
+            ${{ runner.temp }}/screenshots/consistency.json
           if-no-files-found: error
           retention-days: 14
