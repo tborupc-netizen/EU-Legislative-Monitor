@@ -108,7 +108,7 @@ QUEUE = (
     reason TEXT NOT NULL, state TEXT NOT NULL, next_page INTEGER NOT NULL DEFAULT 1, pages INTEGER,
     total INTEGER, items TEXT NOT NULL DEFAULT '[]', digest TEXT, attempts INTEGER NOT NULL DEFAULT 0,
     last_error TEXT, created TEXT NOT NULL, updated TEXT NOT NULL, results_complete TEXT,
-    completed TEXT, due TEXT, PRIMARY KEY(case_id, task))""",
+    completed TEXT, due TEXT, rows_read INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(case_id, task))""",
     """CREATE TABLE IF NOT EXISTS parlament_at_pending (
     case_id TEXT NOT NULL, item TEXT NOT NULL, task TEXT, origin TEXT NOT NULL,
     depth INTEGER NOT NULL DEFAULT 0, state TEXT NOT NULL, row_digest TEXT, number TEXT, title TEXT,
@@ -834,6 +834,7 @@ class Task:
     results_complete: str | None = None
     completed: str | None = None
     due: str | None = None
+    rows_read: int = 0  # result rows read in the current pass, including rows that are not documents
 
     @property
     def form(self):
@@ -867,7 +868,8 @@ class Pending:
 
 
 TASK_COLUMNS = ("case_id", "task", "kind", "params", "reason", "state", "next_page", "pages", "total", "items",
-                "digest", "attempts", "last_error", "created", "updated", "results_complete", "completed", "due")
+                "digest", "attempts", "last_error", "created", "updated", "results_complete", "completed", "due",
+                "rows_read")
 PENDING_COLUMNS = ("case_id", "item", "task", "origin", "depth", "state", "row_digest", "number", "title", "received",
                    "session", "grp", "attempts", "last_error", "discovered", "processed", "result", "info")
 
@@ -886,6 +888,9 @@ def schema(db):
     db.execute(ITEMS)
     for statement in QUEUE:
         db.execute(statement)
+    # Checkpoints written before the row count existed get the column (additive).
+    if "rows_read" not in {r[1] for r in db.execute("PRAGMA table_info(parlament_at_tasks)")}:
+        db.execute("ALTER TABLE parlament_at_tasks ADD COLUMN rows_read INTEGER NOT NULL DEFAULT 0")
 
 
 def load_queue(db):
@@ -898,7 +903,7 @@ def load_queue(db):
             values["case_id"], values["task"], values["kind"], json.loads(values["params"]), values["reason"],
             values["state"], values["next_page"], values["pages"], values["total"], json.loads(values["items"]),
             values["digest"], values["attempts"], values["last_error"], values["created"], values["updated"],
-            values["results_complete"], values["completed"], values["due"])
+            values["results_complete"], values["completed"], values["due"], values["rows_read"] or 0)
     for r in db.execute(f"SELECT {','.join(PENDING_COLUMNS)} FROM parlament_at_pending").fetchall():
         values = dict(zip(PENDING_COLUMNS, r))
         values["info"] = json.loads(values["info"] or "{}")
@@ -920,7 +925,7 @@ def save_queue(db, queue):
         f"INSERT OR REPLACE INTO parlament_at_tasks({','.join(TASK_COLUMNS)}) VALUES ({','.join('?' * len(TASK_COLUMNS))})",
         [(t.case, t.key, t.kind, json.dumps(t.params, sort_keys=True), t.reason, t.state, t.next_page, t.pages,
           t.total, json.dumps(t.items), t.digest, t.attempts, t.last_error, t.created, t.updated,
-          t.results_complete, t.completed, t.due) for t in queue.tasks.values()],
+          t.results_complete, t.completed, t.due, t.rows_read) for t in queue.tasks.values()],
     )
     db.executemany(
         f"INSERT OR REPLACE INTO parlament_at_pending({','.join(PENDING_COLUMNS)}) VALUES ({','.join('?' * len(PENDING_COLUMNS))})",
@@ -1033,6 +1038,7 @@ def restart(task, reason, stamp):
     task.state = "planned"
     task.next_page = 1
     task.items = []
+    task.rows_read = 0
     task.attempts = 0
     task.last_error = None
     task.updated = stamp
@@ -1161,6 +1167,8 @@ def run_page(batch, transport, queue, run, task):
     payload = transport.search(task.form, task.params, task.next_page)
     total, pages, part = rows(payload, task.layout)
     pages = pages or 0
+    if task.next_page == 1:
+        task.rows_read = 0
     sessions = known_sessions(queue, run.case) if task.kind == "session" else set()
     code = (task.params.get("EUST") or [None])[0]
     for row in part:
@@ -1178,17 +1186,21 @@ def run_page(batch, transport, queue, run, task):
             held = ((code, row.session) not in sessions and not literal
                     and not (row.ref and row.ref.base in run.known_bases))
         enqueue(queue, run.case, row.url, task=task.key, origin=task.kind, stamp=stamp, row=row, held=held)
+    task.rows_read += len(payload.get("rows") or [])
     task.total, task.pages = total, max(pages, 1)
     task.updated = stamp
     if task.next_page < pages:
         task.next_page += 1
         task.state = "partial"
         return
-    # All pages read. The source's count is checked against the unique items seen.
+    # All pages read. The source's count is checked against the rows read, not against the items kept:
+    # a session search (WFP_031) also lists the Austrian reports on sessions (type EUSV, not Council
+    # documents), which are skipped, and can list one document for two sessions in the month.
     unique = len(set(task.items))
-    complete = total is not None and unique == total
+    complete = total is not None and (unique == total or task.rows_read == total)
     batch.check(SOURCE, FORM.format(form=task.form, page=1, size=PAGE_SIZE), "parsed" if complete else "partial",
-                case=run.case, task=task.key, reason=task.reason, total=total, pages=max(pages, 1), rows=unique)
+                case=run.case, task=task.key, reason=task.reason, total=total, pages=max(pages, 1), rows=task.rows_read,
+                items=unique)
     task.digest = hashlib.sha256(json.dumps(sorted(task.items)).encode()).hexdigest()
     if complete:
         task.results_complete = stamp
@@ -1197,7 +1209,7 @@ def run_page(batch, transport, queue, run, task):
         task.last_error = None
     else:
         task.attempts += 1
-        task.last_error = f"Kilden angav {total} poster, men siderne gav {unique}"
+        task.last_error = f"Kilden angav {total} poster, men siderne gav {task.rows_read} rækker ({unique} unikke)"
         task.state = "results_incomplete"
         task.next_page = 1
         task.due = (run.now + timedelta(days=1)).isoformat()

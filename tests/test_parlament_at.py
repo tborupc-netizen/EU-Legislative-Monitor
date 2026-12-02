@@ -547,6 +547,46 @@ class Queue(AtCase):
         self.assertIn(("POST", "202611", "EUST:WPSYN"), client.calls)
         self.assertNotIn(at.ROOT + "/gegenstand/XXVIII/EU/602?json=TRUE", [c[1] for c in client.calls if c[0] == "GET"])
 
+    def test_session_search_with_report_rows_and_repeated_documents_is_complete(self):
+        """WFP_031 counts rows: Austrian session reports (EUSV, not Council documents) and a document
+        listed for two sessions of the month. Observed live 2 December 2026 (40 of 64 session lists)."""
+        report_row = ["XXVIII", "EUBTG", "05730", None, "20261124", "24.11.2026", '<span title="x">EUSV</span>',
+                      "Sitzung Gruppe Synthetische Märkte am 24. November 2026", None, "/gegenstand/XXVIII/EUBTG/5730",
+                      'Gruppe "Synthetische Märkte"', "Sitzung", "", "/gegenstand/XXVIII/EUBTG/5730"]
+        rows = [session_row(600, "CM 4000/26 ", "Working Party on Synthetic Markets Date: 24 November", "24.11.2026", "EUTO"),
+                session_row(601, "WK 990/26 <BR>LIMITE", "Presidency Flash", "24.11.2026"),
+                session_row(601, "WK 990/26 <BR>LIMITE", "Presidency Flash", "26.11.2026"),
+                report_row]
+        agenda = page(600, "CM 4000/26", "Working Party on Synthetic Markets Date: 24 November 2026 Time: 10:00",
+                      doktyp="EUTO", marking="PUBLIC", sessions=("24.11.2026",), agenda=[("12345/26", 200)])
+        items = {**ITEMS, "/gegenstand/XXVIII/EU/600": agenda,
+                 "/gegenstand/XXVIII/EU/601": page(601, "WK 990/26", "Presidency Flash", sessions=("24.11.2026",)),
+                 "/gegenstand/XXVIII/EU/100": page(100, "WK 900/26", WK_TITLE, procedures=(CASE,),
+                                                   sessions=("24.11.2026",))}
+        found = {**searches(), ("202611", "EUST:WPSYN"): sessions_result(rows)}
+        self.assertEqual(found["202611", "EUST:WPSYN"]["count"], 4)
+        _, outcome, _, _ = self.run_at(items=items, found=found)
+        task = outcome.queue.tasks[CASE, "session:WPSYN:202611"]
+        self.assertEqual(task.rows_read, 4)
+        self.assertEqual(len(set(task.items)), 2)
+        self.assertNotEqual(task.state, "results_incomplete")
+        self.assertIsNotNone(task.results_complete)
+        # A list with fewer rows than the count is still incomplete.
+        found = {**searches(), ("202611", "EUST:WPSYN"): dict(sessions_result(rows[:3]), count=4)}
+        self.tearDown()
+        self.setUp()
+        _, outcome, _, _ = self.run_at(items=items, found=found)
+        self.assertEqual(outcome.queue.tasks[CASE, "session:WPSYN:202611"].state, "results_incomplete")
+
+    def test_rows_read_column_is_added_to_an_older_checkpoint(self):
+        db = sqlite3.connect(":memory:")
+        db.execute(at.QUEUE[0].replace(", rows_read INTEGER NOT NULL DEFAULT 0", ""))
+        db.execute("INSERT INTO parlament_at_tasks(case_id,task,kind,params,reason,state,created,updated) "
+                   "VALUES ('c','t','term','{}','historical','planned','x','x')")
+        queue = at.load_queue(db)
+        self.assertEqual(queue.tasks["c", "t"].rows_read, 0)
+        at.save_queue(db, queue)
+
     def test_sessions_only_for_a_recorded_own_version(self):
         """A page whose own version is not relevant, but whose later version is, links no session to the
         unrecorded version (PostgreSQL would reject a relation to an unknown version)."""
