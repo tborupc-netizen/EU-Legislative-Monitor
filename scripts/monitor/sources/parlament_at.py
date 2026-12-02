@@ -505,17 +505,21 @@ def relevance(title, procedures, key, case, known, terms, year, phrase=None):
     return None
 
 
-def linked_relevance(page, case, known_bases, anchors, parent=None, agenda_sessions=frozenset()):
+def linked_relevance(page, case, known_bases, anchors, parent=None, agenda_sessions=frozenset(), start=None):
     """Relevance from explicit links between item pages, for an item without title or dossier evidence.
 
     `known_bases` are bases confirmed for the case, `anchors` the case's defining proposal documents
-    (Commission proposal and its Council transmission). `parent` is the confirmed or probable case item
-    that led here, if any. `agenda_sessions` are (body, date) sessions whose official agenda lists only
-    documents of this case. A shared working party, subject code or date alone never counts.
+    (Commission proposal and its Council transmission). `parent` and `agenda_sessions` are accepted for
+    compatibility and not used. A shared working party, session, subject code or date alone never
+    counts. A page dated before the case's Commission proposal (`start`) is never the case's through
+    links: links match base documents, and an earlier version of a later case document predates the case.
     """
     if page.procedures and case not in page.procedures:
         return None
     if page.ref and page.ref.year < int(case[:4]):
+        return None
+    dated = page.date or page.received
+    if start and dated and dated < start:
         return None
     if page.is_agenda:
         listed = sorted({e["base"] for e in page.agenda_refs if e["base"] in known_bases})
@@ -524,16 +528,14 @@ def linked_relevance(page, case, known_bases, anchors, parent=None, agenda_sessi
     proposals = sorted({e["base"] for e in page.related if e["relation"] == "proposal" and e["base"] in anchors})
     if proposals:
         return "probable", f"Item names {proposals[0]} as its Commission proposal"
-    cited = sorted({e["base"] for e in page.related if e["base"] in known_bases})
+    # A reference to a case document, but not to an agenda: many documents name the agenda of the
+    # meeting they were distributed for.
+    cited = sorted({e["base"] for e in page.related if e["base"] in known_bases and not e["base"].startswith("CM ")})
     if cited:
         return "possible", f"Item refers to {cited[0]}, which is confirmed for the case"
-    shared = sorted(d for d in page.meeting_dates if (page.working_party_code, d) in agenda_sessions)
-    if shared:
-        return "possible", f"Distributed for the {page.working_party_code} session of {shared[0]}, whose official agenda lists only this case"
-    if parent and parent.get("relation") == "samesession" and parent.get("agenda"):
-        return "possible", f"Distributed for the session of the confirmed agenda {parent['agenda']}"
-    if parent and parent.get("relation") in ("referenced", "reference", "council", "proposal"):
-        return "possible", f"Linked as '{parent['relation']}' from the case document {parent['key']}"
+    # Distribution for a session where the case was treated, or a reference *from* a case document,
+    # is not evidence: the acceptance review (2 December 2026) found that such documents were mostly
+    # other items of the same working party (WCO positions, digital partnerships, presidency priorities).
     return None
 
 
@@ -1046,11 +1048,17 @@ def restart(task, reason, stamp):
     task.completed = None
 
 
+def own_result(p):
+    """The relation of the page's own version. A page can name a confirmed later version in its version
+    list while its own version, and the sessions and links that describe it, are not the case's."""
+    return p.info.get("own", p.result) if p.info else p.result
+
+
 def session_months(queue, case):
     """(body code, YYYYMM) of sessions listed by the case's confirmed or probable documents."""
     found = set()
     for (c, _), p in queue.pending.items():
-        if c != case or p.state != "processed" or p.result not in ("confirmed", "probable"):
+        if c != case or p.state != "processed" or own_result(p) not in ("confirmed", "probable"):
             continue
         code = p.info.get("group")
         if not code or BROAD_BODY.match(code):
@@ -1063,7 +1071,7 @@ def session_months(queue, case):
 def known_sessions(queue, case):
     found = set()
     for (c, _), p in queue.pending.items():
-        if c == case and p.state == "processed" and p.result in ("confirmed", "probable"):
+        if c == case and p.state == "processed" and own_result(p) in ("confirmed", "probable"):
             for date in p.info.get("sessions") or []:
                 found.add((p.info.get("group"), date))
     return found
@@ -1097,8 +1105,11 @@ class Outcome:
 class CaseRun:
     """What one case needs during a run: its terms, confirmed versions and the relations found."""
 
-    def __init__(self, case, study, title, known, now, queue):
+    def __init__(self, case, study, title, known, now, queue, start=None):
         self.case = case
+        # The date of the case's Commission proposal: no page dated earlier is linked to the case
+        # through links alone (references, sessions, agendas).
+        self.start = start
         self.study = study
         self.title = title
         self.phrase = title_phrase(title)
@@ -1109,22 +1120,13 @@ class CaseRun:
         self.meetings = set()
         self.failed_now = set()
         confirmed = [p for (c, _), p in queue.pending.items()
-                     if c == case and p.state == "processed" and p.result == "confirmed"]
+                     if c == case and p.state == "processed" and own_result(p) == "confirmed"]
         self.known.update(p.info["ref"] for p in confirmed if p.info.get("ref"))
         self.known_bases = {base_of(k) for k in self.known}
         # The case's defining proposal: the Commission document and the Council transmission that
         # confirmed case items name as their "Commission proposal".
         self.anchors = {base_of(k) for k in self.known if k.split()[0] in ("COM", "JOIN")}
         self.anchors.update(b for p in confirmed for b in p.info.get("proposal") or [])
-
-    def agenda_sessions(self, queue):
-        """Sessions whose confirmed official agenda lists documents of this case only."""
-        found = set()
-        for (c, _), p in queue.pending.items():
-            if c == self.case and p.result == "confirmed" and p.info.get("agenda_item") \
-                    and p.info.get("agenda") and set(p.info["agenda"]) <= self.known_bases:
-                found.update((p.info.get("group"), d) for d in p.info.get("sessions") or [])
-        return frozenset(found)
 
 
 def _stamp(batch):
@@ -1256,7 +1258,7 @@ def evaluate(batch, queue, run, entry, page, settings, stamp):
         procedures = page.procedures if copy.ref.base == page.ref.base else []
         result = relevance(copy.title, procedures, copy.ref.key, case, run.known, run.terms, copy.ref.year, run.phrase)
         if not result:
-            result = linked_relevance(page, case, run.known_bases, run.anchors, parent, run.agenda_sessions(queue))
+            result = linked_relevance(page, case, run.known_bases, run.anchors, parent, start=run.start)
         if not result:
             continue
         record(batch, copy, case, *result, page)
@@ -1272,13 +1274,16 @@ def evaluate(batch, queue, run, entry, page, settings, stamp):
         levels = [run.found.get(c.ref.key) for c in copies_of(page, None)]
         best = max(((lvl, "") for lvl in levels if lvl), key=lambda r: LEVELS[r[0]], default=None)
     entry.result = best[0] if best else "irrelevant"
-    if best and best[0] == "confirmed":
+    entry.info["own"] = own[0] if own else None
+    if own and own[0] == "confirmed":
         run.anchors.update(entry.info["proposal"])
     if own and own[0] in ("confirmed", "probable"):
         # Only a recorded own version can be linked to the page's sessions.
         run.meetings.update(record_sessions(batch, page, case, own[0], own[1]))
-    if best and best[0] in ("confirmed", "probable"):
-        follow(queue, case, page, entry, best[0], settings, stamp)
+    if own and own[0] in ("confirmed", "probable"):
+        # Links and sessions describe the page's own version: they are followed only when that version
+        # is the case's, not because another version in its list is.
+        follow(queue, case, page, entry, own[0], settings, stamp)
 
 
 def follow(queue, case, page, entry, level, settings, stamp):
@@ -1471,7 +1476,8 @@ def progress(queue, case):
     }
 
 
-def collect(batch, store, studies, known, settings, *, titles=None, priority_cases=(), client=None, now=None):
+def collect(batch, store, studies, known, settings, *, titles=None, priority_cases=(), client=None, now=None,
+            starts=None):
     """Run the EU database for every case within one shared, serial and fair budget.
 
     The queue is returned in `outcome.queue`; the caller saves it with save_queue inside the
@@ -1489,7 +1495,8 @@ def collect(batch, store, studies, known, settings, *, titles=None, priority_cas
     outcome = Outcome(settings.mode, "parsed", queue=queue)
     runs = {}
     for case, study in studies.items():
-        run = CaseRun(case, study, (titles or {}).get(case, ""), known.get(case, set()), now, queue)
+        run = CaseRun(case, study, (titles or {}).get(case, ""), known.get(case, set()), now, queue,
+                      (starts or {}).get(case))
         runs[case] = run
         promote_held(queue, case)
         revisit_items(queue, case, now, settings)

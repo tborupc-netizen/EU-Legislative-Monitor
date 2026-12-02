@@ -315,7 +315,30 @@ def load_rss(conn, folder):
     return loaded
 
 
-def pipeline(database, checkpoint, cache, rss, output, runs=6, at_budget=1500, pdf_limit=24, wk_lists=20):
+def seed_wk_state(checkpoint, source, target):
+    """A copy of the frozen checkpoint with the WK-list state (list register, extracted rows, Austrian
+    list-search progress) of an earlier 6E run with the same parser, so that the same public lists are
+    not downloaded again. Only extracted rows are copied; no PDF exists anywhere."""
+    from .sources import wk_lists
+
+    shutil.copyfile(checkpoint, target)
+    with closing(sqlite3.connect(target)) as db, closing(sqlite3.connect(source)) as src:
+        wk_lists.load(db)  # creates the tables in the current layout
+        wk_lists._at_schema(db)
+        versions = {r[0] for r in src.execute("SELECT DISTINCT parser FROM wk_lists WHERE parser IS NOT NULL")}
+        if versions - {wk_lists.PARSER_VERSION}:
+            raise SystemExit(f"The WK state was read with parser {sorted(versions)}, not {wk_lists.PARSER_VERSION}")
+        for table in ("wk_lists", "wk_list_rows", "wk_at_searches"):
+            cols = [c[1] for c in src.execute(f"PRAGMA table_info({table})")]
+            rows = src.execute(f"SELECT {','.join(cols)} FROM {table}").fetchall()
+            db.executemany(f"INSERT OR REPLACE INTO {table}({','.join(cols)}) VALUES ({','.join('?' * len(cols))})", rows)
+        db.commit()
+        return {t: db.execute(f"SELECT count(*) FROM {t}").fetchone()[0]
+                for t in ("wk_lists", "wk_list_rows", "wk_at_searches")}
+
+
+def pipeline(database, checkpoint, cache, rss, output, runs=6, at_budget=1500, pdf_limit=24, wk_lists=20,
+             seed_wk=None):
     import psycopg
 
     from scripts.backend import checkpoints, production
@@ -328,6 +351,10 @@ def pipeline(database, checkpoint, cache, rss, output, runs=6, at_budget=1500, p
     patch_at_cache(cache)
     os.environ["MONITOR_RSS_ENABLED"] = "true"
     log = {"started": utcnow(), "runs": []}
+    if seed_wk:
+        seeded = output / "seeded.sqlite"
+        log["seeded_wk_state"] = {"from": str(seed_wk), **seed_wk_state(checkpoint, seed_wk, seeded)}
+        checkpoint = seeded
     with psycopg.connect(_local(database), autocommit=True) as conn:
         if not conn.execute("SELECT 1 FROM monitor.collector_lineage LIMIT 1").fetchone():
             log["recover"] = {k: v for k, v in checkpoints.recover(conn, Path(checkpoint)).items() if k != "configured"}
@@ -845,6 +872,7 @@ def main(argv=None):
     pl.add_argument("--runs", type=int, default=6)
     pl.add_argument("--at-budget", type=int, default=1500)
     pl.add_argument("--pdf-limit", type=int, default=24)
+    pl.add_argument("--seed-wk", type=Path, help="Checkpoint of an earlier 6E run whose WK-list state is reused")
     cl = sub.add_parser("classify")
     cl.add_argument("--frozen", type=Path, required=True)
     cl.add_argument("--phase-6cd", type=Path, required=True)
@@ -876,7 +904,7 @@ def main(argv=None):
         print(json.dumps(Counter((r["case"], r["relevance"]) for r in data["references"]).most_common(), default=str))
     elif args.cmd == "pipeline":
         log = pipeline(args.database, args.checkpoint, args.at_cache, args.rss, args.output, args.runs,
-                       args.at_budget, args.pdf_limit)
+                       args.at_budget, args.pdf_limit, seed_wk=args.seed_wk)
         print(json.dumps(log["runs"][-1] if log["runs"] else log, ensure_ascii=False, default=str)[:4000])
     elif args.cmd == "classify":
         data = classify(args.frozen, args.phase_6cd, args.final, args.audit, args.output)

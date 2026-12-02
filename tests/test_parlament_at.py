@@ -537,7 +537,8 @@ class Queue(AtCase):
         view = self.store.view()
         links = {r["right"]: r["confidence"] for r in report.relations(view, "case_document", CASE)}
         self.assertEqual(links["CM 4000/2026 INIT"], "confirmed")
-        self.assertEqual(links["WK 990/2026 INIT"], "possible")
+        # Distribution for the session alone is not evidence (acceptance review 2 December 2026).
+        self.assertNotIn("WK 990/2026 INIT", links)
         self.assertNotIn("WK 991/2026 INIT", links)
         meetings = {r["right"]: r["confidence"] for r in report.relations(view, "case_meeting", CASE)}
         self.assertEqual(meetings["at:WPSYN:2026-11-24"], "confirmed")
@@ -586,6 +587,46 @@ class Queue(AtCase):
         queue = at.load_queue(db)
         self.assertEqual(queue.tasks["c", "t"].rows_read, 0)
         at.save_queue(db, queue)
+
+    def test_links_of_another_version_and_from_before_the_proposal_are_not_the_cases(self):
+        """Observed in the acceptance run 2 December 2026: WK 283/2026 REV 5 was confirmed (CELLAR, Law
+        Tracker), and the pages of its January versions were followed, so pre-proposal flashes, agendas
+        and Council conclusions became "possible" via "the confirmed agenda CM 1133/2026"."""
+        def link(n, i):
+            return {"entries": [{"text": f"RAT: {n}", "link": f'<a href="/gegenstand/XXVIII/EU/{i}">x</a>'}]}
+
+        old = page(700, "WK 283/26", "Table of sector-specific files: state of play in January 2026",
+                   sessions=("21.01.2026",), samemat=[copy(705, "WK 283/26 REV  5", "Table: state of play in November 2026")],
+                   samesession=[("CM 1133/26", 701, "EUTO")])
+        old["content"]["date"] = "15.01.2026"
+        old["content"]["reference"] = link("CM 1133/26", 701)
+        agenda = page(701, "CM 1133/26", "Working Party on Synthetic Markets Date: 21 January 2026", doktyp="EUTO",
+                      marking="PUBLIC", sessions=("21.01.2026",), agenda=[("283/26", 700)])
+        agenda["content"]["date"] = "12.01.2026"
+        conclusions = page(702, "5187/26", "Council conclusions on market coherence", marking="PUBLIC")
+        conclusions["content"]["date"] = "10.01.2026"
+        case_doc = json.loads(json.dumps(ITEMS["/gegenstand/XXVIII/EU/100"]))
+        case_doc["content"]["reference"] = link("5187/26", 702)
+        items = {**ITEMS, "/gegenstand/XXVIII/EU/100": case_doc, "/gegenstand/XXVIII/EU/700": old,
+                 "/gegenstand/XXVIII/EU/701": agenda, "/gegenstand/XXVIII/EU/702": conclusions}
+        found = searches(ROWS + [row(700, "WK 283/26 <BR>LIMITE", "Table of sector-specific files")])
+        batch = Batch(observed=T0)
+        client = Scripted(batch, found, items)
+        outcome = at.collect(batch, self.store, {CASE: STUDY}, {CASE: {"WK 283/2026 REV 5"}},
+                             at.AtSettings(mode="live", interval=3.0, max_requests=100, max_items=50),
+                             titles={CASE: TITLE}, client=client, now=NOW, starts={CASE: "2026-09-01"})
+        self.store.apply(batch, hook=lambda db: at.save_queue(db, outcome.queue))
+        links = {r["right"]: r["confidence"] for r in report.relations(self.store.view(), "case_document", CASE)}
+        self.assertEqual(links["WK 283/2026 REV 5"], "confirmed")
+        for key in ("WK 283/2026 INIT", "CM 1133/2026 INIT", "ST 5187/2026 INIT"):
+            self.assertNotIn(key, links)
+        entry = outcome.queue.pending[CASE, at.ITEM.format(gp="XXVIII", inr=700)]
+        self.assertEqual((entry.result, entry.info["own"]), ("confirmed", None))
+        # The January page's links are not followed; its own version is not "known" in the next run.
+        self.assertNotIn(at.ROOT + "/gegenstand/XXVIII/EU/701?json=TRUE", [c[1] for c in client.calls])
+        run = at.CaseRun(CASE, STUDY, TITLE, set(), NOW, outcome.queue)
+        self.assertNotIn("WK 283/2026 INIT", run.known)
+        self.assertIn("WK 900/2026 INIT", run.known)
 
     def test_sessions_only_for_a_recorded_own_version(self):
         """A page whose own version is not relevant, but whose later version is, links no session to the

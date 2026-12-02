@@ -324,9 +324,15 @@ def collect(
                    if kind == "case" and key in studies and v.get("title")})
     at_outcome = None
     if parliament_at is not None:
+        # The date of each case's Commission proposal (its earliest confirmed COM/JOIN document).
+        dates = {k: v.get("date") for k, v in prior["version"].items()}
+        dates.update({key: v.get("date") for kind, key, _, v in batch.facts if kind == "version" and v.get("date")})
+        starts = {case: min((dates[k] for k in known[case] if k.split()[0] in ("COM", "JOIN") and dates.get(k)),
+                            default=None) for case in studies}
         try:
             at_outcome = parlament_at.collect(
-                batch, store, studies, known, parliament_at, titles=titles, priority_cases=priority_cases
+                batch, store, studies, known, parliament_at, titles=titles, priority_cases=priority_cases,
+                starts=starts,
             )
         except Exception as error:  # noqa: BLE001 - a supplementary source never stops the daily run
             batch.check("parlament_at_run", parlament_at.ROOT, "failed", error=f"{type(error).__name__}: {error}"[:500])
