@@ -171,6 +171,10 @@
   ],
   "views": [
     [
+      "monitor.accepted_relations",
+      true
+    ],
+    [
       "monitor.case_change",
       false
     ],
@@ -829,6 +833,16 @@
     ]
   ],
   "table_grants": [
+    [
+      "monitor.accepted_relations",
+      "authenticated",
+      "SELECT"
+    ],
+    [
+      "monitor.accepted_relations",
+      "monitor_collector",
+      "SELECT"
+    ],
     [
       "monitor.access_observation",
       "monitor_collector",

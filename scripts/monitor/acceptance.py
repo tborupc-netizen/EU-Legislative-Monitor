@@ -1,0 +1,596 @@
+"""Phase 6E/7A acceptance measurement: references, end-to-end collection and comparison.
+
+Commands (run from the repository root; private directories must be outside the repository):
+
+  references  Build the dated reference lists from sources outside the collection algorithm: the
+              Council's public WK lists (read in memory, reviewed with a stated rule), the Legislative
+              Observatory, earlier documented register and meeting-page finds, and Council documents
+              cited in the public text of a case's own documents.
+  pipeline    Run the production pipeline end to end in a disposable local PostgreSQL database: recover
+              the frozen production checkpoint, follow the three existing cases and request the new
+              cases through the user flow, load a fixed RSS snapshot, and repeat production runs with a
+              cached Austrian EU database snapshot until its queue is complete or the run limit is met.
+  compare     Measure production, phase 6C/6D (old adapter on the same snapshots) and phase 6E per
+              case, recall against the frozen references, meeting blocks before and after, and write
+              JSON and CSV reports.
+
+Nothing here writes to a production database: the pipeline refuses any host other than localhost.
+PDFs are never stored; WK lists are read into memory and only their rows are kept.
+"""
+
+import argparse
+import csv
+import hashlib
+import html
+import importlib.util
+import json
+import os
+import re
+import shutil
+import sqlite3
+import subprocess
+import sys
+import uuid
+from collections import Counter, defaultdict
+from contextlib import closing
+from datetime import UTC, datetime
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from .http import Client
+from .model import LEVELS, Batch, reference, utcnow
+from .report import case_versions, relations
+
+ROOT = Path(__file__).resolve().parents[2]
+PRIMARY, AI, CUSTOMS, DATA_ACT, ECF = (
+    "2026/0265(COD)", "2021/0106(COD)", "2023/0156(COD)", "2022/0047(COD)", "2025/0555(COD)")
+EXISTING = (PRIMARY, AI, CUSTOMS)
+NEW = (ECF, DATA_ACT)
+CASES = EXISTING + NEW
+OLD_COMMIT = "d22bdd24a6252e568cf06023e0d0f04c52c364ea"  # main before phase 6E (phase 6D adapter)
+WK_LIST = "https://data.consilium.europa.eu/doc/document/{}/en/pdf"
+OEIL = "https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference={}"
+TELECOM_LISTS = ["ST-7921-2021-INIT", "ST-11378-2021-INIT", "ST-6172-2022-INIT", "ST-5530-2023-INIT",
+                 "ST-5635-2023-INIT", "ST-5446-2024-INIT", "ST-6555-2024-INIT"]
+CUSTOMS_LISTS = ["ST-11462-2023-INIT"]
+
+# Documented earlier finds (dated, with their source) for the public procurement case. These come
+# from the dated register lookups of 29 November 2026 (phase 1/6B), the meeting page of the Council
+# of 3 December and EU Law Tracker, and the phase 6E task's list of regression documents.
+PRIMARY_DOCUMENTED = [
+    ("CM 4828/2026", None, "register 2026-11-29 (phase 1, docs/phase-1-report.md)", "Register case search: register-only base document"),
+    ("ST 15211/2026", None, "register 2026-11-29 (phase 1)", "Register case search: register-only base document"),
+    ("ST 15694/2026", None, "register 2026-11-29 (phase 1)", "Register case search: register-only base document"),
+    ("WK 15018/2026", None, "register 2026-11-29 (phase 1)", "Register search: register-only base document"),
+    ("WK 15445/2026", None, "register 2026-11-29 (phase 1)", "Register search: register-only base document"),
+    ("WK 16163/2026", None, "register 2026-11-29 (phase 1)", "Register case search: register-only base document"),
+    ("WK 18045/2026", "WK 18045/2026 INIT", "register 2026-11-29 (docs/data-sources.md)", "Title search, explicitly not public"),
+    ("WK 18045/2026", "WK 18045/2026 ADD 1", "register 2026-11-29 (docs/data-sources.md)", "Title search, explicitly not public"),
+    ("WK 16561/2026", "WK 16561/2026 INIT", "register 2026-11-29 (docs/data-sources.md)", "Register case search"),
+    ("WK 16561/2026", "WK 16561/2026 REV 1", "register 2026-11-29 (docs/data-sources.md)", "Register case search"),
+    ("WK 15255/2026", "WK 15255/2026 INIT", "register 2026-11-29 (docs/data-sources.md)", "Register case search"),
+    ("WK 17660/2026", "WK 17660/2026 INIT", "register 2026-11-29 (docs/data-sources.md)", "Register case search"),
+    ("CM 4835/2026", "CM 4835/2026 REV 1", "register and meeting page 2026-11-29 (examples/phase-1.json)", "Agenda of a case meeting"),
+    ("CM 4835/2026", "CM 4835/2026 REV 2", "register and meeting page 2026-11-29 (examples/phase-1.json)", "Agenda of a case meeting"),
+    ("CM 4853/2026", None, "Council meeting page 2026-12-03 (docs/data-sources.md)", "Agenda of the Competitiveness Council with the case on the agenda"),
+    ("CM 4853/2026", "CM 4853/2026 REV 1", "Council meeting page 2026-12-03 (docs/data-sources.md)", "Agenda version linked on the meeting page"),
+    ("ST 12969/2026", "ST 12969/2026 INIT", "register 2026-11-29 and meeting page", "Council transmission of the Commission proposal"),
+    ("ST 12969/2026", "ST 12969/2026 ADD 1", "register 2026-11-29 (docs/data-sources.md)", "Annex of the Commission proposal"),
+    ("ST 12969/2026", "ST 12969/2026 ADD 4", "register 2026-11-29 (examples/phase-1.json)", "Annex of the Commission proposal"),
+    ("CM 4104/2026", "CM 4104/2026 INIT", "EU Law Tracker 2026-11-29 (docs/data-sources.md)", "Agenda of the working party on 17-18 September"),
+]
+# Phase 1B: AI Council documents that only CELLAR knew (docs/phase-6b-report.md).
+AI_DOCUMENTED = [(f"ST {n}", None, "CELLAR, phase 1B (docs/phase-6b-report.md)", "Council document linked to the procedure in CELLAR")
+                 for n in ("8115/2021", "9661/2021", "9797/2021", "11205/2021", "11217/2021", "12778/2021",
+                           "8364/2022", "15698/2022", "7536/2024", "10199/2024")]
+OEIL_DOCUMENTED = {
+    AI: [("PE-CONS 24/2024", None)],
+    DATA_ACT: [("PE-CONS 49/2023", None)],
+    CUSTOMS: [("PE-CONS 62/2026", None), ("ST 8190/2026", "ST 8190/2026 REV 2")],
+}
+# The stated review rule for WK-list rows: the row's own cell names the act by its official short title
+# or common abbreviation, and the row is not about a different process.
+REVIEW = {
+    AI: (re.compile(r"(?<!\w)(artificial intelligence act|ai act)(?!\w)", re.I),
+         re.compile(r"trade and technology council", re.I)),
+    DATA_ACT: (re.compile(r"(?<!\w)(data act|harmonised rules on fair access to and use of data)(?!\w)", re.I), None),
+}
+CITATION = re.compile(r"\b(?:doc(?:ument)?s?\.?\s*(?:ST\s*)?|ST\s+)(\d{3,5})/(?:(\d)/)?(\d{2})(?:\s+(REV|ADD|COR)\s*(\d+))?", re.I)
+
+
+def base_of(key):
+    return " ".join(key.split()[:2])
+
+
+# --- References -----------------------------------------------------------------------------------
+
+
+def read_wk_lists(client, keys):
+    from .sources.wk_lists import parse_words, words_of
+
+    out = {}
+    for key in keys:
+        url = WK_LIST.format(key)
+        for attempt in range(3):
+            try:
+                data = client.get("pdf", url, "application/pdf,application/octet-stream", 16 * 1024**2)
+                break
+            except ValueError:
+                if attempt == 2:
+                    raise
+        digest = hashlib.sha256(data).hexdigest()
+        try:
+            parsed = parse_words(words_of(data))
+        finally:
+            del data
+        out[key] = (url, digest, parsed)
+    return out
+
+
+def fetch_page(url):
+    """A public reference page outside the collector's source list (measurement only)."""
+    from urllib.request import Request, urlopen
+
+    req = Request(url, headers={"User-Agent": "EU-Legislative-Monitor/0.1 (acceptance measurement)"})
+    with urlopen(req, timeout=40) as res:  # noqa: S310 - fixed HTTPS reference page
+        return res.read(5_000_000).decode("utf-8", "replace")
+
+
+def oeil_references(case):
+    url = OEIL.format(case)
+    text = html.unescape(fetch_page(url))
+    found = []
+    for m in re.finditer(r"\b(\d{5})/(?:(\d)/)?(\d{4})\b", text):
+        number, rev, year = int(m[1]), m[2], int(m[3])
+        context = re.sub(r"<[^>]+>", " ", text[max(0, m.start() - 300): m.end() + 10])
+        series = "PE-CONS" if "/LEX" in text[m.end(): m.end() + 5] else "ST"
+        version = f"REV {rev}" if rev else None
+        found.append((f"{series} {number}/{year}", f"{series} {number}/{year} {version}" if version else None,
+                      " ".join(context.split())[-160:]))
+    return url, found
+
+
+def text_citations(checkpoint, case):
+    """Council documents cited in the public text of the case's confirmed Council documents."""
+    from scripts.backend.importer import snapshot
+
+    out = {}
+    with snapshot(checkpoint) as (store, _):
+        view = store.view()
+        confirmed = {r["right"] for r in relations(view, "case_document", case) if r["confidence"] == "confirmed"}
+        pages = defaultdict(list)
+        for key, page, text in store.db.execute("SELECT key,page,text FROM pages"):
+            doc = key.rsplit("@", 1)[0]
+            if doc in confirmed and doc.split()[0] in ("ST", "CM", "PE-CONS"):
+                pages[doc].append((page, text))
+    year0 = int(case[:4])
+    for doc, items in pages.items():
+        for page, text in items:
+            for m in CITATION.finditer(text or ""):
+                number, rev, yy = int(m[1]), m[2], int(m[3])
+                year = 2000 + yy
+                if year < year0 or year > datetime.now(UTC).year:
+                    continue
+                version = f"REV {rev}" if rev else (f"{m[4].upper()} {m[5]}" if m[4] else None)
+                key = f"ST {number}/{year}"
+                if base_of(doc) == key:
+                    continue
+                context = " ".join((text[max(0, m.start() - 120): m.end() + 40]).split())
+                out.setdefault((key, f"{key} {version}" if version else None),
+                               {"cited_in": f"{doc} p.{page}", "context": context})
+    return out
+
+
+def build_references(output, checkpoint, folder=None):
+    batch = Batch()
+    client = Client(batch, interval=2)
+    refs = []
+
+    def add(case, base, version, source, basis, relevance="verified", **extra):
+        refs.append({"case": case, "base": base, "version": version, "source": source, "basis": basis,
+                     "relevance": relevance, **extra})
+
+    for case, items in ((PRIMARY, PRIMARY_DOCUMENTED), (AI, AI_DOCUMENTED)):
+        for base, version, source, basis in items:
+            add(case, base, version, source, basis)
+    lists = read_wk_lists(client, TELECOM_LISTS + CUSTOMS_LISTS)
+    list_meta = {}
+    for key, (url, digest, parsed) in lists.items():
+        list_meta[key] = {"url": url, "pdf_sha256": digest, "rows": len(parsed.rows), "layout": parsed.layout,
+                          "unparsed": parsed.unparsed, "title": parsed.title}
+        for case, (pattern, exclude) in REVIEW.items():
+            for row in parsed.rows:
+                if row.ref.year < int(case[:4]) or not pattern.search(row.subject):
+                    continue
+                relevance = "irrelevant" if exclude and exclude.search(row.subject) else "verified"
+                add(case, row.ref.base, row.ref.key, f"Council WK list {key} ({url})",
+                    "Row subject names the act (review rule in acceptance.REVIEW)", relevance,
+                    created=row.created, subject=row.subject[:300], parse_method=row.method)
+    for case in CASES:
+        try:
+            url, found = oeil_references(case)
+        except (ValueError, OSError) as error:
+            add(case, None, None, OEIL.format(case), f"Legislative Observatory not readable: {error}", "unverifiable")
+            continue
+        for base, version, context in found:
+            add(case, base, version, f"Legislative Observatory ({url})", "Council document on the procedure page",
+                context=context)
+    for case in CASES:
+        for (base, version), info in text_citations(checkpoint, case).items():
+            add(case, base, version, f"Public text of {info['cited_in']} (frozen checkpoint)",
+                "Council document cited in a confirmed case document", "cited", context=info["context"][:240])
+    # One entry per case, base and version: the strongest relevance and every source are kept.
+    merged = {}
+    rank = {"verified": 3, "cited": 2, "irrelevant": 1, "unverifiable": 0}
+    for r in refs:
+        key = (r["case"], r["base"], r["version"])
+        m = merged.setdefault(key, {**r, "sources": []})
+        m["sources"].append(r["source"])
+        if rank[r["relevance"]] > rank[m["relevance"]]:
+            m["relevance"] = r["relevance"]
+    data = {
+        "frozen_at": utcnow(),
+        "method": ("Independent of the phase 6E collection algorithm: official WK lists reviewed with a stated "
+                   "rule, Legislative Observatory, earlier dated register/meeting-page/CELLAR finds and Council "
+                   "documents cited in public case texts. Version-level entries have a version; base-level ones not."),
+        "wk_lists": list_meta,
+        "references": sorted(merged.values(), key=lambda r: (r["case"], r["base"] or "", r["version"] or "")),
+    }
+    Path(output).write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n")
+    return data
+
+
+# --- Pipeline -------------------------------------------------------------------------------------
+
+
+def _local(url):
+    host = urlsplit(url).hostname
+    if host not in ("localhost", "127.0.0.1"):
+        raise SystemExit("The acceptance pipeline only runs against a disposable local database")
+    return url
+
+
+def patch_at_cache(cache):
+    """The Austrian adapter reads through the private response cache: same snapshot for every run."""
+    from .at_audit import CachingClient
+    from .sources import parlament_at
+
+    real = Client
+
+    def factory(batch, interval=4.0):
+        return CachingClient(real(batch, interval=interval), cache)
+
+    parlament_at.Client = factory
+
+
+def load_rss(conn, folder):
+    from scripts.backend.rss_inbox import save_window
+    from .sources.document_feeds import parse
+
+    meta = json.loads((Path(folder) / "meta.json").read_text())
+    loaded = {}
+    for channel, info in meta.items():
+        if "file" not in info:
+            continue
+        rows = parse((Path(folder) / info["file"]).read_bytes())
+        loaded[channel] = (save_window(conn, channel, info["observed"], rows), len(rows))
+    return loaded
+
+
+def pipeline(database, checkpoint, cache, rss, output, runs=6, at_budget=1500, pdf_limit=24, wk_lists=20):
+    import psycopg
+
+    from scripts.backend import checkpoints, production
+    from scripts.backend.mail import MailSettings
+    from .sources.parlament_at import AtSettings
+    from .sources.wk_lists import WkSettings
+
+    output = Path(output)
+    output.mkdir(parents=True, exist_ok=True)
+    patch_at_cache(cache)
+    os.environ["MONITOR_RSS_ENABLED"] = "true"
+    log = {"started": utcnow(), "runs": []}
+    with psycopg.connect(_local(database), autocommit=True) as conn:
+        if not conn.execute("SELECT 1 FROM monitor.collector_lineage LIMIT 1").fetchone():
+            log["recover"] = {k: v for k, v in checkpoints.recover(conn, Path(checkpoint)).items() if k != "configured"}
+            user = uuid.UUID(int=6000)
+            conn.execute("INSERT INTO auth.users(id,email) VALUES (%s,'accept@example.invalid') ON CONFLICT DO NOTHING",
+                         (user,))
+            with conn.transaction():
+                conn.execute("SET LOCAL ROLE authenticated")
+                conn.execute("SELECT set_config('request.jwt.claims',%s,true)", (json.dumps({"sub": str(user)}),))
+                log["follow"] = {c: conn.execute("SELECT public.monitor_follow_or_request(%s)", (c,)).fetchone()[0]
+                                 for c in CASES}
+            log["rss_snapshot"] = load_rss(conn, rss)
+        settings = AtSettings(mode="live", interval=4.0, max_requests=at_budget, max_items=at_budget)
+        mail = MailSettings("dry-run", None, "https://monitor.example", None, None)
+        for i in range(runs):
+            out = output / f"run{i + 1}"
+            summary = production.run(conn, out, trigger="manual", pdf_limit=pdf_limit, priority_limit=pdf_limit,
+                                     mail=mail, parliament_at=settings, wk=WkSettings("on", wk_lists),
+                                     checkpoint_copy=output / "monitor.sqlite")
+            history = (summary.get("parliament_at") or {}).get("history") or {}
+            log["runs"].append({"run": i + 1, "status": summary.get("status"), "error": summary.get("error"),
+                                "requests": summary.get("requests"),
+                                "parliament_at": {k: v for k, v in (summary.get("parliament_at") or {}).items()},
+                                "wk_lists": summary.get("wk_lists"), "finished": utcnow()})
+            (output / "pipeline.json").write_text(json.dumps(log, ensure_ascii=False, indent=1, default=str))
+            done = history and all(h.get("historical_complete") for h in history.values()) and set(history) >= set(CASES)
+            if done and summary.get("status") in ("succeeded", "partial"):
+                break
+    log["finished"] = utcnow()
+    (output / "pipeline.json").write_text(json.dumps(log, ensure_ascii=False, indent=1, default=str))
+    return log
+
+
+# --- Phase 6C/6D on the same snapshots -----------------------------------------------------------
+
+
+def old_adapter():
+    """The phase 6D Austrian adapter as it was on main before phase 6E, loaded from git history."""
+    source = subprocess.run(["git", "show", f"{OLD_COMMIT}:scripts/monitor/sources/parlament_at.py"], cwd=ROOT,
+                            capture_output=True, text=True, check=True).stdout
+    name = "scripts.monitor.sources._parlament_at_6d"
+    spec = importlib.util.spec_from_loader(name, loader=None)
+    module = importlib.util.module_from_spec(spec)
+    module.__package__ = "scripts.monitor.sources"
+    exec(compile(source, "parlament_at_6d.py", "exec"), module.__dict__)  # noqa: S102 - repository code
+    return module
+
+
+def studies_for(view, titles):
+    from .studies import STUDIES
+    from .targets import Study
+
+    out = {}
+    for case in CASES:
+        info = view["case"].get(case, {})
+        com = info.get("commission_reference")
+        celex, keywords, bodies = STUDIES.get(case, (info.get("celex"), [], []))
+        words = [case]
+        if com:
+            r = reference(com)
+            words += [com, f"COM({r.year}) {r.number}"]
+        if celex:
+            words.append(celex)
+        out[case] = Study(celex, list(dict.fromkeys(words + keywords)), bodies or [], com)
+    return out
+
+
+def level_6cd(frozen, final, cache, rss, output):
+    """Frozen checkpoint + phase 6D adapter (same cached snapshot) + phase 6C feed matching (same RSS
+    snapshot). Titles and identities of the new cases come from the 6E run's case facts."""
+    from scripts.backend.importer import snapshot
+    from .at_audit import CachingClient
+    from .sources.document_feeds import Matcher, parse, project
+    from .store import Store
+
+    with snapshot(final) as (store, _):
+        final_view = store.view()
+    target = Path(output)
+    shutil.copyfile(frozen, target)
+    state = Store(target)
+    prior = state.view()
+    view_cases = {**final_view["case"], **prior["case"]}
+    titles = {c: view_cases.get(c, {}).get("title", "") for c in CASES}
+    studies = studies_for({"case": view_cases}, titles)
+    known = {c: {r["right"] for r in relations(prior, "case_document", c) if r["confidence"] == "confirmed"} for c in CASES}
+    old = old_adapter()
+    batch = Batch()
+    client = CachingClient(Client(batch, interval=4.0), cache)
+    settings = old.AtSettings(mode="live", interval=4.0, max_requests=400, max_items=400)
+    with closing(sqlite3.connect(":memory:")) as db:
+        outcome = old.collect(batch, type("S", (), {"db": db})(), studies, known, settings, titles=titles,
+                              priority_cases=CASES, client=client)
+    meta = json.loads((Path(rss) / "meta.json").read_text())
+    matchers = [Matcher.build(c, studies[c], known[c], titles[c]) for c in CASES]
+    hits = Counter()
+    for channel, info in meta.items():
+        if "file" not in info:
+            continue
+        for row in parse((Path(rss) / info["file"]).read_bytes()):
+            matches = {m.case: e for m in matchers if (e := m.match(row))}
+            if matches:
+                project(batch, channel, info["observed"], row, matches)
+                hits.update(matches)
+    state.apply(batch)
+    state.db.close()
+    return {"at": outcome.summary(), "at_live_requests": client.live, "at_cached": client.cached,
+            "rss_matches": dict(hits)}
+
+
+# --- Measurement ----------------------------------------------------------------------------------
+
+
+def families(sources):
+    return {"law_tracker" if s in ("tracker", "tracker_xml") else s for s in sources}
+
+
+def measure(path, case, references=None):
+    from scripts.backend.importer import snapshot
+
+    with snapshot(path) as (store, _):
+        view = store.view()
+        indexed = {r[0]: r[1] for r in store.db.execute("SELECT key,status FROM indexed")}
+        pages = Counter()
+        for key, n in store.db.execute("SELECT key,count(*) FROM pages WHERE text<>'' GROUP BY key"):
+            pages[key] = n
+        queue = None
+        if store.db.execute("SELECT 1 FROM sqlite_master WHERE name='parlament_at_tasks'").fetchone():
+            from .sources import parlament_at
+
+            queue = parlament_at.progress(parlament_at.load_queue(store.db), case)
+    versions = case_versions(view, case)
+    links = {r["right"]: r for r in relations(view, "case_document", case)}
+    meeting_docs = defaultdict(set)
+    for r in relations(view, "case_meeting", case):
+        for d in relations(view, "meeting_document", r["right"]):
+            meeting_docs[d["right"]].add(r["right"])
+    bases = {v["base"] for v in versions.values()}
+    series = Counter(k.split()[0] for k in versions)
+    series_bases = Counter(b.split()[0] for b in bases)
+
+    def vtype(label):
+        tokens = label.split()
+        if label in ("INIT", "FINAL", "UNSPECIFIED"):
+            return label
+        kinds = [t for t in tokens if t in ("REV", "ADD", "COR", "EXT", "AMD", "DCL")]
+        return "+".join(kinds) if len(kinds) > 1 else (kinds[0] if kinds else label)
+
+    access = Counter(v.get("access", "unknown") for v in versions.values())
+    markings = Counter("LIMITE" for v in versions.values() if "LIMITE" in (v.get("markings") or []))
+    langs = defaultdict(set)
+    text_pages = Counter()
+    for key, status in indexed.items():
+        doc, lang = key.rsplit("@", 1)[0], key.rsplit("@", 1)[-1].split("#")[0]
+        if doc in versions and lang in ("da", "en") and status in ("indexed", "partial_text"):
+            langs[lang].add(doc)
+            text_pages[lang] += pages.get(key, 0)
+    by_source, conf = defaultdict(set), Counter()
+    for key in versions:
+        rel = links.get(key)
+        conf[rel["confidence"] if rel else "unrelated"] += 1
+        for ev in (rel or {}).get("evidence", []):
+            by_source[ev["source"]].add(key)
+    fam = defaultdict(set)
+    for s, keys in by_source.items():
+        for k in keys:
+            fam["law_tracker" if s in ("tracker", "tracker_xml") else s].add(k)
+    single = Counter()
+    for k in versions:
+        owners = [f for f, keys in fam.items() if k in keys]
+        if len(owners) == 1:
+            single[owners[0]] += 1
+    with_meeting = {k for k in versions if meeting_docs.get(k)}
+    result = {
+        "bases": len(bases), "versions": len(versions),
+        "series_bases": dict(series_bases), "series_versions": dict(series),
+        "version_types": dict(Counter(vtype(v["version"]) for v in versions.values())),
+        "access": dict(access), "limite": markings.get("LIMITE", 0),
+        "fulltext_versions": {l: len(v) for l, v in langs.items()}, "text_pages": dict(text_pages),
+        "confidence": dict(conf),
+        "with_meeting": len(with_meeting), "without_meeting": len(versions) - len(with_meeting),
+        "by_source_versions": {s: len(v) for s, v in sorted(fam.items())},
+        "single_source_versions": dict(single),
+        "history_queue": queue,
+    }
+    return result, versions, links
+
+
+def recall(references, case, versions, links):
+    """Reference recall by base and exact version, per series, confidence and period."""
+    rows = []
+    bases = {v["base"] for v in versions.values()}
+    for r in references:
+        if r["case"] != case or not r["base"] or r["relevance"] not in ("verified", "cited"):
+            continue
+        found_base = r["base"] in bases
+        found_version = (r["version"] in versions) if r["version"] else None
+        level = links.get(r["version"], {}).get("confidence") if r["version"] else max(
+            (links[k]["confidence"] for k in versions if versions[k]["base"] == r["base"] and k in links),
+            key=lambda x: LEVELS[x], default=None)
+        rows.append({**{k: r[k] for k in ("base", "version", "relevance")}, "found_base": found_base,
+                     "found_version": found_version, "confidence": level,
+                     "created": r.get("created"), "source": r["sources"][0] if r.get("sources") else r["source"]})
+    return rows
+
+
+def summarise_recall(rows):
+    def rate(sel, field):
+        items = [r for r in rows if sel(r) and r[field] is not None]
+        hit = sum(1 for r in items if r[field])
+        return {"found": hit, "total": len(items), "share": round(hit / len(items), 4) if items else None}
+
+    out = {}
+    for relevance in ("verified", "cited"):
+        sel = lambda r, rel=relevance: r["relevance"] == rel  # noqa: E731
+        out[relevance] = {
+            "bases": rate(lambda r: sel(r), "found_base"),
+            "versions": rate(lambda r: sel(r) and r["version"], "found_version"),
+            "by_series": {s: rate(lambda r, s=s: sel(r) and r["base"].split()[0] == s, "found_base")
+                          for s in sorted({r["base"].split()[0] for r in rows if sel(r)})},
+            "before_2025_10": rate(lambda r: sel(r) and (r.get("created") or "9999") < "2025-10-01", "found_base"),
+            "from_2025_10": rate(lambda r: sel(r) and (r.get("created") or "0000") >= "2025-10-01", "found_base"),
+            "by_confidence": dict(Counter(r["confidence"] or "not_found" for r in rows if sel(r))),
+        }
+    return out
+
+
+def compare(frozen, level2, final, references, output):
+    refs = json.loads(Path(references).read_text())["references"]
+    out = {"generated": utcnow(), "inputs": {
+        "frozen": hashlib.sha256(Path(frozen).read_bytes()).hexdigest(),
+        "phase_6cd": hashlib.sha256(Path(level2).read_bytes()).hexdigest(),
+        "phase_6e": hashlib.sha256(Path(final).read_bytes()).hexdigest()}, "cases": {}}
+    rows_csv = []
+    for case in CASES:
+        levels = {}
+        found = {}
+        for name, path in (("production", frozen), ("phase_6cd", level2), ("phase_6e", final)):
+            metrics, versions, links = measure(path, case)
+            rec = recall(refs, case, versions, links)
+            metrics["recall"] = summarise_recall(rec)
+            levels[name] = metrics
+            found[name] = (versions, links, rec)
+        p, e = levels["production"], levels["phase_6e"]
+        delta = {k: e[k] - p[k] for k in ("bases", "versions")}
+        growth = {k: (round(100 * delta[k] / p[k], 1) if p[k] else None) for k in delta}
+        out["cases"][case] = {"levels": levels, "difference_6e_vs_production": delta,
+                              "growth_percent_not_coverage": growth,
+                              "reference_rows": found["phase_6e"][2]}
+        for r in found["phase_6e"][2]:
+            rows_csv.append({"case": case, **r})
+    Path(output).mkdir(parents=True, exist_ok=True)
+    (Path(output) / "comparison.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
+    with open(Path(output) / "reference-recall.csv", "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["case", "base", "version", "relevance", "found_base", "found_version",
+                                          "confidence", "created", "source"])
+        w.writeheader()
+        w.writerows(rows_csv)
+    return out
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="cmd", required=True)
+    r = sub.add_parser("references")
+    r.add_argument("--checkpoint", type=Path, required=True)
+    r.add_argument("--output", type=Path, required=True)
+    pl = sub.add_parser("pipeline")
+    pl.add_argument("--database", required=True)
+    pl.add_argument("--checkpoint", type=Path, required=True)
+    pl.add_argument("--at-cache", type=Path, required=True)
+    pl.add_argument("--rss", type=Path, required=True)
+    pl.add_argument("--output", type=Path, required=True)
+    pl.add_argument("--runs", type=int, default=6)
+    pl.add_argument("--at-budget", type=int, default=1500)
+    pl.add_argument("--pdf-limit", type=int, default=24)
+    c = sub.add_parser("compare")
+    c.add_argument("--frozen", type=Path, required=True)
+    c.add_argument("--final", type=Path, required=True)
+    c.add_argument("--at-cache", type=Path, required=True)
+    c.add_argument("--rss", type=Path, required=True)
+    c.add_argument("--references", type=Path, required=True)
+    c.add_argument("--work", type=Path, required=True, help="Private directory for the 6C/6D level checkpoint")
+    c.add_argument("--output", type=Path, required=True)
+    args = p.parse_args(argv)
+    if args.cmd == "references":
+        data = build_references(args.output, args.checkpoint)
+        print(json.dumps(Counter((r["case"], r["relevance"]) for r in data["references"]).most_common(), default=str))
+    elif args.cmd == "pipeline":
+        log = pipeline(args.database, args.checkpoint, args.at_cache, args.rss, args.output, args.runs,
+                       args.at_budget, args.pdf_limit)
+        print(json.dumps(log["runs"][-1] if log["runs"] else log, ensure_ascii=False, default=str)[:4000])
+    elif args.cmd == "compare":
+        args.work.mkdir(parents=True, exist_ok=True)
+        level2 = args.work / "phase6cd.sqlite"
+        info = level_6cd(args.frozen, args.final, args.at_cache, args.rss, level2)
+        out = compare(args.frozen, level2, args.final, args.references, args.output)
+        out["phase_6cd_run"] = info
+        (args.output / "comparison.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
+        for case, r in out["cases"].items():
+            print(case, json.dumps({n: {k: l[k] for k in ("bases", "versions")} for n, l in r["levels"].items()}))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

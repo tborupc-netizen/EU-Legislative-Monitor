@@ -61,15 +61,19 @@ from public.monitor_meetings m;
 --    strongest registration's; the registrations keep their own.
 create view public.monitor_meeting_blocks with (security_invoker=true) as
 with reg as (
-  select * from public.monitor_meeting_registrations
-), spec as (
-  select case_id, block_id, split_part(body_family,':',1) as kind, min(body_family) as only_family,
-    count(distinct body_family) as n
-  from reg where body_family like '%:%' group by 1,2,3
+  select r.*, split_part(r.body_family,':',1) as kind,
+    -- One specific body of the same kind on the date: the generic name merges into it.
+    min(case when r.body_family like '%:%' then r.body_family end)
+      over (partition by r.case_id, r.block_id, split_part(r.body_family,':',1)) as min_spec,
+    max(case when r.body_family like '%:%' then r.body_family end)
+      over (partition by r.case_id, r.block_id, split_part(r.body_family,':',1)) as max_spec,
+    array_agg(r.meeting_id) over (partition by r.case_id, r.block_id order by r.meeting_id
+      rows between unbounded preceding and unbounded following) as block_meetings
+  from public.monitor_meeting_registrations r
 ), resolved as (
-  select reg.*, case when reg.body_family in ('wp','coreper','council') and s.n=1 then s.only_family
-    else reg.body_family end as body_key
-  from reg left join spec s on s.case_id=reg.case_id and s.block_id=reg.block_id and s.kind=reg.body_family
+  select reg.*, case when body_family in ('wp','coreper','council') and min_spec is not null and min_spec=max_spec
+    then min_spec else body_family end as body_key
+  from reg
 ), bodies as (
   select case_id, block_id, body_key, min(meeting_date) as meeting_date,
     max(coalesce(end_date,meeting_date)) as end_date, min(confidence) as confidence,
@@ -81,13 +85,11 @@ with reg as (
       'status',status,'kind',evidence_kind,'sources',sources,'source_url',source_url,
       'meeting_number',meeting_number,'title',title,'event_id',event_id,'end_date',end_date,
       'moved_from',moved_from,'agenda',agenda) order by confidence, meeting_id) as registrations,
-    count(*) as n
+    count(*) as n, min(block_meetings) as meeting_ids
   from resolved
   group by case_id, block_id, body_key
-), ids as (
-  select case_id, block_id, array_agg(meeting_id order by meeting_id) as meeting_ids from reg group by 1,2
 )
-select b.case_id, b.block_id, min(b.meeting_date) as meeting_date, max(b.end_date) as end_date,
+select case_id, block_id, min(meeting_date) as meeting_date, max(end_date) as end_date,
   min(confidence) as confidence,
   case when bool_and(cancelled) then 'cancelled'
     when min(meeting_date) is null then 'undated'
@@ -97,24 +99,56 @@ select b.case_id, b.block_id, min(b.meeting_date) as meeting_date, max(b.end_dat
   bool_or(meeting_evidence) as meeting_evidence,
   sum(n)::integer as registration_count,
   count(*)::integer as body_count,
-  min(i.meeting_ids) as meeting_ids,
+  min(meeting_ids) as meeting_ids,
   jsonb_agg(jsonb_build_object('key',body_key,'name',name,'confidence',confidence,'cancelled',cancelled,
     'meeting_evidence',meeting_evidence,'end_date',end_date,'registrations',registrations)
     order by confidence, (body_key like 'council%') desc, (body_key like 'coreper%') desc, body_key) as bodies
-from bodies b join ids i on i.case_id=b.case_id and i.block_id=b.block_id
-group by b.case_id, b.block_id;
+from bodies group by case_id, block_id;
 
 -- 5. The documents of a block: each version once, with its strongest document relation and the
---    registrations that list it. No version of any registration is lost.
+--    registrations that list it. No version of any registration is lost. Built on the base tables
+--    with one review lookup: the security-invoker views with a lateral review lookup per relation
+--    are estimated at one row and joined in nested loops (26 s for 3,000 relations in the phase 6E
+--    load test). monitor.accepted_relations is the same rule as public.monitor_relations.
+create view monitor.accepted_relations with (security_invoker=true) as
+select r.relation_id, r.kind, r.case_id, r.meeting_id, r.version_id,
+  case when exists(select from monitor.relation_review a where a.relation_id=r.relation_id and a.decision='approved'
+         and not exists(select from monitor.relation_review b where b.relation_id=a.relation_id and b.observed>a.observed))
+    then 'confirmed'::monitor.confidence else r.automatic_confidence end as confidence
+from monitor.relation r
+where not exists(select from monitor.relation_review a where a.relation_id=r.relation_id and a.decision='rejected'
+  and not exists(select from monitor.relation_review b where b.relation_id=a.relation_id and b.observed>a.observed));
+
 create view public.monitor_meeting_block_documents with (security_invoker=true) as
-select d.case_id, monitor.meeting_block_id(d.case_id,m.meeting_date,d.meeting_id) as block_id,
-  m.meeting_date, d.base_id, d.version_id, d.version_label, d.title, d.access,
-  min(d.document_confidence) as document_confidence, min(d.case_meeting_confidence) as meeting_confidence,
-  array_agg(distinct d.meeting_id order by d.meeting_id) as meeting_ids
-from public.monitor_meeting_documents d
-join monitor.meeting m on m.meeting_id=d.meeting_id
-group by d.case_id, monitor.meeting_block_id(d.case_id,m.meeting_date,d.meeting_id), m.meeting_date,
-  d.base_id, d.version_id, d.version_label, d.title, d.access;
+select cm.case_id, monitor.meeting_block_id(cm.case_id,m.meeting_date,m.meeting_id) as block_id,
+  m.meeting_date, d.base_id, ver.version_id, ver.version_label,
+  coalesce(ver.title,(select e.title from monitor.edition e where e.version_id=ver.version_id and e.title is not null
+    order by (e.language='en') desc,(e.language='da') desc,e.language limit 1)) as title,
+  ver.access, min(md.confidence) as document_confidence, min(cm.confidence) as meeting_confidence,
+  array_agg(distinct m.meeting_id order by m.meeting_id) as meeting_ids
+from monitor.accepted_relations cm
+join monitor.meeting m on m.meeting_id=cm.meeting_id
+join monitor.accepted_relations md on md.kind='meeting_document' and md.meeting_id=cm.meeting_id
+join monitor.accepted_relations cd on cd.kind='case_document' and cd.case_id=cm.case_id and cd.version_id=md.version_id
+join monitor.version ver on ver.version_id=md.version_id
+join monitor.document d on d.base_id=ver.base_id
+where cm.kind='case_meeting'
+group by cm.case_id, monitor.meeting_block_id(cm.case_id,m.meeting_date,m.meeting_id), m.meeting_date,
+  d.base_id, ver.version_id, ver.version_label, ver.title, ver.access;
+
+-- The same rows as before for the existing meeting-document view, without the nested loops.
+create or replace view public.monitor_meeting_documents with (security_invoker=true) as
+select cm.case_id, cm.meeting_id, cm.confidence as case_meeting_confidence, ver.base_id, ver.version_id,
+  ver.version_label,
+  coalesce(ver.title,(select e.title from monitor.edition e where e.version_id=ver.version_id and e.title is not null
+    order by (e.language='en') desc,(e.language='da') desc,e.language limit 1)) as title,
+  ver.access, md.confidence as document_confidence
+from monitor.accepted_relations cm
+join monitor.meeting m on m.meeting_id=cm.meeting_id
+join monitor.accepted_relations md on md.kind='meeting_document' and md.meeting_id=cm.meeting_id
+join monitor.accepted_relations cd on cd.kind='case_document' and cd.case_id=cm.case_id and cd.version_id=md.version_id
+join monitor.version ver on ver.version_id=md.version_id
+where cm.kind='case_meeting';
 
 -- 6. Phase 6E collection queue (the Austrian EU database). The collector publishes it from the
 --    checkpoint in the import transaction. A case's history is complete only without open work.
@@ -231,5 +265,7 @@ begin
     execute format('grant select on public.%I to monitor_collector',v);
   end loop;
 end $$;
+revoke all on monitor.accepted_relations from public, anon, authenticated;
+grant select on monitor.accepted_relations to authenticated, monitor_collector;
 revoke all on function monitor.meeting_block_id(text,date,text) from public, anon;
 grant execute on function monitor.meeting_block_id(text,date,text) to authenticated, monitor_collector;
