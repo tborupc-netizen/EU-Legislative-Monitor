@@ -613,11 +613,12 @@ class ProductionTests(unittest.TestCase):
             100, "WK 900/26", title, procedures=(CASE,), sessions=("17.11.2026",))}
         parsed = wk_lists.LayoutList(subject, None, "top", [
             wk_lists.LayoutRow(reference("WK 101/2026 INIT"), "2026-11-14", CASE, CASE, 1, "cell")])
+        batch = Batch(observed=START.isoformat())
         # Exercise measurement.collect, including its normal checkpoint hooks. Replace external
         # I/O with Austrian JSON, an empty CELLAR result and a synthetic parsed public list.
         with (
             patch.dict(os.environ, MONITOR_AT_MODE="live", MONITOR_RSS_ENABLED="true", MONITOR_WK_LISTS="on"),
-            patch.object(measurement, "Batch", return_value=Batch(observed=START.isoformat())),
+            patch.object(measurement, "Batch", return_value=batch),
             patch.object(at, "Client", side_effect=lambda batch, **kw: fixture.Scripted(batch, searches, items)),
             patch.object(measurement, "Client") as client,
             patch.object(measurement.tracker, "timeline"),
@@ -625,6 +626,7 @@ class ProductionTests(unittest.TestCase):
             patch.dict(measurement.rss.FEEDS, clear=True),
             patch.object(wk_lists, "read_list", return_value=("0" * 64, parsed)) as read,
         ):
+            client.return_value.batch = batch
             client.return_value.json.return_value = {"results": {"bindings": []}}
             result = production.run(collector, self.dir / "combined", mail=DRY, pdf_limit=0, now=START)
         # The omitted daily feed windows make this a partial collection with a committed publication.
