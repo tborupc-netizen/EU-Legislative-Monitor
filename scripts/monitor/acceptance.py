@@ -531,8 +531,13 @@ def recall(references, case, versions, links):
             key=lambda x: LEVELS[x], default=None)
         rows.append({**{k: r[k] for k in ("base", "version", "relevance")}, "found_base": found_base,
                      "found_version": found_version, "confidence": level,
-                     "created": r.get("created"), "source": r["sources"][0] if r.get("sources") else r["source"]})
+                     "created": r.get("created"), "source": r["sources"][0] if r.get("sources") else r["source"],
+                     "sources": r.get("sources") or [r["source"]]})
     return rows
+
+
+def _ref_kind(row):
+    return "wk_list" if all("WK list" in src for src in row.get("sources") or [row["source"]]) else "other"
 
 
 def summarise_recall(rows):
@@ -552,6 +557,13 @@ def summarise_recall(rows):
             "before_2025_10": rate(lambda r: sel(r) and (r.get("created") or "9999") < "2025-10-01", "found_base"),
             "from_2025_10": rate(lambda r: sel(r) and (r.get("created") or "0000") >= "2025-10-01", "found_base"),
             "by_confidence": dict(Counter(r["confidence"] or "not_found" for r in rows if sel(r))),
+            # WK-list references share their source with the 6E collector (only the review rule is
+            # independent); the others come from sources the collector does not read in this way.
+            "by_reference_source": {kind: rate(lambda r, kind=kind: sel(r) and _ref_kind(r) == kind, "found_base")
+                                    for kind in ("wk_list", "other")},
+            "versions_by_reference_source": {
+                kind: rate(lambda r, kind=kind: sel(r) and r["version"] and _ref_kind(r) == kind, "found_version")
+                for kind in ("wk_list", "other")},
         }
     return out
 
@@ -585,10 +597,10 @@ def compare(frozen, level2, final, references, output):
     Path(output).mkdir(parents=True, exist_ok=True)
     (Path(output) / "comparison.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
     with open(Path(output) / "reference-recall.csv", "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=["case", "base", "version", "relevance", "found_base", "found_version",
-                                          "confidence", "created", "source"])
+        w = csv.DictWriter(f, fieldnames=["case", "base", "version", "relevance", "reference_kind", "found_base",
+                                          "found_version", "confidence", "created", "source"], extrasaction="ignore")
         w.writeheader()
-        w.writerows(rows_csv)
+        w.writerows({**r, "reference_kind": _ref_kind(r)} for r in rows_csv)
     return out
 
 
