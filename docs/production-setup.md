@@ -169,7 +169,7 @@ supabase db push
 python -m scripts.backend checkpoint recover eulm-checkpoint-2026-12-31.sqlite
 ```
 
-**Afbrudt publicering:** data, checkpoint og kørselsrecord publiceres i én transaktion. En afbrydelse ruller hele publiceringen tilbage. Den næste kørsel gendanner det forrige checkpoint og indsamler igen. Ændringer fra kilderne går ikke tabt, men kortlivede RSS-poster i mellemtiden kan mangle og markeres som muligt hul. Notifikationer dannes efter publiceringen og genoptages ved næste kørsel. Allerede dannede mails sendes ikke igen.
+**Afbrudt publicering.** Data, importkvittering, checkpoint og kørselsrækkens henvisning til checkpointet skrives i én transaktion. Ved rollback kan kørselsrækken stadig registrere fejlen. Den næste kørsel gendanner det forrige checkpoint og indsamler igen. Observationer fra det fejlede forsøg skal genfindes og kan mangle, hvis kilden har ændret sig i mellemtiden. Notifikationer dannes efter publiceringen og genoptages ved næste kørsel. Allerede dannede mails sendes ikke igen.
 
 **Ældre data:** et ældre checkpoint eller et checkpoint fra en anden historik afvises ved import. Adgangsstatus, som er trukket tilbage direkte i PostgreSQL, kan kun ophæves af nyere autoritativt belæg.
 
@@ -184,6 +184,21 @@ Rækkefølgen er vigtig: databasen først, derefter indsamling og web. [Fase 6E-
 5. **Kontrol.** Kørselsresumeet (`production.json`) har `parliament_at.history` pr. sag (søgninger pr. tilstand, åbne og fejlede dokumentsider, `historical_complete`) og `wk_lists` (læste lister, kandidater pr. sikkerhedsgrad og `backlog`: ulæste lister, der nævner en af sagernes arbejdsgrupper). Søgningen efter lister i Østrigs EU-database kører kun, når `MONITOR_AT_MODE=live`, med sit eget budget på 3 forespørgsler pr. kørsel, og fortsætter på næste side i næste kørsel. I databasen: `SELECT * FROM public.monitor_history_status;`.
 6. **Stop og genoptagelse.** `MONITOR_AT_MODE=off` standser kaldene; køen ligger i checkpointet og fortsætter, når tilstanden sættes til `live` igen. En afbrudt kørsel publicerer intet, og næste kørsel genoptager fra det seneste publicerede checkpoint. Søgninger og dokumentsider, der fejler tre gange, prøves igen efter genbesøgsintervallet og vises imens som åbne.
 7. **Mail** forbliver i dry-run; intet i fase 6E sender mail.
+
+### Genoptagelse efter RLS-fejlen den 2. december 2026
+
+Den manuelle kørsel på `3489371` brugte Østrig i live-tilstand, RSS-arkivet, WK-lister og mail i dry-run. Efter 29 min. 25 sek. fejlede publiceringstrinnet ved `COPY FROM` til `monitor.collection_queue`. Loggen viser nul behandlede sagsanmodninger, en gemt fejlrapport og en oversprunget sekundær checkpointkopi. Den separate RSS-kørsel var lykkedes tidligere samme aften. [Produktionslog](https://github.com/tborupc-netizen/EU-Legislative-Monitor/actions/runs/46967372566/job/143772042606) · [RSS-kørsel](https://github.com/tborupc-netizen/EU-Legislative-Monitor/actions/runs/46966884560)
+
+Fejlen indtraf før importkvitteringen og lagringen af det nye checkpoint. Transaktionen rullede også køsletningen og de allerede udførte dataændringer tilbage. Det hidtil publicerede korpus, brugerdata og checkpointhistorikken bevares. Kørselsstatus, eventuelle driftsalarmer og det særskilt indsamlede RSS-arkiv har egne transaktioner. Arbejdet i runnerens midlertidige SQLite-fil skal gentages. Konklusionen bygger på jobloggen, koden og regressionstesten på en disponibel database.
+
+1. Efter review og merge kontrolleres, at `main` indeholder 6E.1. Start en **ny** kørsel af **Fase 4 – daglig produktionsindsamling** med **Run workflow** på `main`. GitHubs **Re-run jobs** på det fejlede job bruger den gamle commit.
+2. Vælg `mail_mode=off`, behold det sædvanlige PDF-budget, og lad **initialize** stå umarkeret. Brug det eksisterende `MONITOR_DATABASE_URL` til indsamlerloginnet. Kørslens restore verificerer checkpointets kontrolsummer, SQLite-integritet, lineage og seneste publicerede indsamlingskørsel.
+3. Åbn `production.json` i kørselsrapporten. Kontrollér `restored.initialized=false`, at `restored.last_run` svarer til seneste vellykkede checkpoint, og at `publication.digest` og `publication.checkpoint` er ens og udfyldt. `succeeded` eller `partial` kan begge have publiceret data. Ved `partial` gennemgås kildeproblemerne. Se køstatus pr. sag under **Kildestatus → Historisk indsamling**.
+4. Ved behov viser den læsende kommando `python -m scripts.backend checkpoint status` med indsamlerforbindelsen checkpointets digest, lineage og kørselsnummer. Kontrollér, at den nyeste post er `restorable`, og at dens `last_run` svarer til `published_last_run`. Hvis restore fejler, bevar historikken og undersøg fejlrapporten før et nyt forsøg.
+
+I den gennemgåede 6E-kode anvender de øvrige bulkimporter `COPY` til midlertidige tabeller og `INSERT … SELECT` til måltabellerne, også for dokumenternes mærkninger. RSS-indekset bruger parameteriseret `INSERT … ON CONFLICT DO UPDATE` med indsamlerrollens eksisterende politik. Østrigs opgavekø og WK-listernes læsestatus gemmes først i det lokale SQLite-checkpoint. Mødeblokkene læses via views.
+
+Fejlrapporten bevarer PostgreSQLs fejltype og tekst. Ved denne fejl nævnte PostgreSQL hverken tabel eller importtrin. En fremtidig forbedring er at medtage et fast trinnavn som `import_queue` sammen med fejltypen, uden at logge SQL-parametre eller kildedata.
 
 ## 10. Senere Vercel-deploy
 
