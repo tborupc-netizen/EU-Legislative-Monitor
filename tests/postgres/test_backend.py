@@ -148,6 +148,28 @@ class BackendTests(unittest.TestCase):
         self.assertEqual(state.view()["version"]["ST 42/2023 INIT"]["access"], "not_public")
         self.assertEqual(len(state.view()["relation"]), 1)
 
+    def test_expired_feed_items_stay_matchable_through_the_compact_index(self):
+        from scripts.backend.rss_inbox import project_history, prune, save_window
+        from scripts.monitor.targets import Study
+        from tests.test_document_feeds import item
+
+        case = "2023/0156(COD)"
+        channel = "en/THMCOM"
+        self.conn.execute("SET LOCAL ROLE monitor_collector")
+        self.assertIsNone(save_window(self.conn, channel, "2024-01-01T01:00:00+00:00", [item(case)]))
+        self.assertIn("no_overlap", save_window(self.conn, channel, "2024-01-01T05:00:00+00:00",
+                                                [{**item(case), "guid": "other", "version": ""}]))
+        # The full item left the feed more than 365 days ago and is pruned from the archive.
+        prune(self.conn)
+        self.assertEqual(self.conn.execute("SELECT count(*) FROM monitor.rss_appearance WHERE guid<>'other'").fetchone()[0], 0)
+        self.assertEqual(self.conn.execute("SELECT count(*) FROM monitor.rss_document_index").fetchone()[0], 1)
+        batch = Batch()
+        state = Store(":memory:")
+        self.addCleanup(state.db.close)
+        project_history(self.conn, batch, {case: Study(None, [], [])}, {case: set()}, state.view())
+        state.apply(batch)
+        self.assertEqual(len(state.view()["relation"]), 1)
+
     def setUp(self):
         self.conn.execute("BEGIN")
         self.addCleanup(self.conn.execute, "ROLLBACK")

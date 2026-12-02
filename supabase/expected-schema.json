@@ -117,6 +117,10 @@
       true
     ],
     [
+      "monitor.rss_document_index",
+      true
+    ],
+    [
       "monitor.rss_payload",
       true
     ],
@@ -637,6 +641,13 @@
     ],
     [
       "monitor.rss_appearance:collector_all",
+      "ALL",
+      [
+        "monitor_collector"
+      ]
+    ],
+    [
+      "monitor.rss_document_index:collector_all",
       "ALL",
       [
         "monitor_collector"
@@ -1505,6 +1516,26 @@
     ],
     [
       "monitor.rss_appearance",
+      "monitor_collector",
+      "UPDATE"
+    ],
+    [
+      "monitor.rss_document_index",
+      "monitor_collector",
+      "DELETE"
+    ],
+    [
+      "monitor.rss_document_index",
+      "monitor_collector",
+      "INSERT"
+    ],
+    [
+      "monitor.rss_document_index",
+      "monitor_collector",
+      "SELECT"
+    ],
+    [
+      "monitor.rss_document_index",
       "monitor_collector",
       "UPDATE"
     ],
