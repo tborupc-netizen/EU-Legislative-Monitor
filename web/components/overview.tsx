@@ -1,49 +1,32 @@
 import Link from "next/link";
-import {
-  CalendarDays,
-  ChevronRight,
-  FileText,
-  FolderOpen,
-  Hourglass,
-  Lock,
-  Plus,
-  Sparkles,
-} from "lucide-react";
+import { Hourglass, Plus } from "lucide-react";
 import { getClient } from "@/lib/server";
-import { myCases } from "@/lib/data";
+import { casePhases, myCases } from "@/lib/data";
 import {
   caseName,
   caseUrl,
-  date,
+  dateTime,
   recentSince,
   rows,
-  status,
+  shortDate,
 } from "@/lib/format";
-import { docDate, translateSubject } from "@/lib/document-labels";
-import { documentType, shortTitle, toneClass } from "@/lib/present";
+import { translateSubject } from "@/lib/document-labels";
+import { isFileLabel, readableTitle, versionNumber } from "@/lib/present";
 import { openRequest } from "@/lib/requests";
-import { bodyKind } from "@/components/meetings";
-import { nextMeeting } from "@/lib/meeting-blocks";
+import {
+  baseOf,
+  blockHeading,
+  bodiesOf,
+  nextMeeting,
+} from "@/lib/meeting-blocks";
+import type { Phase } from "@/lib/phase";
+import type { Json } from "@/lib/database.types";
 import { Button } from "@/components/ui/button";
+import { Mark, PhaseBar, SeriesChip, StatusPill } from "@/components/marks";
+import { LinkPending } from "@/components/link-pending";
 
-export function StatusBadge({ details }: { details: unknown }) {
-  const label = status(details);
-  const tone =
-    label === "Vedtaget"
-      ? toneClass.green
-      : label === "Under behandling"
-        ? toneClass.blue
-        : toneClass.slate;
-  return (
-    <span
-      className={
-        "rounded-full border px-2 py-0.5 text-[11px] font-semibold " + tone
-      }
-    >
-      {label}
-    </span>
-  );
-}
+/** Kept for other views that import the status badge from here. */
+export { StatusPill as StatusBadge } from "@/components/marks";
 
 const NEW_EVENTS = [
   "new_document",
@@ -57,147 +40,136 @@ type CaseRow = Awaited<ReturnType<typeof myCases>>[number];
 type DocRow = {
   base_id: string | null;
   version_id: string | null;
+  version_label: string | null;
   title: string | null;
   subject_label: string | null;
   series: string | null;
   document_date: string | null;
-  access: string | null;
 };
-type NextMeeting = {
+type NextBlock = {
   meeting_date: string | null;
-  body: string | null;
-  title: string | null;
-  event_id: string | null;
+  bodies: Json | null;
+  meeting_evidence: boolean | null;
 } | null;
+
+/** The readable title of a document; without one, its formatted number. */
+function docTitle(d: DocRow, number: string) {
+  const raw = d.title ?? "";
+  return (
+    readableTitle(raw) ||
+    (raw && !isFileLabel(raw) ? "Forslagets tekst" : "") ||
+    translateSubject(d.subject_label) ||
+    number
+  );
+}
 
 export function CaseCard({
   c,
   latest,
   meeting,
+  phase,
   fresh,
 }: {
   c: CaseRow;
   latest: DocRow[];
-  meeting: NextMeeting;
-  fresh: number;
+  meeting: NextBlock;
+  phase: Phase | null;
+  fresh: Set<string>;
 }) {
   const id = c.case_id!;
-  const kind = meeting
-    ? bodyKind(meeting.body ?? meeting.title ?? "", Boolean(meeting.event_id))
-    : null;
+  const next = nextMeeting(meeting);
+  const heading = meeting ? blockHeading(bodiesOf(meeting.bodies)) : null;
+  const where = heading
+    ? heading.kind + (heading.forum ? " · " + heading.forum : "")
+    : "";
   return (
-    <article className="panel flex flex-col" data-testid="case-card">
-      <Link
-        href={caseUrl(id)}
-        className="group flex items-start gap-3 border-b px-5 py-4 hover:bg-accent/40"
-      >
-        <FolderOpen
-          className="size-9 shrink-0 rounded-md bg-secondary p-2 text-primary"
-          aria-hidden="true"
-        />
-        <span className="min-w-0 flex-1">
-          <span className="flex flex-wrap items-center gap-2">
-            <strong className="text-base group-hover:underline">
+    <article
+      className="relative overflow-hidden rounded-xl border bg-white transition-colors hover:border-[#c7cac5] [&:has(.case-link:focus-visible)]:outline-2 [&:has(.case-link:focus-visible)]:outline-ring"
+      data-testid="case-card"
+    >
+      <div className="grid items-center gap-x-8 gap-y-4 px-6 py-5 tab:grid-cols-[minmax(0,1fr)_minmax(150px,280px)_minmax(140px,200px)]">
+        <div className="flex min-w-0 flex-col gap-[5px]">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            {/* The whole card links to the case; the document rows are separate links on top. */}
+            <Link
+              href={caseUrl(id)}
+              className="case-link inline-flex items-center gap-1.5 text-[17px] font-semibold outline-none after:absolute after:inset-0 after:content-['']"
+            >
               {caseName(id, c.short_title || c.title)}
-            </strong>
-            <StatusBadge details={c.details} />
-          </span>
-          <span className="block font-mono text-xs text-muted-foreground">
-            {id}
-          </span>
-        </span>
-        <ChevronRight
-          className="mt-2 size-4 text-muted-foreground"
-          aria-hidden="true"
-        />
-      </Link>
-      <div className="grid grid-cols-2 divide-x border-b text-sm">
-        <div className="flex items-center gap-2 px-5 py-3">
-          <CalendarDays
-            className="size-4 shrink-0 text-teal-700"
-            aria-hidden="true"
-          />
-          <span className="min-w-0">
-            <span className="block text-xs text-muted-foreground">
-              Næste møde
-            </span>
-            {meeting ? (
-              <span
-                className="block truncate"
-                data-testid="upcoming-meeting"
-                title={meeting.body ?? meeting.title ?? ""}
-              >
-                <strong>{date(meeting.meeting_date)}</strong> · {kind!.label}
-              </span>
-            ) : (
-              <span className="block text-muted-foreground">
-                Intet planlagt
-              </span>
-            )}
-          </span>
+              <LinkPending className="ml-0" />
+            </Link>
+            <StatusPill details={c.details} />
+          </div>
+          <span className="font-mono text-xs text-faint">{id}</span>
         </div>
-        <div className="flex items-center gap-2 px-5 py-3">
-          <Sparkles
-            className="size-4 shrink-0 text-emerald-700"
-            aria-hidden="true"
-          />
-          <span>
-            <span className="block text-xs text-muted-foreground">
-              Nyt (14 dage)
+        <div className="min-w-0">{phase && <PhaseBar phase={phase} />}</div>
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <span className="text-xs text-faint">Næste møde</span>
+          {next ? (
+            <>
+              <span
+                className="text-sm font-semibold"
+                data-testid="upcoming-meeting"
+              >
+                {shortDate(next.meeting_date)}
+              </span>
+              <span className="truncate text-xs text-ink-2" title={where}>
+                {where}
+              </span>
+            </>
+          ) : (
+            <span className="text-sm text-muted-foreground">
+              Intet planlagt
             </span>
-            <strong>{fresh}</strong>{" "}
-            <span className="text-muted-foreground">
-              af {c.document_count ?? 0} dokumenter
-            </span>
-          </span>
+          )}
         </div>
       </div>
-      <ul className="divide-y">
+      <ul
+        className="flex flex-col border-t border-line-soft bg-surface-subtle"
+        aria-label={"Seneste dokumenter i " + caseName(id, c.short_title)}
+      >
         {latest.map((d) => {
-          const t = documentType(d.series ?? "");
-          const title =
-            shortTitle(d.title ?? "") ||
-            translateSubject(d.subject_label) ||
-            (d.title ? "Forslagets tekst" : "Titel ikke oplyst");
+          const number = versionNumber(d.base_id!, d.version_label);
+          const title = docTitle(d, number);
           return (
-            <li key={d.version_id}>
+            <li
+              key={d.version_id}
+              className="border-b border-line-row last:border-b-0"
+            >
               <Link
                 href={
                   caseUrl(id) + "&dokument=" + encodeURIComponent(d.base_id!)
                 }
-                className="flex items-center gap-2 px-5 py-2 text-sm hover:bg-accent/40"
+                className="relative z-10 grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-3.5 px-6 py-2.5 text-sm hover:bg-surface-hover tab:grid-cols-[44px_minmax(0,1fr)_120px_90px]"
               >
-                <span
-                  className={
-                    "w-12 shrink-0 rounded border px-1 py-0.5 text-center font-mono text-[11px] font-semibold " +
-                    toneClass[t.tone]
-                  }
-                  title={t.label}
-                >
-                  {d.series}
+                <SeriesChip series={d.series ?? ""} inLink className="w-11" />
+                <span className="min-w-0">
+                  <span className="block truncate" title={d.title ?? ""}>
+                    {title}
+                    {title !== number && (
+                      <span className="font-mono text-xs text-faint">
+                        {" "}
+                        {number}
+                      </span>
+                    )}
+                  </span>
+                  <span className="text-[13px] text-ink-2 tab:hidden">
+                    {shortDate(d.document_date)}
+                  </span>
                 </span>
-                <span className="min-w-0 flex-1 truncate" title={d.title ?? ""}>
-                  {title}
+                <span className="hidden text-[13px] text-ink-2 tab:block">
+                  {d.document_date ? shortDate(d.document_date) : "—"}
                 </span>
-                {d.access === "public" ? (
-                  <FileText
-                    className="size-3.5 shrink-0 text-emerald-700"
-                    aria-label="Offentlig"
-                  />
-                ) : (
-                  <Lock
-                    className="size-3.5 shrink-0 text-slate-400"
-                    aria-label="Ikke offentliggjort"
-                  />
-                )}
-                <time className="w-20 shrink-0 text-right text-xs text-muted-foreground">
-                  {docDate(d.document_date)}
-                </time>
+                <span>{fresh.has(d.base_id!) && <Mark>Ny</Mark>}</span>
               </Link>
             </li>
           );
         })}
-        {!latest.length && <li className="empty">Ingen dokumenter endnu.</li>}
+        {!latest.length && (
+          <li className="px-6 py-3 text-sm text-muted-foreground">
+            Ingen dokumenter endnu.
+          </li>
+        )}
       </ul>
     </article>
   );
@@ -208,14 +180,16 @@ export async function Overview() {
   const ids = cases.flatMap((c) => (c.case_id ? [c.case_id] : []));
   const since = recentSince();
   const none = { data: [], error: null };
-  const [docs, meetings, changes, requests] = await Promise.all([
+  const active = cases.filter((c) => c.active);
+  const paused = cases.filter((c) => !c.active);
+  const [docs, meetings, changes, requests, phases] = await Promise.all([
     // Per case, so a case with older documents still shows its latest ones.
     Promise.all(
       ids.map((id) =>
         db
           .from("monitor_versions")
           .select(
-            "case_id,base_id,version_id,title,subject_label,series,document_date,access",
+            "case_id,base_id,version_id,version_label,title,subject_label,series,document_date",
           )
           .eq("case_id", id)
           .order("document_date", { ascending: false, nullsFirst: false })
@@ -241,22 +215,34 @@ export async function Overview() {
           .limit(2000)
       : none,
     db.from("monitor_my_requests").select("identifier,status"),
+    casePhases(active),
   ]);
   const waiting = rows(requests).filter((r) => openRequest(r.status));
   const last = cases
     .map((c) => c.last_success ?? "")
     .sort()
     .at(-1);
-  const active = cases.filter((c) => c.active);
-  const paused = cases.filter((c) => !c.active);
+  // "Ny" is the app's existing rule: a document or one of its versions first seen in the last 14 days.
+  const freshOf = (id: string) =>
+    new Set(
+      rows(changes)
+        .filter((r) => r.case_id === id && r.subject_key)
+        .map((r) => baseOf(r.subject_key!)),
+    );
+  const fresh = new Map(active.map((c) => [c.case_id!, freshOf(c.case_id!)]));
+  const newTotal = [...fresh.values()].reduce((n, s) => n + s.size, 0);
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
+        <div className="flex flex-col gap-1.5">
           <h1>Mine lovgivningssager</h1>
-          <p className="subtle mt-1 text-sm">Opdateret {date(last, true)}</p>
+          <p className="text-sm text-muted-foreground">
+            {active.length === 1 ? "1 sag" : active.length + " sager"} ·{" "}
+            {newTotal === 1 ? "1 nyt dokument" : newTotal + " nye dokumenter"}{" "}
+            · opdateret {dateTime(last)}
+          </p>
         </div>
-        <Button asChild>
+        <Button asChild className="h-auto px-4 py-[9px] text-sm">
           <Link href="/tilfoej">
             <Plus />
             Tilføj sag
@@ -275,37 +261,31 @@ export async function Overview() {
         </p>
       )}
       {!cases.length && (
-        <p className="rounded-lg border border-dashed px-5 py-8 text-center text-sm text-muted-foreground">
+        <p className="rounded-xl border border-dashed px-5 py-8 text-center text-sm text-muted-foreground">
           Du følger ingen sager endnu.{" "}
           <Link className="textlink" href="/tilfoej">
             Tilføj din første sag
           </Link>
         </p>
       )}
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="flex flex-col gap-4">
         {active.map((c) => {
           const id = c.case_id!;
           return (
             <CaseCard
               key={id}
               c={c}
-              latest={[
-                ...new Map(
-                  rows(docs)
-                    .filter((d) => d.case_id === id)
-                    .map((d) => [d.base_id, d]),
-                ).values(),
-              ].slice(0, 4)}
-              meeting={nextMeeting(
-                rows(meetings).find((m) => m.case_id === id) ?? null,
-              )}
-              fresh={
-                new Set(
-                  rows(changes)
-                    .filter((r) => r.case_id === id)
-                    .map((r) => r.subject_key),
-                ).size
-              }
+              latest={rows(docs)
+                .filter((d) => d.case_id === id)
+                // One row per base document: its newest version (the rows are newest first).
+                .filter(
+                  (d, i, list) =>
+                    list.findIndex((x) => x.base_id === d.base_id) === i,
+                )
+                .slice(0, 3)}
+              meeting={rows(meetings).find((m) => m.case_id === id) ?? null}
+              phase={phases.get(id) ?? null}
+              fresh={fresh.get(id) ?? new Set()}
             />
           );
         })}
