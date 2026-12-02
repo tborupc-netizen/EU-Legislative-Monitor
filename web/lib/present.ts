@@ -280,6 +280,8 @@ const kinds: Record<string, string> = {
   '"I" ITEM NOTE': "Punktnotat",
   "“I/A” ITEM NOTE": "Punktnotat",
   "“I” ITEM NOTE": "Punktnotat",
+  "WORKING DOCUMENT": "Arbejdsdokument",
+  CONTRIBUTION: "Bidrag",
   FØLGESKRIVELSE: "Følgeskrivelse",
   NOTAT: "Notat",
   FORSLAG: "Forslag",
@@ -304,7 +306,8 @@ export function parseHeader(text: string | null | undefined): Header {
   for (const raw of lines.slice(0, 120)) {
     const line = raw.replace(/\s+$/, "");
     const label = line.match(
-      /^(From|To|Subject|fra|til|Vedr\.|Vedrørende|No\. prev\. doc\.|No\. Cion doc\.|date of receipt|modtaget|Komm\. dok\. nr\.)\s*:\s*(.*)$/i,
+      // WK documents indent the heading block by one space (" From:", " Subject:").
+      /^\s{0,3}(From|To|Subject|fra|til|Vedr\.|Vedrørende|No\. prev\. doc\.|No\. Cion doc\.|N° Cion doc\.|date of receipt|modtaget|Komm\. dok\. nr\.)\s*:\s*(.*)$/i,
     );
     if (label) {
       const key = label[1].toLowerCase().replace(/\.$/, "");
