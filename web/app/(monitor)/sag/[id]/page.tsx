@@ -3,12 +3,13 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { LinkPending } from "@/components/link-pending";
 import { getClient } from "@/lib/server";
-import { START_CASE, caseUrl, cleanParams, recentSince } from "@/lib/format";
+import { casePhases } from "@/lib/data";
+import { START_CASE, caseUrl, cleanParams, todayIso } from "@/lib/format";
 import { Documents } from "@/components/documents";
 import { Meetings } from "@/components/meetings";
 import { Coverage } from "@/components/coverage";
 import { CaseHeader } from "@/components/case-header";
-import { nextMeeting } from "@/lib/meeting-blocks";
+import { blockHeading, bodiesOf } from "@/lib/meeting-blocks";
 
 const tabs = {
   dokumenter: "Dokumenter",
@@ -35,75 +36,91 @@ export default async function Page({
     Object.hasOwn(tabs, p.fane ?? "") ? p.fane : "dokumenter"
   ) as keyof typeof tabs;
   const db = await getClient();
-  const since = recentSince();
-  const [caseRow, next, documents, fresh, jar] = await Promise.all([
+  const [caseRow, next, documents, meetings, jar] = await Promise.all([
     db.from("monitor_cases").select("*").eq("case_id", id).maybeSingle(),
     // The next confirmed meeting date, from the same consolidated blocks as the meeting tab.
     db
       .from("monitor_next_meetings")
-      .select("meeting_date,bodies,meeting_evidence")
+      .select("block_id,meeting_date,bodies,meeting_evidence")
       .eq("case_id", id)
       .limit(1),
     db
       .from("monitor_documents")
       .select("base_id", { count: "exact", head: true })
       .eq("case_id", id),
+    // The meeting tab lists the confirmed dates by default.
     db
-      .from("monitor_recent_changes")
-      .select("subject_key")
+      .from("monitor_meeting_blocks")
+      .select("block_id", { count: "exact", head: true })
       .eq("case_id", id)
-      .in("event_type", [
-        "new_document",
-        "new_version",
-        "new_revision",
-        "new_addendum",
-        "new_corrigendum",
-      ])
-      .gte("observed", since)
-      .limit(500),
+      .eq("confidence", "confirmed"),
     cookies(),
   ]);
   if (caseRow.error) throw Error("Sagen kunne ikke hentes");
   const c = caseRow.data;
   if (!c) notFound();
-  const isStart = jar.get(START_CASE)?.value === id;
+  const phase = (await casePhases([c])).get(id) ?? null;
+  const today = todayIso();
+  const block = next.data?.[0];
+  const counts: Partial<Record<keyof typeof tabs, number | null>> = {
+    dokumenter: documents.count,
+    moeder: meetings.count,
+  };
   return (
     <>
       <CaseHeader
         id={id}
         c={c}
-        meeting={nextMeeting(next.data?.[0] ?? null)}
-        documentCount={documents.count ?? 0}
-        newCount={new Set((fresh.data ?? []).map((r) => r.subject_key)).size}
-        isStart={isStart}
-      />
-      <nav className="tabs" aria-label="Sagens faner">
-        {Object.entries(tabs).map(([k, label]) => (
-          <Link
-            key={k}
-            href={caseUrl(id, k)}
-            aria-current={tab === k ? "page" : undefined}
-            className={
-              "inline-flex items-center gap-1.5" +
-              (k === "datakilder" ? " ms-auto text-xs" : "")
+        phase={phase}
+        today={today}
+        isStart={jar.get(START_CASE)?.value === id}
+      >
+        <nav className="tabs" aria-label="Sagens faner">
+          {Object.entries(tabs).map(([k, label]) => {
+            const n = counts[k as keyof typeof tabs];
+            return (
+              <Link
+                key={k}
+                href={caseUrl(id, k)}
+                aria-current={tab === k ? "page" : undefined}
+                className={
+                  "inline-flex items-center gap-1.5" +
+                  (k === "datakilder" ? " tab:ms-auto" : "")
+                }
+              >
+                {label}
+                {typeof n === "number" && (
+                  <span className="font-normal text-faint">{n}</span>
+                )}
+                <LinkPending className="ml-0" />
+              </Link>
+            );
+          })}
+        </nav>
+      </CaseHeader>
+      <div className="space-y-6 px-4 pt-6 pb-10 md:px-10">
+        {tab === "moeder" ? (
+          <Meetings caseId={id} params={p} today={today} />
+        ) : tab === "datakilder" ? (
+          <Coverage caseId={id} />
+        ) : (
+          <Documents
+            caseId={id}
+            unlinked={p.udenMoede === "1"}
+            initialDocument={p.dokument}
+            today={today}
+            next={
+              block?.meeting_date
+                ? {
+                    block: block.block_id,
+                    date: block.meeting_date,
+                    ...blockHeading(bodiesOf(block.bodies)),
+                  }
+                : null
             }
-          >
-            {label}
-            <LinkPending className="ml-0" />
-          </Link>
-        ))}
-      </nav>
-      {tab === "moeder" ? (
-        <Meetings caseId={id} params={p} />
-      ) : tab === "datakilder" ? (
-        <Coverage caseId={id} />
-      ) : (
-        <Documents
-          caseId={id}
-          unlinked={p.udenMoede === "1"}
-          initialDocument={p.dokument}
-        />
-      )}
+          />
+        )}
+      </div>
     </>
   );
 }

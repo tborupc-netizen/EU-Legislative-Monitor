@@ -4,7 +4,12 @@ import { parseHeader, type Header } from "@/lib/present";
 import { getClient } from "@/lib/server";
 import { recentSince } from "@/lib/format";
 import { byIds, pages } from "@/lib/paging";
-import { blockLabel, bodiesOf } from "@/lib/meeting-blocks";
+import {
+  blockAgenda,
+  blockHeading,
+  blockLabel,
+  bodiesOf,
+} from "@/lib/meeting-blocks";
 
 /** Reads that only enrich the view. A missing view (migration not yet installed) is not fatal. */
 async function optional<T>(read: () => Promise<T[]>): Promise<T[]> {
@@ -50,7 +55,7 @@ export async function documentGroups(caseId: string) {
     pages((a, b) =>
       db
         .from("monitor_meeting_blocks")
-        .select("block_id,meeting_date,bodies,confidence")
+        .select("block_id,meeting_date,end_date,timing,has_cancelled,bodies,confidence")
         .eq("case_id", caseId)
         .order("block_id")
         .range(a, b),
@@ -105,6 +110,22 @@ export async function documentGroups(caseId: string) {
       },
     ]),
   );
+  // The heading of each meeting block, for the document feed's groups.
+  const blocks: Record<string, MeetingGroupInfo> = {};
+  for (const m of meetings) {
+    if (!m.block_id) continue;
+    const bodies = bodiesOf(m.bodies);
+    blocks[m.block_id] = {
+      id: m.block_id,
+      date: m.meeting_date,
+      endDate: m.end_date,
+      timing: m.timing ?? "undated",
+      confidence: m.confidence ?? "possible",
+      cancelled: m.has_cancelled === true,
+      ...blockHeading(bodies),
+      agenda: blockAgenda(bodies),
+    };
+  }
   const fresh = new Set(recent.map((r) => r.subject_key));
   // Lookups by version, so thousands of versions are grouped in linear time.
   const editionsOf = new Map<string, typeof editions>();
@@ -190,15 +211,31 @@ export async function documentGroups(caseId: string) {
     if (!groups.has(v.base)) groups.set(v.base, []);
     groups.get(v.base)!.push(v);
   }
-  return Array.from(groups, ([id, versions]) => ({
-    id,
-    versions: versions.sort(
-      (a, b) =>
-        b.date.localeCompare(a.date) ||
-        b.label.localeCompare(a.label, "da", { numeric: true }),
-    ),
-  }));
+  return {
+    blocks,
+    groups: Array.from(groups, ([id, versions]) => ({
+      id,
+      versions: versions.sort(
+        (a, b) =>
+          b.date.localeCompare(a.date) ||
+          b.label.localeCompare(a.label, "da", { numeric: true }),
+      ),
+    })),
+  };
 }
+
+/** A meeting block as a group heading in the document feed. */
+export type MeetingGroupInfo = {
+  id: string;
+  date: string | null;
+  endDate: string | null;
+  timing: string;
+  confidence: string;
+  cancelled: boolean;
+  kind: string;
+  forum: string;
+  agenda: string[];
+};
 
 export async function readDocument(baseId: string) {
   const db = await getClient();
@@ -311,5 +348,7 @@ export async function readDocument(baseId: string) {
     canReview: canReview.data === true,
   };
 }
-export type DocumentGroup = Awaited<ReturnType<typeof documentGroups>>[number];
+export type DocumentGroup = Awaited<
+  ReturnType<typeof documentGroups>
+>["groups"][number];
 export type DocumentDetails = Awaited<ReturnType<typeof readDocument>>;

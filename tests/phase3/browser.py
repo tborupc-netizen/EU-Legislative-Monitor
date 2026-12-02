@@ -98,11 +98,12 @@ def document_checks(page, conn, folder):
     next_page.click()
     expect(page.get_by_role("button", name="Forrige side")).to_be_enabled()
     search.fill(base)
-    page.get_by_role("button", name="Vis versioner for " + base, exact=True).click()
+    # The timeline shows a document under each meeting it is associated with: use the first entry.
+    page.get_by_role("button", name="Vis versioner for " + base, exact=True).first.click()
     for version in versions[:2]:
         expect(page.get_by_text(version, exact=True).first).to_be_visible()
     snapshot(page, folder, "revisioner")
-    page.get_by_role("button", name=base, exact=True).click()
+    page.get_by_role("button", name=base, exact=True).first.click()
     expect(page.get_by_role("dialog")).to_be_visible()
     expect(page.get_by_role("dialog").get_by_role("heading", name="Versioner og sprogudgaver")).to_be_visible(timeout=20000)
     snapshot(page, folder, "dokumentdetaljer")
@@ -290,7 +291,7 @@ def phase4_checks(page, conn, folder, user_id):
         expect(pdf.first).to_be_visible()
         assert "europa.eu" in (pdf.first.get_attribute("href") or "")
     page.get_by_label("Adgang", exact=True).select_option("")
-    expect(page.get_by_role("columnheader", name="Tekst")).to_be_visible()
+    expect(page.get_by_role("button", name=re.compile(r"^Offentliggjort \(DA\/EN\)"))).to_be_visible()
     snapshot(page, folder, "dokumentfiltre")
     # Search hits open the PDF on the matching page.
     page.goto("/soeg?" + urlencode({"q": "toldmyndighederne", "sag": CUSTOMS, "sprog": "da"}))
