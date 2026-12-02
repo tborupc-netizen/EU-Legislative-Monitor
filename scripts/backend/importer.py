@@ -422,13 +422,14 @@ def import_queue(conn, db, case_ids):
         rows.append((case, "parlament_at", "links", "links", "historical", "items_pending" if pending else "complete",
                      None, pending, pending, failed, 0, None, None, None, None, None))
     conn.execute("DELETE FROM monitor.collection_queue WHERE source='parlament_at'")
-    if rows:
-        with conn.cursor().copy(
-            """COPY monitor.collection_queue(case_id,source,task,kind,reason,state,total,row_count,open_items,
-               failed_items,attempts,last_error,updated,results_complete,completed,due) FROM STDIN"""
-        ) as copy:
-            for row in rows:
-                copy.write_row(row)
+    # The collector is subject to RLS on the destination. DELETE and INSERT share the import transaction.
+    with conn.cursor() as cur:
+        cur.executemany(
+            """INSERT INTO monitor.collection_queue(case_id,source,task,kind,reason,state,total,row_count,
+               open_items,failed_items,attempts,last_error,updated,results_complete,completed,due)
+               VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+            rows,
+        )
     return len(rows)
 
 
