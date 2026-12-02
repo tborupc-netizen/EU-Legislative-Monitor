@@ -4,6 +4,7 @@ No network: every response comes from a scripted client. Numbers, titles and dat
 """
 
 import json
+import re
 import sqlite3
 import tempfile
 import unittest
@@ -35,8 +36,22 @@ def row(inr, number, title, kind="EUWK", day="10.11.2026"):
             number, None, f"{inr}/EU XXVIII.GP", f"{title} - englisch", "", f"/gegenstand/XXVIII/EU/{inr}"]
 
 
-def result(rows):
-    return {"pages": 1 if rows else 0, "count": len(rows), "header": HEADER, "rows": rows}
+def result(rows, count=None, pages=None):
+    return {"pages": (1 if rows else 0) if pages is None else pages, "count": len(rows) if count is None else count,
+            "header": HEADER, "rows": rows}
+
+
+SESSION_HEADER = [{"label": x} for x in ["gp", "ityp", "inr", "zukz", "datumsort", "Datum", "Art", "Betreff",
+                                           "EU-Nr.", "Nr.", "Arbeitsgruppe", "Betreff-Standard", "RSS-Descr", "link"]]
+
+
+def session_row(inr, number, title, session="17.11.2026", kind="EUWK"):
+    return ["XXVIII", "EU", "1", None, "20261117", session, f'<span title="x">{kind}</span>', title[:60], number,
+            f"{inr}/EU XXVIII.GP", 'Gruppe "Synthetische Märkte"', title, "", f"/gegenstand/XXVIII/EU/{inr}"]
+
+
+def sessions_result(rows):
+    return {"pages": 1 if rows else 0, "count": len(rows), "header": SESSION_HEADER, "rows": rows}
 
 
 def copy(inr, number, title, marking="LIMITE", day="12.11.2026", file=False, language="englisch"):
@@ -47,7 +62,7 @@ def copy(inr, number, title, marking="LIMITE", day="12.11.2026", file=False, lan
 
 
 def page(inr, base, title, *, procedures=(), marking="LIMITE", file=False, sessions=(), samemat=(),
-         group=True, language="englisch", origin="RAT", doktyp="EUWK"):
+         group=True, language="englisch", origin="RAT", doktyp="EUWK", agenda=(), related=(), samesession=()):
     docs = [{"link": f"/dokument/XXVIII/EU/{inr}/imfname_2.pdf", "type": "PDF"}] if file else [{"type": "DEFAULT"}]
     return {
         "pagetype": "eugeschichtsseite",
@@ -64,6 +79,12 @@ def page(inr, base, title, *, procedures=(), marking="LIMITE", file=False, sessi
             if procedures else None,
             "subjectmatter": {"entries": [{"code": "MAP"}, {"code": "CODEC"}]},
             "samemat": list(samemat),
+            "agenda": {"entries": [{"text": f"RAT: {n}", "link": f'<a href="/gegenstand/XXVIII/EU/{i}">x</a>'}
+                                   for n, i in agenda]} if agenda else None,
+            "proposal": {"entries": [{"text": f"RAT: {n}", "link": f'<a href="/gegenstand/XXVIII/EU/{i}">x</a>'}
+                                     for n, i in related]} if related else None,
+            "samesession": [{"date": "10.11.2026", "type": t, "nr": f"RAT: {n}",
+                             "link": f'<a href="/gegenstand/XXVIII/EU/{i}">x</a>'} for n, i, t in samesession] or None,
         },
     }
 
@@ -102,12 +123,17 @@ class Scripted:
         return json.dumps(answer).encode()
 
     def post_json(self, source, url, payload, limit=5_000_000):
-        self.calls.append(("POST", payload["JAMO"][0], payload["SUCH"][0]))
-        key = (payload["JAMO"][0], payload["SUCH"][0])
-        if "search" in self.fail:
-            self.batch.check(source, url, "failed", http=self.fail["search"], error="HTTP")
+        term = payload["SUCH"][0] if "SUCH" in payload else "EUST:" + payload["EUST"][0]
+        page = int(re.search(r"pageNumber=(\d+)", url)[1])
+        self.calls.append(("POST", payload["JAMO"][0], term) + ((page,) if page > 1 else ()))
+        key = (payload["JAMO"][0], term) + ((page,) if page > 1 else ())
+        fail = self.fail.get("search")
+        if fail and (not isinstance(fail, tuple) or key == fail[1]):
+            code = fail[0] if isinstance(fail, tuple) else fail
+            self.batch.check(source, url, "failed", http=code, error="HTTP")
             raise SourceError("HTTP")
-        return self.searches.get(key, result([]))
+        default = sessions_result([]) if term.startswith("EUST:") else result([])
+        return self.searches.get(key, default)
 
 
 WK_TITLE = "Draft proposal for a Regulation on synthetic markets and fictional services/Presidency text"
@@ -148,15 +174,17 @@ class AtCase(unittest.TestCase):
         self.store.db.close()
         self.dir.cleanup()
 
-    def run_at(self, client=None, settings=None, historical=True, known=None, batch=None, items=ITEMS, found=None):
+    def run_at(self, client=None, settings=None, historical=True, known=None, batch=None, items=ITEMS, found=None,
+               studies=None, titles=None, now=None):
         batch = batch or Batch(observed=T0)
         client = client or Scripted(batch, searches() if found is None else found, items)
         client.batch = batch
         settings = settings or at.AtSettings(mode="live", interval=3.0, max_requests=100, max_items=50)
-        outcome = at.collect(batch, self.store, {CASE: STUDY}, known or {}, settings, titles={CASE: TITLE},
-                             priority_cases=(CASE,) if historical else (), client=client, now=NOW)
-        run_id, changes = self.store.apply(batch)
-        at.save_state(self.store.db, outcome.state, outcome.items)
+        outcome = at.collect(batch, self.store, studies or {CASE: STUDY}, known or {}, settings,
+                             titles=titles or {CASE: TITLE}, priority_cases=(CASE,) if historical else (),
+                             client=client, now=now or NOW)
+        run_id, changes = self.store.apply(batch, hook=lambda db: at.save_queue(db, outcome.queue)
+                                           if outcome.queue else None)
         return batch, outcome, changes, client
 
 
@@ -273,8 +301,13 @@ class Collection(AtCase):
         self.assertEqual(wk["at_meeting_dates"], ["2026-11-17", "2026-11-18"])
         self.assertEqual(wk["at_working_party_code"], "WPSYN")
         self.assertNotIn("at_meeting_dates", view["version"]["WK 900/2026 REV 1"])
-        self.assertFalse(report.relations(view, "meeting_document"))
-        self.assertFalse(report.relations(view, "case_meeting"))
+        # Phase 6E: the explicit session list of a confirmed case document gives a probable treatment
+        # and a confirmed document-to-session link. The document date never creates a meeting.
+        meetings = {r["right"]: r["confidence"] for r in report.relations(view, "case_meeting", CASE)}
+        self.assertEqual(meetings, {"at:WPSYN:2026-11-17": "probable", "at:WPSYN:2026-11-18": "probable"})
+        docs = {(r["left"], r["right"]) for r in report.relations(view, "meeting_document")}
+        self.assertEqual(docs, {("at:WPSYN:2026-11-17", "WK 900/2026 INIT"), ("at:WPSYN:2026-11-18", "WK 900/2026 INIT")})
+        self.assertNotIn("2026-11-10", {m["date"] for m in view["meeting"].values()})
         # PUBLIC with a file shown by the Parliament: weak public assertion, never a download link.
         st = view["version"]["ST 12345/2026 INIT"]
         self.assertEqual(st["access"], "public")
@@ -343,33 +376,185 @@ class Collection(AtCase):
         links = {r["right"] for r in report.relations(self.store.view(), "case_document", CASE)}
         self.assertIn("WK 900/2026 INIT", links)
         self.assertNotIn("ST 12345/2026 INIT", links)
-        # The failed item is not marked as read and is retried next time.
-        self.assertNotIn(at.ITEM.format(gp="XXVIII", inr=200),
-                         {r[0] for r in self.store.db.execute("SELECT item FROM parlament_at_items")})
+        # The failed item stays in the queue and is retried next time; its search is not complete.
+        state = dict(self.store.db.execute("SELECT item,state FROM parlament_at_pending").fetchall())
+        self.assertEqual(state[at.ITEM.format(gp="XXVIII", inr=200)], "failed")
+        task = self.store.db.execute("SELECT state FROM parlament_at_tasks WHERE task LIKE 'term:2026:on synthetic%'").fetchone()
+        self.assertEqual(task[0], "items_pending")
+        self.run_at(historical=False)
+        self.assertIn("ST 12345/2026 INIT", {r["right"] for r in report.relations(self.store.view(), "case_document", CASE)})
 
     def test_item_budget_defers_without_losing_rows(self):
         settings = at.AtSettings(mode="live", interval=3.0, max_requests=100, max_items=2)
         _, outcome, _, _ = self.run_at(settings=settings)
         self.assertEqual(outcome.status, "budget")
-        self.assertEqual(len(outcome.items), 2)
+        self.assertEqual(outcome.item_reads, 2)
+        self.assertGreater(outcome.progress[CASE]["pending_items"], 0)
+        self.assertFalse(outcome.progress[CASE]["historical_complete"])
         _, outcome, _, _ = self.run_at(historical=False)
         self.assertIn("ST 12345/2026 INIT", {r["right"] for r in report.relations(self.store.view(), "case_document", CASE)})
 
-    def test_plan_reads_old_years_once(self):
-        state = {(CASE, f"{y}:{t}"): {"complete": True} for y in (2026,) for t in at.terms_for(CASE, STUDY, TITLE)}
+    def test_plan_reads_old_years_once_then_revisits(self):
+        queue = at.Queue()
+        settings = at.AtSettings(mode="live", revisit_days=30)
         later = datetime.fromisoformat("2027-03-01T06:00:00+00:00")
-        keys = [q.key for q in at.plan(CASE, STUDY, state, later, False, TITLE)]
-        self.assertTrue(all(k.startswith("2027:") for k in keys))
-        january = datetime.fromisoformat("2027-01-05T06:00:00+00:00")
-        self.assertTrue(any(q.key.startswith("2026:") for q in at.plan(CASE, STUDY, state, january, False, TITLE)))
+        tasks = at.plan(queue, CASE, STUDY, later, TITLE, settings)
+        self.assertEqual({t.reason for t in tasks if t.key.startswith("term:2026:")}, {"historical"})
+        self.assertEqual({t.reason for t in tasks if t.key.startswith("term:2027:")}, {"current"})
+        for t in tasks:
+            t.state, t.completed, t.due = "complete", later.isoformat(), "2027-03-31T06:00:00+00:00"
+        again = at.plan(queue, CASE, STUDY, datetime.fromisoformat("2027-03-02T06:00:00+00:00"), TITLE, settings)
+        self.assertEqual({t.state for t in again if t.key.startswith("term:2026:")}, {"complete"})
+        self.assertEqual({t.state for t in again if t.key.startswith("term:2027:")}, {"planned"})
+        due = at.plan(queue, CASE, STUDY, datetime.fromisoformat("2027-04-02T06:00:00+00:00"), TITLE, settings)
+        self.assertEqual({(t.state, t.reason) for t in due if t.key.startswith("term:2026:")}, {("planned", "revisit")})
+        january = datetime.fromisoformat("2028-01-05T06:00:00+00:00")
+        self.assertTrue(any(t.reason == "current" for t in at.plan(queue, CASE, STUDY, january, TITLE, settings)
+                            if t.key.startswith("term:2027:")))
 
-    def test_state_tables(self):
+    def test_queue_tables_round_trip(self):
         db = sqlite3.connect(":memory:")
-        at.save_state(db, {(CASE, "2026:x"): {"total": 1, "digest": "d", "complete": True, "last_checked": T0}},
-                      {"u": ("r", T0)})
-        state, items = at.load_state(db)
-        self.assertEqual(state[(CASE, "2026:x")]["total"], 1)
-        self.assertEqual(items, {"u": "r"})
+        queue = at.Queue()
+        queue.tasks[CASE, "term:2026:x"] = at.Task(CASE, "term:2026:x", "term", {"JAMO": ["2026"]}, "historical",
+                                                   "partial", next_page=2, items=["u1"], created=T0, updated=T0)
+        queue.pending[CASE, "u1"] = at.Pending(CASE, "u1", "term:2026:x", "term", discovered=T0, info={"ref": "WK 1/2026 INIT"})
+        page = at.item(ITEMS["/gegenstand/XXVIII/EU/100"], at.ITEM.format(gp="XXVIII", inr=100))
+        queue.cache[page.url] = (T0, page)
+        queue.dirty_cache.add(page.url)
+        with db:
+            at.save_queue(db, queue)
+        loaded = at.load_queue(db)
+        self.assertEqual(loaded.tasks[CASE, "term:2026:x"].next_page, 2)
+        self.assertEqual(loaded.pending[CASE, "u1"].info, {"ref": "WK 1/2026 INIT"})
+        self.assertEqual(loaded.cache[page.url][1], page)
+
+
+class Queue(AtCase):
+    """Phase 6E: the persistent queue under small budgets, interruptions and source failures."""
+
+    def until_done(self, studies, titles, client_for, settings, limit=40):
+        runs = []
+        for _ in range(limit):
+            batch = Batch(observed=T0)
+            client = client_for(batch)
+            outcome = at.collect(batch, self.store, studies, {}, settings, titles=titles, client=client, now=NOW)
+            self.store.apply(batch, hook=lambda db: at.save_queue(db, outcome.queue))
+            runs.append(outcome)
+            # A search is never complete while one of its rows is unprocessed.
+            for (case, key), task in outcome.queue.tasks.items():
+                if task.state in ("complete", "items_done"):
+                    for url in task.items:
+                        entry = outcome.queue.pending.get((case, url))
+                        self.assertNotIn(entry.state if entry else "processed", ("pending", "failed"), key)
+            if all(p["historical_complete"] for p in outcome.progress.values()) and outcome.status == "parsed":
+                break
+        return runs
+
+    def test_tiny_budget_two_cases_is_fair_and_loses_nothing(self):
+        other = Study(None, ["Synthetic Market Act"], [], None)
+        studies = {CASE: STUDY, OTHER: other}
+        titles = {CASE: TITLE, OTHER: "Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL on synthetic markets in another way"}
+        settings = at.AtSettings(mode="live", interval=3.0, max_requests=3, max_items=3)
+        runs = self.until_done(studies, titles, lambda b: Scripted(b, searches(), ITEMS), settings)
+        first = runs[0].summary()["requests_by_case"]
+        # Both cases received requests in the first run although the budget is tiny.
+        self.assertEqual(set(first), {CASE, OTHER})
+        self.assertTrue(runs[-1].progress[CASE]["historical_complete"])
+        links = {r["right"]: r["confidence"] for r in report.relations(self.store.view(), "case_document", CASE)}
+        self.assertEqual(links["WK 900/2026 INIT"], "confirmed")
+        self.assertEqual(links["ST 12345/2026 INIT"], "confirmed")
+        # The ST item also lists the other dossier: many-to-many survives the shared cache.
+        self.assertEqual({r["right"] for r in report.relations(self.store.view(), "case_document", OTHER)} >= {"ST 12345/2026 INIT"}, True)
+
+    def test_interrupted_run_resumes_without_loss(self):
+        settings = at.AtSettings(mode="live", interval=3.0, max_requests=4, max_items=4)
+        batch = Batch(observed=T0)
+        outcome = at.collect(batch, self.store, {CASE: STUDY}, {}, settings, titles={CASE: TITLE},
+                             client=Scripted(batch, searches(), ITEMS), now=NOW)
+        self.assertTrue(outcome.queue.tasks)
+        # The process stops before the transaction: nothing of this run is stored.
+        self.assertEqual(self.store.db.execute("SELECT count(*) FROM parlament_at_pending").fetchone()[0], 0)
+        runs = self.until_done({CASE: STUDY}, {CASE: TITLE}, lambda b: Scripted(b, searches(), ITEMS), settings)
+        self.assertTrue(runs[-1].progress[CASE]["historical_complete"])
+        links = {r["right"] for r in report.relations(self.store.view(), "case_document", CASE)}
+        self.assertTrue({"WK 900/2026 INIT", "ST 12345/2026 INIT"} <= links)
+
+    def test_failure_on_second_page_keeps_first_page_rows(self):
+        found = {("2026", "on synthetic markets and fictional services"): result(ROWS[:2], count=4, pages=2),
+                 ("2026", "on synthetic markets and fictional services", 2): result(ROWS[2:4], count=4, pages=2)}
+        settings = at.AtSettings(mode="live", interval=3.0, max_requests=100, max_items=50)
+        batch = Batch(observed=T0)
+        client = Scripted(batch, found, ITEMS, fail={"search": (500, ("2026", "on synthetic markets and fictional services", 2))})
+        _, outcome, _, _ = self.run_at(client=client, batch=batch, found=found)
+        task = outcome.queue.tasks[CASE, "term:2026:on synthetic markets and fictional services"]
+        self.assertEqual((task.state, task.next_page), ("partial", 2))
+        # Rows of page 1 were kept and processed although page 2 failed.
+        links = {r["right"] for r in report.relations(self.store.view(), "case_document", CASE)}
+        self.assertIn("WK 900/2026 INIT", links)
+        batch = Batch(observed=T0)
+        _, outcome, _, _ = self.run_at(client=Scripted(batch, found, ITEMS), batch=batch, found=found, historical=False)
+        task = outcome.queue.tasks[CASE, "term:2026:on synthetic markets and fictional services"]
+        self.assertIn(task.state, ("items_pending", "items_done"))
+        self.assertIn("ST 12345/2026 INIT", {r["right"] for r in report.relations(self.store.view(), "case_document", CASE)})
+
+    def test_incomplete_pagination_is_never_complete(self):
+        found = {("2026", "on synthetic markets and fictional services"): result(ROWS[:2], count=5)}
+        _, outcome, _, _ = self.run_at(found=found)
+        task = outcome.queue.tasks[CASE, "term:2026:on synthetic markets and fictional services"]
+        self.assertEqual(task.state, "results_incomplete")
+        self.assertIn("5", task.last_error)
+        self.assertIn("WK 900/2026 INIT", {r["right"] for r in report.relations(self.store.view(), "case_document", CASE)})
+
+    def test_new_case_uses_cached_item_and_gets_its_own_relation(self):
+        self.run_at()
+        other = Study(None, [], [], None)
+        later = {("2026", "2025/0777"): result([ROWS[2]])}
+        batch = Batch(observed=T0)
+        client = Scripted(batch, later, ITEMS)
+        outcome = at.collect(batch, self.store, {OTHER: other}, {}, at.AtSettings(mode="live", max_requests=100),
+                             titles={OTHER: ""}, client=client, now=NOW)
+        self.store.apply(batch, hook=lambda db: at.save_queue(db, outcome.queue))
+        self.assertFalse([c for c in client.calls if c[0] == "GET" and "/gegenstand/" in c[1]])
+        self.assertIn("ST 12345/2026 INIT", {r["right"] for r in report.relations(self.store.view(), "case_document", OTHER)})
+
+    def test_agenda_confirms_case_and_session_and_opens_held_rows(self):
+        st = "/gegenstand/XXVIII/EU/200"
+        agenda = page(600, "CM 4000/26", "Working Party on Synthetic Markets Date: 24 November 2026 Time: 10:00",
+                      doktyp="EUTO", marking="PUBLIC", sessions=("24.11.2026",), agenda=[("12345/26", 200)])
+        flash = page(601, "WK 990/26", "Presidency Flash for the Working Party meeting on 24 November 2026",
+                     sessions=("24.11.2026",), samesession=[("CM 4000/26", 600, "EUTO")])
+        unrelated = page(602, "WK 991/26", "Another file", sessions=("25.11.2026",))
+        items = {**ITEMS, "/gegenstand/XXVIII/EU/600": agenda, "/gegenstand/XXVIII/EU/601": flash,
+                 "/gegenstand/XXVIII/EU/602": unrelated,
+                 "/gegenstand/XXVIII/EU/100": page(100, "WK 900/26", WK_TITLE, procedures=(CASE,),
+                                                   sessions=("24.11.2026",))}
+        found = {**searches(),
+                 ("202611", "EUST:WPSYN"): sessions_result([
+                     session_row(600, "CM 4000/26 ", "Working Party on Synthetic Markets Date: 24 November", "24.11.2026", "EUTO"),
+                     session_row(601, "WK 990/26 <BR>LIMITE", "Presidency Flash", "24.11.2026"),
+                     session_row(602, "WK 991/26 <BR>LIMITE", "Another file", "25.11.2026")])}
+        batch, outcome, _, client = self.run_at(items=items, found=found)
+        view = self.store.view()
+        links = {r["right"]: r["confidence"] for r in report.relations(view, "case_document", CASE)}
+        self.assertEqual(links["CM 4000/2026 INIT"], "confirmed")
+        self.assertEqual(links["WK 990/2026 INIT"], "possible")
+        self.assertNotIn("WK 991/2026 INIT", links)
+        meetings = {r["right"]: r["confidence"] for r in report.relations(view, "case_meeting", CASE)}
+        self.assertEqual(meetings["at:WPSYN:2026-11-24"], "confirmed")
+        self.assertEqual(view["meeting"]["at:WPSYN:2026-11-24"]["body"], "Working Party on Synthetic Markets")
+        held = {u: p.state for (c, u), p in outcome.queue.pending.items()}
+        self.assertEqual(held[at.ITEM.format(gp="XXVIII", inr=602)], "held")
+        self.assertIn(("POST", "202611", "EUST:WPSYN"), client.calls)
+        self.assertNotIn(at.ROOT + "/gegenstand/XXVIII/EU/602?json=TRUE", [c[1] for c in client.calls if c[0] == "GET"])
+
+    def test_changed_row_is_read_again(self):
+        self.run_at()
+        rows = [row(200, "12345/26 COR1", "Proposal for a REGULATION on synthetic markets and fictional services", "EUST")
+                if r[-1].endswith("/200") else r for r in ROWS]
+        batch = Batch(observed=T0)
+        client = Scripted(batch, searches(rows), ITEMS)
+        self.run_at(client=client, batch=batch, found=searches(rows), historical=False)
+        self.assertIn(at.ROOT + "/gegenstand/XXVIII/EU/200?json=TRUE", [c[1] for c in client.calls if c[0] == "GET"])
 
 
 WK_PAGE = """Council of the

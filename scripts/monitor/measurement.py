@@ -296,11 +296,15 @@ def collect(
         )
     for case in studies:
         meetings.from_events(batch, case)
-    run, changes = store.apply(batch)
+
+    def source_state(db):
+        # The Austrian queue is written in the same transaction as the facts it produced.
+        if at_outcome and at_outcome.queue is not None:
+            parlament_at.save_queue(db, at_outcome.queue)
+
+    run, changes = store.apply(batch, hook=source_state)
     if register_outcome and register_outcome.state:
         council_register.save_state(store.db, register_outcome.state)
-    if at_outcome and (at_outcome.state or at_outcome.items):
-        parlament_at.save_state(store.db, at_outcome.state, at_outcome.items)
     first = {c: studies[c] for c in priority_cases if c in studies}
     if first and priority_limit:
         # A newly requested case gets its own bounded initial batch before the shared rotation.

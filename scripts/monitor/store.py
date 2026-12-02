@@ -136,7 +136,9 @@ class Store:
                 )
         return view
 
-    def apply(self, batch):
+    def apply(self, batch, hook=None):
+        """Store the batch in one transaction. `after(db)` writes source state (for example a source's
+        task queue) in the same transaction, so facts and queue are published together or not at all."""
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
             before = self.view()
@@ -171,6 +173,8 @@ class Store:
                 [(run, t, k, dump(a), dump(b)) for t, k, a, b in changes],
             )
             self.clean_index(after, before)
+            if hook:
+                hook(self.db)
         return run, changes
 
     def save_text(self, key, url, result, release="full", observed=None, epoch=None):
