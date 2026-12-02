@@ -128,6 +128,17 @@ ANCHOR = re.compile(rf"^WK\s+(\d{{1,6}})\s*[ /]\s*(\d{{4}}|\d{{2}})\s+((?:INIT|{
 BARE_VERSION = re.compile(r"^WK\s+\d{1,6}\s*[ /]\s*(?:\d{4}|\d{2})\s+(?:REV|ADD|COR)\b(?=\s+\d{2}/\d{2}/\d{4}|\s*$)")
 FILES = re.compile(r"\b(\d{4})/(\d{4})\s*\((COD|CNS|NLE|APP|BUD|INI|SYN)\)")
 DATE = re.compile(r"\b(\d{2}/\d{2}/\d{4})\b")
+# A reference cut off in the reference column, completed by the next line's reference-column words:
+# "WK 17198" + "2023 INIT", "WK 2072 2024" + "INIT", "WK 14268 2023 REV" + "1".
+_VERSION = rf"(?:INIT|{_PART})(?:\s+{_PART})*"
+PARTIAL = (
+    ("year", re.compile(r"^WK\s+(\d{1,6})$"), re.compile(rf"^(\d{{4}}|\d{{2}})\s+({_VERSION})$")),
+    ("version", re.compile(r"^WK\s+(\d{1,6})\s*[ /]\s*(\d{4}|\d{2})$"), re.compile(rf"^({_VERSION})$")),
+    ("number", re.compile(r"^WK\s+(\d{1,6})\s*[ /]\s*(\d{4}|\d{2})\s+((?:INIT\s+)?(?:(?:REV|ADD|COR|EXT|AMD|DCL)\s*\d+\s+)*(?:REV|ADD|COR|EXT|AMD|DCL))$"),
+     re.compile(rf"^(\d+(?:\s+{_PART})*)$")),
+)
+MORE_PARTS = re.compile(rf"^({_PART}(?:\s+{_PART})*)$")
+HEADER = re.compile(r"^(?:Reference|Document|Ref\.?\s*No\.?)(?=\s|$)")
 HEADING = re.compile(r"^(?:WORKING PARTY|WORKING PARTIES|AD HOC WORKING PARTY|GROUP|ATTACH[ÉE]S)\b[A-Z ,()\-–'&/]*$")
 
 
@@ -213,9 +224,48 @@ def _leading(ys):
     return min(frequent)
 
 
+def _date_x(line):
+    """x of the first date on a line: the right edge of the reference column on that line."""
+    return next((x for x, t in line["words"] if re.fullmatch(r"\d{2}/\d{2}/\d{4}", t)), None)
+
+
+def _anchor_slot(text, number, y, heading):
+    m = ANCHOR.match(text)
+    rest = text[m.end():]
+    date = DATE.search(rest)
+    body = rest[date.end():] if date else ""
+    return {"page": number, "y": y, "kind": "anchor", "text": text, "match": m, "date": date[1] if date else None,
+            "subject": compact(body), "party": heading}
+
+
+def _wrapped(line, partial):
+    """Complete a cut-off reference with this line's reference-column words: (slot, rest words) or None."""
+    left = compact(" ".join(t for x, t in line["words"] if x < partial["bound"]))
+    right = [(x, t) for x, t in line["words"] if x >= partial["bound"]]
+    m = partial["continuation"].match(left)
+    if not m:
+        return None
+    head = partial["head"]
+    if partial["kind"] == "year":
+        ref = f"WK {head[1]} {m[1]} {m[2]}"
+    elif partial["kind"] == "version":
+        ref = f"WK {head[1]} {head[2]} {m[1]}"
+    elif partial["kind"] == "number":
+        ref = f"WK {head[1]} {head[2]} {head[3]} {m[1]}"
+    else:  # more version parts after a complete reference
+        ref = f"{partial['ref']} {m[1]}"
+    text = compact(f"{ref} {partial['rest']}")
+    if not ANCHOR.match(text) or ANCHOR.match(text).end() < len(ref):
+        return None
+    slot = _anchor_slot(text, partial["slot"]["page"], partial["slot"]["y"], partial["slot"]["party"])
+    return slot, right
+
+
 def parse_words(pages):
     """Rows of a WK list from word boxes. See the module notes on layouts and ambiguity."""
     slots, heading, started, subject_x, title, files = [], None, False, None, "", set()
+    partial = None  # a reference cut off in the reference column, waiting for the next line
+    intro = False  # "The following working papers (WK) ..." seen: a table without a header row may follow
     for number, (height, words) in enumerate(pages, 1):
         footer = height - 75
         for line in _lines(words):
@@ -231,7 +281,13 @@ def parse_words(pages):
                 continue
             if number == 1:
                 files.update(f"{m[1]}/{m[2]}({m[3]})" for m in FILES.finditer(text))
-            if re.match(r"^(Reference|Document)\b", text) and re.search(r"\b(Subject|Title)\b", text):
+            if not started and re.match(r"^The following working papers\b", text):
+                intro = True
+            if not started and intro and re.match(r"^WK\s+\d", text):
+                # A table without a header row starts at its first reference.
+                started = True
+                slots.append({"page": number, "y": line["y"] - 1, "kind": "break"})
+            if HEADER.match(text) and re.search(r"\b(Subject|Title)\b", text):
                 started = True
                 subject_x = next((x for x, t in line["words"] if t in ("Subject", "Title")), subject_x)
                 slots.append({"page": number, "y": line["y"], "kind": "break"})
@@ -244,7 +300,38 @@ def parse_words(pages):
                 continue
             if text in ("Date", "Creation Date") or re.fullmatch(r"(Creation\s+)?Date", text):
                 continue
+            if partial is not None:
+                done = _wrapped(line, partial)
+                if done:
+                    slot, right = done
+                    partial["slot"].clear()
+                    partial["slot"].update(slot)
+                    partial = None
+                    if right:
+                        rest = compact(" ".join(t for _, t in right))
+                        slots.append({"page": number, "y": line["y"], "kind": "text", "subject": rest, "x": right[0][0]})
+                    continue
+                if partial["kind"] != "more":
+                    partial["slot"].update(kind="bad")  # reported as unparsed, never guessed
+                partial = None
+            bound = _date_x(line)
+            left = compact(" ".join(t for x, t in line["words"] if bound is not None and x < bound))
+            cut = next(((kind, h, c) for kind, head, c in PARTIAL if bound is not None and (h := head.match(left))), None)
+            if cut and not ANCHOR.match(text):
+                kind, h, c = cut
+                slot = {"page": number, "y": line["y"], "kind": "partial", "text": text, "party": heading}
+                slots.append(slot)
+                rest = compact(" ".join(t for x, t in line["words"] if x >= bound))
+                partial = {"kind": kind, "head": h, "continuation": c, "bound": bound, "rest": rest, "slot": slot}
+                continue
             m = ANCHOR.match(text)
+            if m and bound is not None and ANCHOR.fullmatch(left):
+                # A complete reference may still continue with further version parts ("ADD 1" + "REV 2").
+                slot = _anchor_slot(text, number, line["y"], heading)
+                slots.append(slot)
+                partial = {"kind": "more", "head": None, "continuation": MORE_PARTS, "bound": bound, "ref": left,
+                           "rest": compact(" ".join(t for x, t in line["words"] if x >= bound)), "slot": slot}
+                continue
             if m or BARE_VERSION.match(text):
                 rest = text[m.end():] if m else ""
                 date = DATE.search(rest if m else text)
@@ -254,6 +341,11 @@ def parse_words(pages):
                               "party": heading})
                 continue
             slots.append({"page": number, "y": line["y"], "kind": "text", "subject": text, "x": line["x"]})
+    if partial is not None and partial["kind"] != "more":
+        partial["slot"].update(kind="bad")
+    for slot in slots:
+        if slot["kind"] == "partial":
+            slot["kind"] = "bad"
     # Groups of slots separated by a gap larger than the in-cell leading, per page.
     result = LayoutList(title, None, None, files=sorted(files))
     groups = []
@@ -312,7 +404,8 @@ def parse_words(pages):
     previous = None  # the last row, for a top-aligned cell continued in a later group or page
     pending_bottom = []  # lines of a bottom-aligned cell whose reference follows in a later group
     for g in groups:
-        anchors = [i for i, s in enumerate(g) if s["kind"] == "anchor"]
+        # An unparsed reference still bounds its own cell: its lines are dropped, never given to a neighbour.
+        anchors = [i for i, s in enumerate(g) if s["kind"] in ("anchor", "bad")]
         for s in g:
             if s["kind"] == "bad":
                 result.unparsed.append(s["text"])
@@ -334,6 +427,9 @@ def parse_words(pages):
             g = g[: anchors[-1] + 1]
         for k, (i, lines, method) in enumerate(_split(g, anchors, layout)):
             s = g[i]
+            if s["kind"] == "bad":
+                previous = None
+                continue
             m = s["match"]
             texts = texts_of(lines)
             if k == 0 and pending_bottom and layout == "bottom":
@@ -496,9 +592,19 @@ def pdf_url(ref):
                           version=ref.version.replace(" ", "-"))
 
 
-def load(db):
+# Version of parse_words. A list read with an older parser that gave no rows is read again.
+PARSER_VERSION = 2
+
+
+def _schema(db):
     for statement in STATE:
         db.execute(statement)
+    if "parser" not in {c[1] for c in db.execute("PRAGMA table_info(wk_lists)")}:
+        db.execute("ALTER TABLE wk_lists ADD COLUMN parser INTEGER")  # additive; NULL = parser 1
+
+
+def load(db):
+    _schema(db)
     cols = [c[1] for c in db.execute("PRAGMA table_info(wk_lists)")]
     lists = {r[0]: dict(zip(cols, r)) for r in db.execute("SELECT * FROM wk_lists")}
     rows = {}
@@ -509,10 +615,10 @@ def load(db):
 
 def save(db, outcome):
     """Inside the transaction that stores the batch."""
-    for statement in STATE:
-        db.execute(statement)
+    _schema(db)
     cols = ["list_key", "title", "url", "sources", "discovered", "listed", "public", "state", "attempts", "parsed",
-            "sha256", "pages", "rows", "unparsed", "layout", "working_party", "files", "file_specific", "error"]
+            "sha256", "pages", "rows", "unparsed", "layout", "working_party", "files", "file_specific", "error",
+            "parser"]
     db.executemany(f"INSERT OR REPLACE INTO wk_lists({','.join(cols)}) VALUES ({','.join('?' * len(cols))})",
                    [tuple(info.get(c) for c in cols) for info in outcome.lists.values()])
     for key in outcome.read:
@@ -684,6 +790,9 @@ def collect(batch, store, studies, titles, client, settings, *, view=None, feed_
 
     phrases = {c: body_phrases(list((bodies or {}).get(c, [])) + list(getattr(studies[c], "bodies", None) or []))
                for c in studies}
+    for e in lists.values():
+        if e["state"] in ("empty", "unparsed") and (e.get("parser") or 1) < PARSER_VERSION:
+            e.update(state="pending", attempts=0)  # a newer parser may read what the old one could not
     queue = sorted((e for e in lists.values() if e["state"] in ("pending", "failed") and e["attempts"] < 3
                     and e.get("public") != 0), key=lambda e: _priority(e, studies, phrases), reverse=True)
     for entry in queue[settings.max_lists:]:
@@ -702,7 +811,8 @@ def collect(batch, store, studies, titles, client, settings, *, view=None, feed_
             batch.check(SOURCE, entry["url"], "failed", error=str(error))
             outcome.status = "partial"
             continue
-        entry.update(state="parsed" if parsed.rows else "empty", parsed=batch.observed, sha256=digest,
+        entry.update(state="parsed" if parsed.rows else "unparsed" if parsed.unparsed else "empty",
+                     parsed=batch.observed, sha256=digest, parser=PARSER_VERSION,
                      pages=None, rows=len(parsed.rows), unparsed=json.dumps(parsed.unparsed[:50]),
                      layout=parsed.layout, working_party=parsed.working_party, files=json.dumps(parsed.files),
                      file_specific=int(parsed.file_specific), error=None,

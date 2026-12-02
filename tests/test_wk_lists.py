@@ -89,6 +89,53 @@ class Layouts(unittest.TestCase):
         self.assertEqual(subjects["WK 202/2022 INIT"], "A paper continued on the next page, with the Synthetic Market Act")
         self.assertEqual(subjects["WK 203/2022 INIT"], "Last row")
 
+    def test_references_wrapped_in_the_reference_column(self):
+        """Observed 2 December 2026 in ST 12845/24 ("WK 17198" / "2023 INIT"), ST 13642/24 ("WK 2072 2024" /
+        "INIT", also across a page) and ST 6555/24 ("WK 14268 2023 REV" / "1")."""
+        def cell(k, ref, date, subject, more_ref="", more=""):
+            y = 80.0 + 26 * k
+            lines = [(y, 56.0, ref), (y, 150.0, date), (y, 218.0, subject)]
+            if more_ref:
+                lines.append((y + 11.5, 56.0, more_ref))
+            if more:
+                lines.append((y + 11.5, 218.0, more))
+            return lines
+
+        first = [(40.0, 56.0, "Subject: List of working papers (WK) distributed in the Working Party on Synthetic"),
+                 (52.0, 120.0, "Markets in the second semester of 2023"), (64.0, 56.0, "Ref. No. Date Subject")]
+        first += cell(0, "WK 17198", "21/12/2023", "Synthetic Market Act: chemical provisions", "2023 INIT",
+                      "- Presentation by the Commission")
+        first += cell(1, "WK 2072 2023", "07/02/2023", "Synthetic Market Act - webinar", "INIT")
+        first += cell(2, "WK 14268 2023 REV", "06/11/2023", "Revised AT comments", "1", "on the Synthetic Market Act")
+        first += cell(3, "WK 300 2023 ADD 1", "05/11/2023", "Annex", "REV 2", "to the compromise")
+        first += cell(4, "WK 2767 2023", "20/02/2023", "Synthetic Market Act - meeting -") + FOOTER
+        second = [(60.0, 56.0, "REV 1"), (60.0, 218.0, "Revised discussion note")]
+        second += [(y - 46.0, x, t) for y, x, t in cell(2, "WK 400 2023", "01/02/2023", "No version anywhere", "",
+                                                         "second line")]
+        second += [(y - 20.0, x, t) for y, x, t in cell(3, "WK 401 2023 INIT", "01/02/2023", "Last row")] + FOOTER
+        parsed, subjects = self.subjects([page(first), page(second)])
+        self.assertEqual(subjects, {
+            "WK 17198/2023 INIT": "Synthetic Market Act: chemical provisions - Presentation by the Commission",
+            "WK 2072/2023 INIT": "Synthetic Market Act - webinar",
+            "WK 14268/2023 REV 1": "Revised AT comments on the Synthetic Market Act",
+            "WK 300/2023 ADD 1 REV 2": "Annex to the compromise",
+            "WK 2767/2023 REV 1": "Synthetic Market Act - meeting - Revised discussion note",
+            "WK 401/2023 INIT": "Last row"})
+        self.assertEqual({r.ref.key: r.created for r in parsed.rows}["WK 17198/2023 INIT"], "2023-12-21")
+        # A reference without any version is reported, never given a guessed version.
+        self.assertEqual(len(parsed.unparsed), 1)
+        self.assertTrue(parsed.unparsed[0].startswith("WK 400 2023 01/02/2023"))
+
+    def test_table_without_a_header_row_starts_at_its_first_reference(self):
+        lines = [(40.0, 56.0, "Subject: Proposal for a REGULATION on synthetic markets - list of working papers"),
+                 (52.0, 56.0, "The following working papers (WK) were distributed by the General Secretariat with"),
+                 (64.0, 56.0, "regard to the file mentioned above:"),
+                 (80.0, 56.0, "WK 500 2023 INIT"), (80.0, 150.0, "04/09/2023"), (80.0, 218.0, "Consolidated replies"),
+                 (91.5, 218.0, "from 15 MS"),
+                 (106.0, 56.0, "WK 501 2023 INIT"), (106.0, 150.0, "05/09/2023"), (106.0, 218.0, "Agenda")] + FOOTER
+        _, subjects = self.subjects([page(lines)])
+        self.assertEqual(subjects, {"WK 500/2023 INIT": "Consolidated replies from 15 MS", "WK 501/2023 INIT": "Agenda"})
+
     def test_centred_rows_split_at_the_cell_padding(self):
         lines = header() + [
             text(80.0, "Comprehensive examination of"),
@@ -283,6 +330,32 @@ class Collection(unittest.TestCase):
                                bodies={CASE: ["Working Party on Synthetic Markets"]})
         self.assertEqual(len(out.read), 1)
         self.assertEqual(out.summary()["backlog"], {"working_party_lists": 1, "period_lists": 1})
+
+    def test_a_list_without_rows_is_read_again_by_a_newer_parser(self):
+        db = self.store.db
+        db.execute(wk_lists.STATE[0])  # a checkpoint from before the parser version
+        db.execute("INSERT INTO wk_lists(list_key,title,sources,discovered,listed,public,state,attempts) VALUES "
+                   "('ST 12845/2024 INIT','List of working papers (WK) distributed in the Working Party on Toys',"
+                   "'[\"cellar\"]','2026-12-01','2024-08-27',1,'empty',1)")
+        db.commit()
+
+        class Client:
+            def json(self, source, url, accept):
+                return {"results": {"bindings": []}}
+
+        reads = []
+        original = wk_lists.read_list
+        wk_lists.read_list = lambda client, ref: reads.append(ref.key) or ("0" * 64, wk_lists.parse_words([page(header() + FOOTER)]))
+        self.addCleanup(setattr, wk_lists, "read_list", original)
+        batch = Batch(observed="2026-12-02T06:00:00+00:00")
+        out = wk_lists.collect(batch, self.store, {CASE: Study(None, [], [])}, {CASE: TITLE}, Client(), wk_lists.WkSettings())
+        self.store.apply(batch, hook=lambda db: wk_lists.save(db, out))
+        self.assertEqual(reads, ["ST 12845/2024 INIT"])
+        self.assertEqual(tuple(db.execute("SELECT state,parser FROM wk_lists").fetchone()), ("empty", wk_lists.PARSER_VERSION))
+        # The same parser does not read it again.
+        batch = Batch(observed="2026-12-02T10:00:00+00:00")
+        out = wk_lists.collect(batch, self.store, {CASE: Study(None, [], [])}, {CASE: TITLE}, Client(), wk_lists.WkSettings())
+        self.assertEqual(reads, ["ST 12845/2024 INIT"])
 
     def test_disabled(self):
         batch = Batch()
