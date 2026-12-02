@@ -125,8 +125,12 @@ def index(store, client, requested, refresh=False):
 
 
 def auto_index(store, client, cases, limit=8):
-    """Rotate across cases, publication years, version types and languages within a bounded batch."""
-    from .report import case_versions
+    """Rotate across cases, publication years, version types and languages within a bounded batch.
+
+    Phase 6E: within a case, versions with a confirmed case relation come first and the newest
+    publication years before older ones, so the backlog of public files follows the negotiation.
+    """
+    from .report import case_versions, relations
 
     if not 0 <= limit <= 48:
         raise ValueError("PDF batch must be between 0 and 48")
@@ -141,8 +145,10 @@ def auto_index(store, client, cases, limit=8):
     groups = defaultdict(deque)
     retries = {}
     releases = files(view)
+    rank = {}
     for case in cases:
         versions = case_versions(view, case)
+        levels = {r["right"]: r["confidence"] for r in relations(view, "case_document", case)}
         for key, info in sorted(releases.items()):
             doc, lang = info["document"], info["language"]
             if doc not in versions or lang not in ("da", "en"):
@@ -162,9 +168,11 @@ def auto_index(store, client, cases, limit=8):
                 continue
             group = (case, version["year"], version["version"].split()[0], lang)
             groups[group].append(key)
+            confirmed = levels.get(doc) == "confirmed"
+            rank[group] = min(rank.get(group, 2), 0 if confirmed else 1)
     # Interleave cases first, also when the batch is smaller than the number of groups.
     by_case = defaultdict(deque)
-    for group, queue in sorted(groups.items()):
+    for group, queue in sorted(groups.items(), key=lambda g: (g[0][0], rank.get(g[0], 2), -g[0][1], g[0][2:])):
         by_case[group[0]].append(queue)
     rotating = deque(by_case.values())
     done = set()
