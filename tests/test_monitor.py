@@ -393,3 +393,12 @@ class AdapterTests(unittest.TestCase):
             (info["number"], info["date"], info["status"]), ("100", "2026-12-03", "cancelled")
         )
         self.assertEqual(link["confidence"], "possible")
+        self.assertIsNone(info["end_date"])
+
+    def test_meeting_over_two_days_keeps_its_interval(self):
+        url = meetings.CALENDAR.replace("calendar/", "mpo/2026/12/compet-(101)/")
+        content = b"<main><h1>Competitiveness Council, 9-10 December 2026</h1></main>"
+        b = Batch()
+        meetings.page(b, Reply(content), CASE, url, ["Synthetic act"], ["Competitiveness Council"], set(), {})
+        info = b.facts[0][3]
+        self.assertEqual((info["date"], info["end_date"]), ("2026-12-09", "2026-12-10"))

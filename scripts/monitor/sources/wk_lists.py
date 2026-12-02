@@ -1,4 +1,4 @@
-"""Public Council notes listing the working papers (WK) distributed in a working party.
+"""Public Council notes listing the working papers (WK) distributed in a working party (phase 6D/6E).
 
 Example: ST 11462/2023 INIT, "List of working papers (WK) distributed in the Working Party on Customs
 Union in the period January - June 2023". The General Secretariat publishes such lists as ordinary ST
@@ -16,7 +16,7 @@ import re
 from dataclasses import dataclass, field
 from datetime import datetime
 
-from ..model import Reference, compact
+from ..model import LEVELS, Evidence, Reference, compact
 from .parlament_at import phrase_in
 
 ROW = re.compile(
@@ -100,3 +100,623 @@ def candidates(wk_list, case, terms):
                 out.append((row, "probable" if i == 0 else "possible", f"Literal subject phrase: {term}"))
                 break
     return out
+
+
+# --- Phase 6E: layout-aware parsing from word coordinates ---------------------------------------------
+#
+# The lists are tables with three columns (reference, creation date, subject). A subject cell can span
+# several lines, and the lists differ in where the reference sits in its row: on the first line
+# (top-aligned), on the last line (bottom-aligned) or in the middle (centred). Text extraction alone
+# cannot tell which neighbouring lines belong to which number. The word coordinates can: within a cell
+# the lines follow at a constant leading, between two cells the gap is larger (cell padding). A row is
+# accepted as a clean cell when its gap-bounded group holds exactly one reference. Groups with several
+# references are split by the document's own layout, which is measured on its clean multi-line cells,
+# and a centred split is only accepted when the reconstructed cells fit the group exactly. Everything
+# else is kept with the reference line only and marked ambiguous.
+
+import subprocess
+from tempfile import TemporaryFile
+
+from lxml import etree
+
+from ..pdf import TEXT_LIMIT, limits
+
+# A version number is never the day of the following date ("WK 14268 2023 REV 26/10/2023").
+_PART = r"(?:REV|ADD|COR|EXT|AMD|DCL)\s*\d+(?![\d/])"
+ANCHOR = re.compile(rf"^WK\s+(\d{{1,6}})\s*[ /]\s*(\d{{4}}|\d{{2}})\s+((?:INIT|{_PART})(?:\s+{_PART})*)(?![\w/])")
+BARE_VERSION = re.compile(r"^WK\s+\d{1,6}\s*[ /]\s*(?:\d{4}|\d{2})\s+(?:REV|ADD|COR)\b(?=\s+\d{2}/\d{2}/\d{4}|\s*$)")
+FILES = re.compile(r"\b(\d{4})/(\d{4})\s*\((COD|CNS|NLE|APP|BUD|INI|SYN)\)")
+DATE = re.compile(r"\b(\d{2}/\d{2}/\d{4})\b")
+HEADING = re.compile(r"^(?:WORKING PARTY|WORKING PARTIES|AD HOC WORKING PARTY|GROUP|ATTACH[ÉE]S)\b[A-Z ,()\-–'&/]*$")
+
+
+@dataclass
+class LayoutRow:
+    ref: Reference
+    created: str
+    subject: str
+    line: str
+    page: int
+    method: str  # cell | top | bottom | centre | ambiguous
+    working_party: str | None = None
+
+    @property
+    def evidence(self):
+        """The text a relation may rest on: the whole cell when its extent is certain."""
+        return self.subject if self.method != "ambiguous" else self.line
+
+
+@dataclass
+class LayoutList:
+    title: str
+    working_party: str | None
+    layout: str | None
+    rows: list = field(default_factory=list)
+    unparsed: list = field(default_factory=list)
+    files: list = field(default_factory=list)
+
+    @property
+    def file_specific(self):
+        """A list kept for one proposal ("Proposal for a REGULATION ... - list of working papers")."""
+        return bool(self.files) and bool(re.match(r"^\s*(Proposal|Draft|[A-Z][\w\- ]{2,40} Review)\b", self.title)) \
+            and re.search(r"list of working papers", self.title, re.I) is not None
+
+
+def words_of(data):
+    """Word boxes per page from an in-memory PDF. Only coordinates and text leave Poppler."""
+    if not data.startswith(b"%PDF-"):
+        raise ValueError("Missing PDF signature")
+    with TemporaryFile() as out:
+        result = subprocess.run(["pdftotext", "-bbox", "-enc", "UTF-8", "-", "-"], input=data, stdout=out,
+                                stderr=subprocess.DEVNULL, timeout=25, preexec_fn=limits, check=False)
+        if result.returncode:
+            raise ValueError(f"pdftotext exit {result.returncode}")
+        out.seek(0)
+        raw = out.read(TEXT_LIMIT + 1)
+        if len(raw) > TEXT_LIMIT:
+            raise ValueError("Text limit reached")
+    root = etree.fromstring(raw, etree.XMLParser(recover=True, resolve_entities=False, no_network=True))
+    pages = []
+    for page in root.iter("{*}page"):
+        words = [(float(w.get("xMin")), float(w.get("yMin")), float(w.get("xMax")), float(w.get("yMax")), w.text or "")
+                 for w in page.iter("{*}word")]
+        pages.append((float(page.get("height") or 842), words))
+    return pages
+
+
+def _lines(words):
+    """Visual lines: words whose tops are within 2 pt, left to right."""
+    rows = []
+    for x0, y0, x1, y1, t in sorted(words, key=lambda w: (round(w[1], 1), w[0])):
+        if rows and abs(rows[-1]["y"] - y0) < 2:
+            rows[-1]["words"].append((x0, t))
+        else:
+            rows.append({"y": y0, "words": [(x0, t)]})
+    for r in rows:
+        r["words"].sort()
+        r["text"] = compact(" ".join(t for _, t in r["words"]))
+        r["x"] = r["words"][0][0]
+    return rows
+
+
+def _leading(ys):
+    gaps = [round(b - a, 1) for a, b in zip(ys, ys[1:]) if 0 < b - a < 25]
+    if not gaps:
+        return None
+    counts = {}
+    for g in gaps:
+        counts[g] = counts.get(g, 0) + 1
+    # The smallest frequent gap is the leading inside a cell (any gap on a sparse page).
+    need = max(2, len(gaps) // 20) if len(gaps) >= 10 else 1
+    frequent = [g for g, n in counts.items() if n >= need] or list(counts)
+    return min(frequent)
+
+
+def parse_words(pages):
+    """Rows of a WK list from word boxes. See the module notes on layouts and ambiguity."""
+    slots, heading, started, subject_x, title, files = [], None, False, None, "", set()
+    for number, (height, words) in enumerate(pages, 1):
+        footer = height - 75
+        for line in _lines(words):
+            text = line["text"]
+            if number == 1 and not started:
+                m = re.search(r"Subject:\s*(.+)", text)
+                if m and not title:
+                    title = m[1]
+                elif title and not re.search(r"list of working papers", title, re.I) and line["x"] > 150 \
+                        and not re.match(r"^(The|Delegations)\b", text):
+                    title = compact(title + " " + text)
+            if line["y"] > footer or re.match(r"^\d{1,6}/\d{2}\b.*\b\d+$", text) or re.fullmatch(r"[A-Z0-9.\s]+\s(EN|FR)", text):
+                continue
+            if number == 1:
+                files.update(f"{m[1]}/{m[2]}({m[3]})" for m in FILES.finditer(text))
+            if re.match(r"^(Reference|Document)\b", text) and re.search(r"\b(Subject|Title)\b", text):
+                started = True
+                subject_x = next((x for x, t in line["words"] if t in ("Subject", "Title")), subject_x)
+                slots.append({"page": number, "y": line["y"], "kind": "break"})
+                continue
+            if not started:
+                continue
+            if HEADING.match(text) and not text.startswith("WK"):
+                heading = compact(text.title())
+                slots.append({"page": number, "y": line["y"], "kind": "break"})
+                continue
+            if text in ("Date", "Creation Date") or re.fullmatch(r"(Creation\s+)?Date", text):
+                continue
+            m = ANCHOR.match(text)
+            if m or BARE_VERSION.match(text):
+                rest = text[m.end():] if m else ""
+                date = DATE.search(rest if m else text)
+                body = rest[date.end():] if (m and date) else ""
+                slots.append({"page": number, "y": line["y"], "kind": "anchor" if m else "bad", "text": text,
+                              "match": m, "date": date[1] if date else None, "subject": compact(body),
+                              "party": heading})
+                continue
+            slots.append({"page": number, "y": line["y"], "kind": "text", "subject": text, "x": line["x"]})
+    # Groups of slots separated by a gap larger than the in-cell leading, per page.
+    result = LayoutList(title, None, None, files=sorted(files))
+    groups = []
+    for page in sorted({s["page"] for s in slots}):
+        on_page = [s for s in slots if s["page"] == page]
+        # The leading is measured between lines that carry subject text; a reference line without
+        # text sits between two text lines in centred tables and would halve the measured gap.
+        texts = [s for s in on_page if s["kind"] != "break" and s.get("subject")]
+        leading = _leading([s["y"] for s in texts]) or 12.0
+        page_groups, current, last_y = [], [], None
+        for s in on_page:
+            if s["kind"] == "break":
+                if current:
+                    page_groups.append(current)
+                current, last_y = [], None
+                continue
+            if not s.get("subject"):
+                current.append(s)  # placed below by its position
+                continue
+            if current and last_y is not None and s["y"] - last_y > leading + 0.3:
+                page_groups.append(current)
+                current = []
+            current.append(s)
+            last_y = s["y"]
+        if current:
+            page_groups.append(current)
+        # A reference line without text belongs to the group whose vertical extent contains it.
+        for g in page_groups:
+            bare = [s for s in g if not s.get("subject")]
+            text = [s for s in g if s.get("subject")]
+            if not text:
+                groups.append(sorted(g, key=lambda s: s["y"]))
+                continue
+            keep = list(text)
+            for s in bare:
+                home = next((h for h in page_groups if any(x.get("subject") for x in h)
+                             and min(x["y"] for x in h if x.get("subject")) - 1 <= s["y"]
+                             <= max(x["y"] for x in h if x.get("subject")) + 1), None)
+                if home is g or home is None:
+                    keep.append(s)
+                else:
+                    home.append(s)
+            g[:] = keep
+        for g in page_groups:
+            if g:
+                groups.append(sorted(g, key=lambda s: s["y"]))
+    # Layout of the document, measured on clean multi-line cells.
+    votes = {"top": 0, "bottom": 0, "centre": 0}
+    for g in groups:
+        anchors = [i for i, s in enumerate(g) if s["kind"] == "anchor"]
+        if len(anchors) == 1 and len(g) >= 2:
+            i = anchors[0]
+            votes["top" if i == 0 else "bottom" if i == len(g) - 1 else "centre"] += 1
+    layout = max(votes, key=votes.get) if any(votes.values()) else None
+    result.layout = layout
+    previous = None  # the last row, for a top-aligned cell continued in a later group or page
+    pending_bottom = []  # lines of a bottom-aligned cell whose reference follows in a later group
+    for g in groups:
+        anchors = [i for i, s in enumerate(g) if s["kind"] == "anchor"]
+        for s in g:
+            if s["kind"] == "bad":
+                result.unparsed.append(s["text"])
+        texts_of = lambda lines: [x["subject"] for x in lines if x.get("subject")]  # noqa: E731
+        if not anchors:
+            if layout == "top" and previous is not None:
+                previous.subject = compact(previous.subject + " " + " ".join(texts_of(g)))
+            elif layout == "bottom":
+                pending_bottom += texts_of(g)
+            continue
+        if layout == "top" and anchors[0] > 0 and previous is not None:
+            # Lines above the first reference of a group continue the previous row (page break).
+            previous.subject = compact(previous.subject + " " + " ".join(texts_of(g[: anchors[0]])))
+            g, anchors = g[anchors[0]:], [i - anchors[0] for i in anchors]
+        trailing = []
+        if layout == "bottom" and anchors[-1] < len(g) - 1:
+            # Lines below the last reference start the next row.
+            trailing = texts_of(g[anchors[-1] + 1:])
+            g = g[: anchors[-1] + 1]
+        for k, (i, lines, method) in enumerate(_split(g, anchors, layout)):
+            s = g[i]
+            m = s["match"]
+            texts = texts_of(lines)
+            if k == 0 and pending_bottom and layout == "bottom":
+                texts = pending_bottom + texts
+                method = "bottom"
+            ref = Reference("Council", "WK", int(m[1]), int(m[2]) if len(m[2]) == 4 else 2000 + int(m[2]),
+                            compact(re.sub(r"(REV|ADD|COR|EXT|AMD|DCL)\s*(\d+)", r"\1 \2", m[3])))
+            try:
+                created = datetime.strptime(s["date"], "%d/%m/%Y").date().isoformat() if s["date"] else ""
+            except ValueError:
+                created = ""
+            row = LayoutRow(ref, created, compact(" ".join(texts)), s["subject"], s["page"], method, s["party"])
+            result.rows.append(row)
+            previous = row if method != "ambiguous" else None
+        pending_bottom = trailing
+    party = PARTY.search(result.title)
+    result.working_party = compact(party[1]) if party else None
+    return result
+
+
+def _split(group, anchors, layout):
+    """Assign the lines of a gap-bounded group to its references: (anchor index, lines, method)."""
+    if len(anchors) == 1:
+        return [(anchors[0], group, "cell")]
+    out = []
+    if layout == "top":
+        for k, i in enumerate(anchors):
+            end = anchors[k + 1] if k + 1 < len(anchors) else len(group)
+            out.append((i, group[i:end], "top"))
+        if anchors[0] > 0:
+            out[0] = (anchors[0], group[: anchors[1] if len(anchors) > 1 else len(group)], "ambiguous")
+        return out
+    if layout == "bottom":
+        start = 0
+        for i in anchors:
+            out.append((i, group[start: i + 1], "bottom"))
+            start = i + 1
+        if start < len(group):
+            out[-1] = (anchors[-1], out[-1][1], "ambiguous")
+        return out
+    if layout == "centre":
+        # Each reference sits at the vertical centre of its cell. Rebuild the cells from the top of
+        # the group and accept them only if they end exactly at the bottom of the group.
+        ys = [s["y"] for s in group]
+        leading = min((b - a for a, b in zip(ys, ys[1:]) if b > a), default=12.0)
+        top = group[0]["y"]
+        bounds = []
+        for i in anchors:
+            bottom = 2 * group[i]["y"] - top
+            bounds.append((top, bottom))
+            top = bottom + leading
+        if abs(bounds[-1][1] - group[-1]["y"]) < 1.0:
+            for (lo, hi), i in zip(bounds, anchors):
+                out.append((i, [s for s in group if lo - 1 <= s["y"] <= hi + 1], "centre"))
+            return out
+    return [(i, [group[i]], "ambiguous") for i in anchors]
+
+
+def layout_candidates(wk_list, case, terms, phrase=None):
+    """Case candidates from a layout-parsed list. Evidence is the row's own cell; ambiguous rows use
+    only their reference line. A working party or list never qualifies on its own."""
+    year, num, kind = re.fullmatch(r"(\d{4})/(\d{4})\((\w+)\)", case).groups()
+    out = []
+    for row in wk_list.rows:
+        text = row.evidence
+        if row.ref.year < int(year):
+            continue
+        if re.search(rf"\b{year}/{num}\s*\(\s*{kind}\s*\)", text, re.I):
+            out.append((row, "confirmed", "Procedure number in the WK list subject"))
+            continue
+        if phrase and phrase_in(phrase, text):
+            out.append((row, "probable", f"Distinctive phrase of the procedure title in the WK list subject: {phrase}"))
+            continue
+        for i, term in enumerate(terms):
+            if phrase_in(term, text):
+                out.append((row, "probable" if i == 0 else "possible", f"Literal subject phrase in the WK list: {term}"))
+                break
+    return out
+
+
+# --- Phase 6E: automatic discovery and collection -----------------------------------------------------
+
+import json
+import os
+from urllib.parse import urlencode
+
+SOURCE = "wk_list"
+CELLAR = "https://publications.europa.eu/webapi/rdf/sparql"
+PDF_URL = "https://data.consilium.europa.eu/doc/document/{series}-{number}-{year}-{version}/en/pdf"
+DISCOVERY = """PREFIX cdm: <http://publications.europa.eu/ontology/cdm#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+SELECT DISTINCT ?alias ?title ?date WHERE {
+ ?expr cdm:expression_title ?title .
+ ?title bif:contains '"list of working papers"' .
+ ?expr cdm:expression_belongs_to_work ?work ;
+   cdm:expression_uses_language <http://publications.europa.eu/resource/authority/language/ENG> .
+ ?work owl:sameAs ?alias . FILTER(STRSTARTS(STR(?alias),"http://publications.europa.eu/resource/consil/"))
+ OPTIONAL { ?work cdm:work_date_document ?date }
+} ORDER BY ?alias LIMIT 2000"""
+LIST_TITLE = re.compile(r"list of working papers", re.I)
+STATE = (
+    """CREATE TABLE IF NOT EXISTS wk_lists (
+    list_key TEXT PRIMARY KEY, title TEXT, url TEXT, sources TEXT NOT NULL, discovered TEXT NOT NULL,
+    listed TEXT, public INTEGER, state TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, parsed TEXT,
+    sha256 TEXT, pages INTEGER, rows INTEGER, unparsed TEXT, layout TEXT, working_party TEXT, files TEXT,
+    file_specific INTEGER, error TEXT)""",
+    """CREATE TABLE IF NOT EXISTS wk_list_rows (
+    list_key TEXT NOT NULL, wk_key TEXT NOT NULL, created TEXT, subject TEXT, line TEXT, page INTEGER,
+    method TEXT, working_party TEXT, PRIMARY KEY(list_key, wk_key))""",
+)
+
+
+@dataclass(frozen=True)
+class WkSettings:
+    mode: str = "on"
+    max_lists: int = 4
+
+    @classmethod
+    def from_env(cls, env=None):
+        env = os.environ if env is None else env
+        mode = (env.get("MONITOR_WK_LISTS") or "on").strip().lower()
+        if mode not in ("on", "off"):
+            raise ValueError("MONITOR_WK_LISTS must be on or off")
+        raw = env.get("MONITOR_WK_MAX_LISTS")
+        limit = int(raw) if raw not in (None, "") else 4
+        if not 0 <= limit <= 40:
+            raise ValueError("MONITOR_WK_MAX_LISTS must be between 0 and 40")
+        return cls(mode, limit)
+
+    def public(self):
+        return {"mode": self.mode, "max_lists": self.max_lists}
+
+
+@dataclass
+class WkOutcome:
+    status: str
+    lists: dict = field(default_factory=dict)
+    rows: dict = field(default_factory=dict)
+    read: list = field(default_factory=list)
+    found: dict = field(default_factory=dict)
+    discovered: dict = field(default_factory=dict)
+
+    def summary(self):
+        states = {}
+        for info in self.lists.values():
+            states[info["state"]] = states.get(info["state"], 0) + 1
+        return {"status": self.status, "lists": len(self.lists), "states": states, "read": self.read,
+                "discovered": self.discovered,
+                "candidates": {c: {lvl: sum(v == lvl for v in found.values()) for lvl in ("confirmed", "probable", "possible")}
+                               for c, found in self.found.items()}}
+
+
+def list_key(ref):
+    return ref.key
+
+
+def pdf_url(ref):
+    return PDF_URL.format(series=ref.series.replace("-", ""), number=ref.number, year=ref.year,
+                          version=ref.version.replace(" ", "-"))
+
+
+def load(db):
+    for statement in STATE:
+        db.execute(statement)
+    cols = [c[1] for c in db.execute("PRAGMA table_info(wk_lists)")]
+    lists = {r[0]: dict(zip(cols, r)) for r in db.execute("SELECT * FROM wk_lists")}
+    rows = {}
+    for r in db.execute("SELECT list_key,wk_key,created,subject,line,page,method,working_party FROM wk_list_rows"):
+        rows.setdefault(r[0], []).append(r[1:])
+    return lists, rows
+
+
+def save(db, outcome):
+    """Inside the transaction that stores the batch."""
+    for statement in STATE:
+        db.execute(statement)
+    cols = ["list_key", "title", "url", "sources", "discovered", "listed", "public", "state", "attempts", "parsed",
+            "sha256", "pages", "rows", "unparsed", "layout", "working_party", "files", "file_specific", "error"]
+    db.executemany(f"INSERT OR REPLACE INTO wk_lists({','.join(cols)}) VALUES ({','.join('?' * len(cols))})",
+                   [tuple(info.get(c) for c in cols) for info in outcome.lists.values()])
+    for key in outcome.read:
+        db.execute("DELETE FROM wk_list_rows WHERE list_key=?", (key,))
+        db.executemany("INSERT OR REPLACE INTO wk_list_rows VALUES (?,?,?,?,?,?,?,?)",
+                       [(key, *r) for r in outcome.rows.get(key, [])])
+
+
+def _note(found, key, source, title=None, listed=None, public=None):
+    info = found.setdefault(key, {"sources": set(), "title": None, "listed": None, "public": None})
+    info["sources"].add(source)
+    info["title"] = info["title"] or title
+    info["listed"] = info["listed"] or listed
+    if public is not None:
+        info["public"] = public if info["public"] is None else (info["public"] or public)
+
+
+def discover(batch, client, view=None, feed_rows=(), at_rows=()):
+    """Public Council notes titled "List of working papers ..." from CELLAR, the RSS archive, facts
+    already collected and (optionally) the Austrian EU database. Returns {list key: info}."""
+    from ..model import reference
+
+    found = {}
+    url = CELLAR + "?" + urlencode({"query": DISCOVERY, "format": "application/sparql-results+json"})
+    try:
+        data = client.json("cellar", url, "application/sparql-results+json")
+        for b in data["results"]["bindings"]:
+            alias = b["alias"]["value"].rsplit("/", 1)[-1]
+            try:
+                ref = reference(alias.replace("_", " "))
+            except ValueError:
+                continue
+            if ref.series == "ST" and LIST_TITLE.search(b["title"]["value"]):
+                _note(found, ref.key, "cellar", b["title"]["value"], (b.get("date") or {}).get("value", "")[:10], True)
+        batch.check(SOURCE, CELLAR, "parsed", query="wk_list_discovery", lists=len(found))
+    except (ValueError, KeyError, OSError) as error:
+        batch.check(SOURCE, CELLAR, "failed", query="wk_list_discovery", error=str(error))
+    for version, subject, link, access in feed_rows:
+        try:
+            ref = reference(version, document_feed=True)
+        except ValueError:
+            continue
+        if ref.series == "ST" and LIST_TITLE.search(subject or ""):
+            _note(found, ref.key, "rss", subject, None, access == "public" or None)
+    for key, record in (view or {}).get("version", {}).items():
+        title = record.get("title") or ""
+        if key.startswith("ST ") and LIST_TITLE.search(title):
+            public = record.get("access") == "public" or None
+            _note(found, key, "facts", title, record.get("date"), public)
+    for key, title, received, marking in at_rows:
+        if key.startswith("ST ") and LIST_TITLE.search(title or ""):
+            # A LIMITE list is recorded but never read: its text is not public.
+            _note(found, key, "parlament_at", title, received, False if marking == "LIMITE" else None)
+    return found
+
+
+def _priority(info, cases):
+    """Lists of the cases' period first, then lists naming a case body, newest first."""
+    year = int((info.get("listed") or "0000")[:4] or 0)
+    start = min((int(c[:4]) for c in cases), default=0)
+    return (year >= start, info.get("listed") or "", info["list_key"])
+
+
+def read_list(client, ref):
+    data = client.get("pdf", pdf_url(ref), "application/pdf,application/octet-stream", 16 * 1024**2)
+    try:
+        from hashlib import sha256
+
+        digest = sha256(data).hexdigest()
+        parsed = parse_words(words_of(data))
+    finally:
+        del data  # the PDF is never stored
+    return digest, parsed
+
+
+def candidates_for(case, info, rows, terms, phrase):
+    """Candidates of one case in one stored list."""
+    wk = LayoutList(info.get("title") or "", info.get("working_party"), info.get("layout"))
+    for wk_key, created, subject, line, page, method, party in rows:
+        from ..model import reference
+
+        try:
+            ref = reference(wk_key)
+        except ValueError:
+            continue
+        wk.rows.append(LayoutRow(ref, created or "", subject or "", line or "", page or 0, method or "ambiguous", party))
+    files = json.loads(info.get("files") or "[]")
+    if info.get("file_specific") and case in files:
+        level = "confirmed" if len(files) == 1 else "probable"
+        basis = (f"Listed in the Council's own WK list for {case}" if level == "confirmed"
+                 else f"Listed in the Council's WK list for {len(files)} files including {case}")
+        return [(row, level, basis) for row in wk.rows if row.ref.year >= int(case[:4])]
+    return layout_candidates(wk, case, terms, phrase)
+
+
+def collect(batch, store, studies, titles, client, settings, *, view=None, feed_rows=(), at_rows=()):
+    """Discover, read a bounded number of public lists, and match all stored rows to every case."""
+    from .parlament_at import relevance_terms, title_phrase
+
+    if settings.mode == "off":
+        batch.check(SOURCE, CELLAR, "disabled", error="WK-lister er slået fra")
+        return WkOutcome("disabled")
+    lists, stored = load(store.db)
+    outcome = WkOutcome("parsed", lists=lists, rows=stored)
+    found = discover(batch, client, view, feed_rows, at_rows)
+    for key, info in found.items():
+        entry = lists.get(key)
+        if entry is None:
+            entry = lists[key] = {"list_key": key, "title": info["title"], "url": None, "sources": "[]",
+                                  "discovered": batch.observed, "listed": info["listed"], "public": None,
+                                  "state": "pending", "attempts": 0}
+        sources = sorted(set(json.loads(entry["sources"])) | info["sources"])
+        entry["sources"] = json.dumps(sources)
+        entry["title"] = entry.get("title") or info["title"]
+        entry["listed"] = entry.get("listed") or info["listed"]
+        if info["public"] is not None:
+            entry["public"] = int(bool(info["public"] or entry.get("public")))
+        if entry["state"] == "pending" and entry.get("public") == 0:
+            entry["state"] = "not_public"
+        outcome.discovered[key] = sources
+    from ..model import reference
+
+    queue = sorted((e for e in lists.values() if e["state"] in ("pending", "failed") and e["attempts"] < 3
+                    and e.get("public") != 0), key=lambda e: _priority(e, studies), reverse=True)
+    for entry in queue[: settings.max_lists]:
+        ref = reference(entry["list_key"])
+        entry["url"] = pdf_url(ref)
+        entry["attempts"] += 1
+        try:
+            digest, parsed = read_list(client, ref)
+        except (ValueError, OSError, subprocess.SubprocessError) as error:
+            entry.update(state="failed", error=str(error)[:300])
+            batch.check(SOURCE, entry["url"], "failed", error=str(error))
+            outcome.status = "partial"
+            continue
+        entry.update(state="parsed" if parsed.rows else "empty", parsed=batch.observed, sha256=digest,
+                     pages=None, rows=len(parsed.rows), unparsed=json.dumps(parsed.unparsed[:50]),
+                     layout=parsed.layout, working_party=parsed.working_party, files=json.dumps(parsed.files),
+                     file_specific=int(parsed.file_specific), error=None,
+                     title=entry.get("title") or parsed.title)
+        stored[entry["list_key"]] = [(r.ref.key, r.created, r.subject[:600], r.line[:300], r.page, r.method,
+                                      r.working_party) for r in parsed.rows]
+        outcome.read.append(entry["list_key"])
+        batch.check(SOURCE, entry["url"], "parsed", rows=len(parsed.rows), layout=parsed.layout,
+                    unparsed=len(parsed.unparsed), methods={m: sum(r.method == m for r in parsed.rows)
+                                                          for m in {r.method for r in parsed.rows}})
+    for case, study in studies.items():
+        title = (titles or {}).get(case, "")
+        terms = relevance_terms(case, study, title)
+        phrase = title_phrase(title)
+        hits = {}
+        for key, rows in stored.items():
+            info = lists.get(key) or {}
+            for row, level, basis in candidates_for(case, info, rows, terms, phrase):
+                ev = Evidence(SOURCE, info.get("url") or pdf_url(reference(key)), f"{key} · {row.ref.key}", basis)
+                batch.document(row.ref, ev, title=row.subject or row.line, date=row.created, access="unknown",
+                               wk_list=key, wk_list_method=row.method, wk_list_working_party=row.working_party)
+                batch.relate("case_document", case, row.ref.key, ev, level)
+                if LEVELS[level] > LEVELS.get(hits.get(row.ref.key), 0):
+                    hits[row.ref.key] = level
+        outcome.found[case] = hits
+    return outcome
+
+
+AT_STATE = """CREATE TABLE IF NOT EXISTS wk_at_searches (
+    year INTEGER PRIMARY KEY, searched TEXT NOT NULL, total INTEGER)"""
+
+
+def at_discovery(batch, store, at_settings, cases, now, client=None, budget=3, revisit_days=30):
+    """List notes in the Austrian EU database ("List of working papers" per year), within a small
+    request budget of its own. Only when that source is enabled. Returns (rows, searched years)."""
+    from datetime import timedelta
+
+    from . import parlament_at as at
+
+    if at_settings is None or at_settings.blocker():
+        return [], {}
+    store.db.execute(AT_STATE)
+    done = dict(store.db.execute("SELECT year,searched FROM wk_at_searches").fetchall())
+    first = min((int(c[:4]) for c in cases), default=now.year)
+    stale = (now - timedelta(days=revisit_days)).isoformat()
+    years = [now.year] + [y for y in range(first, now.year) if (done.get(y) or "") < stale]
+    settings = at.AtSettings(mode="live", interval=at_settings.interval, max_requests=budget, max_items=0)
+    transport = at.Transport(batch, settings, client)
+    found, searched = [], {}
+    for year in years:
+        params = {**at.BASE_QUERY, "JAMO": [str(year)], "SUCH": ["List of working papers"]}
+        rows, page, pages, total = [], 1, 1, None
+        try:
+            while page <= pages and page <= at.MAX_PAGES:
+                total, pages, part = at.rows(transport.search("WFP_030", params, page))
+                pages = pages or 0
+                rows += part
+                page += 1
+        except (at.Stop, at.SourceError, ValueError, KeyError) as error:
+            batch.check(SOURCE, at.SEARCH.format(page=page, size=at.PAGE_SIZE), "budget" if isinstance(error, at.Stop)
+                        else "failed", query="wk_list_discovery", year=year, error=str(error))
+            break
+        for r in rows:
+            if r.ref:
+                found.append((r.ref.key, r.title, r.received, r.marking))
+        if total is not None and len({r.item for r in rows}) == total:
+            searched[year] = batch.observed
+    return found, searched
+
+
+def save_at(db, searched):
+    db.execute(AT_STATE)
+    db.executemany("INSERT OR REPLACE INTO wk_at_searches VALUES (?,?,NULL)", sorted(searched.items()))

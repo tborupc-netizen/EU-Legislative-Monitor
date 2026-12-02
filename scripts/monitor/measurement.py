@@ -12,7 +12,7 @@ from . import feeds, pdf, report
 from .access import files
 from .http import Client
 from .model import Batch, Evidence, reference
-from .sources import attempt, cellar, council_register, meetings, parlament_at, rss, tracker
+from .sources import attempt, cellar, council_register, meetings, parlament_at, rss, tracker, wk_lists
 from .store import dump
 from .studies import CUSTOMS
 from .targets import CollectionTarget, SQLiteTarget
@@ -176,9 +176,10 @@ def collect(
     priority_limit=0,
     register=None,
     parliament_at=None,
+    wk=None,
 ):
-    """`register` is a RegisterSettings and `parliament_at` an AtSettings. None (phase 1B) leaves the
-    source out entirely; a disabled setting records only that the source is switched off."""
+    """`register` is a RegisterSettings, `parliament_at` an AtSettings and `wk` a WkSettings. None
+    (phase 1B) leaves the source out entirely; a disabled setting records only that it is switched off."""
     target = target or SQLiteTarget()
     studies = target.studies()
     if not studies:
@@ -286,14 +287,21 @@ def collect(
         register_outcome = council_register.collect(
             batch, store, studies, known, register, view=prior, priority_cases=priority_cases
         )
+    titles = {c: prior["case"].get(c, {}).get("title", "") for c in studies}
+    titles.update({key: v["title"] for kind, key, _, v in batch.facts
+                   if kind == "case" and key in studies and v.get("title")})
     at_outcome = None
     if parliament_at is not None:
-        titles = {c: prior["case"].get(c, {}).get("title", "") for c in studies}
-        titles.update({key: v["title"] for kind, key, _, v in batch.facts
-                       if kind == "case" and key in studies and v.get("title")})
         at_outcome = parlament_at.collect(
             batch, store, studies, known, parliament_at, titles=titles, priority_cases=priority_cases
         )
+    wk_outcome, wk_years = None, {}
+    if wk is not None:
+        feed_rows = target.wk_list_feed() if hasattr(target, "wk_list_feed") else ()
+        at_rows, wk_years = ([], {}) if wk.mode == "off" else wk_lists.at_discovery(
+            batch, store, parliament_at, studies, datetime.fromisoformat(batch.observed))
+        wk_outcome = wk_lists.collect(batch, store, studies, titles, client, wk, view=prior,
+                                      feed_rows=feed_rows, at_rows=at_rows)
     for case in studies:
         meetings.from_events(batch, case)
 
@@ -301,6 +309,9 @@ def collect(
         # The Austrian queue is written in the same transaction as the facts it produced.
         if at_outcome and at_outcome.queue is not None:
             parlament_at.save_queue(db, at_outcome.queue)
+        if wk_outcome and wk_outcome.status != "disabled":
+            wk_lists.save(db, wk_outcome)
+            wk_lists.save_at(db, wk_years)
 
     run, changes = store.apply(batch, hook=source_state)
     if register_outcome and register_outcome.state:
@@ -373,6 +384,8 @@ def collect(
         summary["register"] = register_outcome.summary()
     if at_outcome:
         summary["parliament_at"] = at_outcome.summary()
+    if wk_outcome:
+        summary["wk_lists"] = wk_outcome.summary()
     compact = {k: v for k, v in summary.items() if k not in ("sources", "cases", "problems", "http")}
     compact["cases"] = {
         case: {

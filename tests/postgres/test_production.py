@@ -83,9 +83,10 @@ class Sources:
         b.check("cellar", CELLAR, "parsed", case=case, query="identity")
 
     def __call__(self, store, output, limit, *, target, priority_cases=(), priority_limit=0, register=None,
-                 parliament_at=None):
+                 parliament_at=None, wk=None):
         self.register = register
         self.parliament_at = parliament_at
+        self.wk = wk
         index = self.day
         self.day += 1
         studies = target.studies()

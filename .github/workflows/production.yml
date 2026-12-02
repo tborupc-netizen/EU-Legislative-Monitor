@@ -73,6 +73,10 @@ jobs:
           MONITOR_AT_INTERVAL: ${{ vars.MONITOR_AT_INTERVAL }}
           MONITOR_AT_MAX_REQUESTS: ${{ vars.MONITOR_AT_MAX_REQUESTS }}
           MONITOR_AT_MAX_ITEMS: ${{ vars.MONITOR_AT_MAX_ITEMS }}
+          MONITOR_AT_REVISIT_DAYS: ${{ vars.MONITOR_AT_REVISIT_DAYS }}
+          MONITOR_AT_ITEM_REVISIT_DAYS: ${{ vars.MONITOR_AT_ITEM_REVISIT_DAYS }}
+          MONITOR_AT_MAX_DEPTH: ${{ vars.MONITOR_AT_MAX_DEPTH }}
+          MONITOR_WK_LISTS: ${{ vars.MONITOR_WK_LISTS }}
           TRIGGER: ${{ github.event_name == 'schedule' && 'schedule' || 'manual' }}
           PDF_LIMIT: ${{ inputs.pdf_limit || 8 }}
           INITIALIZE: ${{ inputs.initialize && '--initialize' || '' }}
