@@ -25,6 +25,10 @@
       false
     ],
     [
+      "monitor.collection_queue",
+      true
+    ],
+    [
       "monitor.collection_run",
       true
     ],
@@ -195,11 +199,27 @@
       true
     ],
     [
+      "public.monitor_history_status",
+      true
+    ],
+    [
+      "public.monitor_meeting_block_documents",
+      true
+    ],
+    [
+      "public.monitor_meeting_blocks",
+      true
+    ],
+    [
       "public.monitor_meeting_documents",
       true
     ],
     [
       "public.monitor_meeting_duplicates",
+      true
+    ],
+    [
+      "public.monitor_meeting_registrations",
       true
     ],
     [
@@ -290,6 +310,10 @@
     ],
     [
       "monitor.lang_config(lang text)",
+      false
+    ],
+    [
+      "monitor.meeting_block_id(p_case text, p_date date, p_meeting text)",
       false
     ],
     [
@@ -410,6 +434,20 @@
     ],
     [
       "monitor.change_event:corpus_read",
+      "SELECT",
+      [
+        "authenticated"
+      ]
+    ],
+    [
+      "monitor.collection_queue:collector_all",
+      "ALL",
+      [
+        "monitor_collector"
+      ]
+    ],
+    [
+      "monitor.collection_queue:read_queue",
       "SELECT",
       [
         "authenticated"
@@ -931,6 +969,31 @@
       "UPDATE"
     ],
     [
+      "monitor.collection_queue",
+      "authenticated",
+      "SELECT"
+    ],
+    [
+      "monitor.collection_queue",
+      "monitor_collector",
+      "DELETE"
+    ],
+    [
+      "monitor.collection_queue",
+      "monitor_collector",
+      "INSERT"
+    ],
+    [
+      "monitor.collection_queue",
+      "monitor_collector",
+      "SELECT"
+    ],
+    [
+      "monitor.collection_queue",
+      "monitor_collector",
+      "UPDATE"
+    ],
+    [
       "monitor.collection_run",
       "monitor_collector",
       "DELETE"
@@ -1726,6 +1789,36 @@
       "SELECT"
     ],
     [
+      "public.monitor_history_status",
+      "authenticated",
+      "SELECT"
+    ],
+    [
+      "public.monitor_history_status",
+      "monitor_collector",
+      "SELECT"
+    ],
+    [
+      "public.monitor_meeting_block_documents",
+      "authenticated",
+      "SELECT"
+    ],
+    [
+      "public.monitor_meeting_block_documents",
+      "monitor_collector",
+      "SELECT"
+    ],
+    [
+      "public.monitor_meeting_blocks",
+      "authenticated",
+      "SELECT"
+    ],
+    [
+      "public.monitor_meeting_blocks",
+      "monitor_collector",
+      "SELECT"
+    ],
+    [
       "public.monitor_meeting_documents",
       "authenticated",
       "SELECT"
@@ -1742,6 +1835,16 @@
     ],
     [
       "public.monitor_meeting_duplicates",
+      "monitor_collector",
+      "SELECT"
+    ],
+    [
+      "public.monitor_meeting_registrations",
+      "authenticated",
+      "SELECT"
+    ],
+    [
+      "public.monitor_meeting_registrations",
       "monitor_collector",
       "SELECT"
     ],
@@ -2217,6 +2320,16 @@
     [
       "monitor.lang_config(lang text)",
       "default",
+      "EXECUTE"
+    ],
+    [
+      "monitor.meeting_block_id(p_case text, p_date date, p_meeting text)",
+      "authenticated",
+      "EXECUTE"
+    ],
+    [
+      "monitor.meeting_block_id(p_case text, p_date date, p_meeting text)",
+      "monitor_collector",
       "EXECUTE"
     ],
     [

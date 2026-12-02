@@ -101,7 +101,7 @@ def candidates(conn):
     """Unassigned, non-baseline changes for active watches with mail enabled."""
     return conn.execute(
         """SELECT w.user_id,w.case_id,c.source_row,c.event_type,c.subject_key,c.old_value,c.new_value,
-                  w.languages,w.event_types
+                  w.languages,w.event_types,c.run_id
            FROM public.monitor_watches w
            JOIN monitor.case_change c ON c.case_id=w.case_id AND c.source_row>w.notify_after AND NOT c.baseline
            LEFT JOIN public.monitor_notification_settings s ON s.user_id=w.user_id
@@ -186,13 +186,14 @@ class Lookup:
         if cache not in self._meetings:
             row = self.conn.execute(
                 """SELECT m.meeting_id,m.body,m.title,m.meeting_date,m.status,m.source_url,
+                     monitor.meeting_block_id(%s,m.meeting_date,m.meeting_id),
                      (SELECT CASE WHEN rv.decision='approved' THEN 'confirmed' ELSE r.automatic_confidence::text END
                       FROM monitor.relation r LEFT JOIN LATERAL (SELECT decision FROM monitor.relation_review x
                         WHERE x.relation_id=r.relation_id ORDER BY observed DESC LIMIT 1) rv ON true
                       WHERE r.kind='case_meeting' AND r.case_id=%s AND r.meeting_id=m.meeting_id
                         AND rv.decision IS DISTINCT FROM 'rejected')
                    FROM monitor.meeting m WHERE m.meeting_id=%s""",
-                (case_id, key),
+                (case_id, case_id, key),
             ).fetchone()
             self._meetings[cache] = (
                 None
@@ -203,10 +204,26 @@ class Lookup:
                     "date": row[3],
                     "status": row[4],
                     "url": official(row[5]),
-                    "confidence": row[6],
+                    "block": row[6],
+                    "confidence": row[7],
                 }
             )
         return self._meetings[cache]
+
+    def block_known_before(self, meeting, case_id, run_id):
+        """True if another confirmed registration of the same case and date was published before
+        this run: the change adds a source to a known meeting date, not a new meeting."""
+        if not meeting.get("block") or run_id is None:
+            return False
+        return self.conn.execute(
+            """SELECT EXISTS(SELECT FROM monitor.meeting m
+                 JOIN monitor.relation r ON r.kind='case_meeting' AND r.case_id=%s AND r.meeting_id=m.meeting_id
+                 JOIN monitor.source_observation o ON o.relation_id=r.relation_id
+                 WHERE monitor.meeting_block_id(%s,m.meeting_date,m.meeting_id)=%s AND m.meeting_id<>%s
+                   AND r.automatic_confidence='confirmed'
+                   AND o.observed<(SELECT observed FROM monitor.collection_run WHERE run_id=%s))""",
+            (case_id, case_id, meeting["block"], meeting["id"], run_id),
+        ).fetchone()[0]
 
     def relation(self, key):
         row = self.conn.execute(
@@ -215,7 +232,7 @@ class Lookup:
         return row and dict(zip(("kind", "case_id", "meeting_id", "version_id"), row))
 
 
-def describe(lookup, case_id, event_type, subject, old, new, languages):
+def describe(lookup, case_id, event_type, subject, old, new, languages, run_id=None):
     """Return a renderable item, or None when the change is not a notifiable event."""
     old, new = _unwrap(old), _unwrap(new)
     category = CATEGORY.get(event_type)
@@ -257,6 +274,8 @@ def describe(lookup, case_id, event_type, subject, old, new, languages):
         allowed = ("confirmed",) if event_type in ("new_meeting", "new_agenda_item") else ("confirmed", "probable")
         if meeting["confidence"] not in allowed:
             return None
+        if event_type == "new_meeting" and lookup.block_known_before(meeting, case_id, run_id):
+            return None  # another source for an already notified meeting date
         if event_type == "new_agenda_item":
             if old == "agenda" and not any(
                 t.casefold() in str(new).casefold() for t in lookup.case(case_id)["terms"]
@@ -287,8 +306,8 @@ def collect_items(conn):
     lookup = Lookup(conn)
     users = defaultdict(lambda: defaultdict(list))
     rows = defaultdict(set)
-    for user, case_id, row, event_type, subject, old, new, languages, wanted in candidates(conn):
-        item = describe(lookup, case_id, event_type, subject, old, new, languages or ["da", "en"])
+    for user, case_id, row, event_type, subject, old, new, languages, wanted, run_id in candidates(conn):
+        item = describe(lookup, case_id, event_type, subject, old, new, languages or ["da", "en"], run_id)
         # Every examined change is assigned to the digest, also when filtered, so it is never
         # reconsidered. Filtered changes are not rendered.
         rows[user].add((case_id, row))
@@ -307,9 +326,15 @@ def condense(items):
 
     listed = {vid(i) for i in items if i["category"] in ("documents", "versions")}
     access = {vid(i) for i in items if i["type"] == "access_changed"}
-    languages, result = {}, []
+    languages, result, blocks = {}, [], set()
     for item in items:
         v = vid(item)
+        if item["type"] == "new_meeting":
+            # One entry per case and meeting date, however many sources registered it.
+            block = (item.get("meeting") or {}).get("block")
+            if block in blocks:
+                continue
+            blocks.add(block)
         if item["category"] == "languages":
             if v in listed:
                 continue

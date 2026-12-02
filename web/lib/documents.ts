@@ -3,38 +3,8 @@ import { sourceLink } from "@/lib/document-labels";
 import { parseHeader, type Header } from "@/lib/present";
 import { getClient } from "@/lib/server";
 import { recentSince } from "@/lib/format";
-
-/** The ranges and deterministic ordering preserve rows above PostgREST's response cap. */
-async function pages<T>(
-  query: (
-    start: number,
-    end: number,
-  ) => PromiseLike<{ data: T[] | null; error: unknown }>,
-) {
-  const rows: T[] = [];
-  for (let from = 0; ; from += 400) {
-    const { data, error } = await query(from, from + 399);
-    if (error || !data) throw new Error("Dokumentdata kunne ikke hentes.");
-    rows.push(...data);
-    if (data.length < 400) return rows;
-  }
-}
-
-/** Reads keys in chunks of 30, at most six chunks at a time, and keeps the original order. */
-async function byIds<T>(ids: string[], read: (keys: string[]) => Promise<T[]>) {
-  const chunks: string[][] = [];
-  for (let i = 0; i < ids.length; i += 30) chunks.push(ids.slice(i, i + 30));
-  const results: T[][] = new Array(chunks.length);
-  let next = 0;
-  async function worker() {
-    while (next < chunks.length) {
-      const index = next++;
-      results[index] = await read(chunks[index]);
-    }
-  }
-  await Promise.all(Array.from({ length: Math.min(6, chunks.length) }, worker));
-  return results.flat();
-}
+import { byIds, pages } from "@/lib/paging";
+import { blockLabel, bodiesOf } from "@/lib/meeting-blocks";
 
 /** Reads that only enrich the view. A missing view (migration not yet installed) is not fatal. */
 async function optional<T>(read: () => Promise<T[]>): Promise<T[]> {
@@ -67,21 +37,22 @@ export async function documentGroups(caseId: string) {
         .order("version_id")
         .range(a, b),
     ),
+    // Meeting dates come from the consolidated blocks: one entry per case and date.
     pages((a, b) =>
       db
-        .from("monitor_meeting_documents")
-        .select("version_id,meeting_id")
+        .from("monitor_meeting_block_documents")
+        .select("version_id,block_id")
         .eq("case_id", caseId)
         .order("version_id")
-        .order("meeting_id")
+        .order("block_id")
         .range(a, b),
     ),
     pages((a, b) =>
       db
-        .from("monitor_meetings")
-        .select("meeting_id,meeting_date,body,title,confidence")
+        .from("monitor_meeting_blocks")
+        .select("block_id,meeting_date,bodies,confidence")
         .eq("case_id", caseId)
-        .order("meeting_id")
+        .order("block_id")
         .range(a, b),
     ),
     optional(() =>
@@ -130,10 +101,10 @@ export async function documentGroups(caseId: string) {
   ]);
   const meetingInfo = new Map(
     meetings.map((m) => [
-      m.meeting_id,
+      m.block_id,
       {
         date: m.meeting_date ?? "",
-        body: m.body ?? m.title ?? "",
+        body: blockLabel(bodiesOf(m.bodies)),
         confidence: m.confidence ?? "possible",
       },
     ]),
@@ -195,8 +166,8 @@ export async function documentGroups(caseId: string) {
             meetings: [
               ...new Set(
                 links
-                  .filter((m) => m.version_id === v.version_id && m.meeting_id)
-                  .map((m) => m.meeting_id!),
+                  .filter((m) => m.version_id === v.version_id && m.block_id)
+                  .map((m) => m.block_id!),
               ),
             ].flatMap((id) => {
               const m = meetingInfo.get(id);
@@ -260,11 +231,11 @@ export async function readDocument(baseId: string) {
     byIds(ids, (keys) =>
       pages((a, b) =>
         db
-          .from("monitor_meeting_documents")
-          .select("case_id,meeting_id,version_id")
+          .from("monitor_meeting_block_documents")
+          .select("case_id,block_id,version_id,document_confidence,meeting_ids")
           .in("version_id", keys)
           .order("case_id")
-          .order("meeting_id")
+          .order("block_id")
           .order("version_id")
           .range(a, b),
       ),
@@ -309,19 +280,14 @@ export async function readDocument(baseId: string) {
       ),
     ),
     byIds(
-      [
-        ...new Set(
-          meetings.flatMap((m) => (m.meeting_id ? [m.meeting_id] : [])),
-        ),
-      ],
+      [...new Set(meetings.flatMap((m) => (m.block_id ? [m.block_id] : [])))],
       (keys) =>
         pages((a, b) =>
           db
-            .from("monitor_meetings")
-            .select("case_id,meeting_id,title,body,meeting_date,source_url")
-            .in("meeting_id", keys)
-            .order("meeting_id")
-            .order("case_id")
+            .from("monitor_meeting_blocks")
+            .select("case_id,block_id,meeting_date,end_date,confidence,timing,bodies")
+            .in("block_id", keys)
+            .order("block_id")
             .range(a, b),
         ),
     ),

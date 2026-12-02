@@ -381,6 +381,51 @@ def import_logs(conn, db, case_ids):
     )
 
 
+def import_queue(conn, db, case_ids):
+    """Publish the Austrian collection queue (phase 6E) per case and search. Skipped while the
+    migration that creates monitor.collection_queue is not installed; the checkpoint keeps the queue."""
+    if not conn.execute("SELECT to_regclass('monitor.collection_queue') IS NOT NULL").fetchone()[0]:
+        return None
+    if not db.execute("SELECT 1 FROM sqlite_master WHERE name='parlament_at_tasks'").fetchone():
+        return 0
+    open_rows = defaultdict(lambda: [0, 0])
+    tasks = db.execute(
+        """SELECT case_id,task,kind,reason,state,total,items,attempts,last_error,updated,results_complete,
+                  completed,due FROM parlament_at_tasks"""
+    ).fetchall()
+    states = {
+        (r[0], r[1]): r[2]
+        for r in db.execute("SELECT case_id,item,state FROM parlament_at_pending")
+    }
+    rows, searched = [], defaultdict(set)
+    for case, task, kind, reason, state, total, items, attempts, error, updated, complete, completed, due in tasks:
+        if case not in case_ids:
+            continue
+        urls = json.loads(items or "[]")
+        searched[case].update(urls)
+        pending = sum(states.get((case, u)) in ("pending", "failed") for u in urls)
+        failed = sum(states.get((case, u)) == "failed" for u in urls)
+        rows.append((case, "parlament_at", task, kind, reason, state, total, len(urls), pending, failed, attempts,
+                     (error or "")[:300] or None, updated, complete, completed, due))
+    # Rows reached by links, not by a search, are counted on a synthetic per-case entry.
+    for (case, url), state in states.items():
+        if case in case_ids and state in ("pending", "failed") and url not in searched[case]:
+            open_rows[case][0] += 1
+            open_rows[case][1] += state == "failed"
+    for case, (pending, failed) in open_rows.items():
+        rows.append((case, "parlament_at", "links", "links", "historical", "items_pending" if pending else "complete",
+                     None, pending, pending, failed, 0, None, None, None, None, None))
+    conn.execute("DELETE FROM monitor.collection_queue WHERE source='parlament_at'")
+    if rows:
+        with conn.cursor().copy(
+            """COPY monitor.collection_queue(case_id,source,task,kind,reason,state,total,row_count,open_items,
+               failed_items,attempts,last_error,updated,results_complete,completed,due) FROM STDIN"""
+        ) as copy:
+            for row in rows:
+                copy.write_row(row)
+    return len(rows)
+
+
 def import_text(conn, db, view):
     available = files(view)
     indexed = {r["key"]: r for r in db.execute("SELECT * FROM indexed")}
@@ -539,6 +584,7 @@ def import_checkpoint(conn, path, after=None):
         conn.execute("SELECT set_config('monitor.importing',%s,true)", (previous_setting or "",))
         import_observations(conn, db)
         import_logs(conn, db, ids)
+        queued = import_queue(conn, db, ids)
         skipped = import_text(conn, db, view)
         conn.execute(
             "INSERT INTO monitor.import_receipt(digest,last_run) VALUES (%s,%s)", (digest, max(runs))
@@ -551,4 +597,5 @@ def import_checkpoint(conn, path, after=None):
             "versions": len(view["version"]),
             "pages": conn.execute("SELECT count(*) FROM monitor.text_page").fetchone()[0],
             "skipped_unpublished_pages": skipped,
+            "collection_queue": queued,
         }

@@ -305,6 +305,27 @@ class ProductionTests(unittest.TestCase):
         self.run_day(1, mail=DRY)
         self.assertEqual(self.digests(U2), [])
 
+    def test_a_second_source_for_a_known_meeting_date_is_not_a_new_meeting(self):
+        """Phase 6E: one notification per case and meeting date, however many sources register it."""
+        self.bootstrap()
+        self.as_user(U1, "SELECT public.monitor_follow_or_request(%s)", (CASE,))
+        self.as_user(U1, "UPDATE public.monitor_watches SET event_types='{meetings}'")
+
+        def sources(b, case):
+            # The baseline already has event:m1 on 10 December (Coreper II).
+            b.add("meeting", "mpo:77", EV, date="2026-12-10", body="Coreper 2 - Permanent Representatives Committee")
+            b.relate("case_meeting", case, "mpo:77", EV)
+            for key in ("mpo:78", "event:m78"):
+                b.add("meeting", key, EV, date="2026-12-14", body="Coreper II")
+                b.relate("case_meeting", case, key, EV)
+
+        self.sources.extra[0] = sources
+        self.run_day(0, mail=DRY)
+        (_, _, _, _, text), = self.digests(U1)
+        self.assertEqual(text.count("Nyt bekræftet møde"), 1)
+        self.assertIn("14. december 2026", text)
+        self.assertNotIn("10. december 2026", text)
+
     def test_failed_and_partial_collection(self):
         self.bootstrap()
         before = checkpoints.status(self.conn)["checkpoints"][0]["digest"]
