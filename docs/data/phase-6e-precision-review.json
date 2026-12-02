@@ -1,0 +1,4046 @@
+{
+ "reviewed": "2026-12-02",
+ "method": "Seeded stratified sample (acceptance.review_sample, seed 6, at most 25 per case and level) of relations that phase 6E found and production did not have. Each item was judged from title, evidence basis and source. relevant = a document of the case or the agenda of a meeting that treated it; related = context material that is not a document of the procedure; not_relevant; uncertain = plausible but not verified. Coreper/Council agenda versions linked only because another version of the same agenda is evidenced are uncertain (the case may be added or removed between agenda versions).",
+ "cases": {
+  "2026/0265(COD)": {
+   "confirmed": {
+    "population": 16,
+    "sample_size": 16,
+    "verdicts": {
+     "relevant": 16
+    },
+    "items": [
+     {
+      "version": "CM 4407/2026 INIT",
+      "title": "Research Working Party Meeting Date: 6 October 2026 Time: 10:00 Venue: COUNCIL JUSTUS LIPSIUS BUILDING Rue de la Loi 175, 1048 BRUSSELS",
+      "basis": [
+       "Exact version independently linked to the procedure"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Research Working Party agenda listing ST 12969/2026 (the proposal)"
+     },
+     {
+      "version": "CM 4828/2026 INIT",
+      "title": "Consultation of the European Economic and Social Committee by the Council on a Proposal for a Regulation of the European Parliament and of the Council on public contracts and concessions, repealing Di",
+      "basis": [
+       "Exact interinstitutional procedure in RSS metadata",
+       "Procedure number in the source title"
+      ],
+      "sources": [
+       "parlament_at",
+       "rss"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "CM 4835/2026 INIT",
+      "title": "Working Party (Attachés) on Competitiveness and Growth (Public Procurement)",
+      "basis": [
+       "Exact version already linked to procedure",
+       "Exact version independently linked to the procedure"
+      ],
+      "sources": [
+       "parlament_at",
+       "rss"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "CM 4835/2026 REV 1",
+      "title": "Working Party (Attachés) on Competitiveness and Growth (Public Procurement)",
+      "basis": [
+       "Exact version already linked to procedure",
+       "Exact version independently linked to the procedure"
+      ],
+      "sources": [
+       "parlament_at",
+       "rss"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 15211/2026 INIT",
+      "title": "Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL on public contracts and concessions, repealing Directives 2014/23/EU, 2014/24/EU and 2014/25/EU, and amending Regulations (EC) N",
+      "basis": [
+       "Exact version already linked to procedure",
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at",
+       "rss"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 15694/2026 INIT",
+      "title": "Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL on public contracts and concessions, repealing Directives 2014/23/EU, 2014/24/EU and 2014/25/EU, and amending Regulations (EC) N",
+      "basis": [
+       "Exact version already linked to procedure",
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at",
+       "rss"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 14963/2026 COR 1",
+      "title": "Public Procurement Act: Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL on public contracts and concessions, repealing Directives 2014/23/EU, 2014/24/EU and 2014/25/EU, and ame",
+      "basis": [
+       "Exact version already linked to procedure",
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at",
+       "rss"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 14963/2026 INIT",
+      "title": "Draft proposal for a Regulation on public contracts and concessions, repealing Directives 2014/23/EU, 2014/24/EU and 2014/25/EU, and amending Regulations (EC) No 1370/2007, (EU) 2023/1542, (EU) 2024/1",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 14963/2026 REV 1",
+      "title": "Public Procurement Act: Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL on public contracts and concessions, repealing Directives 2014/23/EU, 2014/24/EU and 2014/25/EU, and ame",
+      "basis": [
+       "Exact version already linked to procedure",
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at",
+       "rss"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 14963/2026 REV 1 ADD 1",
+      "title": "Public Procurement Act: Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL on public contracts and concessions, repealing Directives 2014/23/EU, 2014/24/EU and 2014/25/EU, and ame",
+      "basis": [
+       "Exact version already linked to procedure",
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at",
+       "rss"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 14963/2026 REV 1 ADD 2",
+      "title": "Public Procurement Act: Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL on public contracts and concessions, repealing Directives 2014/23/EU, 2014/24/EU and 2014/25/EU, and ame",
+      "basis": [
+       "Exact version already linked to procedure",
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at",
+       "rss"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 14963/2026 REV 1 ADD 3",
+      "title": "Draft proposal for a Regulation on public contracts and concessions, repealing Directives 2014/23/EU, 2014/24/EU and 2014/25/EU, and amending Regulations (EC) No 1370/2007, (EU) 2023/1542, (EU) 2024/1",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 14963/2026 REV 1 ADD 4",
+      "title": "Draft proposal for a Regulation on public contracts and concessions, repealing Directives 2014/23/EU, 2014/24/EU and 2014/25/EU, and amending Regulations (EC) No 1370/2007, (EU) 2023/1542, (EU) 2024/1",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 16163/2026 INIT",
+      "title": "Public Procurement Act: Proposal for a Regulation on public contracts and concessions, repealing Directives 2014/23/EU, 2014/24/EU and 2014/25/EU, and amending Regulations (EC) No 1370/2007, (EU) 2023",
+      "basis": [
+       "Exact version already linked to procedure",
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at",
+       "rss"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 16561/2026 REV 1",
+      "title": "Revised Presidency Flash for the Working Party meeting on Competitiveness and Growth (Public Procurement) on 29 and 30 October 2026",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 18616/2026 INIT",
+      "title": "Public Procurement Act: Proposal for a Regulation of the European Parliament and of the Council on public contracts and concessions, repealing Directive 2014/23/EU, Directive 2014/24/EU and Directive ",
+      "basis": [
+       "Exact case document identifier",
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at",
+       "rss"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     }
+    ]
+   },
+   "probable": {
+    "population": 6,
+    "sample_size": 6,
+    "verdicts": {
+     "uncertain": 2,
+     "relevant": 4
+    },
+    "items": [
+     {
+      "version": "ST 15727/2026 INIT",
+      "title": "DE FASTE REPRÆSENTANTERS KOMITÉ (1. afdeling)",
+      "basis": [
+       "Another version of an independently evidenced base document"
+      ],
+      "sources": [
+       "rss"
+      ],
+      "verdict": "uncertain",
+      "reason": "Agenda version linked through another version of the same agenda"
+     },
+     {
+      "version": "ST 15727/2026 REV 2",
+      "title": "DE FASTE REPRÆSENTANTERS KOMITÉ (1. afdeling)",
+      "basis": [
+       "Another version of an independently evidenced base document"
+      ],
+      "sources": [
+       "rss"
+      ],
+      "verdict": "uncertain",
+      "reason": "Agenda version linked through another version of the same agenda"
+     },
+     {
+      "version": "WK 15018/2026 INIT",
+      "title": "Presentation by the Commission on the Public Procurement Act",
+      "basis": [
+       "Literal subject phrase: Public Procurement Act"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 15445/2026 INIT",
+      "title": "Presentation by the Commission on the Public Procurement Act",
+      "basis": [
+       "Literal subject phrase: Public Procurement Act"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 18045/2026 ADD 1",
+      "title": "Draft proposal for a Regulation on public contracts and concessions, repealing Directives 2014/23/EU, 2014/24/EU and 2014/25/EU, and amending Regulations (EC) No 1370/2007, (EU) 2023/1542, (EU) 2024/1",
+      "basis": [
+       "Distinctive phrase of the original procedure title: on public contracts and concessions"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 18045/2026 INIT",
+      "title": "Draft proposal for a Regulation on public contracts and concessions, repealing Directives 2014/23/EU, 2014/24/EU and 2014/25/EU, and amending Regulations (EC) No 1370/2007, (EU) 2023/1542, (EU) 2024/1",
+      "basis": [
+       "Distinctive phrase of the original procedure title: on public contracts and concessions"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     }
+    ]
+   },
+   "possible": {
+    "population": 0,
+    "sample_size": 0,
+    "verdicts": {},
+    "items": []
+   },
+   "rejected_austrian_items": {
+    "population": 11,
+    "held_rows": 20,
+    "verdicts": {
+     "false_negative": 1,
+     "correctly_rejected": 10
+    },
+    "items": [
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/102046",
+      "number": "WK 17255/26 LIMITE",
+      "title": "Presidency Flash for the Working Party on Competitiveness and Growth (Public Procurement) on 11 November 2026",
+      "origin": "session",
+      "verdict": "false_negative",
+      "reason": "Presidency flash for the working-party meeting on the case on 11 November 2026; only session evidence"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/92133",
+      "number": "RAT: WK 14273/26",
+      "title": "",
+      "origin": "samesession",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/92134",
+      "number": "RAT: WK 14269/26",
+      "title": "",
+      "origin": "samesession",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/92885",
+      "number": "CM 4228/26 LIMITE",
+      "title": "Meeting of the Working Party on Defence Industry Date: 29 September 2026 Time: 14:30 Venue: COUNCIL EUROPA BUILDING Rue de la Loi 167, 1048 BRUSSELS",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/93152",
+      "number": "WK 14549/26 LIMITE",
+      "title": "Draft proposal for a Directive amending Directives 2009/43/EC and 2009/81/EC, as regards the simplification of intra-EU transfers of defence-related products and the simplification of security and def",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/93153",
+      "number": "WK 14549/26 ADD1 LIMITE",
+      "title": "Draft proposal for a Directive amending Directives 2009/43/EC and 2009/81/EC, as regards the simplification of intra-EU transfers of defence-related products and the simplification of security and def",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/93229",
+      "number": "RAT: 12970/26",
+      "title": "",
+      "origin": "agenda",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/93369",
+      "number": "WK 14549/26 REV1 LIMITE",
+      "title": "Draft proposal for a Directive amending Directives 2009/43/EC and 2009/81/EC, as regards the simplification of intra-EU transfers of defence-related products and the simplification of security and def",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/93594",
+      "number": "WK 14549/26 REV2 LIMITE",
+      "title": "Draft proposal for a Directive amending Directives 2009/43/EC and 2009/81/EC, as regards the simplification of intra-EU transfers of defence-related products and the simplification of security and def",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/94469",
+      "number": "WK 15020/26 LIMITE",
+      "title": "Security Action for Europe (SAFE) Implementation/Presentation by the Commission",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/96301",
+      "number": "WK 15443/26 LIMITE",
+      "title": "European Innovation Act/Presentation by the Commission",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     }
+    ]
+   }
+  },
+  "2021/0106(COD)": {
+   "confirmed": {
+    "population": 91,
+    "sample_size": 25,
+    "verdicts": {
+     "relevant": 25
+    },
+    "items": [
+     {
+      "version": "CM 1557/2022 INIT",
+      "title": "GROUPE \"TÉLÉCOMMUNICATIONS ET SOCIÉTÉ DE L'INFORMATION\" Date: 10 février 2022 Heure: 10:00 Lieu: CONSEIL BÂTIMENT LEX Rue de la Loi 145, 1048 BRUXELLES",
+      "basis": [
+       "Official agenda lists ST 5756/2022, which is confirmed for the case"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "CM 2936/2022 INIT",
+      "title": "RÉUNION DU GROUPE \"TÉLÉCOMMUNICATIONS ET SOCIÉTÉ DE L'INFORMATION\" Date: 10 mai 2022 Heure: 10:00 Lieu: CONSEIL BÂTIMENT LEX Rue de la Loi 145, 1048 BRUXELLES",
+      "basis": [
+       "Official agenda lists ST 8846/2022, which is confirmed for the case"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "CM 3010/2021 INIT",
+      "title": "WORKING PARTY ON TELECOMMUNICATIONS AND INFORMATION SOCIETY Date: 6 May 2021 Time: 10.00 Venue: COUNCIL LEX BUILDING Rue de la Loi 145, 1048 BRUSSELS",
+      "basis": [
+       "Official agenda lists ST 8115/2021, which is confirmed for the case"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "CM 4409/2022 INIT",
+      "title": "WORKING PARTY ON TELECOMMUNICATIONS AND INFORMATION SOCIETY Date: 22 September 2022 Time: 10.00 Venue: COUNCIL EUROPA BUILDING Rue de la Loi 155, 1048 BRUSSELS",
+      "basis": [
+       "Exact version independently linked to the procedure"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "CM 4409/2022 REV 1",
+      "title": "WORKING PARTY ON TELECOMMUNICATIONS AND INFORMATION SOCIETY Date: 22 September 2022 Time: 10.00 Venue: COUNCIL EUROPA BUILDING Rue de la Loi 155, 1048 BRUSSELS",
+      "basis": [
+       "Exact version independently linked to the procedure"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "CM 4762/2021 INIT",
+      "title": "WORKING PARTY ON TELECOMMUNICATIONS AND INFORMATION SOCIETY Date: 5 October 2021 Time: 10.00 Venue: COUNCIL JUSTUS LIPSIUS BUILDING Rue de la Loi 175, 1048 BRUSSELS",
+      "basis": [
+       "Official agenda lists ST 8115/2021, which is confirmed for the case"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "CM 4828/2021 INIT",
+      "title": "WORKING PARTY ON TELECOMMUNICATIONS AND INFORMATION SOCIETY Date: 12 October 2021 Time: 10.00 Venue: EUROPA BUILDING Rue de la Loi 155, 1048 BRUSSELS",
+      "basis": [
+       "Official agenda lists ST 8115/2021, which is confirmed for the case"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "CM 4913/2022 INIT",
+      "title": "WORKING PARTY ON TELECOMMUNICATIONS AND INFORMATION SOCIETY Date: 25 October 2022 Time: 9.30 Venue: COUNCIL LEX BUILDING Rue de la Loi 145, 1048 BRUSSELS",
+      "basis": [
+       "Official agenda lists ST 13102/2022, which is confirmed for the case"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "CM 5171/2022 INIT",
+      "title": "WORKING PARTY ON TELECOMMUNICATIONS AND INFORMATION SOCIETY Date: 8 November 2022 Time: 9.30 Venue: COUNCIL JUSTUS LIPSIUS BUILDING Rue de la Loi 175, 1048 BRUSSELS",
+      "basis": [
+       "Official agenda lists ST 13955/2022, which is confirmed for the case"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "PE-CONS 24/2024 INIT",
+      "title": "VERORDNUNG DES EUROPÄISCHEN PARLAMENTS UND DES RATES zur Festlegung harmonisierter Vorschriften für künstliche Intelligenz und zur Änderung der Verordnungen (EG) Nr. 300/2008, (EU) Nr. 167/2013, (EU) ",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 10710/2024 INIT",
+      "title": "Regulation (EU) of the European Parliament and of the Council of 13 June 2024 laying down harmonised rules on artificial intelligence and amending Regulations (EC) No 300/2008, (EU) No 167/2013, (EU) ",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 12302/2022 COR 1",
+      "title": "Vorschlag für eine Verordnung des Europäischen Parlaments und des Rates zur Festlegung harmonisierter Vorschriften für künstliche Intelligenz - Angemessenheit von Artikel 114 und 16 AEUV als Rechtsgru",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 12549/2022 INIT",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council laying down harmonised rules on artificial intelligence (Artificial Intelligence Act) and amending certain Union legislative act",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 13157/2023 INIT",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council laying down harmonised rules on artificial intelligence (Artificial Intelligence Act) and amending certain Union legislative act",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 14336/2022 INIT",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council laying down harmonised rules on artificial intelligence (Artificial Intelligence Act) and amending certain Union legislative act",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 15695/2023 COR 1",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council laying down harmonised rules on artificial intelligence (Artificial Intelligence Act) and amending certain Union legislative act",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 15695/2023 COR 2",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council laying down harmonised rules on artificial intelligence (Artificial Intelligence Act) and amending certain Union legislative act",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 15695/2023 INIT",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council laying down harmonised rules on artificial intelligence (Artificial Intelligence Act) and amending certain Union legislative act",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 16571/2025 INIT",
+      "title": "Regulation (EU) 2024/1689 of the European Parliament and of the Council of 13 June 2024 laying down harmonised rules on artificial intelligence and amending Regulations (EC) No 300/2008, (EU) No 167/2",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 6809/2022 REV 1",
+      "title": "Proposition de Règlement du Parlement européen et du Conseil établissant des règles harmonisées concernant l'intelligence artificielle (législation sur l'intelligence artificielle) et modifiant certai",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 6980/2026 INIT",
+      "title": "Regulation (EU) 2024/1689 of the European Parliament and of the Council of 13 June 2024 laying down harmonised rules on artificial intelligence and amending Regulations (EC) No 300/2008, (EU) No 167/2",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 8508/2022 REV 1",
+      "title": "Proposition de Règlement du Parlement européen et du Conseil établissant des règles harmonisées concernant l'intelligence artificielle (législation sur l'intelligence artificielle) et modifiant certai",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 8576/2022 INIT",
+      "title": "Vorschlag für eine Verordnung des Europäischen Parlaments und des Rates zur Festlegung harmonisierter Vorschriften für künstliche Intelligenz (Gesetz über künstliche Intelligenz) und zur Änderung best",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 9029/2022 INIT",
+      "title": "Proposition de Règlement du Parlement européen et du Conseil établissant des règles harmonisées concernant l'intelligence artificielle (législation sur l'intelligence artificielle) et modifiant certai",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 9674/2021 INIT",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council laying down harmonised rules on artificial intelligence (Artificial Intelligence Act) and amending certain Union legislative act",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     }
+    ]
+   },
+   "probable": {
+    "population": 176,
+    "sample_size": 25,
+    "verdicts": {
+     "relevant": 25
+    },
+    "items": [
+     {
+      "version": "WK 10003/2022 INIT",
+      "title": "Artificial Intelligence Act - PT comments",
+      "basis": [
+       "Literal subject phrase in the WK list: Artificial Intelligence Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 10396/2021 INIT",
+      "title": "Artificial Intelligence Act - PowerPoint Presentation : AI Act proposal: Prohibited practices in Art. 5",
+      "basis": [
+       "Literal subject phrase in the WK list: Artificial Intelligence Act",
+       "Literal subject phrase: Artificial Intelligence Act"
+      ],
+      "sources": [
+       "parlament_at",
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 11383/2022 REV 1",
+      "title": "Artificial Intelligence Act - Revised IT comments (ST 11124/22)",
+      "basis": [
+       "Literal subject phrase in the WK list: Artificial Intelligence Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 11481/2022 INIT",
+      "title": "Artificial Intelligence Act - SE comments (ST 11124/22)",
+      "basis": [
+       "Literal subject phrase in the WK list: Artificial Intelligence Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 12224/2022 INIT",
+      "title": "Artificial Intelligence Act - DE comments (ST 11124/22)",
+      "basis": [
+       "Literal subject phrase in the WK list: Artificial Intelligence Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 12308/2022 INIT",
+      "title": "Artificial Intelligence Act - DE Non-Paper on Separate Regulation of AI Systems for Public Administration",
+      "basis": [
+       "Literal subject phrase in the WK list: Artificial Intelligence Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 124/2022 INIT",
+      "title": "Artificial Intelligence Act - BE comments (doc. 14278/21)",
+      "basis": [
+       "Literal subject phrase in the WK list: Artificial Intelligence Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 13182/2021 REV 1",
+      "title": "Artificial Intelligence Act - Revised ES comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+      "basis": [
+       "Literal subject phrase in the WK list: Artificial Intelligence Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 13233/2022 INIT",
+      "title": "Artificial Intelligence Act - EE comments on 1st part of 3rd compromise proposal (doc. 12206/1/22 REV 1; Arts 1-29, Annexes I-IV)",
+      "basis": [
+       "Literal subject phrase in the WK list: Artificial Intelligence Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 13269/2021 INIT",
+      "title": "Artificial Intelligence Act - SE comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+      "basis": [
+       "Literal subject phrase in the WK list: Artificial Intelligence Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 13298/2021 INIT",
+      "title": "Artificial Intelligence Act - HU comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+      "basis": [
+       "Literal subject phrase in the WK list: Artificial Intelligence Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 13551/2022 INIT",
+      "title": "Artificial Intelligence Act - BE comments on 2nd part of 3rd compromise proposal (document 12549/22; Title IA, Arts 30- 85, Annexes V-IX)",
+      "basis": [
+       "Literal subject phrase in the WK list: Artificial Intelligence Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 2038/2022 INIT",
+      "title": "Artificial Intelligence Act - Consolidated table of comments from : ES, IE, SK, BE, PT, BG, LV, SI, LT, PL, MT, IT, HR, SE, FI, CZ, EE, HU, DK, NL, AT - (Articles 30-85, Annexes V-IX) (doc. 14278/21)",
+      "basis": [
+       "Literal subject phrase in the WK list: Artificial Intelligence Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 224/2022 INIT",
+      "title": "Artificial Intelligence Act - PL comments (doc. 14278/21)",
+      "basis": [
+       "Literal subject phrase in the WK list: Artificial Intelligence Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 255/2022 INIT",
+      "title": "Artificial Intelligence Act - HR comments (doc. 14278/21)",
+      "basis": [
+       "Literal subject phrase in the WK list: Artificial Intelligence Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 350/2022 INIT",
+      "title": "Artificial Intelligence Act - FI comments (doc. 14278/21)",
+      "basis": [
+       "Literal subject phrase in the WK list: Artificial Intelligence Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 5440/2022 REV 1",
+      "title": "Artificial Intelligence Act - Revised PL comments, Articles 40- 55a (docs. 6239/22 + 6809/1/22 REV 1)",
+      "basis": [
+       "Literal subject phrase in the WK list: Artificial Intelligence Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 5454/2022 INIT",
+      "title": "Artificial Intelligence Act - DK comments, Articles 40-55a (docs. 6239/22 + 6809/1/22 REV 1)",
+      "basis": [
+       "Literal subject phrase in the WK list: Artificial Intelligence Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 5493/2022 INIT",
+      "title": "Artificial Intelligence Act - SK comments, Articles 40-55a (docs. 6239/22 + 6809/1/22 REV 1)",
+      "basis": [
+       "Literal subject phrase in the WK list: Artificial Intelligence Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 6771/2021 INIT",
+      "title": "Proposal for an Artificial Intelligence Act : PowerPoint presentation by the Commission (COSI meeting 19 May)",
+      "basis": [
+       "Literal subject phrase in the WK list: Artificial Intelligence Act",
+       "Literal subject phrase: Artificial Intelligence Act"
+      ],
+      "sources": [
+       "parlament_at",
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 7591/2021 INIT",
+      "title": "Proposal for an Artificial Intelligence Act - PowerPoint Presentation \"Title III, Chapter 2\"",
+      "basis": [
+       "Literal subject phrase in the WK list: Artificial Intelligence Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 7592/2021 INIT",
+      "title": "Proposal for an Artificial Intelligence Act - PowerPoint Presentation \" Requirements and standardisation in NLF legislation\"",
+      "basis": [
+       "Literal subject phrase in the WK list: Artificial Intelligence Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 7619/2021 INIT",
+      "title": "Artificial Intelligence Act - PowerPoint Presentation : AI Act proposal: Art. 3(1) & Annex I, Art. 3 (2-3), Art. 2(1)",
+      "basis": [
+       "Literal subject phrase in the WK list: Artificial Intelligence Act",
+       "Literal subject phrase: Artificial Intelligence Act"
+      ],
+      "sources": [
+       "parlament_at",
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 8796/2023 INIT",
+      "title": "Artificial Intelligence Act - Preparatory exchange of views ahead of the 2nd trilogue",
+      "basis": [
+       "Literal subject phrase in the WK list: Artificial Intelligence Act",
+       "Literal subject phrase: Artificial Intelligence Act"
+      ],
+      "sources": [
+       "parlament_at",
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 9004/2021 INIT",
+      "title": "Artificial Intelligence Act - PowerPoint Presentation : AI Articles 1-4",
+      "basis": [
+       "Literal subject phrase in the WK list: Artificial Intelligence Act",
+       "Literal subject phrase: Artificial Intelligence Act"
+      ],
+      "sources": [
+       "parlament_at",
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     }
+    ]
+   },
+   "possible": {
+    "population": 7,
+    "sample_size": 7,
+    "verdicts": {
+     "relevant": 4,
+     "related": 3
+    },
+    "items": [
+     {
+      "version": "CM 4103/2021 INIT",
+      "title": "The proposed AI Regulation Relevant themes to explore at a JHA/law enforcement workshop",
+      "basis": [
+       "Item refers to ST 8115/2021, which is confirmed for the case"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Workshop paper on the proposed AI Regulation (law enforcement)"
+     },
+     {
+      "version": "COM 205/2021 FINAL",
+      "title": "Mitteilung der Kommission an das Europäische Parlament, den Rat, den Europäischen Wirtschafts- und Sozialausschuss und den Ausschuss der Regionen/Förderung eines europäischen Konzepts für künstliche I",
+      "basis": [
+       "Item refers to ST 12778/2021, which is confirmed for the case"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "related",
+      "reason": "Companion communication 'Fostering a European approach to AI', not a document of the procedure"
+     },
+     {
+      "version": "ST 8334/2021 ADD 1",
+      "title": "ANHÄNGE der Mitteilung der Kommission an das Europäische Parlament, den Rat, den Europäischen Wirtschafts- und Sozialausschuss und den Ausschuss der Regionen Förderung eines europäischen Konzepts für ",
+      "basis": [
+       "Item refers to ST 12778/2021, which is confirmed for the case"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "related",
+      "reason": "Annexes of the companion communication"
+     },
+     {
+      "version": "ST 8334/2021 INIT",
+      "title": "MITTEILUNG DER KOMMISSION AN DAS EUROPÄISCHE PARLAMENT, DEN RAT, DEN EUROPÄISCHEN WIRTSCHAFTS- UND SOZIALAUSSCHUSS UND DEN AUSSCHUSS DER REGIONEN Förderung eines europäischen Konzepts für künstliche I",
+      "basis": [
+       "Item refers to ST 12778/2021, which is confirmed for the case"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "related",
+      "reason": "Council transmission of the companion communication"
+     },
+     {
+      "version": "ST 8515/2021 INIT",
+      "title": "High risk AI applications: internal security outlook - Exchange of views",
+      "basis": [
+       "Item refers to COM 206/2021, which is confirmed for the case"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "High-risk AI applications: internal security outlook (discussion of the proposal)"
+     },
+     {
+      "version": "ST 8875/2023 INIT",
+      "title": "Digital files - state of play",
+      "basis": [
+       "Item refers to ST 14954/2022, which is confirmed for the case"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Digital files - state of play, includes the AI Act"
+     },
+     {
+      "version": "ST 9096/2021 INIT",
+      "title": "Künstliche Intelligenz: Aussichten in Bezug auf innere Sicherheit – Vorstellung durch die Kommission und Gedankenaustausch",
+      "basis": [
+       "Item refers to COM 206/2021, which is confirmed for the case"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Commission presentation on AI and internal security (the proposal)"
+     }
+    ]
+   },
+   "rejected_austrian_items": {
+    "population": 61,
+    "held_rows": 259,
+    "verdicts": {
+     "correctly_rejected": 25
+    },
+    "items": [
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/101222",
+      "number": "RAT: WK 6884/22",
+      "title": "",
+      "origin": "samesession",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/105995",
+      "number": "CM 3637/22",
+      "title": "WORKING PARTY ON TELECOMMUNICATIONS AND INFORMATION SOCIETY Date: 5 July 2022 Time: 10.00 Venue: COUNCIL EUROPA BUILDING Rue de la Loi 155, 1048 BRUSSELS",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/107746",
+      "number": "WK 9745/22 LIMITE",
+      "title": "Presentation of the priorities and events during the Czech Presidency in the field of telecommunications and information society",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/118297",
+      "number": "RAT: 14019/22",
+      "title": "",
+      "origin": "samesession",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/147375",
+      "number": "CM 3608/23 REV1",
+      "title": "WORKING PARTY ON TELECOMMUNICATIONS AND INFORMATION SOCIETY Date: 5 July 2023 Time: 09:00 Venue: COUNCIL JUSTUS LIPSIUS BUILDING Rue de la Loi 175, 1048 BRUSSELS",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/148390",
+      "number": "WK 8795/23 LIMITE",
+      "title": "Information note on Commission's intention to enter into a Memorandum of Understanding on behalf of the EU on semiconductors with India",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/195553",
+      "number": "CM 4073/24 LIMITE",
+      "title": "Working Party on Civil Protection/Critical Entities Resilience Directive (morning only) Date: 18 September 2024 Time: 10:00 Venue: COUNCIL JUSTUS LIPSIUS BUILDING Rue de la Loi 175, 1048 BRUSSELS",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/195568",
+      "number": "13093/24 LIMITE",
+      "title": "Wikipol",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/195633",
+      "number": "CM 3920/24",
+      "title": "Law Enforcement Working Party (Police) Date: 17 September 2024 Time: 10:00 Venue: COUNCIL EUROPA BUILDING Rue de la Loi 167, 1048 BRUSSELS",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/196848",
+      "number": "WK 11605/24 LIMITE",
+      "title": "Presentation on critical infrastructure (CI) as a target for hybrid operations",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/196851",
+      "number": "WK 11118/24 LIMITE",
+      "title": "Compilation of Austria's and other Member States' replies to the Presidency questionnaire on the resilience of critical infrastructure, with a particular focus on the human dimension",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/23021",
+      "number": "RAT: 8115/20",
+      "title": "",
+      "origin": "proposal",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/60695",
+      "number": "CM 3070/21",
+      "title": "Informal videoconference of the members of the Standing Committee on Operational Cooperation on Internal Security (COSI) Date: 19 May 2021 Time: 10.00 Venue: VTC Platform",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/61529",
+      "number": "8894/21 LIMITE",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council on European data governance (Data Governance Act) - Presidency compromise text",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/65128",
+      "number": "WK 7476/21 LIMITE",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council on roaming on public mobile communications networks within the Union/Presidency compromise proposal on Recital 28 and Article 5",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/65129",
+      "number": "WK 7510/21 LIMITE",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council on European data governance (Data Governance Act)/Presidency proposal on codes of conduct for data altruism organisations",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/71901",
+      "number": "11367/21 LIMITE",
+      "title": "Follow-up to Council conclusions in general - Exchange of views",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/72096",
+      "number": "11692/21 LIMITE",
+      "title": "Non-paper from the Commission services and the European Public Prosecutor’s Office (EPPO) on the state of play of the EPPO’s setting up and activities",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/74178",
+      "number": "WK 9324/21 LIMITE",
+      "title": "Enhancing the implementation of the 2012 Guidelines on candidatures in the multilateral system",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/97863",
+      "number": "8321/22 LIMITE",
+      "title": "Déclaration européenne sur les droits et principes numériques pour la décennie numérique - Deuxième projet de compromis",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/99877",
+      "number": "RAT: 8906/22",
+      "title": "",
+      "origin": "samesession",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/99954",
+      "number": "WK 6605/22 LIMITE",
+      "title": "Règlement sur les données/Projet de rapport sur l'état d'avancement des travaux",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/10377",
+      "number": "5812/25 ADD1 LIMITE",
+      "title": "Statement on Inclusive and Sustainable Artificial Intelligence for People and the Planet of the Artificial Intelligence Action Summit (Paris 10-11 February 2025)",
+      "origin": "term",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/10735",
+      "number": "CM 1497/25",
+      "title": "END OF WRITTEN PROCEDURE Statement on Inclusive and Sustainable Artificial Intelligence for People and the Planet of the Artificial Intelligence Action Summit (Paris 10-11 February 2025) - Approval of",
+      "origin": "term",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/10771",
+      "number": "5812/25 ADD1REV1 LIMITE",
+      "title": "Statement on Inclusive and Sustainable Artificial Intelligence for People and the Planet of the Artificial Intelligence Action Summit (Paris 10-11 February 2025)",
+      "origin": "term",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     }
+    ]
+   }
+  },
+  "2023/0156(COD)": {
+   "confirmed": {
+    "population": 69,
+    "sample_size": 25,
+    "verdicts": {
+     "relevant": 25
+    },
+    "items": [
+     {
+      "version": "CM 1843/2025 REV 1",
+      "title": "Working Party on Customs Union Date: 14 March 2025 Time: 10:00 Venue: COUNCIL JUSTUS LIPSIUS BUILDING Rue de la Loi 175, 1048 BRUSSELS",
+      "basis": [
+       "Exact version independently linked to the procedure"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "CM 2018/2025 INIT",
+      "title": "Working Party on Customs Union Date: 24 March 2025 Time: 10:00 Venue: COUNCIL LEX BUILDING Rue de la Loi 145, 1048 BRUSSELS",
+      "basis": [
+       "Official agenda lists ST 9596/2023, which is confirmed for the case"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "CM 2343/2025 INIT",
+      "title": "Working Party on Customs Union - (Half-day meeting) Date: 29 April 2025 Time: 10:00 Venue: COUNCIL EUROPA BUILDING Rue de la Loi 167, 1048 BRUSSELS",
+      "basis": [
+       "Exact version independently linked to the procedure"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "CM 3434/2026 INIT",
+      "title": "Jurists/Linguists Group Date: 13 July 2026 Time: 10:00 Venue: COUNCIL LEX BUILDING Rue de la Loi 145, 1048 BRUSSELS",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "PE-CONS 62/2026 INIT",
+      "title": "REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL ESTABLISHING THE UNION CUSTOMS CODE AND THE EUROPEAN UNION CUSTOMS AUTHORITY, AND REPEALING REGULATION (EU) NO 952/2013",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 10017/2025 REV 1",
+      "title": "Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL establishing the Union Customs Code and the European Union Customs Authority, and repealing Regulation (EU) No 952/2013 - Presid",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 14778/2025 INIT",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repealing Regulation (EU) No 952/2013 - Prepar",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 14985/2025 INIT",
+      "title": "Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL establishing the Union Customs Code and the European Union Customs Authority, and repealing Regulation (EU) No 952/2013 - Four c",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 5449/2026 INIT",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repealing Regulation (EU) No 952/2013) - Four-",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 5868/2026 INIT",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repealing Regulation (EU) No 952/2013) - Four-",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 6818/2025 INIT",
+      "title": "Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL establishing the Union Customs Code and the European Union Customs Authority, and repealing Regulation (EU) No 952/2013 - Title ",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 6979/2025 INIT",
+      "title": "Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL establishing the Union Customs Code and the European Union Customs Authority, and repealing Regulation (EU) No 952/2013 - Title ",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 7494/2026 INIT",
+      "title": "Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL establishing the Union Customs Code and the European Union Customs Authority, and repealing Regulation (EU) No 952/2013 (Text wi",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 7596/2026 INIT",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repealing Regulation (EU) No 952/2013 - Four c",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 8190/2026 INIT",
+      "title": "Rådets førstebehandlingsholdning med henblik på vedtagelse af EUROPA-PARLAMENTETS OG RÅDETS FORORDNING om oprettelse af EU-toldkodeksen og af Den Europæiske Unions Toldmyndighed og om ophævelse af for",
+      "basis": [
+       "Exact version already linked to procedure",
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at",
+       "rss"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 1683/2026 INIT",
+      "title": "Presidency compromise proposal for Article 18 and 18 c of the proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 2854/2026 INIT",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority/Presidency compromise proposal on selected recitals",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 2973/2026 INIT",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repealing Regulation (EU) No 952/2013 (UCC)/Co",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 3036/2026 INIT",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repealing Regulation (EU) No 952/2013 - Titles",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 333/2026 INIT",
+      "title": "Commission drafting suggestions (Union Customs Code (UCC) Title I and Title II)",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 3865/2026 INIT",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repealing Regulation (EU) No 952/2013 (UCC)/Pr",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 4269/2026 INIT",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repealing Regulation (EU) No 952/2013 (UCC)(Pr",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 4314/2026 INIT",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repealing Regulation (EU) No 952/2013 (UCC)/Ti",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 4413/2026 INIT",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repealing Regulation (EU) No 952/2013 (UCC)/Pe",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 908/2026 INIT",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repealing Regulation (EU) No 952/2013/Commissi",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     }
+    ]
+   },
+   "probable": {
+    "population": 15,
+    "sample_size": 15,
+    "verdicts": {
+     "uncertain": 12,
+     "relevant": 3
+    },
+    "items": [
+     {
+      "version": "ST 10372/2025 INIT",
+      "title": "DE FASTE REPRÆSENTANTERS KOMITÉ (2. afdeling)",
+      "basis": [
+       "Another version of an independently evidenced base document"
+      ],
+      "sources": [
+       "rss"
+      ],
+      "verdict": "uncertain",
+      "reason": "Agenda version linked through another version of the same agenda"
+     },
+     {
+      "version": "ST 10603/2025 INIT",
+      "title": "DE FASTE REPRÆSENTANTERS KOMITÉ (2. afdeling)",
+      "basis": [
+       "Another version of an independently evidenced base document"
+      ],
+      "sources": [
+       "rss"
+      ],
+      "verdict": "uncertain",
+      "reason": "Agenda version linked through another version of the same agenda"
+     },
+     {
+      "version": "ST 13948/2025 INIT",
+      "title": "DE FASTE REPRÆSENTANTERS KOMITÉ (2. afdeling)",
+      "basis": [
+       "Another version of an independently evidenced base document"
+      ],
+      "sources": [
+       "rss"
+      ],
+      "verdict": "uncertain",
+      "reason": "Agenda version linked through another version of the same agenda"
+     },
+     {
+      "version": "ST 15126/2025 INIT",
+      "title": "DE FASTE REPRÆSENTANTERS KOMITÉ (2. afdeling)",
+      "basis": [
+       "Another version of an independently evidenced base document"
+      ],
+      "sources": [
+       "rss"
+      ],
+      "verdict": "uncertain",
+      "reason": "Agenda version linked through another version of the same agenda"
+     },
+     {
+      "version": "ST 15865/2025 INIT",
+      "title": "DE FASTE REPRÆSENTANTERS KOMITÉ (2. afdeling)",
+      "basis": [
+       "Another version of an independently evidenced base document"
+      ],
+      "sources": [
+       "rss"
+      ],
+      "verdict": "uncertain",
+      "reason": "Agenda version linked through another version of the same agenda"
+     },
+     {
+      "version": "ST 16224/2025 REV 1",
+      "title": "DE FASTE REPRÆSENTANTERS KOMITÉ (2. afdeling)",
+      "basis": [
+       "Another version of an independently evidenced base document"
+      ],
+      "sources": [
+       "rss"
+      ],
+      "verdict": "uncertain",
+      "reason": "Agenda version linked through another version of the same agenda"
+     },
+     {
+      "version": "ST 16280/2025 INIT",
+      "title": "DE FASTE REPRÆSENTANTERS KOMITÉ (2. afdeling)",
+      "basis": [
+       "Another version of an independently evidenced base document"
+      ],
+      "sources": [
+       "rss"
+      ],
+      "verdict": "uncertain",
+      "reason": "Agenda version linked through another version of the same agenda"
+     },
+     {
+      "version": "ST 16390/2024 INIT",
+      "title": "DE FASTE REPRÆSENTANTERS KOMITÉ (2. afdeling)",
+      "basis": [
+       "Another version of an independently evidenced base document"
+      ],
+      "sources": [
+       "rss"
+      ],
+      "verdict": "uncertain",
+      "reason": "Agenda version linked through another version of the same agenda"
+     },
+     {
+      "version": "ST 16390/2024 REV 2",
+      "title": "DE FASTE REPRÆSENTANTERS KOMITÉ (2. afdeling)",
+      "basis": [
+       "Another version of an independently evidenced base document"
+      ],
+      "sources": [
+       "rss"
+      ],
+      "verdict": "uncertain",
+      "reason": "Agenda version linked through another version of the same agenda"
+     },
+     {
+      "version": "ST 7127/2026 INIT",
+      "title": "DE FASTE REPRÆSENTANTERS KOMITÉ (2. afdeling)",
+      "basis": [
+       "Another version of an independently evidenced base document"
+      ],
+      "sources": [
+       "rss"
+      ],
+      "verdict": "uncertain",
+      "reason": "Agenda version linked through another version of the same agenda"
+     },
+     {
+      "version": "ST 7127/2026 REV 1 ADD 1",
+      "title": "DE FASTE REPRÆSENTANTERS KOMITÉ (2. afdeling)",
+      "basis": [
+       "Another version of an independently evidenced base document"
+      ],
+      "sources": [
+       "rss"
+      ],
+      "verdict": "uncertain",
+      "reason": "Agenda version linked through another version of the same agenda"
+     },
+     {
+      "version": "ST 8153/2026 REV 2",
+      "title": "DE FASTE REPRÆSENTANTERS KOMITÉ (2. afdeling)",
+      "basis": [
+       "Another version of an independently evidenced base document"
+      ],
+      "sources": [
+       "rss"
+      ],
+      "verdict": "uncertain",
+      "reason": "Agenda version linked through another version of the same agenda"
+     },
+     {
+      "version": "ST 8190/2026 REV 1",
+      "title": "Rådets førstebehandlingsholdning med henblik på vedtagelse af EUROPA-PARLAMENTETS OG RÅDETS FORORDNING om oprettelse af EU-toldkodeksen og af Den Europæiske Unions Toldmyndighed og om ophævelse af for",
+      "basis": [
+       "Another version of an independently evidenced base document"
+      ],
+      "sources": [
+       "rss"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 3975/2026 INIT",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repealing Regulation (EU) No 952/2013 (UCC)/Re",
+      "basis": [
+       "Distinctive phrase of the original procedure title: establishing the Union Customs Code and the European Union Customs Authority"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 4006/2026 INIT",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council establishing the Union Customs Code and the European Union Customs Authority, and repealing Regulation (EU) No 952/2013 (UCC)/Re",
+      "basis": [
+       "Distinctive phrase of the original procedure title: establishing the Union Customs Code and the European Union Customs Authority"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     }
+    ]
+   },
+   "possible": {
+    "population": 1,
+    "sample_size": 1,
+    "verdicts": {
+     "relevant": 1
+    },
+    "items": [
+     {
+      "version": "CM 5364/2024 INIT",
+      "title": "Working Party on Customs Union Date: 17 December 2024 Time: 10:00 Venue: COUNCIL LEX BUILDING Rue de la Loi 145, 1048 BRUSSELS",
+      "basis": [
+       "Item refers to ST 9596/2023, which is confirmed for the case"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Agenda of the Customs Union working party referring to the case proposal"
+     }
+    ]
+   },
+   "rejected_austrian_items": {
+    "population": 58,
+    "held_rows": 37,
+    "verdicts": {
+     "correctly_rejected": 25
+    },
+    "items": [
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/132082",
+      "number": "RAT: 6854/23",
+      "title": "",
+      "origin": "agenda",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/149086",
+      "number": "RAT: 9638/23",
+      "title": "",
+      "origin": "samesession",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/13772",
+      "number": "6896/25 LIMITE",
+      "title": "World Customs Organization: 45th Session of the Enforcement Committee 24 – 28 March 2025 - Preparation of the position",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/15160",
+      "number": "RAT: 7340/25",
+      "title": "",
+      "origin": "samesession",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/15775",
+      "number": "7340/25 REV1 LIMITE",
+      "title": "World Customs Organization: 110th Meeting of the Finance Committee - Preparation of the position",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/15971",
+      "number": "7546/25 LIMITE",
+      "title": "FCTC Protocol - 2026-2027 Workplan and Budget - Preparation of the position",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/15974",
+      "number": "7547/25 LIMITE",
+      "title": "Reporting instrument of the Protocol to Eliminate Illicit Trade in Tobacco Products - 2025 Reporting Cycle - Preparation of the position",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/17441",
+      "number": "RAT: 7809/25",
+      "title": "",
+      "origin": "samesession",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/23823",
+      "number": "10053/25 COR1 LIMITE",
+      "title": "World Customs Organization: 92nd Policy Commission - Preparation of the position",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/25156",
+      "number": "10054/25 REV1 LIMITE",
+      "title": "World Customs Organization: 145th/146th Sessions of the Council - Preparation of the position",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/41526",
+      "number": "14757/25",
+      "title": "Proposal for a COUNCIL REGULATION amending Regulation (EU) 2021/2278 suspending the Common Customs Tariff duties referred to in Article 56(2), point (c), of Regulation (EU) No 952/2013 of the European",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/41584",
+      "number": "14757/25 ADD1",
+      "title": "ANNEX to the Proposal for a COUNCIL REGULATION amending Regulation (EU) 2021/2278 suspending the Common Customs Tariff duties referred to in Article 56(2), point (c), of Regulation (EU) No 952/2013 of",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/42800",
+      "number": "RAT: 15005/25",
+      "title": "",
+      "origin": "reference",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/42945",
+      "number": "14961/25 LIMITE",
+      "title": "38th meeting of the EU-CTC Joint Committees on Common Transit and on the Simplification of Formalities in Trade in Goods - Preparation of the position",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/43626",
+      "number": "14756/25 ADD1",
+      "title": "ANHANG des Vorschlags für eine Verordnung des Rates zur Änderung der Verordnung (EU) 2021/2283 zur Eröffnung und Verwaltung autonomer Zollkontingente der Union für bestimmte landwirtschaftliche Erzeug",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/45106",
+      "number": "15525/25 LIMITE",
+      "title": "World Customs Organization: 93rd Policy Commission (PC) - Preparation of the position",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/46812",
+      "number": "RAT: WK 16243/25",
+      "title": "",
+      "origin": "samesession",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/48246",
+      "number": "12746/25 REV4 LIMITE",
+      "title": "Proposal for a Council Regulation amending Regulation (EC) No 1186/2009 as regards the elimination of the customs duty relief threshold - Presidency compromise text",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/51898",
+      "number": "16951/25 LIMITE",
+      "title": "Attendance of third parties at the meeting of the Working Party on Customs Union on 13 January 2026 - Approval",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/52590",
+      "number": "CM 5556/25",
+      "title": "Working Party on Customs Union Date: 13 January 2026 Time: 10:00 Venue: COUNCIL JUSTUS LIPSIUS BUILDING Rue de la Loi 175, 1048 BRUSSELS",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/54509",
+      "number": "CM 1229/26 REV1",
+      "title": "Informal VTC WP on Customs Union Date: 22 January 2026 Time: 10:00 Venue: Videoconference",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/58267",
+      "number": "17046/25 ADD1",
+      "title": "ANHÄNGE des Vorschlags für eine VERORDNUNG DES EUROPÄISCHEN PARLAMENTS UND DES RATES zur Überwachung und Kontrolle von Drogenausgangsstoffen und zur Aufhebung der Verordnungen (EG) Nr. 273/2004 und (E",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/59556",
+      "number": "RAT: CM 1669/26",
+      "title": "",
+      "origin": "samesession",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/60715",
+      "number": "RAT: 6532/26",
+      "title": "",
+      "origin": "reference",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/62731",
+      "number": "RAT: 7134/26",
+      "title": "",
+      "origin": "samesession",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     }
+    ]
+   }
+  },
+  "2025/0555(COD)": {
+   "confirmed": {
+    "population": 207,
+    "sample_size": 25,
+    "verdicts": {
+     "relevant": 24,
+     "uncertain": 1
+    },
+    "items": [
+     {
+      "version": "CM 4704/2025 INIT",
+      "title": "Ad hoc Working Party on the Multiannual Financial Framework (European Competitiveness Fund) Date: 4 and 5 November 2025 Time: 10:00, 10:00 Venue: COUNCIL JUSTUS LIPSIUS BUILDING Rue de la Loi 175, 104",
+      "basis": [
+       "Exact version independently linked to the procedure",
+       "event_legal_part_of_dossier / event_legal_document_reference",
+       "events[].anchor and documentLinks",
+       "work_part_of_dossier / owl:sameAs"
+      ],
+      "sources": [
+       "cellar",
+       "parlament_at",
+       "tracker"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "CM 5187/2025 INIT",
+      "title": "Ad hoc Working Party on the Multiannual Financial Framework (European Competitiveness Fund) Date: 26 November 2025 Time: 10:00 Venue: COUNCIL JUSTUS LIPSIUS BUILDING Rue de la Loi 175, 1048 BRUSSELS",
+      "basis": [
+       "Exact version independently linked to the procedure",
+       "event_legal_part_of_dossier / event_legal_document_reference",
+       "events[].anchor and documentLinks",
+       "work_part_of_dossier / owl:sameAs"
+      ],
+      "sources": [
+       "cellar",
+       "parlament_at",
+       "tracker"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 11765/2025 INIT",
+      "title": "Forslag til EUROPA-PARLAMENTETS OG RÅDETS FORORDNING om oprettelse af Horisont Europa, rammeprogrammet for forskning og innovation, for perioden 2028-2034, om reglerne for deltagelse og formidling og ",
+      "basis": [
+       "Exact version already linked to procedure",
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at",
+       "rss"
+      ],
+      "verdict": "uncertain",
+      "reason": "Horizon Europe proposal; the Austrian database and RSS name the ECF procedure on it (package), not verified"
+     },
+     {
+      "version": "ST 11770/2025 ADD 2",
+      "title": "COMMISSION STAFF WORKING DOCUMENT IMPACT ASSESSMENT REPORT on the European Competitiveness Fund Accompanying the documents Proposal for a Regulation of the European Parliament and of the Council on es",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item",
+       "event_legal_part_of_dossier / event_legal_document_reference",
+       "events[].anchor and documentLinks",
+       "work_part_of_dossier / expression language / PDF manifestation / published item",
+       "work_part_of_dossier / owl:sameAs"
+      ],
+      "sources": [
+       "cellar",
+       "parlament_at",
+       "tracker"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 12940/2025 INIT",
+      "title": "RÅDET FOR DEN EUROPÆISKE UNION (konkurrenceevne (det indre marked, industri, forskning og rummet))",
+      "basis": [
+       "Exact version already linked to procedure",
+       "event_legal_part_of_dossier / event_legal_document_reference",
+       "events[].anchor and documentLinks",
+       "work_part_of_dossier / owl:sameAs"
+      ],
+      "sources": [
+       "cellar",
+       "rss",
+       "tracker"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 13654/2026 REV 2",
+      "title": "DE FASTE REPRÆSENTANTERS KOMITÉ (2. afdeling)",
+      "basis": [
+       "Exact version already linked to procedure",
+       "event_legal_part_of_dossier / event_legal_document_reference",
+       "work_part_of_dossier / owl:sameAs"
+      ],
+      "sources": [
+       "cellar",
+       "rss"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 16045/2025 INIT",
+      "title": "Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL on establishing the European Competitiveness Fund ('ECF’), including the specific programme for defence research and innovation ",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item",
+       "event_legal_part_of_dossier / event_legal_document_reference",
+       "events[].anchor and documentLinks",
+       "work_part_of_dossier / expression language / PDF manifestation / published item",
+       "work_part_of_dossier / owl:sameAs"
+      ],
+      "sources": [
+       "cellar",
+       "parlament_at",
+       "tracker"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 16224/2025 REV 1 COR 1",
+      "title": "DE FASTE REPRÆSENTANTERS KOMITÉ (2. afdeling)",
+      "basis": [
+       "Exact version already linked to procedure",
+       "event_legal_part_of_dossier / event_legal_document_reference",
+       "events[].anchor and documentLinks",
+       "work_part_of_dossier / owl:sameAs"
+      ],
+      "sources": [
+       "cellar",
+       "rss",
+       "tracker"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 6010/2026 INIT",
+      "title": "Forberedelse af samlingen i Rådet (konkurrenceevne (det indre marked, industri, forskning og rummet)) den 26. februar 2026 Forordning om oprettelse af Den Europæiske Fond for Konkurrenceevne: et redsk",
+      "basis": [
+       "Exact version already linked to procedure",
+       "Interinstitutional dossier listed on the Austrian EU database item",
+       "event_legal_part_of_dossier / event_legal_document_reference",
+       "events[].anchor and documentLinks",
+       "work_part_of_dossier / expression language / PDF manifestation / published item",
+       "work_part_of_dossier / owl:sameAs"
+      ],
+      "sources": [
+       "cellar",
+       "parlament_at",
+       "rss",
+       "tracker"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 6141/2026 REV 1",
+      "title": "DE FASTE REPRÆSENTANTERS KOMITÉ (1. afdeling)",
+      "basis": [
+       "Exact version already linked to procedure",
+       "event_legal_part_of_dossier / event_legal_document_reference",
+       "events[].anchor and documentLinks",
+       "work_part_of_dossier / owl:sameAs"
+      ],
+      "sources": [
+       "cellar",
+       "rss",
+       "tracker"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 7908/2026 INIT",
+      "title": "Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL on establishing the European Competitiveness Fund ('ECF’), including the specific programme for defence research and innovation ",
+      "basis": [
+       "Exact version already linked to procedure",
+       "Interinstitutional dossier listed on the Austrian EU database item",
+       "event_legal_part_of_dossier / event_legal_document_reference",
+       "events[].anchor and documentLinks",
+       "work_part_of_dossier / owl:sameAs"
+      ],
+      "sources": [
+       "cellar",
+       "parlament_at",
+       "rss",
+       "tracker"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 8346/2026 REV 2",
+      "title": "DE FASTE REPRÆSENTANTERS KOMITÉ (2. afdeling)",
+      "basis": [
+       "Exact version already linked to procedure",
+       "event_legal_part_of_dossier / event_legal_document_reference",
+       "events[].anchor and documentLinks",
+       "work_part_of_dossier / owl:sameAs"
+      ],
+      "sources": [
+       "cellar",
+       "rss",
+       "tracker"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 8380/2026 INIT",
+      "title": "Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL on establishing the European Competitiveness Fund ('ECF’), including the specific programme for defence research and innovation ",
+      "basis": [
+       "Exact version already linked to procedure",
+       "Interinstitutional dossier listed on the Austrian EU database item",
+       "event_legal_part_of_dossier / event_legal_document_reference",
+       "events[].anchor and documentLinks",
+       "work_part_of_dossier / owl:sameAs"
+      ],
+      "sources": [
+       "cellar",
+       "parlament_at",
+       "rss",
+       "tracker"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 8382/2026 INIT",
+      "title": "Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL on establishing the European Competitiveness Fund ('ECF’), including the specific programme for defence research and innovation ",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item",
+       "event_legal_part_of_dossier / event_legal_document_reference",
+       "events[].anchor and documentLinks",
+       "work_part_of_dossier / owl:sameAs"
+      ],
+      "sources": [
+       "cellar",
+       "parlament_at",
+       "tracker"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 8383/2026 INIT",
+      "title": "Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL on establishing the European Competitiveness Fund ('ECF’), including the specific programme for defence research and innovation ",
+      "basis": [
+       "Exact version already linked to procedure",
+       "Interinstitutional dossier listed on the Austrian EU database item",
+       "event_legal_part_of_dossier / event_legal_document_reference",
+       "events[].anchor and documentLinks",
+       "work_part_of_dossier / owl:sameAs"
+      ],
+      "sources": [
+       "cellar",
+       "parlament_at",
+       "rss",
+       "tracker"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 8963/2026 INIT",
+      "title": "Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL on establishing the European Competitiveness Fund ('ECF’), including the specific programme for defence research and innovation ",
+      "basis": [
+       "Exact version already linked to procedure",
+       "Interinstitutional dossier listed on the Austrian EU database item",
+       "event_legal_part_of_dossier / event_legal_document_reference",
+       "events[].anchor and documentLinks",
+       "work_part_of_dossier / owl:sameAs"
+      ],
+      "sources": [
+       "cellar",
+       "parlament_at",
+       "rss",
+       "tracker"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 9526/2026 INIT",
+      "title": "Regulation establishing European Competitiveness Fund (ECF), including specific programme for defence research and innovation - Guidance for further work",
+      "basis": [
+       "Exact version already linked to procedure",
+       "event_legal_part_of_dossier / event_legal_document_reference",
+       "events[].anchor and documentLinks",
+       "work_part_of_dossier / owl:sameAs"
+      ],
+      "sources": [
+       "cellar",
+       "rss",
+       "tracker"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 13733/2026 INIT",
+      "title": "Presentation of the Irish Presidency’s priorities for the Ad Hoc Working Party on the Multiannual Financial Framework (AHWP MFF) – European Competitiveness Fund",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item",
+       "event_legal_part_of_dossier / event_legal_document_reference",
+       "events[].anchor and documentLinks",
+       "work_part_of_dossier / owl:sameAs"
+      ],
+      "sources": [
+       "cellar",
+       "parlament_at",
+       "tracker"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 14152/2026 INIT",
+      "title": "Draft Regulation on establishing the European Competitiveness Fund (ECF), including the specific programme for defence research and innovation activities, repealing Regulations (EU) 2021/522, (EU) 202",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item",
+       "event_legal_part_of_dossier / event_legal_document_reference",
+       "events[].anchor and documentLinks",
+       "work_part_of_dossier / owl:sameAs"
+      ],
+      "sources": [
+       "cellar",
+       "parlament_at",
+       "tracker"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 14448/2025 REV 1",
+      "title": "Updated comments from Austria and other Member States on proposal for a Regulation on establishing the European Regulation on establishing the European Competitiveness Fund (ECF), including the specif",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 1511/2026 INIT",
+      "title": "Regulation on establishing the European Competitiveness Fund (ECF), including the specific programme for defence research and innovation activities, repealing Regulations (EU) 2021/522, (EU) 2021/694,",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item",
+       "event_legal_part_of_dossier / event_legal_document_reference",
+       "events[].anchor and documentLinks",
+       "work_part_of_dossier / owl:sameAs"
+      ],
+      "sources": [
+       "cellar",
+       "parlament_at",
+       "tracker"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 15820/2025 INIT",
+      "title": "Explanatory note for 3rd compromise text on the Regulation on establishing the European Competitiveness Fund (ECF), including the specific programme for defence research and innovation activities, rep",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item",
+       "event_legal_part_of_dossier / event_legal_document_reference",
+       "events[].anchor and documentLinks",
+       "work_part_of_dossier / owl:sameAs"
+      ],
+      "sources": [
+       "cellar",
+       "parlament_at",
+       "tracker"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 4295/2026 INIT",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council on establishing the European Competitiveness Fund (ECF), including the specific programme for defence research and innovation ac",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item",
+       "event_legal_part_of_dossier / event_legal_document_reference",
+       "events[].anchor and documentLinks",
+       "work_part_of_dossier / owl:sameAs"
+      ],
+      "sources": [
+       "cellar",
+       "parlament_at",
+       "tracker"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 5978/2026 INIT",
+      "title": "Proposal for a Regulation on establishing the European Competitiveness Fund (ECF), including the specific programme for defence research and innovation activities, repealing Regulations (EU) 2021/522,",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item",
+       "event_legal_part_of_dossier / event_legal_document_reference",
+       "events[].anchor and documentLinks",
+       "work_part_of_dossier / owl:sameAs"
+      ],
+      "sources": [
+       "cellar",
+       "parlament_at",
+       "tracker"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 7032/2026 INIT",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council on establishing the European Competitiveness Fund ('ECF’), including the specific programme for defence research and innovation ",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     }
+    ]
+   },
+   "probable": {
+    "population": 40,
+    "sample_size": 25,
+    "verdicts": {
+     "uncertain": 16,
+     "relevant": 9
+    },
+    "items": [
+     {
+      "version": "ST 10060/2026 INIT",
+      "title": "DE FASTE REPRÆSENTANTERS KOMITÉ (2. afdeling)",
+      "basis": [
+       "Another version of an independently evidenced base document"
+      ],
+      "sources": [
+       "rss"
+      ],
+      "verdict": "uncertain",
+      "reason": "Agenda version linked through another version of the same agenda"
+     },
+     {
+      "version": "ST 10060/2026 REV 2",
+      "title": "PERMANENT REPRESENTATIVES COMMITTEE (Part 2)",
+      "basis": [
+       "Another version of an independently evidenced base document"
+      ],
+      "sources": [
+       "rss"
+      ],
+      "verdict": "uncertain",
+      "reason": "Agenda version linked through another version of the same agenda"
+     },
+     {
+      "version": "ST 10060/2026 REV 3 COR 1",
+      "title": "DE FASTE REPRÆSENTANTERS KOMITÉ (2. afdeling)",
+      "basis": [
+       "Another version of an independently evidenced base document"
+      ],
+      "sources": [
+       "rss"
+      ],
+      "verdict": "uncertain",
+      "reason": "Agenda version linked through another version of the same agenda"
+     },
+     {
+      "version": "ST 10060/2026 REV 3 COR 1 REV 1",
+      "title": "DE FASTE REPRÆSENTANTERS KOMITÉ (2. afdeling)",
+      "basis": [
+       "Another version of an independently evidenced base document"
+      ],
+      "sources": [
+       "rss"
+      ],
+      "verdict": "uncertain",
+      "reason": "Agenda version linked through another version of the same agenda"
+     },
+     {
+      "version": "ST 11991/2025 INIT",
+      "title": "Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL on establishing the European Competitiveness Fund ('ECF'), including the specific programme for defence research and innovation ",
+      "basis": [
+       "Distinctive phrase of the original procedure title: on establishing the European Competitiveness Fund"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 12603/2025 INIT",
+      "title": "DE FASTE REPRÆSENTANTERS KOMITÉ (2. afdeling)",
+      "basis": [
+       "Another version of an independently evidenced base document"
+      ],
+      "sources": [
+       "rss"
+      ],
+      "verdict": "uncertain",
+      "reason": "Agenda version linked through another version of the same agenda"
+     },
+     {
+      "version": "ST 13654/2026 REV 1 COR 1",
+      "title": "DE FASTE REPRÆSENTANTERS KOMITÉ (2. afdeling)",
+      "basis": [
+       "Another version of an independently evidenced base document"
+      ],
+      "sources": [
+       "rss"
+      ],
+      "verdict": "uncertain",
+      "reason": "Agenda version linked through another version of the same agenda"
+     },
+     {
+      "version": "ST 13654/2026 REV 3 ADD 1",
+      "title": "DE FASTE REPRÆSENTANTERS KOMITÉ (2. afdeling)",
+      "basis": [
+       "Another version of an independently evidenced base document"
+      ],
+      "sources": [
+       "rss"
+      ],
+      "verdict": "uncertain",
+      "reason": "Agenda version linked through another version of the same agenda"
+     },
+     {
+      "version": "ST 8346/2026 INIT",
+      "title": "PERMANENT REPRESENTATIVES COMMITTEE (Part 2)",
+      "basis": [
+       "Another version of an independently evidenced base document"
+      ],
+      "sources": [
+       "rss"
+      ],
+      "verdict": "uncertain",
+      "reason": "Agenda version linked through another version of the same agenda"
+     },
+     {
+      "version": "ST 8346/2026 REV 1 COR 1",
+      "title": "DE FASTE REPRÆSENTANTERS KOMITÉ (2. afdeling)",
+      "basis": [
+       "Another version of an independently evidenced base document"
+      ],
+      "sources": [
+       "rss"
+      ],
+      "verdict": "uncertain",
+      "reason": "Agenda version linked through another version of the same agenda"
+     },
+     {
+      "version": "ST 8346/2026 REV 1 COR 1 REV 1",
+      "title": "DE FASTE REPRÆSENTANTERS KOMITÉ (2. afdeling)",
+      "basis": [
+       "Another version of an independently evidenced base document"
+      ],
+      "sources": [
+       "rss"
+      ],
+      "verdict": "uncertain",
+      "reason": "Agenda version linked through another version of the same agenda"
+     },
+     {
+      "version": "ST 8346/2026 REV 2 ADD 1",
+      "title": "DE FASTE REPRÆSENTANTERS KOMITÉ (2. afdeling)",
+      "basis": [
+       "Another version of an independently evidenced base document"
+      ],
+      "sources": [
+       "rss"
+      ],
+      "verdict": "uncertain",
+      "reason": "Agenda version linked through another version of the same agenda"
+     },
+     {
+      "version": "ST 8734/2026 INIT",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council on establishing the European Competitiveness Fund ('ECF'), including the specific programme for defence research and innovation ",
+      "basis": [
+       "Distinctive phrase of the original procedure title: on establishing the European Competitiveness Fund"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 9299/2026 INIT",
+      "title": "DE FASTE REPRÆSENTANTERS KOMITÉ (2. afdeling)",
+      "basis": [
+       "Another version of an independently evidenced base document"
+      ],
+      "sources": [
+       "rss"
+      ],
+      "verdict": "uncertain",
+      "reason": "Agenda version linked through another version of the same agenda"
+     },
+     {
+      "version": "ST 9299/2026 REV 2",
+      "title": "DE FASTE REPRÆSENTANTERS KOMITÉ (2. afdeling)",
+      "basis": [
+       "Another version of an independently evidenced base document"
+      ],
+      "sources": [
+       "rss"
+      ],
+      "verdict": "uncertain",
+      "reason": "Agenda version linked through another version of the same agenda"
+     },
+     {
+      "version": "ST 9501/2026 REV 1",
+      "title": "DE FASTE REPRÆSENTANTERS KOMITÉ (2. afdeling)",
+      "basis": [
+       "Another version of an independently evidenced base document"
+      ],
+      "sources": [
+       "rss"
+      ],
+      "verdict": "uncertain",
+      "reason": "Agenda version linked through another version of the same agenda"
+     },
+     {
+      "version": "ST 9687/2026 INIT",
+      "title": "DE FASTE REPRÆSENTANTERS KOMITÉ (2. afdeling)",
+      "basis": [
+       "Another version of an independently evidenced base document"
+      ],
+      "sources": [
+       "rss"
+      ],
+      "verdict": "uncertain",
+      "reason": "Agenda version linked through another version of the same agenda"
+     },
+     {
+      "version": "ST 9939/2026 INIT",
+      "title": "COUNCIL OF THE EUROPEAN UNION (General Affairs)",
+      "basis": [
+       "Another version of an independently evidenced base document"
+      ],
+      "sources": [
+       "rss"
+      ],
+      "verdict": "uncertain",
+      "reason": "Agenda version linked through another version of the same agenda"
+     },
+     {
+      "version": "WK 12550/2025 INIT",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council on establishing the European Competitiveness Fund ('ECF'), including the specific programme for defence research and innovation ",
+      "basis": [
+       "Distinctive phrase of the original procedure title: on establishing the European Competitiveness Fund"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 13497/2025 INIT",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council on establishing the European Competitiveness Fund ('ECF'), including the specific programme for defence research and innovation ",
+      "basis": [
+       "Distinctive phrase of the original procedure title: on establishing the European Competitiveness Fund"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 13497/2025 REV 1",
+      "title": "Revised Proposal for a Regulation of the European Parliament and of the Council on establishing the European Competitiveness Fund ('ECF'), including the specific programme for defence research and inn",
+      "basis": [
+       "Distinctive phrase of the original procedure title: on establishing the European Competitiveness Fund"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 14072/2025 INIT",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council on establishing the European Competitiveness Fund ('ECF'), including the specific programme for defence research and innovation ",
+      "basis": [
+       "Distinctive phrase of the original procedure title: on establishing the European Competitiveness Fund"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 14970/2025 INIT",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council on establishing the European Competitiveness Fund ('ECF'), including the specific programme for defence research and innovation ",
+      "basis": [
+       "Distinctive phrase of the original procedure title: on establishing the European Competitiveness Fund"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 15873/2025 INIT",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council on establishing the European Competitiveness Fund ('ECF'), including the specific programme for defence research and innovation ",
+      "basis": [
+       "Distinctive phrase of the original procedure title: on establishing the European Competitiveness Fund"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 569/2026 INIT",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council on establishing the European Competitiveness Fund ('ECF'), including the specific programme for defence research and innovation ",
+      "basis": [
+       "Distinctive phrase of the original procedure title: on establishing the European Competitiveness Fund"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     }
+    ]
+   },
+   "possible": {
+    "population": 4,
+    "sample_size": 4,
+    "verdicts": {
+     "related": 4
+    },
+    "items": [
+     {
+      "version": "COM 30/2025 FINAL",
+      "title": "Communication from the Commission to the European Parliament, the European Council, the Council, the European Economic and Social Committee and the Committee of the Regions/A Competitiveness Compass f",
+      "basis": [
+       "Item refers to SWD 556/2025, which is confirmed for the case"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "related",
+      "reason": "Competitiveness Compass communication, not a document of the procedure"
+     },
+     {
+      "version": "WK 13898/2025 INIT",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council establishing Horizon Europe, the Framework Programme for Research and Innovation, for the period 2028-2034 laying down its rules",
+      "basis": [
+       "Item refers to ST 11765/2025, which is confirmed for the case"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "related",
+      "reason": "Horizon Europe (FP10) proposal document, sister file of the ECF package"
+     },
+     {
+      "version": "WK 14963/2025 INIT",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council establishing Horizon Europe, the Framework Programme for Research and Innovation, for the period 2028-2034 laying down its rules",
+      "basis": [
+       "Item refers to ST 11765/2025, which is confirmed for the case"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "related",
+      "reason": "Horizon Europe (FP10) proposal document, sister file of the ECF package"
+     },
+     {
+      "version": "WK 15122/2025 INIT",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council establishing Horizon Europe, the Framework Programme for Research and Innovation, for the period 2028-2034 laying down its rules",
+      "basis": [
+       "Item refers to ST 11749/2025, which is confirmed for the case"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "related",
+      "reason": "Horizon Europe (FP10) proposal document, sister file of the ECF package"
+     }
+    ]
+   },
+   "rejected_austrian_items": {
+    "population": 65,
+    "held_rows": 13,
+    "verdicts": {
+     "correctly_rejected": 25
+    },
+    "items": [
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/28815",
+      "number": "RAT: 11624/25",
+      "title": "",
+      "origin": "samesession",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/29000",
+      "number": "11675/25",
+      "title": "Proposal for a COUNCIL REGULATION on amending Council Regulation (EU) 2021/1173 of 13 July 2021 on establishing the European High Performance Computing Joint Undertaking and repealing Regulation (EU) ",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/34266",
+      "number": "8174/25 REV2 LIMITE",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council on information security in the institutions, bodies, offices and agencies of the Union – Chapter 5 EUCI, Section 2 Personnel Sec",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/36270",
+      "number": "RAT: 13491/25",
+      "title": "",
+      "origin": "council",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/37059",
+      "number": "RAT: 13653/25",
+      "title": "",
+      "origin": "council",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/37599",
+      "number": "RAT: WK 13405/25",
+      "title": "",
+      "origin": "council",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/39297",
+      "number": "RAT: WK 13895/25",
+      "title": "",
+      "origin": "council",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/39352",
+      "number": "11254/25 REV2 LIMITE",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council on information security in the institutions, bodies, offices and agencies of the Union – Chapter 5 EUCI, Section 4 Management of",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/40456",
+      "number": "RAT: 14336/25",
+      "title": "",
+      "origin": "council",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/40510",
+      "number": "CM 4472/25 REV1",
+      "title": "Council Security Committee Date: 29 October 2025 Time: 09:30 Venue: EUROPA BUILDING Rue de la Loi 167, 1048 BRUSSELS",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/40828",
+      "number": "RAT: WK 14103/25",
+      "title": "",
+      "origin": "council",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/41843",
+      "number": "RAT: 14591/25",
+      "title": "",
+      "origin": "council",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/42382",
+      "number": "RAT: 14587/25",
+      "title": "",
+      "origin": "council",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/42512",
+      "number": "RAT: 14838/25",
+      "title": "",
+      "origin": "council",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/42612",
+      "number": "11254/25 REV3 LIMITE",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council on information security in the institutions, bodies, offices and agencies of the Union – Chapter 5 EUCI, Section 4 Management of",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/42915",
+      "number": "RAT: 14997/25",
+      "title": "",
+      "origin": "referenced",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/43036",
+      "number": "RAT: 14839/25",
+      "title": "",
+      "origin": "council",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/46107",
+      "number": "CM 4935/25",
+      "title": "Council Security Committee Date: 11 and 12 December 2025 Time: 10:00, 09:30 Venue: COUNCIL JUSTUS LIPSIUS BUILDING Rue de la Loi 175, 1048 BRUSSELS",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/48720",
+      "number": "16326/25 LIMITE",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council on information security in the institutions, bodies, offices and agencies of the Union – Chapter 5 EUCI, Section 5 Protection of",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/50763",
+      "number": "7887/19 REV1",
+      "title": "Information Assurance Security Guidelines on Accreditation of EU TEMPEST Companies",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/51509",
+      "number": "RAT: WK 17553/25",
+      "title": "",
+      "origin": "reference",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/56599",
+      "number": "5642/26 LIMITE",
+      "title": "Outcome of proceedings of the Council Security Committee meeting held on 11-12 December 2025",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/56831",
+      "number": "RAT: 5998/26",
+      "title": "",
+      "origin": "samesession",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/57028",
+      "number": "RAT: 6016/26",
+      "title": "",
+      "origin": "samesession",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/57704",
+      "number": "RAT: 6138/26",
+      "title": "",
+      "origin": "samesession",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     }
+    ]
+   }
+  },
+  "2022/0047(COD)": {
+   "confirmed": {
+    "population": 79,
+    "sample_size": 25,
+    "verdicts": {
+     "relevant": 25
+    },
+    "items": [
+     {
+      "version": "CM 1765/2023 INIT",
+      "title": "WORKING PARTY ON TELECOMMUNICATIONS AND INFORMATION SOCIETY Date: 28 February 2023 Time: 10:00 Venue: COUNCIL EUROPA BUILDING Rue de la Loi 167, 1048 BRUSSELS",
+      "basis": [
+       "Official agenda lists ST 6360/2023, which is confirmed for the case"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "CM 1936/2023 INIT",
+      "title": "WORKING PARTY ON TELECOMMUNICATIONS AND INFORMATION SOCIETY Date: 14 March 2023 Time: 09:30 Venue: COUNCIL EUROPA BUILDING Rue de la Loi 167, 1048 BRUSSELS",
+      "basis": [
+       "Official agenda lists ST 7063/2023, which is confirmed for the case"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "CM 2026/2022 REV 1",
+      "title": "GROUPE \"TÉLÉCOMMUNICATIONS ET SOCIÉTÉ DE L'INFORMATION\" Date: 10 mars 2022 Heure: 9:30 Lieu: CONSEIL BÂTIMENT JUSTUS LIPSIUS Rue de la Loi 175, 1048 BRUXELLES",
+      "basis": [
+       "Exact version independently linked to the procedure"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "CM 2394/2022 INIT",
+      "title": "Consultation of the European Economic and Social Committee by the Council on a proposal for a Regulation of the European Parliament and of the Council on harmonised rules on fair access to and use of ",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "CM 2477/2022 INIT",
+      "title": "GROUPE \"TÉLÉCOMMUNICATIONS ET SOCIÉTÉ DE L'INFORMATION\" Date: 5 avril 2022 Heure: 10:00 Lieu: CONSEIL BÂTIMENT LEX Rue de la Loi 145, 1048 BRUXELLES",
+      "basis": [
+       "Exact version independently linked to the procedure"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "CM 2667/2022 REV 1",
+      "title": "VIDEOCONFERENCE INFORMELLE DES MEMBRES DU GROUPE \"TÉLÉCOMMUNICATIONS ET SOCIÉTÉ DE L'INFORMATION\" Date: 26 avril 2022 Heure: 10:00 Lieu: VIDEOCONFERENCE",
+      "basis": [
+       "Exact version independently linked to the procedure"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "CM 2831/2022 REV 1",
+      "title": "RÉUNION DU GROUPE \"TÉLÉCOMMUNICATIONS ET SOCIÉTÉ DE L'INFORMATION\" Date: 3 mai 2022 Heure: 14:30 Lieu: CONSEIL BÂTIMENT EUROPA Rue de la Loi 155, 1048 BRUXELLES",
+      "basis": [
+       "Exact version independently linked to the procedure"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "CM 2831/2022 REV 2",
+      "title": "RÉUNION DU GROUPE \"TÉLÉCOMMUNICATIONS ET SOCIÉTÉ DE L'INFORMATION\" Date: 3 mai 2022 Heure: 14:30 Lieu: CONSEIL BÂTIMENT JUSTUS LIPSIUS Rue de la Loi 175, 1048 BRUXELLES",
+      "basis": [
+       "Exact version independently linked to the procedure"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "CM 3910/2022 REV 1",
+      "title": "WORKING PARTY ON TELECOMMUNICATIONS AND INFORMATION SOCIETY Date: 19 July 2022 Time: 9.30 Venue: COUNCIL JUSTUS LIPSIUS BUILDING Rue de la Loi 175, 1048 BRUSSELS",
+      "basis": [
+       "Exact version independently linked to the procedure"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "CM 4956/2022 INIT",
+      "title": "WORKING PARTY ON TELECOMMUNICATIONS AND INFORMATION SOCIETY Date: 27 October 2022 Time: 9.30 Venue: COUNCIL EUROPA BUILDING Rue de la Loi 155, 1048 BRUSSELS",
+      "basis": [
+       "Exact version independently linked to the procedure"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "CM 5204/2022 REV 1",
+      "title": "WORKING PARTY ON TELECOMMUNICATIONS AND INFORMATION SOCIETY Date: 17 November 2022 Time: 10.30 Venue: COUNCIL JUSTUS LIPSIUS BUILDING Rue de la Loi 175, 1048 BRUSSELS",
+      "basis": [
+       "Exact version independently linked to the procedure"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "COM 68/2022 FINAL",
+      "title": "Vorschlag für eine Verordnung des Europäischen Parlaments und des Rates über harmonisierte Vorschriften für einen fairen Datenzugang und eine faire Datennutzung (Datengesetz) (Text von Bedeutung für d",
+      "basis": [
+       "Initiating work and its owl:sameAs identifiers",
+       "Interinstitutional dossier listed on the Austrian EU database item",
+       "event_legal_part_of_dossier / event_legal_document_reference",
+       "work_part_of_dossier / expression language / PDF manifestation / published item"
+      ],
+      "sources": [
+       "cellar",
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "PE-CONS 49/2023 INIT",
+      "title": "REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL on harmonised rules on fair access to and use of data and amending Regulation (EU) 2017/2394 and Directive (EU) 2020/1828 (Data Act)",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "SEC 81/2022 UNSPECIFIED",
+      "title": "Regulatory Scrutiny Board Opinion/Data Act",
+      "basis": [
+       "Exact version independently linked to the procedure",
+       "event_legal_part_of_dossier / event_legal_document_reference"
+      ],
+      "sources": [
+       "cellar",
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 13302/2026 INIT",
+      "title": "Regulation (EU) 2023/2854 of the European Parliament and of the Council of 13 December 2023 on harmonised rules on fair access to and use of data and amending Regulation (EU) 2017/2394 and Directive (",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 15213/2023 INIT",
+      "title": "Vorschlag für eine VERORDNUNG DES EUROPÄISCHEN PARLAMENTS UND DES RATES über harmonisierte Vorschriften für einen fairen Datenzugang und eine faire Datennutzung (Datengesetz) – Ergebnis der ersten Les",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item",
+       "event_legal_part_of_dossier / event_legal_document_reference",
+       "work_part_of_dossier / expression language / PDF manifestation / published item",
+       "work_part_of_dossier / owl:sameAs"
+      ],
+      "sources": [
+       "cellar",
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 15447/2023 INIT",
+      "title": "Entwurf einer VERORDNUNG DES EUROPÄISCHEN PARLAMENTS UND DES RATES über harmonisierte Vorschriften für einen fairen Datenzugang und eine faire Datennutzung sowie zur Änderung der Verordnung (EU) 2017/",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item",
+       "event_legal_part_of_dossier / event_legal_document_reference",
+       "work_part_of_dossier / expression language / PDF manifestation / published item",
+       "work_part_of_dossier / owl:sameAs"
+      ],
+      "sources": [
+       "cellar",
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 16059/2023 INIT",
+      "title": "- Abstimmungsergebnis - VERORDNUNG DES EUROPÄISCHEN PARLAMENTS UND DES RATES über harmonisierte Vorschriften für einen fairen Datenzugang und eine faire Datennutzung sowie zur Änderung der Verordnung ",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item",
+       "event_legal_part_of_dossier / event_legal_document_reference",
+       "events[].anchor and documentLinks",
+       "work_part_of_dossier / expression language / PDF manifestation / published item",
+       "work_part_of_dossier / owl:sameAs"
+      ],
+      "sources": [
+       "cellar",
+       "parlament_at",
+       "tracker"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 16069/2024 INIT",
+      "title": "Regulation (EU) 2023/2854 of the European Parliament and of the Council of 13 December 2023 on harmonised rules on fair access to and use of data and amending Regulation (EU) 2017/2394 and Directive (",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 5586/2023 INIT",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council on harmonised rules on fair access to and use of data (Data Act) - Fourth Presidency compromise text",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 6360/2023 INIT",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council on harmonised rules on fair access to and use of data (Data Act) - Fifth Presidency compromise text",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 6596/2022 ADD 1",
+      "title": "COMMISSION STAFF WORKING DOCUMENT IMPACT ASSESSMENT REPORT Accompanying the document Proposal for a Regulation of the European Parliament and of the Council on harmonised rules on fair access to and u",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item",
+       "event_legal_part_of_dossier / event_legal_document_reference",
+       "work_part_of_dossier / expression language / PDF manifestation / published item",
+       "work_part_of_dossier / owl:sameAs"
+      ],
+      "sources": [
+       "cellar",
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 6596/2022 INIT",
+      "title": "Vorschlag für eine VERORDNUNG DES EUROPÄISCHEN PARLAMENTS UND DES RATES über harmonisierte Vorschriften für einen fairen Datenzugang und eine faire Datennutzung (Datengesetz)",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item",
+       "event_legal_part_of_dossier / event_legal_document_reference",
+       "work_part_of_dossier / expression language / PDF manifestation / published item",
+       "work_part_of_dossier / owl:sameAs"
+      ],
+      "sources": [
+       "cellar",
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 7792/2022 INIT",
+      "title": "Proposition de Règlement du Parlement Européen et du Conseil fixant des règles harmonisées pour l’équité de l’accès aux données et de l’utilisation des données (règlement sur les données) - Consultati",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item",
+       "event_legal_part_of_dossier / event_legal_document_reference",
+       "work_part_of_dossier / owl:sameAs"
+      ],
+      "sources": [
+       "cellar",
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "ST 9105/2023 INIT",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council on harmonised rules on fair assess tot and use of data (Data Act) - Preparation for the trilogue",
+      "basis": [
+       "Interinstitutional dossier listed on the Austrian EU database item"
+      ],
+      "sources": [
+       "parlament_at"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     }
+    ]
+   },
+   "probable": {
+    "population": 128,
+    "sample_size": 25,
+    "verdicts": {
+     "relevant": 25
+    },
+    "items": [
+     {
+      "version": "WK 12076/2022 INIT",
+      "title": "Data Act : Proposal to enhance the draft Data Act, based on a national market study into Cloud services by the Netherlands Authority for Consumers and Markets (ACM,NL)",
+      "basis": [
+       "Literal subject phrase in the WK list: Data Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 12696/2022 INIT",
+      "title": "Data Act - BG comments (doc. 12169/22)",
+      "basis": [
+       "Literal subject phrase in the WK list: Data Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 12706/2022 INIT",
+      "title": "Data Act - HU comments (doc. 12169/22)",
+      "basis": [
+       "Literal subject phrase in the WK list: Data Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 15697/2022 INIT",
+      "title": "Data Act : Interplay with GDPR - Presentation",
+      "basis": [
+       "Literal subject phrase in the WK list: Data Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 15963/2022 INIT",
+      "title": "Data Act Regulation HR comments on 2nd compromise text",
+      "basis": [
+       "Literal subject phrase in the WK list: Data Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 15977/2022 INIT",
+      "title": "Data Act Regulation HU comments on 2nd compromise text",
+      "basis": [
+       "Literal subject phrase in the WK list: Data Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 1598/2023 INIT",
+      "title": "Data Act : HU comments 4th compromise (doc. 5586/23)",
+      "basis": [
+       "Literal subject phrase in the WK list: Data Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 16090/2022 INIT",
+      "title": "Data Act Regulation NL comments on 2nd compromise text",
+      "basis": [
+       "Literal subject phrase in the WK list: Data Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 16176/2022 INIT",
+      "title": "Data Act Regulation SK comments on 2nd compromise text",
+      "basis": [
+       "Literal subject phrase in the WK list: Data Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 1686/2023 INIT",
+      "title": "Data Act : FI comments 4th compromise (doc. 5586/23)",
+      "basis": [
+       "Literal subject phrase in the WK list: Data Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 1688/2023 INIT",
+      "title": "Data Act : PT comments 4th compromise (doc. 5586/23)",
+      "basis": [
+       "Literal subject phrase in the WK list: Data Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 1702/2023 INIT",
+      "title": "Data Act : PL comments 4th compromise (doc. 5586/23)",
+      "basis": [
+       "Literal subject phrase in the WK list: Data Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 1705/2023 INIT",
+      "title": "Data Act : DK comments 4th compromise (doc. 5586/23)",
+      "basis": [
+       "Literal subject phrase in the WK list: Data Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 2315/2023 INIT",
+      "title": "Data Act : MT comments 4th compromise (doc. 5586/23)",
+      "basis": [
+       "Literal subject phrase in the WK list: Data Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 455/2023 INIT",
+      "title": "Data Act : DK comments macro table 3rd compromise (doc. 15035/22)",
+      "basis": [
+       "Literal subject phrase in the WK list: Data Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 605/2023 INIT",
+      "title": "Data Act : MT comments macro table 3rd compromise (doc. 15035/22)",
+      "basis": [
+       "Literal subject phrase in the WK list: Data Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 650/2023 INIT",
+      "title": "Data Act : DE comments macro table 3rd compromise (doc. 15035/22)",
+      "basis": [
+       "Literal subject phrase in the WK list: Data Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 719/2023 INIT",
+      "title": "Data Act : Updated PL comments macro table 3rd compromise (doc. 15035/22)",
+      "basis": [
+       "Literal subject phrase in the WK list: Data Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 8639/2022 INIT",
+      "title": "Data Act - PL comments - Articles (doc. 6596/22)",
+      "basis": [
+       "Literal subject phrase in the WK list: Data Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 8657/2022 INIT",
+      "title": "Data Act - BE comments - Articles (doc. 6596/22)",
+      "basis": [
+       "Literal subject phrase in the WK list: Data Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 8699/2022 INIT",
+      "title": "Data Act - NL comments - Articles (doc. 6596/22)",
+      "basis": [
+       "Literal subject phrase in the WK list: Data Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 8701/2022 INIT",
+      "title": "Data Act - FI comments - Articles (doc. 6596/22)",
+      "basis": [
+       "Literal subject phrase in the WK list: Data Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 8714/2022 INIT",
+      "title": "Data Act - LT comments - Articles (doc. 6596/22)",
+      "basis": [
+       "Literal subject phrase in the WK list: Data Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 8732/2022 INIT",
+      "title": "Data Act - LV comments - Articles (doc. 6596/22)",
+      "basis": [
+       "Literal subject phrase in the WK list: Data Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     },
+     {
+      "version": "WK 8918/2022 INIT",
+      "title": "Data Act - DE comments - Articles (doc. 6596/22)",
+      "basis": [
+       "Literal subject phrase in the WK list: Data Act"
+      ],
+      "sources": [
+       "wk_list"
+      ],
+      "verdict": "relevant",
+      "reason": "Title and evidence name the case (procedure, exact version, case title or official agenda)"
+     }
+    ]
+   },
+   "possible": {
+    "population": 0,
+    "sample_size": 0,
+    "verdicts": {},
+    "items": []
+   },
+   "rejected_austrian_items": {
+    "population": 87,
+    "held_rows": 241,
+    "verdicts": {
+     "correctly_rejected": 25
+    },
+    "items": [
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/110567",
+      "number": "11713/22 LIMITE",
+      "title": "Proposal for a Regulation of the European Parliament and of the Council amending Regulation (EU) No 910/2014 as regards establishing a framework for a European Digital Identity - Third compromise prop",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/117095",
+      "number": "RAT: 13915/22",
+      "title": "",
+      "origin": "samesession",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/120280",
+      "number": "RAT: 14774/22",
+      "title": "",
+      "origin": "samesession",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/122519",
+      "number": "COM(2022) 687 final",
+      "title": "Communication from the Commission to the Council on the remedial measures notified by Hungary under Regulation (EU, Euratom) 2020/2092 for the protection of the Union budget",
+      "origin": "term",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/122773",
+      "number": "COM(2022) 682 final",
+      "title": "Communication from the Commission to the European Parliament, the Council, the European Economic and Social Committee and the Committee of the Regions/EU policy framework on biobased, biodegradable an",
+      "origin": "term",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/122799",
+      "number": "WK 15645/22 LIMITE",
+      "title": "Beijing Treaty on Audiovisual Performances/Background non-paper",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/123051",
+      "number": "COM(2022) 683 final",
+      "title": "Vorschlag für einen Beschluss des Rates zur Festlegung des im Namen der Europäischen Union in dem durch das Abkommen über Handel und Zusammenarbeit zwischen der Europäischen Union und der Europäischen",
+      "origin": "term",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/127454",
+      "number": "COM(2022) 682 final",
+      "title": "Mitteilung der Kommission an das Europäische Parlament, den Rat, den Europäischen Wirtschafts- und Sozialausschuss und den Ausschuss der Regionen/EU-Politikrahmen für biobasierte, biologisch abbaubare",
+      "origin": "term",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/128925",
+      "number": "RAT: WK 467/23",
+      "title": "",
+      "origin": "samesession",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/133002",
+      "number": "7102/23",
+      "title": "Proposal for a DIRECTIVE OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL on standards for equality bodies in the field of equal treatment and equal opportunities between women and men in matters of empl",
+      "origin": "term",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/134468",
+      "number": "RAT: WK 3570/23",
+      "title": "",
+      "origin": "samesession",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/140231",
+      "number": "RAT: WK 5854/23",
+      "title": "",
+      "origin": "samesession",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/143646",
+      "number": "CM 3212/23",
+      "title": "WORKING PARTY ON TELECOMMUNICATIONS AND INFORMATION SOCIETY Date: 13 June 2023 Time: 10:00 Venue: EUROPA BUILDING Rue de la Loi 167, 1048 BRUSSELS",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/145087",
+      "number": "10633/23 LIMITE",
+      "title": "Endorsement of a Joint Statement for the first European Union – Republic of Korea Digital Partnership Council (30 June 2023, Seoul) and a Joint Statement for the first European Union - Japan Digital P",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/92112",
+      "number": "WK 3047/22 LIMITE",
+      "title": "Digital Decade Governance Structure/Presentation by the Commission",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/92494",
+      "number": "6809/22 LIMITE",
+      "title": "Proposition de Règlement du Parlement européen et du Conseil établissant des règles harmonisées concernant l'intelligence artificielle (législation sur l'intelligence artificielle) et modifiant certai",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/92508",
+      "number": "6809/22 REV1 LIMITE",
+      "title": "Proposition de Règlement du Parlement européen et du Conseil établissant des règles harmonisées concernant l'intelligence artificielle (législation sur l'intelligence artificielle) et modifiant certai",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/95756",
+      "number": "7635/22 LIMITE",
+      "title": "Proposition de règlement du Parlement européen et du Conseil modifiant le règlement (UE) nº 910/2014 en ce qui concerne l'établissement d'un cadre européen relatif à une identité numérique - Texte de ",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVII/EU/96808",
+      "number": "WK 4559/22 LIMITE",
+      "title": "Travaux du groupe des « Amis du président du Comité permanent du droit d’auteur et des droits connexes (SCCR) » sur le traité sur la protection des organismes de radiodiffusion/Présentation le la délé",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/57521",
+      "number": "WK 2045/26 LIMITE",
+      "title": "Note by the Presidency with a view to steering the discussion on the proposal of Omnibus VII (Digital Omnibus) on general digital rules (cyber and data)",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/63228",
+      "number": "WK 3735/26 ADD2 LIMITE",
+      "title": "Omnibus VII (Digital Omnibus): Proposal for a Regulation of the European Parliament and of the Council amending Regulations (EU) 2016/679, (EU) 2018/1724, (EU) 2018/1725, (EU) 2023/2854 and Directives",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/64925",
+      "number": "WK 3735/26 ADD4 LIMITE",
+      "title": "Omnibus VII (Digital Omnibus): Proposal for a Regulation of the European Parliament and of the Council amending Regulations (EU) 2016/679, (EU) 2018/1724, (EU) 2018/1725, (EU) 2023/2854 and Directives",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/91301",
+      "number": "13077/26 LIMITE",
+      "title": "Draft Council conclusions on skills and competences [...] to engage with artificial intelligence (AI)",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/91788",
+      "number": "WK 14134/26 LIMITE",
+      "title": "Fair Labour Mobility Package/Presentation by the Commission",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     },
+     {
+      "item": "https://www.parlament.gv.at/gegenstand/XXVIII/EU/91906",
+      "number": "13243/26 ADD1",
+      "title": "ANNEXES to the Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL on portability of qualifications and skills and amending Regulation (EU) 2018/1724 (\"Skills Portability Act\")",
+      "origin": "session",
+      "verdict": "correctly_rejected",
+      "reason": "Other file or other agenda item"
+     }
+    ]
+   }
+  }
+ },
+ "known_false_negatives_outside_sample": [
+  {
+   "case": "2021/0106(COD)",
+   "item": "WK 6130/21 LIMITE",
+   "title": "Proposal for a Regulation on Artificial Intelligence - Impact Assessment/Presentation by the Commission",
+   "reason": "Title uses neither the short title nor the distinctive title phrase; no procedure number on the page"
+  }
+ ],
+ "unmatched_wk_rows_naming_acts": {
+  "2021/0106(COD)": [],
+  "2022/0047(COD)": []
+ },
+ "summary": {
+  "2026/0265(COD)": {
+   "confirmed": {
+    "relevant": 16
+   },
+   "probable": {
+    "uncertain": 2,
+    "relevant": 4
+   },
+   "possible": {},
+   "rejected_austrian_items": {
+    "false_negative": 1,
+    "correctly_rejected": 10
+   }
+  },
+  "2021/0106(COD)": {
+   "confirmed": {
+    "relevant": 25
+   },
+   "probable": {
+    "relevant": 25
+   },
+   "possible": {
+    "relevant": 4,
+    "related": 3
+   },
+   "rejected_austrian_items": {
+    "correctly_rejected": 25
+   }
+  },
+  "2023/0156(COD)": {
+   "confirmed": {
+    "relevant": 25
+   },
+   "probable": {
+    "uncertain": 12,
+    "relevant": 3
+   },
+   "possible": {
+    "relevant": 1
+   },
+   "rejected_austrian_items": {
+    "correctly_rejected": 25
+   }
+  },
+  "2025/0555(COD)": {
+   "confirmed": {
+    "relevant": 24,
+    "uncertain": 1
+   },
+   "probable": {
+    "uncertain": 16,
+    "relevant": 9
+   },
+   "possible": {
+    "related": 4
+   },
+   "rejected_austrian_items": {
+    "correctly_rejected": 25
+   }
+  },
+  "2022/0047(COD)": {
+   "confirmed": {
+    "relevant": 25
+   },
+   "probable": {
+    "relevant": 25
+   },
+   "possible": {},
+   "rejected_austrian_items": {
+    "correctly_rejected": 25
+   }
+  }
+ }
+}
