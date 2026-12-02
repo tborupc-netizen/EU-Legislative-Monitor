@@ -657,7 +657,8 @@ def collect(batch, store, studies, titles, client, settings, *, view=None, feed_
         entry["attempts"] += 1
         try:
             digest, parsed = read_list(client, ref)
-        except (ValueError, OSError, subprocess.SubprocessError) as error:
+        except (ValueError, OSError, SyntaxError, IndexError, KeyError, subprocess.SubprocessError) as error:
+            # A list that cannot be read or parsed is retried later; the run continues.
             entry.update(state="failed", error=str(error)[:300])
             batch.check(SOURCE, entry["url"], "failed", error=str(error))
             outcome.status = "partial"

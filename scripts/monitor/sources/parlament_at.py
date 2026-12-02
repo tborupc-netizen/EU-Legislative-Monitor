@@ -1416,7 +1416,15 @@ def turn(batch, transport, queue, run, settings, outcome, tier, current_keys):
                     queue.dirty_cache.add(target)
                     for c in page.copies:
                         transport.aliases.setdefault(c.url, target)
-                evaluate(batch, queue, run, obj, page, settings, _stamp(batch))
+                try:
+                    evaluate(batch, queue, run, obj, page, settings, _stamp(batch))
+                except (ValueError, KeyError, TypeError, AttributeError, IndexError) as error:
+                    # Unexpected item data must not stop the run: the row stays open and is retried.
+                    obj.state, obj.attempts = "failed", obj.attempts + 1
+                    obj.processed, obj.last_error = _stamp(batch), f"evaluate: {error}"[:300]
+                    run.failed_now.add((run.case, obj.item))
+                    batch.check(SOURCE, obj.item, "failed", case=run.case, error=f"evaluate: {error}")
+                    outcome.status = "partial"
                 if transport.requests > before:
                     outcome.item_reads += 1
                 else:

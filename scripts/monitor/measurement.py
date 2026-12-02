@@ -292,14 +292,14 @@ def collect(
                    if kind == "case" and key in studies and v.get("title")})
     at_outcome = None
     if parliament_at is not None:
-        at_outcome = parlament_at.collect(
-            batch, store, studies, known, parliament_at, titles=titles, priority_cases=priority_cases
-        )
+        try:
+            at_outcome = parlament_at.collect(
+                batch, store, studies, known, parliament_at, titles=titles, priority_cases=priority_cases
+            )
+        except Exception as error:  # noqa: BLE001 - a supplementary source never stops the daily run
+            batch.check("parlament_at_run", parlament_at.ROOT, "failed", error=f"{type(error).__name__}: {error}"[:500])
     wk_outcome, wk_years = None, {}
     if wk is not None:
-        feed_rows = target.wk_list_feed() if hasattr(target, "wk_list_feed") else ()
-        at_rows, wk_years = ([], {}) if wk.mode == "off" else wk_lists.at_discovery(
-            batch, store, parliament_at, studies, datetime.fromisoformat(batch.observed))
         council = {}
         for case in studies:
             details = [prior["case"].get(case, {})] + [v for kind, key, _, v in batch.facts
@@ -307,8 +307,17 @@ def collect(
             council[case] = [p.get("value") for d in details for i in d.get("institutions") or []
                              if i.get("header") == "Council of the European Union"
                              for p in i.get("properties") or [] if p.get("value")]
-        wk_outcome = wk_lists.collect(batch, store, studies, titles, client, wk, view=prior,
-                                      feed_rows=feed_rows, at_rows=at_rows, bodies=council)
+        try:
+            feed_rows = target.wk_list_feed() if hasattr(target, "wk_list_feed") else ()
+            # The Austrian database is not contacted again after it blocked this run.
+            blocked = at_outcome is not None and at_outcome.status == "blocked"
+            at_rows, wk_years = ([], {}) if wk.mode == "off" or blocked else wk_lists.at_discovery(
+                batch, store, parliament_at, studies, datetime.fromisoformat(batch.observed))
+            wk_outcome = wk_lists.collect(batch, store, studies, titles, client, wk, view=prior,
+                                          feed_rows=feed_rows, at_rows=at_rows, bodies=council)
+        except Exception as error:  # noqa: BLE001 - a supplementary source never stops the daily run
+            wk_years = {}
+            batch.check("wk_list_run", wk_lists.CELLAR, "failed", error=f"{type(error).__name__}: {error}"[:500])
     for case in studies:
         meetings.from_events(batch, case)
 

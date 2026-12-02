@@ -36,7 +36,8 @@ from .target import PostgresTarget
 COPENHAGEN = ZoneInfo("Europe/Copenhagen")
 RUN_LOCK = 7226030157
 EARLIEST_LOCAL_HOUR = 6
-ALERT_SOURCES = ("tracker", "cellar", "rss", "identity", "tracker_xml", "eurlex", "register")
+ALERT_SOURCES = ("tracker", "cellar", "rss", "identity", "tracker_xml", "eurlex", "register", "parlament_at_run",
+                 "wk_list_run")
 
 
 class ProductionTarget(PostgresTarget):

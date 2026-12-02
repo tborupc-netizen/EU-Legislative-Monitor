@@ -94,7 +94,7 @@ Slet de lokale filer, når kontrollen er gennemført. De indeholder offentlig si
 
 ### Tidspunkt, sommertid og forsinkelser
 
-GitHub planlægger i UTC. Workflowen har to triggere, kl. 04.23 og 05.23 UTC. Om vinteren svarer de til 05.23 og 06.23 dansk tid, om sommeren til 06.23 og 07.23. Indsamleren springer en planlagt start over før kl. 06.00 dansk tid og efter en gennemført kørsel samme danske dato. Den ene trigger indsamler derfor, og den anden fungerer som genforsøg efter en fejl. Ved skift mellem sommer- og vintertid gælder samme regel. Minuttet er valgt uden for hele og halve timer, hvor GitHub har størst belastning.
+GitHub planlægger i UTC. Workflowen har to morgentriggere, kl. 04.23 og 05.23 UTC, og fra fase 6E to reservetriggere kl. 09.47 og 14.47 UTC. Om vinteren svarer de til 05.23 og 06.23 dansk tid, om sommeren til 06.23 og 07.23. Indsamleren springer en planlagt start over før kl. 06.00 dansk tid og efter en gennemført kørsel samme danske dato. Den ene trigger indsamler derfor, og den anden fungerer som genforsøg efter en fejl. Ved skift mellem sommer- og vintertid gælder samme regel. Minuttet er valgt uden for hele og halve timer, hvor GitHub har størst belastning.
 
 GitHub garanterer ikke starttidspunktet og kan droppe planlagte kørsler ved høj belastning. Den 30. november 2026 startede fase 1B-workflowens planlagte kørsel til 06.17 UTC først 19.06 UTC. En forsinket kørsel indsamler stadig, så længe der ikke er en gennemført kørsel samme danske dato. Mails dateres efter den danske indsamlingsdato. Workflow-concurrency og en PostgreSQL-lås sikrer, at kun én kørsel skriver ad gangen.
 
@@ -107,6 +107,8 @@ GitHub garanterer ikke starttidspunktet og kan droppe planlagte kørsler ved hø
 | Rådets HTML | Ingen. Rådets robots.txt spærrer generel automatisk hentning, og den regel respekteres |
 | PDF | 8 filer i den fælles batch, 8 ekstra til nye sager, 16 MiB pr. fil, 25 sekunders Poppler-frist, ingen lagring af PDF |
 | Checkpoint | Komprimerede kopier af de 7 nyeste publiceringer i PostgreSQL. Metadata om ældre bevares |
+| Østrigs EU-database (fase 6E, når aktiveret) | Standard 120 forespørgsler og 100 sagssider pr. kørsel, mindst 3 (standard 4) sekunder mellem kald; højst halvdelen til den løbende overvågning |
+| WK-lister (fase 6E) | Én CELLAR-forespørgsel og højst 4 offentlige lister pr. kørsel, læst i hukommelsen |
 | Jobbet | 40 minutters timeout |
 
 ## 5. Resend
@@ -171,6 +173,18 @@ python -m scripts.backend checkpoint recover eulm-checkpoint-2026-12-31.sqlite
 
 **Ældre data:** et ældre checkpoint eller et checkpoint fra en anden historik afvises ved import. Adgangsstatus, som er trukket tilbage direkte i PostgreSQL, kan kun ophæves af nyere autoritativt belæg.
 
-## 9. Senere Vercel-deploy
+## 9. Fase 6E – idriftsættelse af kø, WK-lister og mødeblokke
+
+Rækkefølgen er vigtig: databasen først, derefter indsamling og web. [Fase 6E-rapport](phase-6e-report.md)
+
+1. **Migrationer.** Kør **Fase 5A – installér migrationer i hosted Supabase** fra `main` som dry-run. Den skal vise præcis to ventende migrationer: `20261202000400_meeting_blocks.sql` (mødeblokke, hurtigere mødedokument-views, sagsfiltrerede sprogudgaver og publiceret historikkø) og `20261202000500_rss_document_index.sql` (kompakt RSS-indeks, som fyldes én gang fra arkivet). Begge er additive: nye views, funktioner og to nye tabeller; `monitor.body_family`, `public.monitor_search` og `public.monitor_meeting_documents` erstattes med samme signatur og kolonner. Kør derefter apply med projektbekræftelse og læs verifikationen (forventet skema i `supabase/expected-schema.json`). Webappen fra denne PR kræver migrationen; deploy den først bagefter.
+2. **Indsamleren uden ændrede variabler.** Næste daglige kørsel publicerer mødeblokkene for de eksisterende data straks (de er views). WK-listerne er slået til som standard (`MONITOR_WK_LISTS` tom eller `on`, højst 4 lister pr. kørsel via `MONITOR_WK_MAX_LISTS`). De læser CELLAR og offentlige PDF'er fra `data.consilium.europa.eu` i hukommelsen. Slå dem fra med `MONITOR_WK_LISTS=off`.
+3. **Østrigs EU-database** (kun efter ejerens bekræftelse af privat, ikke-kommerciel brug): sæt `MONITOR_AT_MODE=live`. Første gang planlægges alle år for alle aktive sager; eksisterende sager skal ikke slettes eller oprettes igen. Køen fortsætter selv over flere kørsler. Anbefalet til indhentningen: `MONITOR_AT_MAX_REQUESTS=300` og `MONITOR_AT_MAX_ITEMS=250` (ca. 20 minutter med 4 sekunders interval inden for jobbets 40 minutter). Når **Kildestatus → Historisk indsamling** viser »Afsluttet inden for søgegrundlaget« for alle sager, sættes budgettet tilbage til standarden (120/100). Valgfrit: `MONITOR_AT_REVISIT_DAYS` (30), `MONITOR_AT_ITEM_REVISIT_DAYS` (90), `MONITOR_AT_MAX_DEPTH` (2).
+4. **RSS** (fase 6C) aktiveres uændret med `MONITOR_RSS_ENABLED=true` og en første manuel kørsel af **Fase 6C – dokumentfeeds hver fjerde time**. Workflowen havde ingen kørsler pr. 2. december; se rapporten.
+5. **Kontrol.** Kørselsresumeet (`production.json`) har `parliament_at.history` pr. sag (søgninger pr. tilstand, åbne og fejlede dokumentsider, `historical_complete`) og `wk_lists` (læste lister, kandidater pr. sikkerhedsgrad). I databasen: `SELECT * FROM public.monitor_history_status;`.
+6. **Stop og genoptagelse.** `MONITOR_AT_MODE=off` standser kaldene; køen ligger i checkpointet og fortsætter, når tilstanden sættes til `live` igen. En afbrudt kørsel publicerer intet, og næste kørsel genoptager fra det seneste publicerede checkpoint. Søgninger og dokumentsider, der fejler tre gange, prøves igen efter genbesøgsintervallet og vises imens som åbne.
+7. **Mail** forbliver i dry-run; intet i fase 6E sender mail.
+
+## 10. Senere Vercel-deploy
 
 Følg [web-setup.md](web-setup.md). Sæt `APP_BASE_URL` til det endelige domæne, så links i mails peger rigtigt. Webapplikationen bruger stadig kun den offentlige nøgle og brugerens session.

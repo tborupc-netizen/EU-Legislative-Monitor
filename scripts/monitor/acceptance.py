@@ -378,7 +378,7 @@ def level_6cd(frozen, final, cache, rss, output):
     old = old_adapter()
     batch = Batch()
     client = CachingClient(Client(batch, interval=4.0), cache)
-    settings = old.AtSettings(mode="live", interval=4.0, max_requests=400, max_items=400)
+    settings = old.AtSettings(mode="live", interval=4.0, max_requests=1500, max_items=1500)
     with closing(sqlite3.connect(":memory:")) as db:
         outcome = old.collect(batch, type("S", (), {"db": db})(), studies, known, settings, titles=titles,
                               priority_cases=CASES, client=client)
@@ -550,6 +550,105 @@ def compare(frozen, level2, final, references, output):
     return out
 
 
+def review_sample(frozen, final, output, per_stratum=25, seed=6):
+    """A seeded, stratified sample for the precision review: every case, every confidence level of the
+    finds that production did not have, plus rejected Austrian items and unmatched WK-list rows."""
+    import random
+
+    from scripts.backend.importer import snapshot
+    from .sources import parlament_at
+
+    with snapshot(frozen) as (store, _):
+        before = store.view()
+    with snapshot(final) as (store, _):
+        after = store.view()
+        queue = parlament_at.load_queue(store.db) if store.db.execute(
+            "SELECT 1 FROM sqlite_master WHERE name='parlament_at_pending'").fetchone() else None
+        wk_rows = store.db.execute("SELECT list_key,wk_key,created,subject FROM wk_list_rows").fetchall() \
+            if store.db.execute("SELECT 1 FROM sqlite_master WHERE name='wk_list_rows'").fetchone() else []
+    rnd = random.Random(seed)
+    out = {"seed": seed, "per_stratum": per_stratum, "cases": {}}
+    for case in CASES:
+        old = set(case_versions(before, case))
+        rels = {r["right"]: r for r in relations(after, "case_document", case)}
+        new = {k: r for k, r in rels.items() if k not in old}
+        strata = {}
+        for level in ("confirmed", "probable", "possible"):
+            keys = sorted(k for k, r in new.items() if r["confidence"] == level)
+            pick = keys if len(keys) <= per_stratum else sorted(rnd.sample(keys, per_stratum))
+            strata[level] = {"population": len(keys), "sample": [
+                {"version": k, "title": (after["version"].get(k, {}).get("title") or "")[:200],
+                 "basis": sorted({e["basis"][:140] for e in new[k]["evidence"]}),
+                 "sources": sorted({e["source"] for e in new[k]["evidence"]})} for k in pick]}
+        rejected = []
+        if queue:
+            items = [p for (c, _), p in queue.pending.items() if c == case and p.result == "irrelevant"]
+            for p in sorted(rnd.sample(items, min(per_stratum, len(items))), key=lambda p: p.item):
+                rejected.append({"item": p.item, "number": p.number or p.info.get("ref"), "title": (p.title or "")[:200],
+                                 "origin": p.origin})
+            held = sum(1 for (c, _), p in queue.pending.items() if c == case and p.state == "held")
+        else:
+            held = None
+        strata["rejected_austrian_items"] = {"population": len(rejected) and sum(
+            1 for (c, _), p in queue.pending.items() if c == case and p.result == "irrelevant"), "held_rows": held,
+            "sample": rejected}
+        out["cases"][case] = strata
+    if wk_rows:
+        out["unmatched_wk_rows_naming_acts"] = {}
+        for case, (pattern, _) in REVIEW.items():
+            found = set(relations(after, "case_document", case) and
+                        (r["right"] for r in relations(after, "case_document", case)))
+            miss = [r for r in wk_rows if pattern.search(r[3] or "") and r[1] not in found and int(r[1].split("/")[1][:4]) >= int(case[:4])]
+            out["unmatched_wk_rows_naming_acts"][case] = [{"list": r[0], "wk": r[1], "created": r[2], "subject": r[3][:200]}
+                                                         for r in miss[:50]]
+    Path(output).write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
+    return out
+
+
+MEETING_SQL = {
+    "registrations": "SELECT count(*) FROM public.monitor_meeting_registrations WHERE case_id=%(c)s",
+    "registration_dates": "SELECT count(DISTINCT meeting_date) FROM public.monitor_meeting_registrations WHERE case_id=%(c)s",
+    "undated_registrations": "SELECT count(*) FROM public.monitor_meeting_registrations WHERE case_id=%(c)s AND meeting_date IS NULL",
+    "blocks": "SELECT count(*) FROM public.monitor_meeting_blocks WHERE case_id=%(c)s",
+    "blocks_with_merged_registrations": "SELECT count(*) FROM public.monitor_meeting_blocks WHERE case_id=%(c)s AND registration_count>1",
+    "merged_registrations": "SELECT coalesce(sum(registration_count-1),0) FROM public.monitor_meeting_blocks WHERE case_id=%(c)s",
+    "blocks_with_several_bodies": "SELECT count(*) FROM public.monitor_meeting_blocks WHERE case_id=%(c)s AND body_count>1",
+    "repeated_dated_blocks": """SELECT count(*) FROM (SELECT meeting_date FROM public.monitor_meeting_blocks
+        WHERE case_id=%(c)s AND meeting_date IS NOT NULL GROUP BY meeting_date HAVING count(*)>1) x""",
+    "procedure_event_only_blocks": "SELECT count(*) FROM public.monitor_meeting_blocks WHERE case_id=%(c)s AND NOT meeting_evidence",
+    "cancelled_blocks": "SELECT count(*) FROM public.monitor_meeting_blocks WHERE case_id=%(c)s AND timing='cancelled'",
+    "relations_before": "SELECT count(*) FROM public.monitor_meeting_documents WHERE case_id=%(c)s",
+    "relations_after": "SELECT coalesce(sum(cardinality(meeting_ids)),0) FROM public.monitor_meeting_block_documents WHERE case_id=%(c)s",
+    "versions_before": "SELECT count(DISTINCT version_id) FROM public.monitor_meeting_documents WHERE case_id=%(c)s",
+    "versions_after": "SELECT count(DISTINCT version_id) FROM public.monitor_meeting_block_documents WHERE case_id=%(c)s",
+    "registration_sources_before": """SELECT count(*) FROM (SELECT DISTINCT r.meeting_id,o.source FROM public.monitor_meeting_registrations r
+        JOIN monitor.source_observation o ON o.kind='meeting' AND o.entity_key=r.meeting_id WHERE r.case_id=%(c)s) x""",
+    "registration_sources_after": """SELECT count(*) FROM (SELECT DISTINCT reg->>'meeting_id', s FROM public.monitor_meeting_blocks b,
+        jsonb_array_elements(b.bodies) body, jsonb_array_elements(body->'registrations') reg,
+        jsonb_array_elements_text(reg->'sources') s WHERE b.case_id=%(c)s) x""",
+}
+
+
+def meeting_measure(database, cases=CASES):
+    """Meeting registrations and blocks before and after consolidation, read from PostgreSQL views."""
+    import psycopg
+
+    out = {}
+    with psycopg.connect(_local(database)) as conn:
+        for case in cases:
+            row = {k: conn.execute(q, {"c": case}).fetchone()[0] for k, q in MEETING_SQL.items()}
+            row["block_confidence"] = dict(conn.execute(
+                "SELECT confidence::text,count(*) FROM public.monitor_meeting_blocks WHERE case_id=%s GROUP BY 1", (case,)).fetchall())
+            row["registration_confidence"] = dict(conn.execute(
+                "SELECT confidence::text,count(*) FROM public.monitor_meeting_registrations WHERE case_id=%s GROUP BY 1",
+                (case,)).fetchall())
+            row["lost_relations"] = row["relations_before"] - row["relations_after"]
+            row["lost_versions"] = row["versions_before"] - row["versions_after"]
+            row["lost_source_registrations"] = row["registration_sources_before"] - row["registration_sources_after"]
+            out[case] = row
+    return out
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -565,6 +664,13 @@ def main(argv=None):
     pl.add_argument("--runs", type=int, default=6)
     pl.add_argument("--at-budget", type=int, default=1500)
     pl.add_argument("--pdf-limit", type=int, default=24)
+    rv = sub.add_parser("review")
+    rv.add_argument("--frozen", type=Path, required=True)
+    rv.add_argument("--final", type=Path, required=True)
+    rv.add_argument("--output", type=Path, required=True)
+    mm = sub.add_parser("meetings")
+    mm.add_argument("--database", required=True)
+    mm.add_argument("--output", type=Path, required=True)
     c = sub.add_parser("compare")
     c.add_argument("--frozen", type=Path, required=True)
     c.add_argument("--final", type=Path, required=True)
@@ -581,6 +687,12 @@ def main(argv=None):
         log = pipeline(args.database, args.checkpoint, args.at_cache, args.rss, args.output, args.runs,
                        args.at_budget, args.pdf_limit)
         print(json.dumps(log["runs"][-1] if log["runs"] else log, ensure_ascii=False, default=str)[:4000])
+    elif args.cmd == "review":
+        review_sample(args.frozen, args.final, args.output)
+    elif args.cmd == "meetings":
+        result = meeting_measure(args.database)
+        args.output.write_text(json.dumps(result, ensure_ascii=False, indent=1, default=str) + "\n")
+        print(json.dumps(result, default=str)[:3000])
     elif args.cmd == "compare":
         args.work.mkdir(parents=True, exist_ok=True)
         level2 = args.work / "phase6cd.sqlite"
