@@ -12,7 +12,7 @@ from . import feeds, pdf, report
 from .access import files
 from .http import Client
 from .model import Batch, Evidence, reference
-from .sources import attempt, cellar, council_register, meetings, parlament_at, rss, tracker
+from .sources import attempt, cellar, council_register, meetings, parlament_at, rss, tracker, wk_lists
 from .store import dump
 from .studies import CUSTOMS
 from .targets import CollectionTarget, SQLiteTarget
@@ -165,6 +165,38 @@ def case_summary(store, view, case, today):
     return result
 
 
+def drop_dangling(batch, prior):
+    """Relations must point to known versions and meetings; PostgreSQL enforces this, SQLite does not.
+    A relation to an unknown endpoint would make the whole publication fail, so it is dropped and
+    recorded as a source problem instead. Returns the dropped relation keys."""
+    versions = set(prior["version"]) | {key for kind, key, _, _ in batch.facts if kind == "version"}
+    meetings = set(prior["meeting"]) | {key for kind, key, _, _ in batch.facts if kind == "meeting"}
+    events = set(prior["event"]) | {key for kind, key, _, _ in batch.facts if kind == "event"}
+    facts, times, dropped = [], {}, []
+    for index, fact in enumerate(batch.facts):
+        kind, key, ev, data = fact
+        if kind == "relation":
+            rel, left, right = data["relation"], data["left"], data["right"]
+            missing = (
+                (rel in ("case_document", "meeting_document", "event_document") and right not in versions)
+                or (rel == "case_meeting" and right not in meetings)
+                or (rel == "meeting_document" and left not in meetings)
+                or (rel == "event_document" and left not in events)
+            )
+            if missing:
+                dropped.append(key)
+                batch.check(ev.source, ev.url, "failed", error="Relation to an unknown endpoint dropped",
+                            relation=rel, left=left, right=right)
+                continue
+        if index in batch.fact_times:
+            times[len(facts)] = batch.fact_times[index]
+        facts.append(fact)
+    batch.facts[:] = facts
+    batch.fact_times.clear()
+    batch.fact_times.update(times)
+    return dropped
+
+
 def collect(
     store,
     output_dir,
@@ -176,9 +208,10 @@ def collect(
     priority_limit=0,
     register=None,
     parliament_at=None,
+    wk=None,
 ):
-    """`register` is a RegisterSettings and `parliament_at` an AtSettings. None (phase 1B) leaves the
-    source out entirely; a disabled setting records only that the source is switched off."""
+    """`register` is a RegisterSettings, `parliament_at` an AtSettings and `wk` a WkSettings. None
+    (phase 1B) leaves the source out entirely; a disabled setting records only that it is switched off."""
     target = target or SQLiteTarget()
     studies = target.studies()
     if not studies:
@@ -286,21 +319,62 @@ def collect(
         register_outcome = council_register.collect(
             batch, store, studies, known, register, view=prior, priority_cases=priority_cases
         )
+    titles = {c: prior["case"].get(c, {}).get("title", "") for c in studies}
+    titles.update({key: v["title"] for kind, key, _, v in batch.facts
+                   if kind == "case" and key in studies and v.get("title")})
     at_outcome = None
     if parliament_at is not None:
-        titles = {c: prior["case"].get(c, {}).get("title", "") for c in studies}
-        titles.update({key: v["title"] for kind, key, _, v in batch.facts
-                       if kind == "case" and key in studies and v.get("title")})
-        at_outcome = parlament_at.collect(
-            batch, store, studies, known, parliament_at, titles=titles, priority_cases=priority_cases
-        )
+        # The date of each case's Commission proposal (its earliest confirmed COM/JOIN document).
+        dates = {k: v.get("date") for k, v in prior["version"].items()}
+        dates.update({key: v.get("date") for kind, key, _, v in batch.facts if kind == "version" and v.get("date")})
+        starts = {case: min((dates[k] for k in known[case] if k.split()[0] in ("COM", "JOIN") and dates.get(k)),
+                            default=None) for case in studies}
+        try:
+            at_outcome = parlament_at.collect(
+                batch, store, studies, known, parliament_at, titles=titles, priority_cases=priority_cases,
+                starts=starts,
+            )
+        except Exception as error:  # noqa: BLE001 - a supplementary source never stops the daily run
+            batch.check("parlament_at_run", parlament_at.ROOT, "failed", error=f"{type(error).__name__}: {error}"[:500])
+    wk_outcome, wk_years = None, {}
+    if wk is not None:
+        council = {}
+        for case in studies:
+            details = [prior["case"].get(case, {})] + [v for kind, key, _, v in batch.facts
+                                                      if kind == "case" and key == case]
+            council[case] = [p.get("value") for d in details for i in d.get("institutions") or []
+                             if i.get("header") == "Council of the European Union"
+                             for p in i.get("properties") or [] if p.get("value")]
+            # The bodies of the case's confirmed meetings name the working party's configuration
+            # ("... (Public Procurement)"); only the order in which lists are read depends on it.
+            council[case] += [prior["meeting"].get(r["right"], {}).get("body") or ""
+                              for r in report.relations(prior, "case_meeting", case) if r["confidence"] == "confirmed"]
+        try:
+            feed_rows = target.wk_list_feed() if hasattr(target, "wk_list_feed") else ()
+            # The Austrian database is not contacted again after it blocked this run.
+            blocked = at_outcome is not None and at_outcome.status == "blocked"
+            at_rows, wk_years = ([], {}) if wk.mode == "off" or blocked else wk_lists.at_discovery(
+                batch, store, parliament_at, studies, datetime.fromisoformat(batch.observed))
+            wk_outcome = wk_lists.collect(batch, store, studies, titles, client, wk, view=prior,
+                                          feed_rows=feed_rows, at_rows=at_rows, bodies=council)
+        except Exception as error:  # noqa: BLE001 - a supplementary source never stops the daily run
+            wk_years = {}
+            batch.check("wk_list_run", wk_lists.CELLAR, "failed", error=f"{type(error).__name__}: {error}"[:500])
     for case in studies:
         meetings.from_events(batch, case)
-    run, changes = store.apply(batch)
+    drop_dangling(batch, prior)
+
+    def source_state(db):
+        # The Austrian queue is written in the same transaction as the facts it produced.
+        if at_outcome and at_outcome.queue is not None:
+            parlament_at.save_queue(db, at_outcome.queue)
+        if wk_outcome and wk_outcome.status != "disabled":
+            wk_lists.save(db, wk_outcome)
+            wk_lists.save_at(db, wk_years)
+
+    run, changes = store.apply(batch, hook=source_state)
     if register_outcome and register_outcome.state:
         council_register.save_state(store.db, register_outcome.state)
-    if at_outcome and (at_outcome.state or at_outcome.items):
-        parlament_at.save_state(store.db, at_outcome.state, at_outcome.items)
     first = {c: studies[c] for c in priority_cases if c in studies}
     if first and priority_limit:
         # A newly requested case gets its own bounded initial batch before the shared rotation.
@@ -369,6 +443,8 @@ def collect(
         summary["register"] = register_outcome.summary()
     if at_outcome:
         summary["parliament_at"] = at_outcome.summary()
+    if wk_outcome:
+        summary["wk_lists"] = wk_outcome.summary()
     compact = {k: v for k, v in summary.items() if k not in ("sources", "cases", "problems", "http")}
     compact["cases"] = {
         case: {

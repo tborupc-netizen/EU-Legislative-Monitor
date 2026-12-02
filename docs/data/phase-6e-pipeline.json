@@ -1,0 +1,1318 @@
+{
+ "first_complete_run_wk_state": "WK-list rows and search state seeded from the first complete 6E acceptance collection (same parser version 2); see phase-6e-report.md",
+ "seeded": {
+  "from": "checkpoint of the first complete 6E acceptance collection (private, not published)",
+  "wk_lists": 1049,
+  "wk_list_rows": 8689,
+  "wk_at_searches": 6
+ },
+ "recover": {
+  "lineage": "a70fcf83-a244-4537-8652-e6ca6b087d37",
+  "checkpoint": "7447bc655e5b93872e6f0fc3ec04934701b4b53e84a7a728d88d82ab1282a00a",
+  "checkpoint_bytes": 12455936,
+  "checkpoint_compressed": 2102899,
+  "digest": "7447bc655e5b93872e6f0fc3ec04934701b4b53e84a7a728d88d82ab1282a00a",
+  "already_imported": false,
+  "versions": 168,
+  "pages": 1501,
+  "skipped_unpublished_pages": 0,
+  "collection_queue": 0
+ },
+ "follow": {
+  "2026/0265(COD)": "followed",
+  "2021/0106(COD)": "followed",
+  "2023/0156(COD)": "followed",
+  "2025/0555(COD)": "pending",
+  "2022/0047(COD)": "pending"
+ },
+ "runs": [
+  {
+   "run": 1,
+   "status": "partial",
+   "finished": "2026-12-02T14:43:40.403961+00:00",
+   "requests": {
+    "counts": {
+     "collecting": 2
+    },
+    "collecting": [
+     "2022/0047(COD)",
+     "2025/0555(COD)"
+    ],
+    "stalled": 0
+   },
+   "parliament_at": {
+    "status": "parsed",
+    "requests": 928,
+    "queries": {
+     "current": 18,
+     "historical": 47,
+     "discovery": 68
+    },
+    "items": 712,
+    "cache_hits": 366,
+    "requests_by_case": {
+     "2021/0106(COD)": 227,
+     "2022/0047(COD)": 198,
+     "2023/0156(COD)": 206,
+     "2025/0555(COD)": 239,
+     "2026/0265(COD)": 58
+    },
+    "history": {
+     "2021/0106(COD)": {
+      "tasks": 46,
+      "task_states": {
+       "planned": 0,
+       "partial": 0,
+       "results_incomplete": 0,
+       "items_pending": 0,
+       "items_done": 4,
+       "complete": 42
+      },
+      "pending_items": 0,
+      "failed_items": 0,
+      "held_items": 259,
+      "processed_items": 231,
+      "results": {
+       "confirmed": 131,
+       "probable": 28,
+       "possible": 6,
+       "irrelevant": 61
+      },
+      "historical_complete": true
+     },
+     "2022/0047(COD)": {
+      "tasks": 38,
+      "task_states": {
+       "planned": 0,
+       "partial": 0,
+       "results_incomplete": 0,
+       "items_pending": 0,
+       "items_done": 4,
+       "complete": 34
+      },
+      "pending_items": 0,
+      "failed_items": 0,
+      "held_items": 241,
+      "processed_items": 196,
+      "results": {
+       "confirmed": 91,
+       "probable": 12,
+       "possible": 0,
+       "irrelevant": 87
+      },
+      "historical_complete": true
+     },
+     "2023/0156(COD)": {
+      "tasks": 23,
+      "task_states": {
+       "planned": 0,
+       "partial": 0,
+       "results_incomplete": 0,
+       "items_pending": 0,
+       "items_done": 3,
+       "complete": 20
+      },
+      "pending_items": 0,
+      "failed_items": 0,
+      "held_items": 37,
+      "processed_items": 207,
+      "results": {
+       "confirmed": 146,
+       "probable": 2,
+       "possible": 1,
+       "irrelevant": 58
+      },
+      "historical_complete": true
+     },
+     "2025/0555(COD)": {
+      "tasks": 17,
+      "task_states": {
+       "planned": 0,
+       "partial": 0,
+       "results_incomplete": 0,
+       "items_pending": 0,
+       "items_done": 2,
+       "complete": 15
+      },
+      "pending_items": 0,
+      "failed_items": 0,
+      "held_items": 13,
+      "processed_items": 242,
+      "results": {
+       "confirmed": 158,
+       "probable": 14,
+       "possible": 4,
+       "irrelevant": 65
+      },
+      "historical_complete": true
+     },
+     "2026/0265(COD)": {
+      "tasks": 9,
+      "task_states": {
+       "planned": 0,
+       "partial": 0,
+       "results_incomplete": 0,
+       "items_pending": 0,
+       "items_done": 5,
+       "complete": 4
+      },
+      "pending_items": 0,
+      "failed_items": 0,
+      "held_items": 20,
+      "processed_items": 70,
+      "results": {
+       "confirmed": 54,
+       "probable": 4,
+       "possible": 0,
+       "irrelevant": 11
+      },
+      "historical_complete": true
+     }
+    }
+   },
+   "wk_lists": {
+    "status": "parsed",
+    "lists": 1049,
+    "states": {
+     "pending": 865,
+     "parsed": 152,
+     "empty": 5,
+     "unparsed": 2,
+     "not_public": 24,
+     "failed": 1
+    },
+    "backlog": {
+     "period_lists": 806,
+     "older_lists": 60
+    },
+    "candidates": {
+     "2021/0106(COD)": {
+      "confirmed": 0,
+      "probable": 170,
+      "possible": 0
+     },
+     "2022/0047(COD)": {
+      "confirmed": 0,
+      "probable": 125,
+      "possible": 0
+     },
+     "2023/0156(COD)": {
+      "confirmed": 0,
+      "probable": 0,
+      "possible": 0
+     },
+     "2025/0555(COD)": {
+      "confirmed": 0,
+      "probable": 0,
+      "possible": 0
+     },
+     "2026/0265(COD)": {
+      "confirmed": 0,
+      "probable": 0,
+      "possible": 0
+     }
+    },
+    "read": 20
+   },
+   "open_list_search_years": []
+  },
+  {
+   "run": 2,
+   "status": "partial",
+   "finished": "2026-12-02T14:45:54.804275+00:00",
+   "requests": {
+    "counts": {},
+    "collecting": [],
+    "stalled": 0
+   },
+   "parliament_at": {
+    "status": "parsed",
+    "requests": 103,
+    "queries": {
+     "current": 18
+    },
+    "items": 81,
+    "cache_hits": 12,
+    "requests_by_case": {
+     "2021/0106(COD)": 4,
+     "2022/0047(COD)": 6,
+     "2023/0156(COD)": 31,
+     "2025/0555(COD)": 43,
+     "2026/0265(COD)": 19
+    },
+    "history": {
+     "2021/0106(COD)": {
+      "tasks": 46,
+      "task_states": {
+       "planned": 0,
+       "partial": 0,
+       "results_incomplete": 0,
+       "items_pending": 0,
+       "items_done": 4,
+       "complete": 42
+      },
+      "pending_items": 0,
+      "failed_items": 0,
+      "held_items": 259,
+      "processed_items": 231,
+      "results": {
+       "confirmed": 131,
+       "probable": 28,
+       "possible": 6,
+       "irrelevant": 61
+      },
+      "historical_complete": true
+     },
+     "2022/0047(COD)": {
+      "tasks": 38,
+      "task_states": {
+       "planned": 0,
+       "partial": 0,
+       "results_incomplete": 0,
+       "items_pending": 0,
+       "items_done": 4,
+       "complete": 34
+      },
+      "pending_items": 0,
+      "failed_items": 0,
+      "held_items": 241,
+      "processed_items": 196,
+      "results": {
+       "confirmed": 91,
+       "probable": 12,
+       "possible": 0,
+       "irrelevant": 87
+      },
+      "historical_complete": true
+     },
+     "2023/0156(COD)": {
+      "tasks": 23,
+      "task_states": {
+       "planned": 0,
+       "partial": 0,
+       "results_incomplete": 0,
+       "items_pending": 0,
+       "items_done": 3,
+       "complete": 20
+      },
+      "pending_items": 0,
+      "failed_items": 0,
+      "held_items": 37,
+      "processed_items": 207,
+      "results": {
+       "confirmed": 146,
+       "probable": 2,
+       "possible": 1,
+       "irrelevant": 58
+      },
+      "historical_complete": true
+     },
+     "2025/0555(COD)": {
+      "tasks": 17,
+      "task_states": {
+       "planned": 0,
+       "partial": 0,
+       "results_incomplete": 0,
+       "items_pending": 0,
+       "items_done": 2,
+       "complete": 15
+      },
+      "pending_items": 0,
+      "failed_items": 0,
+      "held_items": 13,
+      "processed_items": 242,
+      "results": {
+       "confirmed": 158,
+       "probable": 14,
+       "possible": 4,
+       "irrelevant": 65
+      },
+      "historical_complete": true
+     },
+     "2026/0265(COD)": {
+      "tasks": 9,
+      "task_states": {
+       "planned": 0,
+       "partial": 0,
+       "results_incomplete": 0,
+       "items_pending": 0,
+       "items_done": 5,
+       "complete": 4
+      },
+      "pending_items": 0,
+      "failed_items": 0,
+      "held_items": 20,
+      "processed_items": 70,
+      "results": {
+       "confirmed": 54,
+       "probable": 4,
+       "possible": 0,
+       "irrelevant": 11
+      },
+      "historical_complete": true
+     }
+    }
+   },
+   "wk_lists": {
+    "status": "parsed",
+    "lists": 1049,
+    "states": {
+     "pending": 845,
+     "parsed": 170,
+     "empty": 7,
+     "unparsed": 2,
+     "not_public": 24,
+     "failed": 1
+    },
+    "backlog": {
+     "period_lists": 786,
+     "older_lists": 60
+    },
+    "candidates": {
+     "2021/0106(COD)": {
+      "confirmed": 0,
+      "probable": 170,
+      "possible": 0
+     },
+     "2022/0047(COD)": {
+      "confirmed": 0,
+      "probable": 125,
+      "possible": 0
+     },
+     "2023/0156(COD)": {
+      "confirmed": 0,
+      "probable": 0,
+      "possible": 0
+     },
+     "2025/0555(COD)": {
+      "confirmed": 0,
+      "probable": 0,
+      "possible": 0
+     },
+     "2026/0265(COD)": {
+      "confirmed": 0,
+      "probable": 0,
+      "possible": 0
+     }
+    },
+    "read": 20
+   },
+   "open_list_search_years": []
+  },
+  {
+   "run": 3,
+   "status": "partial",
+   "finished": "2026-12-02T14:47:56.290431+00:00",
+   "requests": {
+    "counts": {},
+    "collecting": [],
+    "stalled": 0
+   },
+   "parliament_at": {
+    "status": "parsed",
+    "requests": 21,
+    "queries": {
+     "current": 18
+    },
+    "items": 3,
+    "cache_hits": 0,
+    "requests_by_case": {
+     "2021/0106(COD)": 4,
+     "2022/0047(COD)": 4,
+     "2023/0156(COD)": 3,
+     "2025/0555(COD)": 2,
+     "2026/0265(COD)": 8
+    },
+    "history": {
+     "2021/0106(COD)": {
+      "tasks": 46,
+      "task_states": {
+       "planned": 0,
+       "partial": 0,
+       "results_incomplete": 0,
+       "items_pending": 0,
+       "items_done": 4,
+       "complete": 42
+      },
+      "pending_items": 0,
+      "failed_items": 0,
+      "held_items": 259,
+      "processed_items": 231,
+      "results": {
+       "confirmed": 131,
+       "probable": 28,
+       "possible": 6,
+       "irrelevant": 61
+      },
+      "historical_complete": true
+     },
+     "2022/0047(COD)": {
+      "tasks": 38,
+      "task_states": {
+       "planned": 0,
+       "partial": 0,
+       "results_incomplete": 0,
+       "items_pending": 0,
+       "items_done": 4,
+       "complete": 34
+      },
+      "pending_items": 0,
+      "failed_items": 0,
+      "held_items": 241,
+      "processed_items": 196,
+      "results": {
+       "confirmed": 91,
+       "probable": 12,
+       "possible": 0,
+       "irrelevant": 87
+      },
+      "historical_complete": true
+     },
+     "2023/0156(COD)": {
+      "tasks": 23,
+      "task_states": {
+       "planned": 0,
+       "partial": 0,
+       "results_incomplete": 0,
+       "items_pending": 0,
+       "items_done": 3,
+       "complete": 20
+      },
+      "pending_items": 0,
+      "failed_items": 0,
+      "held_items": 37,
+      "processed_items": 207,
+      "results": {
+       "confirmed": 146,
+       "probable": 2,
+       "possible": 1,
+       "irrelevant": 58
+      },
+      "historical_complete": true
+     },
+     "2025/0555(COD)": {
+      "tasks": 17,
+      "task_states": {
+       "planned": 0,
+       "partial": 0,
+       "results_incomplete": 0,
+       "items_pending": 0,
+       "items_done": 2,
+       "complete": 15
+      },
+      "pending_items": 0,
+      "failed_items": 0,
+      "held_items": 13,
+      "processed_items": 242,
+      "results": {
+       "confirmed": 158,
+       "probable": 14,
+       "possible": 4,
+       "irrelevant": 65
+      },
+      "historical_complete": true
+     },
+     "2026/0265(COD)": {
+      "tasks": 9,
+      "task_states": {
+       "planned": 0,
+       "partial": 0,
+       "results_incomplete": 0,
+       "items_pending": 0,
+       "items_done": 5,
+       "complete": 4
+      },
+      "pending_items": 0,
+      "failed_items": 0,
+      "held_items": 20,
+      "processed_items": 70,
+      "results": {
+       "confirmed": 54,
+       "probable": 4,
+       "possible": 0,
+       "irrelevant": 11
+      },
+      "historical_complete": true
+     }
+    }
+   },
+   "wk_lists": {
+    "status": "parsed",
+    "lists": 1049,
+    "states": {
+     "pending": 825,
+     "parsed": 189,
+     "empty": 8,
+     "unparsed": 2,
+     "not_public": 24,
+     "failed": 1
+    },
+    "backlog": {
+     "period_lists": 766,
+     "older_lists": 60
+    },
+    "candidates": {
+     "2021/0106(COD)": {
+      "confirmed": 0,
+      "probable": 170,
+      "possible": 0
+     },
+     "2022/0047(COD)": {
+      "confirmed": 0,
+      "probable": 125,
+      "possible": 0
+     },
+     "2023/0156(COD)": {
+      "confirmed": 0,
+      "probable": 0,
+      "possible": 0
+     },
+     "2025/0555(COD)": {
+      "confirmed": 0,
+      "probable": 0,
+      "possible": 0
+     },
+     "2026/0265(COD)": {
+      "confirmed": 0,
+      "probable": 0,
+      "possible": 0
+     }
+    },
+    "read": 20
+   },
+   "open_list_search_years": []
+  },
+  {
+   "run": 4,
+   "status": "partial",
+   "finished": "2026-12-02T14:50:02.936351+00:00",
+   "requests": {
+    "counts": {},
+    "collecting": [],
+    "stalled": 0
+   },
+   "parliament_at": {
+    "status": "parsed",
+    "requests": 21,
+    "queries": {
+     "current": 18
+    },
+    "items": 3,
+    "cache_hits": 0,
+    "requests_by_case": {
+     "2021/0106(COD)": 4,
+     "2022/0047(COD)": 4,
+     "2023/0156(COD)": 3,
+     "2025/0555(COD)": 2,
+     "2026/0265(COD)": 8
+    },
+    "history": {
+     "2021/0106(COD)": {
+      "tasks": 46,
+      "task_states": {
+       "planned": 0,
+       "partial": 0,
+       "results_incomplete": 0,
+       "items_pending": 0,
+       "items_done": 4,
+       "complete": 42
+      },
+      "pending_items": 0,
+      "failed_items": 0,
+      "held_items": 259,
+      "processed_items": 231,
+      "results": {
+       "confirmed": 131,
+       "probable": 28,
+       "possible": 6,
+       "irrelevant": 61
+      },
+      "historical_complete": true
+     },
+     "2022/0047(COD)": {
+      "tasks": 38,
+      "task_states": {
+       "planned": 0,
+       "partial": 0,
+       "results_incomplete": 0,
+       "items_pending": 0,
+       "items_done": 4,
+       "complete": 34
+      },
+      "pending_items": 0,
+      "failed_items": 0,
+      "held_items": 241,
+      "processed_items": 196,
+      "results": {
+       "confirmed": 91,
+       "probable": 12,
+       "possible": 0,
+       "irrelevant": 87
+      },
+      "historical_complete": true
+     },
+     "2023/0156(COD)": {
+      "tasks": 23,
+      "task_states": {
+       "planned": 0,
+       "partial": 0,
+       "results_incomplete": 0,
+       "items_pending": 0,
+       "items_done": 3,
+       "complete": 20
+      },
+      "pending_items": 0,
+      "failed_items": 0,
+      "held_items": 37,
+      "processed_items": 207,
+      "results": {
+       "confirmed": 146,
+       "probable": 2,
+       "possible": 1,
+       "irrelevant": 58
+      },
+      "historical_complete": true
+     },
+     "2025/0555(COD)": {
+      "tasks": 17,
+      "task_states": {
+       "planned": 0,
+       "partial": 0,
+       "results_incomplete": 0,
+       "items_pending": 0,
+       "items_done": 2,
+       "complete": 15
+      },
+      "pending_items": 0,
+      "failed_items": 0,
+      "held_items": 13,
+      "processed_items": 242,
+      "results": {
+       "confirmed": 158,
+       "probable": 14,
+       "possible": 4,
+       "irrelevant": 65
+      },
+      "historical_complete": true
+     },
+     "2026/0265(COD)": {
+      "tasks": 9,
+      "task_states": {
+       "planned": 0,
+       "partial": 0,
+       "results_incomplete": 0,
+       "items_pending": 0,
+       "items_done": 5,
+       "complete": 4
+      },
+      "pending_items": 0,
+      "failed_items": 0,
+      "held_items": 20,
+      "processed_items": 70,
+      "results": {
+       "confirmed": 54,
+       "probable": 4,
+       "possible": 0,
+       "irrelevant": 11
+      },
+      "historical_complete": true
+     }
+    }
+   },
+   "wk_lists": {
+    "status": "parsed",
+    "lists": 1049,
+    "states": {
+     "pending": 805,
+     "parsed": 207,
+     "empty": 9,
+     "unparsed": 3,
+     "not_public": 24,
+     "failed": 1
+    },
+    "backlog": {
+     "period_lists": 746,
+     "older_lists": 60
+    },
+    "candidates": {
+     "2021/0106(COD)": {
+      "confirmed": 0,
+      "probable": 170,
+      "possible": 0
+     },
+     "2022/0047(COD)": {
+      "confirmed": 0,
+      "probable": 125,
+      "possible": 0
+     },
+     "2023/0156(COD)": {
+      "confirmed": 0,
+      "probable": 0,
+      "possible": 0
+     },
+     "2025/0555(COD)": {
+      "confirmed": 0,
+      "probable": 0,
+      "possible": 0
+     },
+     "2026/0265(COD)": {
+      "confirmed": 0,
+      "probable": 0,
+      "possible": 0
+     }
+    },
+    "read": 20
+   },
+   "open_list_search_years": []
+  },
+  {
+   "run": 5,
+   "status": "partial",
+   "finished": "2026-12-02T14:51:51.135094+00:00",
+   "requests": {
+    "counts": {},
+    "collecting": [],
+    "stalled": 0
+   },
+   "parliament_at": {
+    "status": "parsed",
+    "requests": 21,
+    "queries": {
+     "current": 18
+    },
+    "items": 3,
+    "cache_hits": 0,
+    "requests_by_case": {
+     "2021/0106(COD)": 4,
+     "2022/0047(COD)": 4,
+     "2023/0156(COD)": 3,
+     "2025/0555(COD)": 2,
+     "2026/0265(COD)": 8
+    },
+    "history": {
+     "2021/0106(COD)": {
+      "tasks": 46,
+      "task_states": {
+       "planned": 0,
+       "partial": 0,
+       "results_incomplete": 0,
+       "items_pending": 0,
+       "items_done": 4,
+       "complete": 42
+      },
+      "pending_items": 0,
+      "failed_items": 0,
+      "held_items": 259,
+      "processed_items": 231,
+      "results": {
+       "confirmed": 131,
+       "probable": 28,
+       "possible": 6,
+       "irrelevant": 61
+      },
+      "historical_complete": true
+     },
+     "2022/0047(COD)": {
+      "tasks": 38,
+      "task_states": {
+       "planned": 0,
+       "partial": 0,
+       "results_incomplete": 0,
+       "items_pending": 0,
+       "items_done": 4,
+       "complete": 34
+      },
+      "pending_items": 0,
+      "failed_items": 0,
+      "held_items": 241,
+      "processed_items": 196,
+      "results": {
+       "confirmed": 91,
+       "probable": 12,
+       "possible": 0,
+       "irrelevant": 87
+      },
+      "historical_complete": true
+     },
+     "2023/0156(COD)": {
+      "tasks": 23,
+      "task_states": {
+       "planned": 0,
+       "partial": 0,
+       "results_incomplete": 0,
+       "items_pending": 0,
+       "items_done": 3,
+       "complete": 20
+      },
+      "pending_items": 0,
+      "failed_items": 0,
+      "held_items": 37,
+      "processed_items": 207,
+      "results": {
+       "confirmed": 146,
+       "probable": 2,
+       "possible": 1,
+       "irrelevant": 58
+      },
+      "historical_complete": true
+     },
+     "2025/0555(COD)": {
+      "tasks": 17,
+      "task_states": {
+       "planned": 0,
+       "partial": 0,
+       "results_incomplete": 0,
+       "items_pending": 0,
+       "items_done": 2,
+       "complete": 15
+      },
+      "pending_items": 0,
+      "failed_items": 0,
+      "held_items": 13,
+      "processed_items": 242,
+      "results": {
+       "confirmed": 158,
+       "probable": 14,
+       "possible": 4,
+       "irrelevant": 65
+      },
+      "historical_complete": true
+     },
+     "2026/0265(COD)": {
+      "tasks": 9,
+      "task_states": {
+       "planned": 0,
+       "partial": 0,
+       "results_incomplete": 0,
+       "items_pending": 0,
+       "items_done": 5,
+       "complete": 4
+      },
+      "pending_items": 0,
+      "failed_items": 0,
+      "held_items": 20,
+      "processed_items": 70,
+      "results": {
+       "confirmed": 54,
+       "probable": 4,
+       "possible": 0,
+       "irrelevant": 11
+      },
+      "historical_complete": true
+     }
+    }
+   },
+   "wk_lists": {
+    "status": "partial",
+    "lists": 1049,
+    "states": {
+     "pending": 785,
+     "parsed": 222,
+     "empty": 13,
+     "unparsed": 3,
+     "not_public": 24,
+     "failed": 2
+    },
+    "backlog": {
+     "period_lists": 726,
+     "older_lists": 60
+    },
+    "candidates": {
+     "2021/0106(COD)": {
+      "confirmed": 0,
+      "probable": 170,
+      "possible": 0
+     },
+     "2022/0047(COD)": {
+      "confirmed": 0,
+      "probable": 125,
+      "possible": 0
+     },
+     "2023/0156(COD)": {
+      "confirmed": 0,
+      "probable": 0,
+      "possible": 0
+     },
+     "2025/0555(COD)": {
+      "confirmed": 0,
+      "probable": 0,
+      "possible": 0
+     },
+     "2026/0265(COD)": {
+      "confirmed": 0,
+      "probable": 0,
+      "possible": 0
+     }
+    },
+    "read": 19
+   },
+   "open_list_search_years": []
+  },
+  {
+   "run": 6,
+   "status": "partial",
+   "finished": "2026-12-02T14:53:46.933294+00:00",
+   "requests": {
+    "counts": {},
+    "collecting": [],
+    "stalled": 0
+   },
+   "parliament_at": {
+    "status": "parsed",
+    "requests": 21,
+    "queries": {
+     "current": 18
+    },
+    "items": 3,
+    "cache_hits": 0,
+    "requests_by_case": {
+     "2021/0106(COD)": 4,
+     "2022/0047(COD)": 4,
+     "2023/0156(COD)": 3,
+     "2025/0555(COD)": 2,
+     "2026/0265(COD)": 8
+    },
+    "history": {
+     "2021/0106(COD)": {
+      "tasks": 46,
+      "task_states": {
+       "planned": 0,
+       "partial": 0,
+       "results_incomplete": 0,
+       "items_pending": 0,
+       "items_done": 4,
+       "complete": 42
+      },
+      "pending_items": 0,
+      "failed_items": 0,
+      "held_items": 259,
+      "processed_items": 231,
+      "results": {
+       "confirmed": 131,
+       "probable": 28,
+       "possible": 6,
+       "irrelevant": 61
+      },
+      "historical_complete": true
+     },
+     "2022/0047(COD)": {
+      "tasks": 38,
+      "task_states": {
+       "planned": 0,
+       "partial": 0,
+       "results_incomplete": 0,
+       "items_pending": 0,
+       "items_done": 4,
+       "complete": 34
+      },
+      "pending_items": 0,
+      "failed_items": 0,
+      "held_items": 241,
+      "processed_items": 196,
+      "results": {
+       "confirmed": 91,
+       "probable": 12,
+       "possible": 0,
+       "irrelevant": 87
+      },
+      "historical_complete": true
+     },
+     "2023/0156(COD)": {
+      "tasks": 23,
+      "task_states": {
+       "planned": 0,
+       "partial": 0,
+       "results_incomplete": 0,
+       "items_pending": 0,
+       "items_done": 3,
+       "complete": 20
+      },
+      "pending_items": 0,
+      "failed_items": 0,
+      "held_items": 37,
+      "processed_items": 207,
+      "results": {
+       "confirmed": 146,
+       "probable": 2,
+       "possible": 1,
+       "irrelevant": 58
+      },
+      "historical_complete": true
+     },
+     "2025/0555(COD)": {
+      "tasks": 17,
+      "task_states": {
+       "planned": 0,
+       "partial": 0,
+       "results_incomplete": 0,
+       "items_pending": 0,
+       "items_done": 2,
+       "complete": 15
+      },
+      "pending_items": 0,
+      "failed_items": 0,
+      "held_items": 13,
+      "processed_items": 242,
+      "results": {
+       "confirmed": 158,
+       "probable": 14,
+       "possible": 4,
+       "irrelevant": 65
+      },
+      "historical_complete": true
+     },
+     "2026/0265(COD)": {
+      "tasks": 9,
+      "task_states": {
+       "planned": 0,
+       "partial": 0,
+       "results_incomplete": 0,
+       "items_pending": 0,
+       "items_done": 5,
+       "complete": 4
+      },
+      "pending_items": 0,
+      "failed_items": 0,
+      "held_items": 20,
+      "processed_items": 70,
+      "results": {
+       "confirmed": 54,
+       "probable": 4,
+       "possible": 0,
+       "irrelevant": 11
+      },
+      "historical_complete": true
+     }
+    }
+   },
+   "wk_lists": {
+    "status": "partial",
+    "lists": 1049,
+    "states": {
+     "pending": 766,
+     "parsed": 236,
+     "empty": 18,
+     "unparsed": 3,
+     "not_public": 24,
+     "failed": 2
+    },
+    "backlog": {
+     "period_lists": 707,
+     "older_lists": 60
+    },
+    "candidates": {
+     "2021/0106(COD)": {
+      "confirmed": 0,
+      "probable": 170,
+      "possible": 0
+     },
+     "2022/0047(COD)": {
+      "confirmed": 0,
+      "probable": 125,
+      "possible": 0
+     },
+     "2023/0156(COD)": {
+      "confirmed": 0,
+      "probable": 0,
+      "possible": 0
+     },
+     "2025/0555(COD)": {
+      "confirmed": 0,
+      "probable": 0,
+      "possible": 0
+     },
+     "2026/0265(COD)": {
+      "confirmed": 0,
+      "probable": 0,
+      "possible": 0
+     }
+    },
+    "read": 19
+   },
+   "open_list_search_years": []
+  },
+  {
+   "run": 7,
+   "status": "partial",
+   "finished": "2026-12-02T14:55:37.422132+00:00",
+   "requests": {
+    "counts": {},
+    "collecting": [],
+    "stalled": 0
+   },
+   "parliament_at": {
+    "status": "parsed",
+    "requests": 21,
+    "queries": {
+     "current": 18
+    },
+    "items": 3,
+    "cache_hits": 0,
+    "requests_by_case": {
+     "2021/0106(COD)": 4,
+     "2022/0047(COD)": 4,
+     "2023/0156(COD)": 3,
+     "2025/0555(COD)": 2,
+     "2026/0265(COD)": 8
+    },
+    "history": {
+     "2021/0106(COD)": {
+      "tasks": 46,
+      "task_states": {
+       "planned": 0,
+       "partial": 0,
+       "results_incomplete": 0,
+       "items_pending": 0,
+       "items_done": 4,
+       "complete": 42
+      },
+      "pending_items": 0,
+      "failed_items": 0,
+      "held_items": 259,
+      "processed_items": 231,
+      "results": {
+       "confirmed": 131,
+       "probable": 28,
+       "possible": 6,
+       "irrelevant": 61
+      },
+      "historical_complete": true
+     },
+     "2022/0047(COD)": {
+      "tasks": 38,
+      "task_states": {
+       "planned": 0,
+       "partial": 0,
+       "results_incomplete": 0,
+       "items_pending": 0,
+       "items_done": 4,
+       "complete": 34
+      },
+      "pending_items": 0,
+      "failed_items": 0,
+      "held_items": 241,
+      "processed_items": 196,
+      "results": {
+       "confirmed": 91,
+       "probable": 12,
+       "possible": 0,
+       "irrelevant": 87
+      },
+      "historical_complete": true
+     },
+     "2023/0156(COD)": {
+      "tasks": 23,
+      "task_states": {
+       "planned": 0,
+       "partial": 0,
+       "results_incomplete": 0,
+       "items_pending": 0,
+       "items_done": 3,
+       "complete": 20
+      },
+      "pending_items": 0,
+      "failed_items": 0,
+      "held_items": 37,
+      "processed_items": 207,
+      "results": {
+       "confirmed": 146,
+       "probable": 2,
+       "possible": 1,
+       "irrelevant": 58
+      },
+      "historical_complete": true
+     },
+     "2025/0555(COD)": {
+      "tasks": 17,
+      "task_states": {
+       "planned": 0,
+       "partial": 0,
+       "results_incomplete": 0,
+       "items_pending": 0,
+       "items_done": 2,
+       "complete": 15
+      },
+      "pending_items": 0,
+      "failed_items": 0,
+      "held_items": 13,
+      "processed_items": 242,
+      "results": {
+       "confirmed": 158,
+       "probable": 14,
+       "possible": 4,
+       "irrelevant": 65
+      },
+      "historical_complete": true
+     },
+     "2026/0265(COD)": {
+      "tasks": 9,
+      "task_states": {
+       "planned": 0,
+       "partial": 0,
+       "results_incomplete": 0,
+       "items_pending": 0,
+       "items_done": 5,
+       "complete": 4
+      },
+      "pending_items": 0,
+      "failed_items": 0,
+      "held_items": 20,
+      "processed_items": 70,
+      "results": {
+       "confirmed": 54,
+       "probable": 4,
+       "possible": 0,
+       "irrelevant": 11
+      },
+      "historical_complete": true
+     }
+    }
+   },
+   "wk_lists": {
+    "status": "partial",
+    "lists": 1049,
+    "states": {
+     "pending": 747,
+     "parsed": 253,
+     "empty": 19,
+     "unparsed": 3,
+     "not_public": 24,
+     "failed": 3
+    },
+    "backlog": {
+     "period_lists": 688,
+     "older_lists": 60
+    },
+    "candidates": {
+     "2021/0106(COD)": {
+      "confirmed": 0,
+      "probable": 170,
+      "possible": 0
+     },
+     "2022/0047(COD)": {
+      "confirmed": 0,
+      "probable": 125,
+      "possible": 0
+     },
+     "2023/0156(COD)": {
+      "confirmed": 0,
+      "probable": 0,
+      "possible": 0
+     },
+     "2025/0555(COD)": {
+      "confirmed": 0,
+      "probable": 0,
+      "possible": 0
+     },
+     "2026/0265(COD)": {
+      "confirmed": 0,
+      "probable": 0,
+      "possible": 0
+     }
+    },
+    "read": 18
+   },
+   "open_list_search_years": []
+  }
+ ]
+}

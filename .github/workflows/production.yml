@@ -1,12 +1,16 @@
 name: Fase 4 – daglig produktionsindsamling
 # Two UTC triggers cover 06.23 Copenhagen time in both winter (UTC+1) and summer (UTC+2) time.
 # The collector skips a scheduled start before 06.00 local time and after a completed run the
-# same local day, so the second trigger retries only a failed or missing run. GitHub may delay
-# or drop scheduled runs during high load; manual runs are always possible.
+# same local day, so the later triggers retry only a failed or missing run. GitHub may delay
+# or drop scheduled runs during high load (observed 1-2 December 2026: the morning triggers
+# arrived 18-19 hours late), so two midday fallbacks give the day further chances. A skipped
+# fallback costs about two runner minutes; manual runs are always possible.
 on:
   schedule:
     - cron: '23 4 * * *'
     - cron: '23 5 * * *'
+    - cron: '47 9 * * *'
+    - cron: '47 14 * * *'
   workflow_dispatch:
     inputs:
       mail_mode:
@@ -73,6 +77,10 @@ jobs:
           MONITOR_AT_INTERVAL: ${{ vars.MONITOR_AT_INTERVAL }}
           MONITOR_AT_MAX_REQUESTS: ${{ vars.MONITOR_AT_MAX_REQUESTS }}
           MONITOR_AT_MAX_ITEMS: ${{ vars.MONITOR_AT_MAX_ITEMS }}
+          MONITOR_AT_REVISIT_DAYS: ${{ vars.MONITOR_AT_REVISIT_DAYS }}
+          MONITOR_AT_ITEM_REVISIT_DAYS: ${{ vars.MONITOR_AT_ITEM_REVISIT_DAYS }}
+          MONITOR_AT_MAX_DEPTH: ${{ vars.MONITOR_AT_MAX_DEPTH }}
+          MONITOR_WK_LISTS: ${{ vars.MONITOR_WK_LISTS }}
           TRIGGER: ${{ github.event_name == 'schedule' && 'schedule' || 'manual' }}
           PDF_LIMIT: ${{ inputs.pdf_limit || 8 }}
           INITIALIZE: ${{ inputs.initialize && '--initialize' || '' }}

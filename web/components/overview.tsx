@@ -23,6 +23,7 @@ import { docDate, translateSubject } from "@/lib/document-labels";
 import { documentType, shortTitle, toneClass } from "@/lib/present";
 import { openRequest } from "@/lib/requests";
 import { bodyKind } from "@/components/meetings";
+import { nextMeeting } from "@/lib/meeting-blocks";
 import { Button } from "@/components/ui/button";
 
 export function StatusBadge({ details }: { details: unknown }) {
@@ -224,14 +225,11 @@ export async function Overview() {
       ),
     ).then((lists) => ({ data: lists.flat(), error: null })),
     ids.length
-      ? db
-          .from("monitor_meetings")
-          .select("case_id,meeting_date,body,title,event_id")
+      ? // The next confirmed meeting date per case (one row per case, from the meeting blocks).
+        db
+          .from("monitor_next_meetings")
+          .select("case_id,meeting_date,bodies,meeting_evidence")
           .in("case_id", ids)
-          .eq("confidence", "confirmed")
-          .eq("timing", "upcoming_or_today")
-          .order("meeting_date")
-          .limit(10 * ids.length)
       : none,
     ids.length
       ? db
@@ -298,7 +296,9 @@ export async function Overview() {
                     .map((d) => [d.base_id, d]),
                 ).values(),
               ].slice(0, 4)}
-              meeting={rows(meetings).find((m) => m.case_id === id) ?? null}
+              meeting={nextMeeting(
+                rows(meetings).find((m) => m.case_id === id) ?? null,
+              )}
               fresh={
                 new Set(
                   rows(changes)

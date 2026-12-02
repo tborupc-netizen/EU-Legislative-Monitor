@@ -66,6 +66,9 @@ def page(batch, client, case, url, terms, bodies, known, aliases):
         raise ValueError(f"Unrecognised meeting heading: {heading}")
     date_text = re.sub(r"^(\d+)[–-]\d+", r"\1", match[1])
     day = datetime.strptime(date_text, "%d %B %Y").date().isoformat()
+    # A meeting over several days keeps its actual interval ("12-13 March 2026").
+    span = re.match(r"^(\d+)[–-](\d+) (\w+ \d{4})$", match[1])
+    end = datetime.strptime(f"{span[2]} {span[3]}", "%d %B %Y").date().isoformat() if span else None
     key = meeting_id(url, aliases)
     number = re.search(r"Meeting n[°º]\s*(\d+)", compact(main.text_content()))
     topics = [compact(h.text_content()) for h in main.xpath(".//h3") if h.text_content().strip()]
@@ -94,6 +97,7 @@ def page(batch, client, case, url, terms, bodies, known, aliases):
         date=day,
         url=url,
         number=number[1] if number else None,
+        end_date=end,
         agenda=topics,
         register_references=related,
         status=status,

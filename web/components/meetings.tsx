@@ -2,15 +2,25 @@ import Link from "next/link";
 import {
   ExternalLink,
   FileText,
+  Globe,
   Landmark,
+  Lock,
   Users,
   UsersRound,
   Workflow,
 } from "lucide-react";
 import { getClient } from "@/lib/server";
 import { caseUrl } from "@/lib/format";
+import { pages } from "@/lib/paging";
 import { shortTitle, toneClass, type Tone } from "@/lib/present";
-import { sourceLink } from "@/lib/document-labels";
+import { docDate, sourceLink } from "@/lib/document-labels";
+import { sourceName } from "@/components/coverage";
+import {
+  blockAgenda,
+  bodiesOf,
+  type BlockBody,
+  type Registration,
+} from "@/lib/meeting-blocks";
 
 const levels: Record<string, string> = {
   confirmed: "Bekræftet",
@@ -21,11 +31,11 @@ const levels: Record<string, string> = {
 /** The kind of Council body, from its name. Every badge also has a text label. */
 export function bodyKind(name: string, procedureEvent = false) {
   const n = name.toLowerCase();
-  if (/coreper|permanent representatives|faste repræsentanter/.test(n))
+  if (/coreper|permanent representatives|faste repræsentanter|ständigen vertreter/.test(n))
     return { label: "Coreper", tone: "teal" as Tone, icon: UsersRound };
-  if (/working party|\bwp\b|attach|arbejdsgruppe/.test(n))
+  if (/working party|\bwp\b|attach|arbejdsgruppe|gruppe/.test(n))
     return { label: "Arbejdsgruppe", tone: "amber" as Tone, icon: Users };
-  if (/council|rådet|rådsmøde/.test(n))
+  if (/council|rådet|rådsmøde|\brat\b/.test(n))
     return { label: "Ministerråd", tone: "violet" as Tone, icon: Landmark };
   if (procedureEvent)
     return {
@@ -36,19 +46,13 @@ export function bodyKind(name: string, procedureEvent = false) {
   return { label: "Møde", tone: "slate" as Tone, icon: Users };
 }
 
-function strings(value: unknown, key: string): string[] {
-  if (!value || typeof value !== "object" || !(key in value)) return [];
-  const field = (value as Record<string, unknown>)[key];
-  return Array.isArray(field)
-    ? field.filter((s): s is string => typeof s === "string")
-    : [];
-}
-
 function DateBlock({
   value,
+  end,
   upcoming,
 }: {
   value: string | null;
+  end: string | null;
   upcoming: boolean;
 }) {
   if (!value)
@@ -60,6 +64,7 @@ function DateBlock({
   const d = new Date(value + "T12:00:00Z");
   const part = (o: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat("da-DK", { ...o, timeZone: "UTC" }).format(d);
+  const last = end && end > value ? new Date(end + "T12:00:00Z") : null;
   return (
     <time
       dateTime={value}
@@ -73,25 +78,34 @@ function DateBlock({
       <span className="text-[10px] font-semibold uppercase">
         {part({ month: "short" }).replace(".", "")}
       </span>
-      <span className="text-lg font-bold">{part({ day: "numeric" })}</span>
+      <span className="text-lg font-bold">
+        {part({ day: "numeric" })}
+        {last && (
+          <span className="text-xs" title={"Til " + docDate(end)}>
+            –{last.getUTCDate()}
+          </span>
+        )}
+      </span>
       <span className="text-[10px]">{part({ year: "numeric" })}</span>
     </time>
   );
 }
 
-export type MeetingRow = {
-  meeting_id: string | null;
+export type MeetingBlock = {
+  block_id: string;
   meeting_date: string | null;
-  title: string | null;
-  body: string | null;
-  details: unknown;
-  meeting_number: string | null;
-  event_id: string | null;
-  source_url: string | null;
-  timing: string | null;
+  end_date: string | null;
   confidence: string | null;
+  timing: string | null;
+  meeting_evidence: boolean;
+  has_cancelled: boolean;
+  bodies: BlockBody[];
 };
-type MeetingDoc = { base: string; id: string; title: string };
+export type BlockDocument = {
+  base: string;
+  title: string;
+  versions: { id: string; label: string; access: string; confidence: string }[];
+};
 
 export async function Meetings({
   caseId,
@@ -102,149 +116,215 @@ export async function Meetings({
 }) {
   const db = await getClient();
   const wide = params.alle === "1";
-  const [meetings, documents, duplicates] = await Promise.all([
-    db
-      .from("monitor_meetings")
-      .select(
-        "meeting_id,meeting_date,title,body,details,meeting_number,event_id,source_url,timing,confidence",
-      )
-      .eq("case_id", caseId)
-      .in(
-        "confidence",
-        wide ? ["confirmed", "probable", "possible"] : ["confirmed"],
-      )
-      .order("meeting_date", { ascending: true, nullsFirst: false })
-      .order("meeting_id")
-      .limit(1000),
-    db
-      .from("monitor_meeting_documents")
-      .select("meeting_id,base_id,version_id,title")
-      .eq("case_id", caseId)
-      .order("version_id")
-      .limit(2000),
-    db
-      .from("monitor_meeting_duplicates")
-      .select("meeting_id,duplicate_id")
-      .eq("case_id", caseId),
+  // Every block and every document relation of the case, in pages: no fixed limit can hide rows.
+  const [blocks, documents] = await Promise.all([
+    pages((a, b) => {
+      const q = db
+        .from("monitor_meeting_blocks")
+        .select(
+          "block_id,meeting_date,end_date,confidence,timing,meeting_evidence,has_cancelled,bodies",
+        )
+        .eq("case_id", caseId);
+      return (wide ? q : q.eq("confidence", "confirmed"))
+        .order("meeting_date", { ascending: true, nullsFirst: false })
+        .order("block_id")
+        .range(a, b);
+    }),
+    pages((a, b) =>
+      db
+        .from("monitor_meeting_block_documents")
+        .select(
+          "block_id,base_id,version_id,version_label,title,access,document_confidence",
+        )
+        .eq("case_id", caseId)
+        .order("block_id")
+        .order("version_id")
+        .range(a, b),
+    ),
   ]);
-  if (meetings.error || documents.error || duplicates.error)
-    throw new Error("Møderne kunne ikke hentes.");
-  const docs: Record<string, MeetingDoc[]> = {};
-  for (const d of documents.data) {
-    if (!d.meeting_id || !d.version_id) continue;
-    (docs[d.meeting_id] ??= []).push({
-      base: d.base_id ?? "",
+  const docs: Record<string, BlockDocument[]> = {};
+  const index = new Map<string, BlockDocument>();
+  for (const d of documents) {
+    if (!d.block_id || !d.version_id) continue;
+    const base = d.base_id ?? d.version_id;
+    const key = d.block_id + "|" + base;
+    let entry = index.get(key);
+    if (!entry) {
+      entry = { base, title: "", versions: [] };
+      index.set(key, entry);
+      (docs[d.block_id] ??= []).push(entry);
+    }
+    entry.title ||= shortTitle(d.title ?? "") || "";
+    entry.versions.push({
       id: d.version_id,
-      title: d.title ?? "",
+      label: d.version_label ?? d.version_id,
+      access: String(d.access ?? "unknown"),
+      confidence: String(d.document_confidence ?? "possible"),
     });
   }
   return (
     <MeetingList
       caseId={caseId}
-      meetings={meetings.data}
+      blocks={blocks.flatMap((b) =>
+        b.block_id
+          ? [
+              {
+                block_id: b.block_id,
+                meeting_date: b.meeting_date,
+                end_date: b.end_date,
+                confidence: b.confidence,
+                timing: b.timing,
+                meeting_evidence: b.meeting_evidence === true,
+                has_cancelled: b.has_cancelled === true,
+                bodies: bodiesOf(b.bodies),
+              },
+            ]
+          : [],
+      )}
       docs={docs}
-      twins={duplicates.data.flatMap((d) => [
-        d.meeting_id ?? "",
-        d.duplicate_id ?? "",
-      ])}
       wide={wide}
       allPast={params.afholdte === "alle"}
     />
   );
 }
 
+function statusOf(body: BlockBody) {
+  if (body.cancelled) return "Aflyst";
+  const moved = body.registrations.flatMap((r) => r.moved_from);
+  if (moved.length)
+    return "Flyttet fra " + [...new Set(moved)].map((d) => docDate(d)).join(", ");
+  return null;
+}
+
+function Registrations({ items }: { items: Registration[] }) {
+  return (
+    <ul className="space-y-1">
+      {items.map((r) => {
+        const page = sourceLink(r.source_url);
+        return (
+          <li key={r.meeting_id} className="break-words">
+            <span className="font-medium">{r.body ?? r.title ?? r.meeting_id}</span>
+            {" · "}
+            {r.kind === "procedure_event"
+              ? "Procedurehændelse uden mødeside"
+              : r.meeting_number
+                ? "Møde nr. " + r.meeting_number
+                : "Mødeoplysning"}
+            {" · "}
+            {levels[r.confidence] ?? "Uafklaret"}
+            {r.status === "cancelled" && " · Aflyst"}
+            {r.moved_from.length > 0 &&
+              " · Flyttet fra " + r.moved_from.map((d) => docDate(d)).join(", ")}
+            {" · "}
+            <span className="text-muted-foreground">
+              {r.sources.map(sourceName).join(", ") || "Kilde ikke registreret"}
+            </span>
+            {page && (
+              <a
+                href={page}
+                target="_blank"
+                rel="noreferrer"
+                className="ms-1 inline-flex items-center gap-0.5 text-primary hover:underline"
+              >
+                Officiel side <ExternalLink className="size-3" aria-hidden="true" />
+              </a>
+            )}
+            <span className="ms-1 font-mono text-[10px] text-muted-foreground">
+              {r.meeting_id}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export function MeetingList({
   caseId,
-  meetings,
+  blocks,
   docs,
-  twins: twinList,
   wide,
   allPast,
 }: {
   caseId: string;
-  meetings: MeetingRow[];
-  docs: Record<string, MeetingDoc[]>;
-  twins: string[];
+  blocks: MeetingBlock[];
+  docs: Record<string, BlockDocument[]>;
   wide: boolean;
   allPast: boolean;
 }) {
-  const twins = new Set(twinList);
-  const upcoming = meetings.filter((m) => m.timing === "upcoming_or_today");
-  const past = meetings
-    .filter((m) => m.timing !== "upcoming_or_today")
-    .reverse();
+  const upcoming = blocks.filter((m) => m.timing === "upcoming_or_today");
+  const past = blocks.filter((m) => m.timing !== "upcoming_or_today").reverse();
   const shownPast = allPast ? past : past.slice(0, 25);
   const href = (extra: Record<string, string>) =>
     caseUrl(caseId, "moeder") +
     "&" +
     new URLSearchParams({ ...(wide ? { alle: "1" } : {}), ...extra });
 
-  function Row({ m }: { m: MeetingRow }) {
-    const name = m.body ?? m.title ?? "Organ uafklaret";
-    const kind = bodyKind(name, Boolean(m.event_id) && !m.meeting_number);
-    const Icon = kind.icon;
-    // One chip per base document; the versions discussed are listed in its tooltip.
-    const bases = new Map<
-      string,
-      { id: string; title: string; versions: string[] }
-    >();
-    for (const d of docs[m.meeting_id ?? ""] ?? []) {
-      const base = d.base || d.id;
-      const entry = bases.get(base) ?? { id: base, title: "", versions: [] };
-      entry.versions.push(d.id);
-      entry.title ||= shortTitle(d.title) || "";
-      bases.set(base, entry);
-    }
-    const list = [...bases.values()];
-    const topics = strings(m.details, "agenda");
-    const page = sourceLink(m.source_url);
+  function Row({ m }: { m: MeetingBlock }) {
+    const topics = blockAgenda(m.bodies);
+    const list = docs[m.block_id] ?? [];
+    const registrations = m.bodies.flatMap((b) => b.registrations);
+    const sources = [...new Set(registrations.flatMap((r) => r.sources))];
     return (
-      <li className="flex gap-3 px-4 py-3" data-testid="meeting">
+      <li className="flex gap-3 px-4 py-3" data-testid="meeting" data-block={m.block_id}>
         <DateBlock
           value={m.meeting_date}
+          end={m.end_date}
           upcoming={m.timing === "upcoming_or_today"}
         />
         <div className="min-w-0 flex-1 space-y-1.5">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span
-              className={
-                "inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[11px] font-semibold " +
-                toneClass[kind.tone]
-              }
-            >
-              <Icon className="size-3" aria-hidden="true" />
-              {kind.label}
-            </span>
-            {m.confidence !== "confirmed" && (
-              <span className="tag">
-                {levels[m.confidence ?? ""] ?? "Uafklaret"}
-              </span>
-            )}
-            {m.timing === "cancelled" && <span className="tag">Aflyst</span>}
-            {twins.has(m.meeting_id ?? "") && (
-              <span
-                className="tag"
-                data-testid="meeting-duplicate"
-                title="Samme møde kan være registreret i to kilder. Registreringerne bevares hver for sig."
-              >
-                Mulig dublet
-              </span>
-            )}
-          </div>
-          <p className="flex items-start gap-1.5 text-sm font-semibold">
-            <span className="min-w-0 break-words">{name}</span>
-            {page && (
-              <a
-                href={page}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={"Rådets mødeside: " + name}
-                className="mt-0.5 text-muted-foreground hover:text-primary"
-              >
-                <ExternalLink className="size-3.5" />
-              </a>
-            )}
-          </p>
+          <ul className="space-y-1" aria-label="Organer">
+            {m.bodies.map((body) => {
+              const name = body.name ?? "Organ uafklaret";
+              const kind = bodyKind(name, !body.meeting_evidence);
+              const Icon = kind.icon;
+              const page = body.registrations
+                .map((r) => sourceLink(r.source_url))
+                .find(Boolean);
+              const status = statusOf(body);
+              return (
+                <li
+                  key={body.key}
+                  className="flex flex-wrap items-center gap-1.5"
+                  data-testid="meeting-body"
+                >
+                  <span
+                    className={
+                      "inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[11px] font-semibold " +
+                      toneClass[kind.tone]
+                    }
+                  >
+                    <Icon className="size-3" aria-hidden="true" />
+                    {kind.label}
+                  </span>
+                  <span className="min-w-0 break-words text-sm font-semibold">{name}</span>
+                  {page && (
+                    <a
+                      href={page}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={"Rådets mødeside: " + name}
+                      className="text-muted-foreground hover:text-primary"
+                    >
+                      <ExternalLink className="size-3.5" />
+                    </a>
+                  )}
+                  {body.confidence !== "confirmed" && (
+                    <span className="tag">{levels[body.confidence] ?? "Uafklaret"}</span>
+                  )}
+                  {!body.meeting_evidence && (
+                    <span
+                      className="tag"
+                      title="Registreret som procedurehændelse i EU Law Tracker eller CELLAR. Der er ingen mødeside, mødenummer eller dagsorden for selve mødet."
+                    >
+                      Procedurehændelse
+                    </span>
+                  )}
+                  {status && <span className="tag">{status}</span>}
+                </li>
+              );
+            })}
+          </ul>
           {topics.length > 0 && (
             <details className="text-xs">
               <summary className="text-muted-foreground">
@@ -258,37 +338,64 @@ export function MeetingList({
             </details>
           )}
           {list.length > 0 && (
-            <ul className="flex flex-wrap gap-1.5">
-              {list.map((d) => (
-                <li key={d.id}>
-                  <Link
-                    href={
-                      caseUrl(caseId, "dokumenter") +
-                      "&dokument=" +
-                      encodeURIComponent(d.id)
-                    }
-                    title={
-                      d.versions.join(", ") + (d.title ? " · " + d.title : "")
-                    }
-                    className="inline-flex max-w-96 items-center gap-1 rounded-md border bg-white px-2 py-0.5 text-xs hover:border-primary"
-                  >
-                    <FileText className="size-3 shrink-0 text-muted-foreground" />
-                    <span className="whitespace-nowrap font-mono">{d.id}</span>
-                    {d.versions.length > 1 && (
+            <ul className="flex flex-wrap gap-1.5" aria-label="Dokumenter">
+              {list.map((d) => {
+                const open = d.versions.some((v) => v.access === "public");
+                const weak = d.versions.every((v) => v.confidence !== "confirmed");
+                return (
+                  <li key={d.base}>
+                    <Link
+                      href={
+                        caseUrl(caseId, "dokumenter") +
+                        "&dokument=" +
+                        encodeURIComponent(d.base)
+                      }
+                      title={
+                        d.versions.map((v) => v.id).join(", ") +
+                        (d.title ? " · " + d.title : "")
+                      }
+                      data-testid="meeting-document"
+                      data-base={d.base}
+                      className="inline-flex max-w-96 items-center gap-1 rounded-md border bg-white px-2 py-0.5 text-xs hover:border-primary"
+                    >
+                      <FileText className="size-3 shrink-0 text-muted-foreground" />
+                      <span className="whitespace-nowrap font-mono">{d.base}</span>
                       <span className="whitespace-nowrap text-muted-foreground">
-                        ({d.versions.length} versioner)
+                        {d.versions.length > 1
+                          ? `(${d.versions.length} versioner)`
+                          : d.versions[0]?.label}
                       </span>
-                    )}
-                    {d.title && (
-                      <span className="truncate text-muted-foreground">
-                        {d.title}
-                      </span>
-                    )}
-                  </Link>
-                </li>
-              ))}
+                      {open ? (
+                        <Globe className="size-3 shrink-0 text-emerald-700" aria-label="Offentlig" />
+                      ) : (
+                        <Lock className="size-3 shrink-0 text-muted-foreground" aria-label="Ikke verificeret offentlig" />
+                      )}
+                      {weak && <span className="text-muted-foreground">(mulig)</span>}
+                      {d.title && (
+                        <span className="truncate text-muted-foreground">{d.title}</span>
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           )}
+          <details className="text-xs">
+            <summary className="text-muted-foreground">
+              Kilder: {sources.map(sourceName).join(", ") || "ikke registreret"} (
+              {registrations.length}{" "}
+              {registrations.length === 1 ? "registrering" : "registreringer"})
+            </summary>
+            <div className="mt-1 space-y-1">
+              {m.bodies.length > 1 && (
+                <p className="text-muted-foreground">
+                  Flere organer har behandlet sagen samme dag. De vises samlet, men er
+                  registreret hver for sig.
+                </p>
+              )}
+              <Registrations items={registrations} />
+            </div>
+          </details>
         </div>
       </li>
     );
@@ -299,8 +406,9 @@ export function MeetingList({
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
         <span className="text-muted-foreground">
           {wide
-            ? "Alle registrerede møder, også med sandsynlig eller mulig behandling"
-            : "Møder med bekræftet behandling af sagen"}
+            ? "Alle registrerede mødedatoer, også med sandsynlig eller mulig behandling"
+            : "Mødedatoer med bekræftet behandling af sagen"}
+          {" · én række pr. dato"}
         </span>
         <Link
           className="textlink"
@@ -316,7 +424,7 @@ export function MeetingList({
         {upcoming.length ? (
           <ul className="divide-y rounded-lg border bg-white">
             {upcoming.map((m) => (
-              <Row key={m.meeting_id} m={m} />
+              <Row key={m.block_id} m={m} />
             ))}
           </ul>
         ) : (
@@ -332,7 +440,7 @@ export function MeetingList({
         {shownPast.length ? (
           <ul className="divide-y rounded-lg border bg-white">
             {shownPast.map((m) => (
-              <Row key={m.meeting_id} m={m} />
+              <Row key={m.block_id} m={m} />
             ))}
           </ul>
         ) : (

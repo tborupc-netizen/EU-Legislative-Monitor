@@ -1,0 +1,4530 @@
+{
+ "frozen_at": "2026-12-02T12:40:22.447421+00:00",
+ "method": "Independent of the phase 6E collection algorithm: official WK lists reviewed with a stated rule, Legislative Observatory, earlier dated register/meeting-page/CELLAR finds and Council documents cited in public case texts. Version-level entries have a version; base-level ones not.",
+ "wk_lists": {
+  "ST-7921-2021-INIT": {
+   "url": "https://data.consilium.europa.eu/doc/document/ST-7921-2021-INIT/en/pdf",
+   "pdf_sha256": "e354463764d710e3536df17ba612233ce0aa19261886f43b5deefdda8360a920",
+   "rows": 308,
+   "layout": "centre",
+   "unparsed": [],
+   "title": "List of working papers (WK) distributed in the Working Parties on: Energy,"
+  },
+  "ST-11378-2021-INIT": {
+   "url": "https://data.consilium.europa.eu/doc/document/ST-11378-2021-INIT/en/pdf",
+   "pdf_sha256": "12d77acd8f68f84b064519a4f117ffde11272f0276bebe55dd5b63d39cd0c1e1",
+   "rows": 646,
+   "layout": "centre",
+   "unparsed": [],
+   "title": "List of working papers (WK) distributed in the Working Parties on: Energy,"
+  },
+  "ST-6172-2022-INIT": {
+   "url": "https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf",
+   "pdf_sha256": "4d25768cda75b2dfed62b51d97cb72a4960c3610c154bbcf5c3bbe11a18d2283",
+   "rows": 264,
+   "layout": "top",
+   "unparsed": [],
+   "title": "List of working papers (WK) distributed in the Working Parties on: Energy,"
+  },
+  "ST-5530-2023-INIT": {
+   "url": "https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf",
+   "pdf_sha256": "381d2e1aabf3a86af6f9aeaa4302542c76de7a940e4903ec98b005efa07080c1",
+   "rows": 659,
+   "layout": "bottom",
+   "unparsed": [],
+   "title": "List of working papers (WK) distributed in the Working Parties on: Energy,"
+  },
+  "ST-5635-2023-INIT": {
+   "url": "https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf",
+   "pdf_sha256": "332028b0ab16ec88ae3bfda5f4060042998e244f2dd908ce11ac472121d07eeb",
+   "rows": 756,
+   "layout": "bottom",
+   "unparsed": [],
+   "title": "List of working papers (WK) distributed in the Working Parties on: Energy,"
+  },
+  "ST-5446-2024-INIT": {
+   "url": "https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf",
+   "pdf_sha256": "25d12fe4aeb58d2fb810623598ba5537e46a099381be670704cde6bb64a0b8fc",
+   "rows": 489,
+   "layout": "top",
+   "unparsed": [],
+   "title": "List of working papers (WK) distributed in the Working Parties on: Energy,"
+  },
+  "ST-6555-2024-INIT": {
+   "url": "https://data.consilium.europa.eu/doc/document/ST-6555-2024-INIT/en/pdf",
+   "pdf_sha256": "89cfcd0fba6db98315b8d1a9b9f0104cccd5abd49bc44ff0ce497afd670bea91",
+   "rows": 508,
+   "layout": "top",
+   "unparsed": [
+    "WK 15450 2023 COR 22/11/2023 EMD: Presidency note // Corrigendum",
+    "WK 14268 2023 REV 06/11/2023 Revised AT comments on the Electricity Market Design",
+    "WK 12199 2023 COR 29/09/2023 Energy Performance of Buildings Directive (recast) -"
+   ],
+   "title": "List of working papers (WK) distributed in the Working Parties on: Energy,"
+  },
+  "ST-11462-2023-INIT": {
+   "url": "https://data.consilium.europa.eu/doc/document/ST-11462-2023-INIT/en/pdf",
+   "pdf_sha256": "f000e78a932e047750c50360cc1ec3a7cfa41834479afba58ddfdfa6b8af4c75",
+   "rows": 72,
+   "layout": "top",
+   "unparsed": [],
+   "title": "List of working papers (WK) distributed in the Working Party on Customs"
+  }
+ },
+ "references": [
+  {
+   "case": "2021/0106(COD)",
+   "base": "PE-CONS 24/2024",
+   "version": null,
+   "source": "Legislative Observatory (https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2021/0106(COD))",
+   "basis": "Council document on the procedure page",
+   "relevance": "verified",
+   "context": "th> 00024/2024/LEX",
+   "sources": [
+    "Legislative Observatory (https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2021/0106(COD))"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "ST 10199/2024",
+   "version": null,
+   "source": "CELLAR, phase 1B (docs/phase-6b-report.md)",
+   "basis": "Council document linked to the procedure in CELLAR",
+   "relevance": "verified",
+   "sources": [
+    "CELLAR, phase 1B (docs/phase-6b-report.md)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "ST 11205/2021",
+   "version": null,
+   "source": "CELLAR, phase 1B (docs/phase-6b-report.md)",
+   "basis": "Council document linked to the procedure in CELLAR",
+   "relevance": "verified",
+   "sources": [
+    "CELLAR, phase 1B (docs/phase-6b-report.md)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "ST 11217/2021",
+   "version": null,
+   "source": "CELLAR, phase 1B (docs/phase-6b-report.md)",
+   "basis": "Council document linked to the procedure in CELLAR",
+   "relevance": "verified",
+   "sources": [
+    "CELLAR, phase 1B (docs/phase-6b-report.md)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "ST 12778/2021",
+   "version": null,
+   "source": "CELLAR, phase 1B (docs/phase-6b-report.md)",
+   "basis": "Council document linked to the procedure in CELLAR",
+   "relevance": "verified",
+   "sources": [
+    "CELLAR, phase 1B (docs/phase-6b-report.md)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "ST 15698/2022",
+   "version": null,
+   "source": "CELLAR, phase 1B (docs/phase-6b-report.md)",
+   "basis": "Council document linked to the procedure in CELLAR",
+   "relevance": "verified",
+   "sources": [
+    "CELLAR, phase 1B (docs/phase-6b-report.md)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "ST 7536/2024",
+   "version": null,
+   "source": "CELLAR, phase 1B (docs/phase-6b-report.md)",
+   "basis": "Council document linked to the procedure in CELLAR",
+   "relevance": "verified",
+   "sources": [
+    "CELLAR, phase 1B (docs/phase-6b-report.md)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "ST 8115/2021",
+   "version": null,
+   "source": "CELLAR, phase 1B (docs/phase-6b-report.md)",
+   "basis": "Council document linked to the procedure in CELLAR",
+   "relevance": "verified",
+   "sources": [
+    "CELLAR, phase 1B (docs/phase-6b-report.md)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "ST 8364/2022",
+   "version": null,
+   "source": "CELLAR, phase 1B (docs/phase-6b-report.md)",
+   "basis": "Council document linked to the procedure in CELLAR",
+   "relevance": "verified",
+   "sources": [
+    "CELLAR, phase 1B (docs/phase-6b-report.md)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "ST 9661/2021",
+   "version": null,
+   "source": "CELLAR, phase 1B (docs/phase-6b-report.md)",
+   "basis": "Council document linked to the procedure in CELLAR",
+   "relevance": "verified",
+   "sources": [
+    "CELLAR, phase 1B (docs/phase-6b-report.md)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "ST 9797/2021",
+   "version": null,
+   "source": "CELLAR, phase 1B (docs/phase-6b-report.md)",
+   "basis": "Council document linked to the procedure in CELLAR",
+   "relevance": "verified",
+   "sources": [
+    "CELLAR, phase 1B (docs/phase-6b-report.md)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 10003/2022",
+   "version": "WK 10003/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-07-08",
+   "subject": "Artificial Intelligence Act - PT comments",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 10261/2022",
+   "version": "WK 10261/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-07-13",
+   "subject": "Artificial Intelligence Act - SI comments",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 10396/2021",
+   "version": "WK 10396/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-09-06",
+   "subject": "Artificial Intelligence Act - PowerPoint Presentation : AI Act proposal: Prohibited practices in Art. 5",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 10399/2021",
+   "version": "WK 10399/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-09-06",
+   "subject": "Artificial Intelligence Act - PowerPoint Presentation : AI Act proposal: Article 6 and Annex II",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 1046/2022",
+   "version": "WK 1046/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-01-25",
+   "subject": "Artificial Intelligence Act - AT comments (doc. 14278/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 10567/2021",
+   "version": "WK 10567/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-09-09",
+   "subject": "Artificial Intelligence Act : CZ comments (Articles 1-4)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 10581/2021",
+   "version": "WK 10581/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-09-09",
+   "subject": "Artificial Intelligence Act : PT comments",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 10592/2023",
+   "version": "WK 10592/2023 INIT",
+   "source": "Council WK list ST-6555-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-6555-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-08-21",
+   "subject": "Artificial Intelligence Act - IE initial comments on the compromise text of Articles 53 and 54",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6555-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-6555-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 10809/2021",
+   "version": "WK 10809/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "irrelevant",
+   "created": "2021-09-15",
+   "subject": "Artificial Intelligence Act : Trade and Technology Council WG1 – working draft statement on AI",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 10971/2021",
+   "version": "WK 10971/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "irrelevant",
+   "created": "2021-09-20",
+   "subject": "Artificial Intelligence Act: Trade and Technology Council WG1 – working draft statement on semiconductors",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 11117/2021",
+   "version": "WK 11117/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-09-21",
+   "subject": "Artificial Intelligence Act - PowerPoint Presentation : AI Act proposal: Article 7, Annex III, Art 16-23",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 11168/2021",
+   "version": "WK 11168/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-09-22",
+   "subject": "Informal videoconference of the Ministers of Telecommunications on 14 October 2021 Artificial Intelligence Act a) Regulatory design of the proposed AI Act b) Challenges of effective implementation of the AI Act",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 11383/2022",
+   "version": "WK 11383/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-02",
+   "subject": "Artificial Intelligence Act - IT comments (ST 11124/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 11383/2022",
+   "version": "WK 11383/2022 REV 1",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-02",
+   "subject": "Artificial Intelligence Act - Revised IT comments (ST 11124/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 11401/2022",
+   "version": "WK 11401/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-02",
+   "subject": "Artificial Intelligence Act - HU comments (ST 11124/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 11410/2022",
+   "version": "WK 11410/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-02",
+   "subject": "Artificial Intelligence Act - FI comments (ST 11124/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 11412/2022",
+   "version": "WK 11412/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-02",
+   "subject": "Artificial Intelligence Act - LV comments (ST 11124/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 11419/2022",
+   "version": "WK 11419/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-02",
+   "subject": "Artificial Intelligence Act - IE comments (ST 11124/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 11471/2022",
+   "version": "WK 11471/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-05",
+   "subject": "Artificial Intelligence Act - BG comments (ST 11124/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 11473/2022",
+   "version": "WK 11473/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-05",
+   "subject": "Artificial Intelligence Act - SK comments (ST 11124/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 11475/2022",
+   "version": "WK 11475/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-05",
+   "subject": "Artificial Intelligence Act - PL comments (ST 11124/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 11481/2022",
+   "version": "WK 11481/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-05",
+   "subject": "Artificial Intelligence Act - SE comments (ST 11124/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 11513/2022",
+   "version": "WK 11513/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-06",
+   "subject": "Artificial Intelligence Act - HR comments (ST 11124/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 11523/2022",
+   "version": "WK 11523/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-06",
+   "subject": "Artificial Intelligence Act - ES comments (ST 11124/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 11546/2022",
+   "version": "WK 11546/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-06",
+   "subject": "Artificial Intelligence Act - SI comments (ST 11124/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 11564/2022",
+   "version": "WK 11564/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-06",
+   "subject": "Artificial Intelligence Act - PT comments (ST 11124/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 11729/2021",
+   "version": "WK 11729/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-10-05",
+   "subject": "Artificial Intelligence Act - PowerPoint Presentation : AI Act proposal: Articles 24-29",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 11734/2022",
+   "version": "WK 11734/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-09",
+   "subject": "Artificial Intelligence Act - MT comments (ST 11124/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 11769/2022",
+   "version": "WK 11769/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-09",
+   "subject": "Artificial Intelligence Act - DK comments (ST 11124/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 11792/2022",
+   "version": "WK 11792/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-09",
+   "subject": "Artificial Intelligence Act - BE comments (ST 11124/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 11792/2022",
+   "version": "WK 11792/2022 REV 1",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-12",
+   "subject": "Artificial Intelligence Act - Revised BE comments (ST 11124/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 11794/2021",
+   "version": "WK 11794/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-10-05",
+   "subject": "Artificial Intelligence Act - PowerPoint Presentation : AI Act proposal: Articles 30-39",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 11851/2022",
+   "version": "WK 11851/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-12",
+   "subject": "Artificial Intelligence Act - NL comments (ST 11124/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 11852/2022",
+   "version": "WK 11852/2022 ADD 1",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-12",
+   "subject": "Artificial Intelligence Act - Additional EE comments (ST 11124/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 11852/2022",
+   "version": "WK 11852/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-12",
+   "subject": "Artificial Intelligence Act - EE comments (ST 11124/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 11910/2022",
+   "version": "WK 11910/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-13",
+   "subject": "Artificial Intelligence Act - AT comments (ST 11124/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 12092/2021",
+   "version": "WK 12092/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-10-12",
+   "subject": "Artificial Intelligence Act - PowerPoint Presentation : TITLE V - Support of Innovation",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 12097/2021",
+   "version": "WK 12097/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-10-12",
+   "subject": "Artificial Intelligence Act - PowerPoint Presentation : Articles 40-51",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 12171/2022",
+   "version": "WK 12171/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-16",
+   "subject": "Artificial Intelligence Act - Consolidated table of comments (doc. 11124/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 12224/2022",
+   "version": "WK 12224/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-19",
+   "subject": "Artificial Intelligence Act - DE comments (ST 11124/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 12308/2022",
+   "version": "WK 12308/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-20",
+   "subject": "Artificial Intelligence Act - DE Non-Paper on Separate Regulation of AI Systems for Public Administration",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 124/2022",
+   "version": "WK 124/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-01-06",
+   "subject": "Artificial Intelligence Act - BE comments (doc. 14278/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 12798/2021",
+   "version": "WK 12798/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-10-26",
+   "subject": "Artificial Intelligence Act - PowerPoint Presentation : Feedback - Initiative",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 128/2022",
+   "version": "WK 128/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-01-06",
+   "subject": "Artificial Intelligence Act - SK comments (doc. 14278/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 12805/2021",
+   "version": "WK 12805/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-10-26",
+   "subject": "Artificial Intelligence Act - PowerPoint Presentation : Articles 56-59, 63- 68",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 12904/2022",
+   "version": "WK 12904/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-29",
+   "subject": "Artificial Intelligence Act - NL position paper on Regulatory Sandboxes",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 130/2022",
+   "version": "WK 130/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-01-06",
+   "subject": "Artificial Intelligence Act - IE comments (doc. 14278/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13173/2021",
+   "version": "WK 13173/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-11-03",
+   "subject": "Artificial Intelligence Act - SK comments Articles 1-29",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13176/2021",
+   "version": "WK 13176/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-11-03",
+   "subject": "Artificial Intelligence Act - BG comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13177/2021",
+   "version": "WK 13177/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-11-03",
+   "subject": "Artificial Intelligence Act - NL comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13178/2021",
+   "version": "WK 13178/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-11-03",
+   "subject": "Artificial Intelligence Act - MT comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13182/2021",
+   "version": "WK 13182/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-11-03",
+   "subject": "Artificial Intelligence Act - ES comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13182/2021",
+   "version": "WK 13182/2021 REV 1",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-11-05",
+   "subject": "Artificial Intelligence Act - Revised ES comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13184/2021",
+   "version": "WK 13184/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-11-03",
+   "subject": "Artificial Intelligence Act - CZ comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13185/2021",
+   "version": "WK 13185/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-11-03",
+   "subject": "Artificial Intelligence Act - BE comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13191/2021",
+   "version": "WK 13191/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-11-03",
+   "subject": "Artificial Intelligence Act - AT comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13194/2021",
+   "version": "WK 13194/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-11-03",
+   "subject": "Artificial Intelligence Act - DK comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13195/2021",
+   "version": "WK 13195/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-11-03",
+   "subject": "Artificial Intelligence Act - EE comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13196/2021",
+   "version": "WK 13196/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-11-03",
+   "subject": "Artificial Intelligence Act - PL comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13197/2021",
+   "version": "WK 13197/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-11-03",
+   "subject": "Artificial Intelligence Act - LV comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13199/2021",
+   "version": "WK 13199/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-11-03",
+   "subject": "Artificial Intelligence Act - IT comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 132/2022",
+   "version": "WK 132/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-01-06",
+   "subject": "Artificial Intelligence Act - ES comments (doc. 14278/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13226/2022",
+   "version": "WK 13226/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-04",
+   "subject": "Artificial Intelligence Act - AT comments on 1st part of 3rd compromise proposal (doc. 12206/1/22 REV 1; Arts 1-29, Annexes I-IV)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13228/2022",
+   "version": "WK 13228/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-04",
+   "subject": "Artificial Intelligence Act - BG comments on 1st part of 3rd compromise proposal (doc. 12206/1/22 REV 1; Arts 1-29, Annexes I-IV)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13230/2022",
+   "version": "WK 13230/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-04",
+   "subject": "Artificial Intelligence Act - BE comments on 1st part of 3rd compromise proposal (doc. 12206/1/22 REV 1; Arts 1-29, Annexes I-IV)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13231/2022",
+   "version": "WK 13231/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-04",
+   "subject": "Artificial Intelligence Act - DE comments on 1st part of 3rd compromise proposal (doc. 12206/1/22 REV 1; Arts 1-29, Annexes I-IV)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13232/2022",
+   "version": "WK 13232/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-04",
+   "subject": "Artificial Intelligence Act - DK comments on 1st part of 3rd compromise proposal (doc. 12206/1/22 REV 1; Arts 1-29, Annexes I-IV)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13233/2022",
+   "version": "WK 13233/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-04",
+   "subject": "Artificial Intelligence Act - EE comments on 1st part of 3rd compromise proposal (doc. 12206/1/22 REV 1; Arts 1-29, Annexes I-IV)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13236/2022",
+   "version": "WK 13236/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-04",
+   "subject": "Artificial Intelligence Act - FI comments on 1st part of 3rd compromise proposal (doc. 12206/1/22 REV 1; Arts 1-29, Annexes I-IV)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13237/2022",
+   "version": "WK 13237/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-04",
+   "subject": "Artificial Intelligence Act - HU comments on 1st part of 3rd compromise proposal (doc. 12206/1/22 REV 1; Arts 1-29, Annexes I-IV)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13238/2022",
+   "version": "WK 13238/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-04",
+   "subject": "Artificial Intelligence Act - IE comments on 1st part of 3rd compromise proposal (doc. 12206/1/22 REV 1; Arts 1-29, Annexes I-IV)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13239/2021",
+   "version": "WK 13239/2021 ADD 1",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-11-11",
+   "subject": "Artificial Intelligence Act - Additional FR comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13239/2021",
+   "version": "WK 13239/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-11-04",
+   "subject": "Artificial Intelligence Act - FR comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13257/2022",
+   "version": "WK 13257/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-04",
+   "subject": "Artificial Intelligence Act - LU comments on 1st part of 3rd compromise proposal (doc. 12206/1/22 REV 1; Arts 1-29, Annexes I-IV)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13258/2022",
+   "version": "WK 13258/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-04",
+   "subject": "Artificial Intelligence Act - NL comments on 1st part of 3rd compromise proposal (doc. 12206/1/22 REV 1; Arts 1-29, Annexes I-IV)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13259/2022",
+   "version": "WK 13259/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-04",
+   "subject": "Artificial Intelligence Act - PT comments on 1st part of 3rd compromise proposal (doc. 12206/1/22 REV 1; Arts 1-29, Annexes I-IV)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13260/2022",
+   "version": "WK 13260/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-04",
+   "subject": "Artificial Intelligence Act - SE comments on 1st part of 3rd compromise proposal (doc. 12206/1/22 REV 1; Arts 1-29, Annexes I-IV)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13263/2022",
+   "version": "WK 13263/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-04",
+   "subject": "Artificial Intelligence Act - SK comments on 1st part of 3rd compromise proposal (doc. 12206/1/22 REV 1; Arts 1-29, Annexes I-IV)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13264/2022",
+   "version": "WK 13264/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-04",
+   "subject": "Artificial Intelligence Act - PL comments on 1st part of 3rd compromise proposal (doc. 12206/1/22 REV 1; Arts 1-29, Annexes I-IV)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13265/2022",
+   "version": "WK 13265/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-04",
+   "subject": "Artificial Intelligence Act - IT comments on 1st part of 3rd compromise proposal (doc. 12206/1/22 REV 1; Arts 1-29, Annexes I-IV)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13265/2022",
+   "version": "WK 13265/2022 REV 1",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-06",
+   "subject": "Artificial Intelligence Act - Revised IT comments on 1st part of 3rd compromise proposal (doc. 12206/1/22 REV 1; Arts 1-29, Annexes I-IV)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13269/2021",
+   "version": "WK 13269/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-11-04",
+   "subject": "Artificial Intelligence Act - SE comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13298/2021",
+   "version": "WK 13298/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-11-05",
+   "subject": "Artificial Intelligence Act - HU comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13348/2021",
+   "version": "WK 13348/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-11-08",
+   "subject": "Artificial Intelligence Act - PT comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13351/2022",
+   "version": "WK 13351/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-05",
+   "subject": "Artificial Intelligence Act - PT comments on 2nd part of 3rd compromise proposal (document 12549/22; Title IA, Arts 30- 85, Annexes V-IX)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13354/2022",
+   "version": "WK 13354/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-05",
+   "subject": "Artificial Intelligence Act - SE comments on 2nd part of 3rd compromise proposal (document 12549/22; Title IA, Arts 30- 85, Annexes V-IX)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13371/2022",
+   "version": "WK 13371/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-05",
+   "subject": "Artificial Intelligence Act - EE comments on 2nd part of 3rd compromise proposal (document 12549/22; Title IA, Arts 30- 85, Annexes V-IX)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13372/2022",
+   "version": "WK 13372/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-05",
+   "subject": "Artificial Intelligence Act - ES comments on 1st part of 3rd compromise proposal (doc. 12206/1/22 REV 1; Arts 1-29, Annexes I-IV)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13380/2022",
+   "version": "WK 13380/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-06",
+   "subject": "Artificial Intelligence Act - BG comments on 2nd part of 3rd compromise proposal (document 12549/22; Title IA, Arts 30- 85, Annexes V-IX)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13381/2022",
+   "version": "WK 13381/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-06",
+   "subject": "Artificial Intelligence Act - PL comments on 2nd part of 3rd compromise proposal (document 12549/22; Title IA, Arts 30- 85, Annexes V-IX)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13389/2022",
+   "version": "WK 13389/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-06",
+   "subject": "Artificial Intelligence Act - RO comments on 2nd part of 3rd compromise proposal (document 12549/22; Title IA, Arts 30- 85, Annexes V-IX)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13423/2022",
+   "version": "WK 13423/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-06",
+   "subject": "Artificial Intelligence Act - DE comments on 2nd part of 3rd compromise proposal (document 12549/22; Title IA, Arts 30- 85, Annexes V-IX)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13426/2022",
+   "version": "WK 13426/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-06",
+   "subject": "Artificial Intelligence Act - AT comments on 2nd part of 3rd compromise proposal (document 12549/22; Title IA, Arts 30- 85, Annexes V-IX)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13433/2021",
+   "version": "WK 13433/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-11-09",
+   "subject": "Artificial Intelligence Act - PowerPoint Presentation : Articles 60-62, 70- 72",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13455/2021",
+   "version": "WK 13455/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-11-09",
+   "subject": "Artificial Intelligence Act - IE comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13457/2021",
+   "version": "WK 13457/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-11-09",
+   "subject": "Artificial Intelligence Act - FI comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13464/2022",
+   "version": "WK 13464/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-07",
+   "subject": "Artificial Intelligence Act - FI comments on 2nd part of 3rd compromise proposal (document 12549/22; Title IA, Arts 30- 85, Annexes V-IX)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13503/2022",
+   "version": "WK 13503/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-07",
+   "subject": "Artificial Intelligence Act - DK comments on 2nd part of 3rd compromise proposal (document 12549/22; Title IA, Arts 30- 85, Annexes V-IX)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13518/2022",
+   "version": "WK 13518/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-07",
+   "subject": "Artificial Intelligence Act - IE comments on 2nd part of 3rd compromise proposal (document 12549/22; Title IA, Arts 30- 85, Annexes V-IX)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13544/2022",
+   "version": "WK 13544/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-10",
+   "subject": "Artificial Intelligence Act - NL comments on 2nd part of 3rd compromise proposal (document 12549/22; Title IA, Arts 30- 85, Annexes V-IX)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13551/2022",
+   "version": "WK 13551/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-10",
+   "subject": "Artificial Intelligence Act - BE comments on 2nd part of 3rd compromise proposal (document 12549/22; Title IA, Arts 30- 85, Annexes V-IX)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13620/2022",
+   "version": "WK 13620/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-10",
+   "subject": "Artificial Intelligence Act - SI comments on 1st and 2nd part of 3rd compromise proposal (Arts 1-29 and Arts 30-85)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13628/2022",
+   "version": "WK 13628/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-10",
+   "subject": "Artificial Intelligence Act - Slovenia non-paper: AI definition",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13640/2022",
+   "version": "WK 13640/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-11",
+   "subject": "Artificial Intelligence Act - SK comments on 2nd part of 3rd compromise proposal (document 12549/22; Title IA, Arts 30- 85, Annexes V-IX)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13697/2023",
+   "version": "WK 13697/2023 INIT",
+   "source": "Council WK list ST-6555-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-6555-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-10-23",
+   "subject": "Artificial Intelligence Act - EDPS opinion",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6555-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-6555-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 13875/2021",
+   "version": "WK 13875/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-11-16",
+   "subject": "Artificial Intelligence Act - PowerPoint Presentation : Articles 73-85",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 14040/2022",
+   "version": "WK 14040/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-18",
+   "subject": "Artificial Intelligence Act - BE, BG, LV, SK, SI non-paper on AI Governance",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 14040/2022",
+   "version": "WK 14040/2022 REV 1",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-19",
+   "subject": "Artificial Intelligence Act - BE, BG, LV, SK, SI revised non-paper on AI Governance",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 14060/2021",
+   "version": "WK 14060/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-11-18",
+   "subject": "Artificial Intelligence Act - Consolidated table of comments from PT, PL, BG, SK, CZ, IT, MT, LV, AT, EE, DK, NL, BE, ES, FR, SE, FI (Articles 1-29, Annexes I-IV) (doc. 8115/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 14062/2021",
+   "version": "WK 14062/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-11-18",
+   "subject": "Artificial Intelligence Act - Consolidated table of comments from HU, IE, FR(Additional)- (Articles 1-29, Annexes I-IV) (doc. 8115/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 14182/2021",
+   "version": "WK 14182/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-11-19",
+   "subject": "Artificial Intelligence Act - Additional PT comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 14638/2021",
+   "version": "WK 14638/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-11-30",
+   "subject": "Artificial Intelligence Act compromise proposal by SI Presidency (Articles 1-7 and Annexes I- III)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 15346/2021",
+   "version": "WK 15346/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-12-13",
+   "subject": "Artificial Intelligence Act : Slovakia's non- paper in relation to Governance model under Artificial Intelligence Act - European System of AI (Digital) Supervision",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 190/2022",
+   "version": "WK 190/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-01-07",
+   "subject": "Artificial Intelligence Act - PT comments (doc. 14278/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 192/2022",
+   "version": "WK 192/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-01-07",
+   "subject": "Artificial Intelligence Act - BG comments (doc. 14278/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 202/2022",
+   "version": "WK 202/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-01-10",
+   "subject": "Artificial Intelligence Act - LV comments (doc. 14278/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 2038/2022",
+   "version": "WK 2038/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-02-11",
+   "subject": "Artificial Intelligence Act - Consolidated table of comments from : ES, IE, SK, BE, PT, BG, LV, SI, LT, PL, MT, IT, HR, SE, FI, CZ, EE, HU, DK, NL, AT - (Articles 30-85, Annexes V-IX) (doc. 14278/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 2047/2022",
+   "version": "WK 2047/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-02-11",
+   "subject": "PowerPoint presentation ECB Opinion on EU Artificial Intelligence Act (AIA)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 213/2022",
+   "version": "WK 213/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-01-10",
+   "subject": "Artificial Intelligence Act - SI comments (doc. 14278/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 221/2022",
+   "version": "WK 221/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-01-10",
+   "subject": "Artificial Intelligence Act - LT comments (doc. 14278/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 224/2022",
+   "version": "WK 224/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-01-10",
+   "subject": "Artificial Intelligence Act - PL comments (doc. 14278/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 242/2022",
+   "version": "WK 242/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-01-10",
+   "subject": "Artificial Intelligence Act - IT comments (doc. 14278/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 251/2022",
+   "version": "WK 251/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-01-10",
+   "subject": "Artificial Intelligence Act - MT comments (doc. 14278/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 255/2022",
+   "version": "WK 255/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-01-11",
+   "subject": "Artificial Intelligence Act - HR comments (doc. 14278/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 257/2022",
+   "version": "WK 257/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-01-11",
+   "subject": "Artificial Intelligence Act - SE comments (doc. 14278/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 3209/2022",
+   "version": "WK 3209/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-03-03",
+   "subject": "Artificial Intelligence Act - Additional SK comments",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 350/2022",
+   "version": "WK 350/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-01-12",
+   "subject": "Artificial Intelligence Act - FI comments (doc. 14278/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 352/2022",
+   "version": "WK 352/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-01-12",
+   "subject": "Artificial Intelligence Act - CZ comments (doc. 14278/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 372/2022",
+   "version": "WK 372/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-01-12",
+   "subject": "Artificial Intelligence Act - EE comments (doc. 14278/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 419/2022",
+   "version": "WK 419/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-01-13",
+   "subject": "Artificial Intelligence Act - HU comments (doc. 14278/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 465/2022",
+   "version": "WK 465/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-01-14",
+   "subject": "Artificial Intelligence Act - DK comments (doc. 14278/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 485/2022",
+   "version": "WK 485/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-01-14",
+   "subject": "Opinion of the European Committe of the Regions European approach to artificial intelligence – Artificial Intelligence Act (revised opinion)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 5410/2022",
+   "version": "WK 5410/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-04-11",
+   "subject": "Artificial Intelligence Act - SE comments, Articles 40-55a (docs. 6239/22 + 6809/1/22 REV 1)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 5421/2022",
+   "version": "WK 5421/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-04-11",
+   "subject": "Artificial Intelligence Act - BG comments, Articles 40-55a (docs. 6239/22 + 6809/1/22 REV 1)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 5423/2022",
+   "version": "WK 5423/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-04-11",
+   "subject": "Artificial Intelligence Act - FI comments, Articles 40-55a (docs. 6239/22 + 6809/1/22 REV 1)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 5430/2022",
+   "version": "WK 5430/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-04-11",
+   "subject": "Artificial Intelligence Act - HR comments, Articles 40-55a (docs. 6239/22 + 6809/1/22 REV 1)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 5436/2022",
+   "version": "WK 5436/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-04-11",
+   "subject": "Artificial Intelligence Act - LV comments, Articles 40-55a (docs. 6239/22 + 6809/1/22 REV 1)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 5440/2022",
+   "version": "WK 5440/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-04-12",
+   "subject": "Artificial Intelligence Act - PL comments, Articles 40-55a (docs. 6239/22 + 6809/1/22 REV 1)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 5440/2022",
+   "version": "WK 5440/2022 REV 1",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-04-12",
+   "subject": "Artificial Intelligence Act - Revised PL comments, Articles 40- 55a (docs. 6239/22 + 6809/1/22 REV 1)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 5441/2022",
+   "version": "WK 5441/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-04-12",
+   "subject": "Artificial Intelligence Act - IT comments, Articles 40-55a (docs. 6239/22 + 6809/1/22 REV 1)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 5442/2022",
+   "version": "WK 5442/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-04-12",
+   "subject": "Artificial Intelligence Act - PT comments, Articles 40-55a (docs. 6239/22 + 6809/1/22 REV 1)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 5454/2022",
+   "version": "WK 5454/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-04-12",
+   "subject": "Artificial Intelligence Act - DK comments, Articles 40-55a (docs. 6239/22 + 6809/1/22 REV 1)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 5455/2022",
+   "version": "WK 5455/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-04-12",
+   "subject": "Artificial Intelligence Act - NL comments, Articles 40-55a (docs. 6239/22 + 6809/1/22 REV 1)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 5462/2022",
+   "version": "WK 5462/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-04-12",
+   "subject": "Artificial Intelligence Act - BE comments, Articles 40-55a (docs. 6239/22 + 6809/1/22 REV 1)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 5479/2022",
+   "version": "WK 5479/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-04-12",
+   "subject": "Artificial Intelligence Act - HU comments, Articles 40-55a (docs. 6239/22 + 6809/1/22 REV 1)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 5493/2022",
+   "version": "WK 5493/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-04-13",
+   "subject": "Artificial Intelligence Act - SK comments, Articles 40-55a (docs. 6239/22 + 6809/1/22 REV 1)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 5594/2022",
+   "version": "WK 5594/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-04-14",
+   "subject": "Artificial Intelligence Act - AT comments, Articles 40-55a (docs. 6239/22 + 6809/1/22 REV 1)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 5702/2022",
+   "version": "WK 5702/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-04-20",
+   "subject": "Artificial Intelligence Act - EE comments, Articles 40-55a (docs. 6239/22 + 6809/1/22 REV 1)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 5830/2022",
+   "version": "WK 5830/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-04-22",
+   "subject": "Artificial Intelligence Act - updated NL comments, Article 51 (docs. 6239/22 + 6809/1/22 REV 1)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 6104/2022",
+   "version": "WK 6104/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-04-28",
+   "subject": "Artificial Intelligence Act - ΙΕ comments, Articles 40-55a (docs. 6239/22 + 6809/1/22 REV 1)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 6191/2022",
+   "version": "WK 6191/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-04-29",
+   "subject": "Artificial Intelligence Act - DE comments (doc. 14278/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 6373/2021",
+   "version": "WK 6373/2021 INIT",
+   "source": "Council WK list ST-11378-2021-INIT (https://data.consilium.europa.eu/doc/document/ST-11378-2021-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-05-12",
+   "subject": "Artificial Intelligence Act - Overview table setting out the recitals and corresponding articles",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-11378-2021-INIT (https://data.consilium.europa.eu/doc/document/ST-11378-2021-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 6771/2021",
+   "version": "WK 6771/2021 INIT",
+   "source": "Council WK list ST-11378-2021-INIT (https://data.consilium.europa.eu/doc/document/ST-11378-2021-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-05-20",
+   "subject": "Proposal for an Artificial Intelligence Act : PowerPoint presentation by the Commission (COSI meeting 19 May)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-11378-2021-INIT (https://data.consilium.europa.eu/doc/document/ST-11378-2021-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 7237/2021",
+   "version": "WK 7237/2021 INIT",
+   "source": "Council WK list ST-11378-2021-INIT (https://data.consilium.europa.eu/doc/document/ST-11378-2021-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-06-01",
+   "subject": "Artificial Intelligence Act : PowerPoint presentation Articles 52 and 69",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-11378-2021-INIT (https://data.consilium.europa.eu/doc/document/ST-11378-2021-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 7590/2021",
+   "version": "WK 7590/2021 INIT",
+   "source": "Council WK list ST-11378-2021-INIT (https://data.consilium.europa.eu/doc/document/ST-11378-2021-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-06-08",
+   "subject": "Proposal for an Artificial Intelligence Act - Power Point Presentation \"1. The regulatory approach\"",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-11378-2021-INIT (https://data.consilium.europa.eu/doc/document/ST-11378-2021-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 7591/2021",
+   "version": "WK 7591/2021 INIT",
+   "source": "Council WK list ST-11378-2021-INIT (https://data.consilium.europa.eu/doc/document/ST-11378-2021-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-06-08",
+   "subject": "Proposal for an Artificial Intelligence Act - PowerPoint Presentation \"Title III, Chapter 2\"",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-11378-2021-INIT (https://data.consilium.europa.eu/doc/document/ST-11378-2021-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 7592/2021",
+   "version": "WK 7592/2021 INIT",
+   "source": "Council WK list ST-11378-2021-INIT (https://data.consilium.europa.eu/doc/document/ST-11378-2021-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-06-08",
+   "subject": "Proposal for an Artificial Intelligence Act - PowerPoint Presentation \" Requirements and standardisation in NLF legislation\"",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-11378-2021-INIT (https://data.consilium.europa.eu/doc/document/ST-11378-2021-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 7619/2021",
+   "version": "WK 7619/2021 INIT",
+   "source": "Council WK list ST-11378-2021-INIT (https://data.consilium.europa.eu/doc/document/ST-11378-2021-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-06-09",
+   "subject": "Artificial Intelligence Act - PowerPoint Presentation : AI Act proposal: Art. 3(1) & Annex I, Art. 3 (2-3), Art. 2(1)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-11378-2021-INIT (https://data.consilium.europa.eu/doc/document/ST-11378-2021-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 7733/2022",
+   "version": "WK 7733/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-05-30",
+   "subject": "Artificial Intelligence Act - DE comments, Articles 40-55a (docs. 6239/22 + 6809/1/22 REV 1)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 8420/2021",
+   "version": "WK 8420/2021 INIT",
+   "source": "Council WK list ST-11378-2021-INIT (https://data.consilium.europa.eu/doc/document/ST-11378-2021-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-06-23",
+   "subject": "Artificial Intelligence Act - EDPB - EDPS Joint Opinion",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-11378-2021-INIT (https://data.consilium.europa.eu/doc/document/ST-11378-2021-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 868/2022",
+   "version": "WK 868/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-01-25",
+   "subject": "Artificial Intelligence Act - NL comments (doc. 14278/21)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 8796/2023",
+   "version": "WK 8796/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-06-29",
+   "subject": "Artificial Intelligence Act - Preparatory exchange of views ahead of the 2nd trilogue",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 8800/2023",
+   "version": "WK 8800/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-06-29",
+   "subject": "Artificial Intelligence Act – 4-column document",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 8862/2022",
+   "version": "WK 8862/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-06-17",
+   "subject": "Options paper for the policy orientation debate on the Artificial Intelligence Act, prepared by the incoming CZ Presidency in view of the discussion in WP Telecom on 5 July 2022.",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 9004/2021",
+   "version": "WK 9004/2021 INIT",
+   "source": "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2021-07-06",
+   "subject": "Artificial Intelligence Act - PowerPoint Presentation : AI Articles 1-4",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-6172-2022-INIT (https://data.consilium.europa.eu/doc/document/ST-6172-2022-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2021/0106(COD)",
+   "base": "WK 9788/2022",
+   "version": "WK 9788/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-07-06",
+   "subject": "Artificial Intelligence Act - FI comments Policy discussions - FI proposal new definition of high-risk",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "PE-CONS 49/2023",
+   "version": null,
+   "source": "Legislative Observatory (https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2022/0047(COD))",
+   "basis": "Council document on the procedure page",
+   "relevance": "verified",
+   "context": "th> 00049/2023/LEX",
+   "sources": [
+    "Legislative Observatory (https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2022/0047(COD))"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 10330/2022",
+   "version": "WK 10330/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-07-14",
+   "subject": "Data Act - Opinion of the European Committee of the Regions",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 10843/2022",
+   "version": "WK 10843/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-08-01",
+   "subject": "Data Act - Opinion of the European Economic and Social Committee",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 11570/2022",
+   "version": "WK 11570/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-06",
+   "subject": "Data Act - PL comments - Articles (doc. 11556/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 11771/2022",
+   "version": "WK 11771/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-09",
+   "subject": "Opinion of the European Central Bank on a proposal for a Regulation on harmonised rules on fair access to and use of data (Data Act) (CON/2022/30)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 12076/2022",
+   "version": "WK 12076/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-15",
+   "subject": "Data Act : Proposal to enhance the draft Data Act, based on a national market study into Cloud services by the Netherlands Authority for Consumers and Markets (ACM,NL)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 12690/2022",
+   "version": "WK 12690/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-26",
+   "subject": "Data Act - HR comments (doc. 12169/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 12690/2022",
+   "version": "WK 12690/2022 REV 1",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-27",
+   "subject": "Data Act - Revised HR comments (doc. 12169/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 12694/2022",
+   "version": "WK 12694/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-26",
+   "subject": "Data Act - FI comments (doc. 12169/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 12696/2022",
+   "version": "WK 12696/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-26",
+   "subject": "Data Act - BG comments (doc. 12169/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 12704/2022",
+   "version": "WK 12704/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-26",
+   "subject": "Data Act - PT comments (doc. 12169/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 12706/2022",
+   "version": "WK 12706/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-26",
+   "subject": "Data Act - HU comments (doc. 12169/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 12721/2022",
+   "version": "WK 12721/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-27",
+   "subject": "Data Act - DK comments (doc. 12169/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 12727/2022",
+   "version": "WK 12727/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-27",
+   "subject": "Data Act - SK comments (doc. 12169/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 12737/2022",
+   "version": "WK 12737/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-27",
+   "subject": "Data Act - PL comments (doc. 12169/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 12748/2022",
+   "version": "WK 12748/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-27",
+   "subject": "Data Act - NL comments (doc. 12169/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 12753/2022",
+   "version": "WK 12753/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-27",
+   "subject": "Data Act - MT comments (doc. 12169/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 12756/2022",
+   "version": "WK 12756/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-27",
+   "subject": "Data Act - SI comments (doc. 12169/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 12774/2022",
+   "version": "WK 12774/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-27",
+   "subject": "Data Act - SE comments (doc. 12169/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 12791/2022",
+   "version": "WK 12791/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-28",
+   "subject": "Data Act - IE comments (doc. 12169/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 12793/2022",
+   "version": "WK 12793/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-28",
+   "subject": "Data Act - DE comments (doc. 12169/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 12797/2022",
+   "version": "WK 12797/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-28",
+   "subject": "Data Act - IT comments (doc. 12169/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 12892/2022",
+   "version": "WK 12892/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-29",
+   "subject": "Data Act - EE comments (doc. 12169/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 13049/2022",
+   "version": "WK 13049/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-09-30",
+   "subject": "Data Act - BE comments (doc. 12169/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 13155/2022",
+   "version": "WK 13155/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-03",
+   "subject": "Data Act - ES comments (doc. 12169/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 13176/2022",
+   "version": "WK 13176/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-04",
+   "subject": "Data Act - EL comments (doc. 12169/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 13266/2022",
+   "version": "WK 13266/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-04",
+   "subject": "Data Act - FR comments (doc. 12169/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 13510/2022",
+   "version": "WK 13510/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-10-07",
+   "subject": "Data Act - Consolidated table of comments (doc. 12169/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 15194/2022",
+   "version": "WK 15194/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-11-08",
+   "subject": "Data Act Regulation - presentation",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 15231/2022",
+   "version": "WK 15231/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-11-09",
+   "subject": "Data Act Regulation (Chapter VI) - presentation",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 15664/2022",
+   "version": "WK 15664/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-11-15",
+   "subject": "Data Act Regulation: correspondence table for the recitals/articles",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 15697/2022",
+   "version": "WK 15697/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-11-15",
+   "subject": "Data Act : Interplay with GDPR - Presentation",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 15705/2022",
+   "version": "WK 15705/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-11-15",
+   "subject": "Data Act: Cyber Resilience Act (CRA) - Presentation",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 15707/2022",
+   "version": "WK 15707/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-11-15",
+   "subject": "Data Act and SMEI proposals - Presentation",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 15709/2022",
+   "version": "WK 15709/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-11-15",
+   "subject": "Data Act: Switching Charges & Data Egress Fees - Presentation",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 15963/2022",
+   "version": "WK 15963/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-11-18",
+   "subject": "Data Act Regulation HR comments on 2nd compromise text",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 15977/2022",
+   "version": "WK 15977/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-11-18",
+   "subject": "Data Act Regulation HU comments on 2nd compromise text",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 1598/2023",
+   "version": "WK 1598/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-02-02",
+   "subject": "Data Act : HU comments 4th compromise (doc. 5586/23)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 15986/2022",
+   "version": "WK 15986/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-11-18",
+   "subject": "Data Act Regulation PL comments on 2nd compromise text",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 15989/2022",
+   "version": "WK 15989/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-11-18",
+   "subject": "Data Act Regulation PT comments on 2nd compromise text",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 15990/2022",
+   "version": "WK 15990/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-11-18",
+   "subject": "Data Act Regulation FI comments on 2nd compromise text",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 16021/2022",
+   "version": "WK 16021/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-11-21",
+   "subject": "Data Act Regulation BG comments on 2nd compromise text",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 16023/2022",
+   "version": "WK 16023/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-11-21",
+   "subject": "Data Act Regulation IE comments on 2nd compromise text",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 16024/2022",
+   "version": "WK 16024/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-11-21",
+   "subject": "Data Act Regulation SI comments on 2nd compromise text",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 16024/2022",
+   "version": "WK 16024/2022 REV 1",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-11-21",
+   "subject": "Data Act Regulation: Revised SI comments on 2nd compromise text",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 16035/2022",
+   "version": "WK 16035/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-11-21",
+   "subject": "Data Act Regulation DE comments on 2nd compromise text",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 16090/2022",
+   "version": "WK 16090/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-11-21",
+   "subject": "Data Act Regulation NL comments on 2nd compromise text",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 16176/2022",
+   "version": "WK 16176/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-11-22",
+   "subject": "Data Act Regulation SK comments on 2nd compromise text",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 16252/2022",
+   "version": "WK 16252/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-11-23",
+   "subject": "Data Act Regulation EE comments on 2nd compromise text",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 16283/2022",
+   "version": "WK 16283/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-11-24",
+   "subject": "Data Act Regulation MT comments on 2nd compromise text",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 1651/2023",
+   "version": "WK 1651/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-02-03",
+   "subject": "Data Act : BE comments 4th compromise (doc. 5586/23)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 1655/2023",
+   "version": "WK 1655/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-02-03",
+   "subject": "Data Act : SI comments 4th compromise (doc. 5586/23)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 16567/2022",
+   "version": "WK 16567/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-11-28",
+   "subject": "Data Act Regulation ES comments on 2nd compromise text",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 1662/2023",
+   "version": "WK 1662/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-02-03",
+   "subject": "Data Act : NL comments 4th compromise (doc. 5586/23)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 1685/2023",
+   "version": "WK 1685/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-02-06",
+   "subject": "Data Act : EE comments 4th compromise (doc. 5586/23)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 1686/2023",
+   "version": "WK 1686/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-02-06",
+   "subject": "Data Act : FI comments 4th compromise (doc. 5586/23)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 1688/2023",
+   "version": "WK 1688/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-02-06",
+   "subject": "Data Act : PT comments 4th compromise (doc. 5586/23)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 1691/2023",
+   "version": "WK 1691/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-02-06",
+   "subject": "Data Act : FI written remarks on the 4th compromise",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 16984/2022",
+   "version": "WK 16984/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-12-02",
+   "subject": "Data Act Regulation BE comments on 2nd compromise text",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 1701/2023",
+   "version": "WK 1701/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-02-06",
+   "subject": "Data Act : CZ comments 4th compromise (doc. 5586/23)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 1702/2023",
+   "version": "WK 1702/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-02-06",
+   "subject": "Data Act : PL comments 4th compromise (doc. 5586/23)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 17029/2022",
+   "version": "WK 17029/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-12-05",
+   "subject": "Data Act Regulation FR comments on 2nd compromise text",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 1703/2023",
+   "version": "WK 1703/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-02-06",
+   "subject": "Data Act : LU comments 4th compromise (doc. 5586/23)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 17042/2022",
+   "version": "WK 17042/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-12-21",
+   "subject": "Data Act : ES comments macro table 3rd compromise (doc. 15035/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 1705/2023",
+   "version": "WK 1705/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-02-06",
+   "subject": "Data Act : DK comments 4th compromise (doc. 5586/23)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 1734/2023",
+   "version": "WK 1734/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-02-06",
+   "subject": "Data Act : CY comments 4th compromise (doc. 5586/23)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 1744/2023",
+   "version": "WK 1744/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-02-06",
+   "subject": "Data Act : HR comments 4th compromise (doc. 5586/23)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 1744/2023",
+   "version": "WK 1744/2023 REV 1",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-02-08",
+   "subject": "Data Act : Revised HR comments 4th compromise (doc. 5586/23)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 17483/2022",
+   "version": "WK 17483/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-12-13",
+   "subject": "Data Act - Presentation of the 3rd compromise text - comments by the Commission",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 17535/2022",
+   "version": "WK 17535/2022 INIT",
+   "source": "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-12-13",
+   "subject": "Data Act Regulation ES comments on 3rd compromise text",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5635-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5635-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 1858/2023",
+   "version": "WK 1858/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-02-08",
+   "subject": "Data Act : IE comments 4th compromise (doc. 5586/23)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 1861/2023",
+   "version": "WK 1861/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-02-08",
+   "subject": "Data Act : DE comments 4th compromise (doc. 5586/23)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 1938/2023",
+   "version": "WK 1938/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-02-09",
+   "subject": "Data Act : FR comments 4th compromise (doc. 5586/23)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 2315/2023",
+   "version": "WK 2315/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-02-16",
+   "subject": "Data Act : MT comments 4th compromise (doc. 5586/23)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 2458/2023",
+   "version": "WK 2458/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-02-17",
+   "subject": "Data Act : SK comments 4th compromise (doc. 5586/23)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 263/2023",
+   "version": "WK 263/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-01-10",
+   "subject": "Data Act - Presidency option paper",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 3091/2022",
+   "version": "WK 3091/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-03-01",
+   "subject": "Data Act : Building a fair data economy - PowerPoint presentation by the Commission",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 3092/2022",
+   "version": "WK 3092/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-03-01",
+   "subject": "Data Act : Building a fair data economy - Impact Assessment - PowerPoint presentation by the Commission",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 3564/2022",
+   "version": "WK 3564/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-03-10",
+   "subject": "Data Act : Building a fair data economy - Chapter II - PowerPoint presentation by the Commission",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 367/2023",
+   "version": "WK 367/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-01-12",
+   "subject": "Data Act : LU comments macro table 3rd compromise (doc. 15035/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 384/2023",
+   "version": "WK 384/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-01-12",
+   "subject": "Data Act : HR comments macro table 3rd compromise (doc. 15035/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 414/2023",
+   "version": "WK 414/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-01-12",
+   "subject": "Data Act : SK comments macro table 3rd compromise (doc. 15035/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 4217/2022",
+   "version": "WK 4217/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-03-22",
+   "subject": "Data Act : Building a fair data economy - Impact Assessment - PowerPoint presentation by the Commission",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 4220/2022",
+   "version": "WK 4220/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-03-22",
+   "subject": "Data Act : Building a fair data economy - Chapter III X - PowerPoint presentation by the Commission",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 429/2023",
+   "version": "WK 429/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-01-12",
+   "subject": "Data Act : PL comments macro table 3rd compromise (doc. 15035/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 439/2023",
+   "version": "WK 439/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-01-12",
+   "subject": "Data Act : BG comments macro table 3rd compromise (doc. 15035/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 444/2023",
+   "version": "WK 444/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-01-12",
+   "subject": "Data Act : HU comments macro table 3rd compromise (doc. 15035/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 449/2023",
+   "version": "WK 449/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-01-12",
+   "subject": "Data Act : EE comments macro table 3rd compromise (doc. 15035/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 452/2023",
+   "version": "WK 452/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-01-12",
+   "subject": "Data Act : PT comments macro table 3rd compromise (doc. 15035/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 455/2023",
+   "version": "WK 455/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-01-13",
+   "subject": "Data Act : DK comments macro table 3rd compromise (doc. 15035/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 4773/2022",
+   "version": "WK 4773/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-03-31",
+   "subject": "Data Act - Chapter V : PowerPoint presentation by the Commission",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 478/2023",
+   "version": "WK 478/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-01-13",
+   "subject": "Data Act : BE comments macro table 3rd compromise (doc. 15035/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 497/2023",
+   "version": "WK 497/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-01-13",
+   "subject": "Data Act : LV comments macro table 3rd compromise (doc. 15035/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 505/2023",
+   "version": "WK 505/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-01-13",
+   "subject": "Data Act : NL comments macro table 3rd compromise (doc. 15035/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 507/2023",
+   "version": "WK 507/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-01-13",
+   "subject": "Data Act : FI comments macro table 3rd compromise (doc. 15035/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 5076/2022",
+   "version": "WK 5076/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-04-05",
+   "subject": "Data Act - Chapter VII: PowerPoint presentation by the Commission",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 508/2023",
+   "version": "WK 508/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-01-13",
+   "subject": "Data Act : LT comments macro table 3rd compromise (doc. 15035/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 557/2023",
+   "version": "WK 557/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-01-16",
+   "subject": "Data Act : SI comments macro table 3rd compromise (doc. 15035/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 558/2023",
+   "version": "WK 558/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-01-16",
+   "subject": "Data Act : IE comments macro table 3rd compromise (doc. 15035/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 5990/2022",
+   "version": "WK 5990/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-04-27",
+   "subject": "Data Act - Chapter VI & VIII : PowerPoint presentation by the Commission",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 605/2023",
+   "version": "WK 605/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-01-17",
+   "subject": "Data Act : MT comments macro table 3rd compromise (doc. 15035/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 616/2023",
+   "version": "WK 616/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-01-17",
+   "subject": "Data Act : Updated PT comments macro table 3rd compromise (doc. 15035/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 621/2023",
+   "version": "WK 621/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-01-17",
+   "subject": "Data Act : FR comments macro table 3rd compromise (doc. 15035/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 6364/2022",
+   "version": "WK 6364/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-05-04",
+   "subject": "Data Act - Chapter IX and XI : PowerPoint presentation by the Commission",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 650/2023",
+   "version": "WK 650/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-01-17",
+   "subject": "Data Act : DE comments macro table 3rd compromise (doc. 15035/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 6696/2023",
+   "version": "WK 6696/2023 REV 1",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-05-23",
+   "subject": "Data Act : updated 4-column document",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 7046/2022",
+   "version": "WK 7046/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-06-13",
+   "subject": "Data Act - HU comments - Articles (doc. 6596/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 719/2023",
+   "version": "WK 719/2023 INIT",
+   "source": "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2023-01-18",
+   "subject": "Data Act : Updated PL comments macro table 3rd compromise (doc. 15035/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5446-2024-INIT (https://data.consilium.europa.eu/doc/document/ST-5446-2024-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 8628/2022",
+   "version": "WK 8628/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-06-14",
+   "subject": "Data Act - ES comments - Articles (doc. 6596/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 8639/2022",
+   "version": "WK 8639/2022 ADD 1",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-06-24",
+   "subject": "Data Act - Statistics PL comments - Articles (doc. 6596/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 8639/2022",
+   "version": "WK 8639/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-06-15",
+   "subject": "Data Act - PL comments - Articles (doc. 6596/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 8657/2022",
+   "version": "WK 8657/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-06-15",
+   "subject": "Data Act - BE comments - Articles (doc. 6596/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 8681/2022",
+   "version": "WK 8681/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-06-15",
+   "subject": "Data Act - SI comments - Articles (doc. 6596/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 8697/2022",
+   "version": "WK 8697/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-06-15",
+   "subject": "Data Act - DK comments - Articles (doc. 6596/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 8699/2022",
+   "version": "WK 8699/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-06-15",
+   "subject": "Data Act - NL comments - Articles (doc. 6596/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 8701/2022",
+   "version": "WK 8701/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-06-15",
+   "subject": "Data Act - FI comments - Articles (doc. 6596/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 8703/2022",
+   "version": "WK 8703/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-06-15",
+   "subject": "Data Act - PT comments - Articles (doc. 6596/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 8712/2022",
+   "version": "WK 8712/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-06-15",
+   "subject": "Data Act - SK comments - Articles (doc. 6596/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 8714/2022",
+   "version": "WK 8714/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-06-15",
+   "subject": "Data Act - LT comments - Articles (doc. 6596/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 8729/2022",
+   "version": "WK 8729/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-06-16",
+   "subject": "Data Act - EL comments - Articles (doc. 6596/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 8732/2022",
+   "version": "WK 8732/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-06-16",
+   "subject": "Data Act - LV comments - Articles (doc. 6596/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 8735/2022",
+   "version": "WK 8735/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-06-16",
+   "subject": "Data Act - SE comments - Articles (doc. 6596/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 8778/2022",
+   "version": "WK 8778/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-06-16",
+   "subject": "Data Act - IE comments - Articles (doc. 6596/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 8821/2022",
+   "version": "WK 8821/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-06-17",
+   "subject": "Data Act - BG comments - Articles (doc. 6596/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 8918/2022",
+   "version": "WK 8918/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-06-20",
+   "subject": "Data Act - DE comments - Articles (doc. 6596/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2022/0047(COD)",
+   "base": "WK 8955/2022",
+   "version": "WK 8955/2022 INIT",
+   "source": "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)",
+   "basis": "Row subject names the act (review rule in acceptance.REVIEW)",
+   "relevance": "verified",
+   "created": "2022-06-21",
+   "subject": "Data Act - EE comments - Articles (doc. 6596/22)",
+   "parse_method": "cell",
+   "sources": [
+    "Council WK list ST-5530-2023-INIT (https://data.consilium.europa.eu/doc/document/ST-5530-2023-INIT/en/pdf)"
+   ]
+  },
+  {
+   "case": "2023/0156(COD)",
+   "base": "PE-CONS 62/2026",
+   "version": null,
+   "source": "Legislative Observatory (https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2023/0156(COD))",
+   "basis": "Council document on the procedure page",
+   "relevance": "verified",
+   "context": "th> 00062/2026/LEX",
+   "sources": [
+    "Legislative Observatory (https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2023/0156(COD))"
+   ]
+  },
+  {
+   "case": "2023/0156(COD)",
+   "base": "ST 8190/2026",
+   "version": "ST 8190/2026 REV 2",
+   "source": "Legislative Observatory (https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2023/0156(COD))",
+   "basis": "Council document on the procedure page",
+   "relevance": "verified",
+   "context": "nity transit, 6.20.04 Union Customs Code, tariffs, preferential arrangements, rules of origin, COM(2023)0258, A9-0065/2024, T9-0151/2024, 08190/2/2026, A10-0232",
+   "sources": [
+    "Legislative Observatory (https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2023/0156(COD))",
+    "Legislative Observatory (https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2023/0156(COD))",
+    "Legislative Observatory (https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2023/0156(COD))"
+   ]
+  },
+  {
+   "case": "2026/0265(COD)",
+   "base": "CM 4104/2026",
+   "version": "CM 4104/2026 INIT",
+   "source": "EU Law Tracker 2026-11-29 (docs/data-sources.md)",
+   "basis": "Agenda of the working party on 17-18 September",
+   "relevance": "verified",
+   "sources": [
+    "EU Law Tracker 2026-11-29 (docs/data-sources.md)"
+   ]
+  },
+  {
+   "case": "2026/0265(COD)",
+   "base": "CM 4828/2026",
+   "version": null,
+   "source": "register 2026-11-29 (phase 1, docs/phase-1-report.md)",
+   "basis": "Register case search: register-only base document",
+   "relevance": "verified",
+   "sources": [
+    "register 2026-11-29 (phase 1, docs/phase-1-report.md)"
+   ]
+  },
+  {
+   "case": "2026/0265(COD)",
+   "base": "CM 4835/2026",
+   "version": "CM 4835/2026 REV 1",
+   "source": "register and meeting page 2026-11-29 (examples/phase-1.json)",
+   "basis": "Agenda of a case meeting",
+   "relevance": "verified",
+   "sources": [
+    "register and meeting page 2026-11-29 (examples/phase-1.json)"
+   ]
+  },
+  {
+   "case": "2026/0265(COD)",
+   "base": "CM 4835/2026",
+   "version": "CM 4835/2026 REV 2",
+   "source": "register and meeting page 2026-11-29 (examples/phase-1.json)",
+   "basis": "Agenda of a case meeting",
+   "relevance": "verified",
+   "sources": [
+    "register and meeting page 2026-11-29 (examples/phase-1.json)"
+   ]
+  },
+  {
+   "case": "2026/0265(COD)",
+   "base": "CM 4853/2026",
+   "version": null,
+   "source": "Council meeting page 2026-12-03 (docs/data-sources.md)",
+   "basis": "Agenda of the Competitiveness Council with the case on the agenda",
+   "relevance": "verified",
+   "sources": [
+    "Council meeting page 2026-12-03 (docs/data-sources.md)"
+   ]
+  },
+  {
+   "case": "2026/0265(COD)",
+   "base": "CM 4853/2026",
+   "version": "CM 4853/2026 REV 1",
+   "source": "Council meeting page 2026-12-03 (docs/data-sources.md)",
+   "basis": "Agenda version linked on the meeting page",
+   "relevance": "verified",
+   "sources": [
+    "Council meeting page 2026-12-03 (docs/data-sources.md)"
+   ]
+  },
+  {
+   "case": "2026/0265(COD)",
+   "base": "ST 12969/2026",
+   "version": "ST 12969/2026 ADD 1",
+   "source": "register 2026-11-29 (docs/data-sources.md)",
+   "basis": "Annex of the Commission proposal",
+   "relevance": "verified",
+   "sources": [
+    "register 2026-11-29 (docs/data-sources.md)"
+   ]
+  },
+  {
+   "case": "2026/0265(COD)",
+   "base": "ST 12969/2026",
+   "version": "ST 12969/2026 ADD 4",
+   "source": "register 2026-11-29 (examples/phase-1.json)",
+   "basis": "Annex of the Commission proposal",
+   "relevance": "verified",
+   "sources": [
+    "register 2026-11-29 (examples/phase-1.json)"
+   ]
+  },
+  {
+   "case": "2026/0265(COD)",
+   "base": "ST 12969/2026",
+   "version": "ST 12969/2026 INIT",
+   "source": "register 2026-11-29 and meeting page",
+   "basis": "Council transmission of the Commission proposal",
+   "relevance": "verified",
+   "sources": [
+    "register 2026-11-29 and meeting page"
+   ]
+  },
+  {
+   "case": "2026/0265(COD)",
+   "base": "ST 15211/2026",
+   "version": null,
+   "source": "register 2026-11-29 (phase 1)",
+   "basis": "Register case search: register-only base document",
+   "relevance": "verified",
+   "sources": [
+    "register 2026-11-29 (phase 1)"
+   ]
+  },
+  {
+   "case": "2026/0265(COD)",
+   "base": "ST 15694/2026",
+   "version": null,
+   "source": "register 2026-11-29 (phase 1)",
+   "basis": "Register case search: register-only base document",
+   "relevance": "verified",
+   "sources": [
+    "register 2026-11-29 (phase 1)"
+   ]
+  },
+  {
+   "case": "2026/0265(COD)",
+   "base": "WK 15018/2026",
+   "version": null,
+   "source": "register 2026-11-29 (phase 1)",
+   "basis": "Register search: register-only base document",
+   "relevance": "verified",
+   "sources": [
+    "register 2026-11-29 (phase 1)"
+   ]
+  },
+  {
+   "case": "2026/0265(COD)",
+   "base": "WK 15255/2026",
+   "version": "WK 15255/2026 INIT",
+   "source": "register 2026-11-29 (docs/data-sources.md)",
+   "basis": "Register case search",
+   "relevance": "verified",
+   "sources": [
+    "register 2026-11-29 (docs/data-sources.md)"
+   ]
+  },
+  {
+   "case": "2026/0265(COD)",
+   "base": "WK 15445/2026",
+   "version": null,
+   "source": "register 2026-11-29 (phase 1)",
+   "basis": "Register search: register-only base document",
+   "relevance": "verified",
+   "sources": [
+    "register 2026-11-29 (phase 1)"
+   ]
+  },
+  {
+   "case": "2026/0265(COD)",
+   "base": "WK 16163/2026",
+   "version": null,
+   "source": "register 2026-11-29 (phase 1)",
+   "basis": "Register case search: register-only base document",
+   "relevance": "verified",
+   "sources": [
+    "register 2026-11-29 (phase 1)"
+   ]
+  },
+  {
+   "case": "2026/0265(COD)",
+   "base": "WK 16561/2026",
+   "version": "WK 16561/2026 INIT",
+   "source": "register 2026-11-29 (docs/data-sources.md)",
+   "basis": "Register case search",
+   "relevance": "verified",
+   "sources": [
+    "register 2026-11-29 (docs/data-sources.md)"
+   ]
+  },
+  {
+   "case": "2026/0265(COD)",
+   "base": "WK 16561/2026",
+   "version": "WK 16561/2026 REV 1",
+   "source": "register 2026-11-29 (docs/data-sources.md)",
+   "basis": "Register case search",
+   "relevance": "verified",
+   "sources": [
+    "register 2026-11-29 (docs/data-sources.md)"
+   ]
+  },
+  {
+   "case": "2026/0265(COD)",
+   "base": "WK 17660/2026",
+   "version": "WK 17660/2026 INIT",
+   "source": "register 2026-11-29 (docs/data-sources.md)",
+   "basis": "Register case search",
+   "relevance": "verified",
+   "sources": [
+    "register 2026-11-29 (docs/data-sources.md)"
+   ]
+  },
+  {
+   "case": "2026/0265(COD)",
+   "base": "WK 18045/2026",
+   "version": "WK 18045/2026 ADD 1",
+   "source": "register 2026-11-29 (docs/data-sources.md)",
+   "basis": "Title search, explicitly not public",
+   "relevance": "verified",
+   "sources": [
+    "register 2026-11-29 (docs/data-sources.md)"
+   ]
+  },
+  {
+   "case": "2026/0265(COD)",
+   "base": "WK 18045/2026",
+   "version": "WK 18045/2026 INIT",
+   "source": "register 2026-11-29 (docs/data-sources.md)",
+   "basis": "Title search, explicitly not public",
+   "relevance": "verified",
+   "sources": [
+    "register 2026-11-29 (docs/data-sources.md)"
+   ]
+  }
+ ]
+}

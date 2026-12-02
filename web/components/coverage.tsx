@@ -138,7 +138,7 @@ function registerState(rows: CoverageRow[]) {
 
 export async function Coverage({ caseId }: { caseId: string }) {
   const db = await getClient();
-  const [specific, shared, runs, production] = await Promise.all([
+  const [specific, shared, runs, production, history] = await Promise.all([
     db
       .from("monitor_source_coverage")
       .select("*")
@@ -159,13 +159,57 @@ export async function Coverage({ caseId }: { caseId: string }) {
       .select("*")
       .order("started_at", { ascending: false })
       .limit(5),
+    // Phase 6E queue. Before the migration is installed the view is missing: shown as unknown.
+    db.from("monitor_history_status").select("*").eq("case_id", caseId),
   ]);
   if (specific.error || shared.error || runs.error || production.error)
     throw new Error("Kildedækningen kunne ikke hentes.");
   const coverage = [...specific.data, ...shared.data];
   const register = registerState(coverage);
+  const queue = history.error ? null : history.data;
   return (
     <div className="space-y-7">
+      <section aria-labelledby="history-title">
+        <h2 id="history-title" className="text-lg font-semibold">
+          Historisk indsamling
+        </h2>
+        {queue === null ? (
+          <p className="mt-1 text-sm text-muted-foreground" data-testid="history-status">
+            Status for den historiske indsamling er ikke tilgængelig endnu.
+          </p>
+        ) : queue.length === 0 ? (
+          <p className="mt-1 text-sm text-muted-foreground" data-testid="history-status">
+            Ingen historiske indsamlingsopgaver er registreret for sagen.
+          </p>
+        ) : (
+          <ul className="mt-2 divide-y rounded-md border">
+            {queue.map((q) => (
+              <li
+                key={q.source}
+                className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm"
+                data-testid="history-status"
+              >
+                <span className="font-medium">{sourceName(q.source)}</span>
+                <span className="tag">
+                  {q.complete ? "Afsluttet inden for søgegrundlaget" : "I gang"}
+                </span>
+                <span className="text-muted-foreground">
+                  {q.complete_tasks ?? 0} af {q.tasks ?? 0} søgninger afsluttet ·{" "}
+                  {q.open_items ?? 0} dokumentsider afventer
+                  {q.failed_items ? ` · ${q.failed_items} med fejl, prøves igen` : ""}
+                  {q.incomplete_searches
+                    ? ` · ${q.incomplete_searches} søgninger med ufuldstændige resultater`
+                    : ""}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="mt-2 text-sm text-muted-foreground">
+          Historiske søgninger fortsætter over flere kørsler. En søgning er først afsluttet,
+          når alle resultatsider og tilhørende dokumentsider er behandlet.
+        </p>
+      </section>
       <section aria-labelledby="register-title">
         <h2 id="register-title" className="text-lg font-semibold">
           Rådets dokumentregister

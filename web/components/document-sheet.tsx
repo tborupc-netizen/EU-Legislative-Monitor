@@ -12,6 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { documentDetails, reviewDocument } from "@/lib/document-actions";
 import type { DocumentDetails } from "@/lib/documents";
+import { blockLabel, bodiesOf } from "@/lib/meeting-blocks";
 import {
   accessLabels,
   seriesLabels,
@@ -275,10 +276,11 @@ export function DocumentSheet({
                         s.entity_key === e.file_id,
                     ),
                 );
+                // One entry per case and meeting date (consolidated block).
                 const linked = new Set(
                   data.meetings
                     .filter((m) => m.version_id === v.version_id)
-                    .map((m) => m.meeting_id),
+                    .map((m) => m.block_id),
                 );
                 return (
                   <section
@@ -289,6 +291,9 @@ export function DocumentSheet({
                     <div className="text-xs text-muted-foreground">
                       {docDate(v.document_date)} ·{" "}
                       {accessLabels[v.access ?? "unknown"]}
+                      {v.markings && v.markings.length > 0
+                        ? " · Mærkning: " + v.markings.join(", ")
+                        : ""}
                       {v.category ? " · " + v.category : ""}
                     </div>
                     <p>{v.title || "Titel ikke oplyst"}</p>
@@ -339,15 +344,26 @@ export function DocumentSheet({
                       {linked.size ? (
                         <ul className="space-y-1 py-2">
                           {Array.from(linked).map((m) => {
-                            const meeting = data.meetingDetails.find(
-                              (d) => d.meeting_id === m,
+                            const block = data.meetingDetails.find(
+                              (d) => d.block_id === m,
                             );
+                            const bodies = bodiesOf(block?.bodies ?? null);
+                            const link = bodies
+                              .flatMap((b) => b.registrations)
+                              .map((r) => r.source_url)
+                              .find((u) => sourceLink(u));
                             return (
                               <li key={m}>
-                                <OfficialLink url={meeting?.source_url ?? null}>
-                                  {meeting?.title ?? meeting?.body ?? m}
+                                <OfficialLink url={link ?? null}>
+                                  {blockLabel(bodies) || m}
                                 </OfficialLink>{" "}
-                                · {docDate(meeting?.meeting_date)}
+                                · {docDate(block?.meeting_date)}
+                                {block?.case_id && (
+                                  <span className="text-muted-foreground">
+                                    {" "}
+                                    · {block.case_id}
+                                  </span>
+                                )}
                               </li>
                             );
                           })}

@@ -1,0 +1,3835 @@
+{
+ "generated": "2026-12-02T14:58:06.907040+00:00",
+ "summary": {
+  "regression_11_4": {
+   "confirmed": 6,
+   "probable": 4,
+   "not_found": 1
+  },
+  "ai_wk_candidates_6d": {
+   "probable": 90,
+   "confirmed": 2
+  }
+ },
+ "rows": [
+  {
+   "group": "regression_11_4",
+   "case": "2026/0265(COD)",
+   "base": "CM 4828/2026",
+   "version": null,
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": true,
+    "versions": [
+     "CM 4828/2026 INIT"
+    ],
+    "confidence": "confirmed",
+    "sources": [
+     "parlament_at",
+     "rss"
+    ],
+    "access": [
+     "public"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "CM 4828/2026 INIT"
+    ],
+    "confidence": "confirmed",
+    "sources": [
+     "parlament_at",
+     "rss"
+    ],
+    "access": [
+     "public"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": [
+     "en"
+    ]
+   }
+  },
+  {
+   "group": "regression_11_4",
+   "case": "2026/0265(COD)",
+   "base": "ST 15211/2026",
+   "version": null,
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": true,
+    "versions": [
+     "ST 15211/2026 INIT"
+    ],
+    "confidence": "confirmed",
+    "sources": [
+     "parlament_at",
+     "rss"
+    ],
+    "access": [
+     "public"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "ST 15211/2026 INIT"
+    ],
+    "confidence": "confirmed",
+    "sources": [
+     "parlament_at",
+     "rss"
+    ],
+    "access": [
+     "public"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": [
+     "en"
+    ]
+   }
+  },
+  {
+   "group": "regression_11_4",
+   "case": "2026/0265(COD)",
+   "base": "ST 15694/2026",
+   "version": null,
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": true,
+    "versions": [
+     "ST 15694/2026 INIT"
+    ],
+    "confidence": "confirmed",
+    "sources": [
+     "parlament_at",
+     "rss"
+    ],
+    "access": [
+     "public"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "ST 15694/2026 INIT"
+    ],
+    "confidence": "confirmed",
+    "sources": [
+     "parlament_at",
+     "rss"
+    ],
+    "access": [
+     "public"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": [
+     "en"
+    ]
+   }
+  },
+  {
+   "group": "regression_11_4",
+   "case": "2026/0265(COD)",
+   "base": "WK 15018/2026",
+   "version": null,
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": true,
+    "versions": [
+     "WK 15018/2026 INIT"
+    ],
+    "confidence": "possible",
+    "sources": [
+     "parlament_at"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 15018/2026 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "parlament_at"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 1,
+    "text_languages": []
+   },
+   "cause": [
+    "Østrigs EU-database: processed/probable"
+   ]
+  },
+  {
+   "group": "regression_11_4",
+   "case": "2026/0265(COD)",
+   "base": "WK 15445/2026",
+   "version": null,
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": true,
+    "versions": [
+     "WK 15445/2026 INIT"
+    ],
+    "confidence": "possible",
+    "sources": [
+     "parlament_at"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 15445/2026 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "parlament_at"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 1,
+    "text_languages": []
+   },
+   "cause": [
+    "Østrigs EU-database: processed/probable"
+   ]
+  },
+  {
+   "group": "regression_11_4",
+   "case": "2026/0265(COD)",
+   "base": "WK 16163/2026",
+   "version": null,
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": true,
+    "versions": [
+     "WK 16163/2026 INIT"
+    ],
+    "confidence": "confirmed",
+    "sources": [
+     "parlament_at",
+     "rss"
+    ],
+    "access": [
+     "public"
+    ],
+    "limite": true,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 16163/2026 INIT"
+    ],
+    "confidence": "confirmed",
+    "sources": [
+     "parlament_at",
+     "rss"
+    ],
+    "access": [
+     "public"
+    ],
+    "limite": true,
+    "meetings": 0,
+    "text_languages": []
+   }
+  },
+  {
+   "group": "regression_11_4",
+   "case": "2026/0265(COD)",
+   "base": "WK 18045/2026",
+   "version": "WK 18045/2026 INIT",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": true,
+    "versions": [
+     "WK 18045/2026 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "parlament_at"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 18045/2026 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "parlament_at"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 2,
+    "text_languages": []
+   },
+   "cause": [
+    "Østrigs EU-database: processed/probable"
+   ]
+  },
+  {
+   "group": "regression_11_4",
+   "case": "2026/0265(COD)",
+   "base": "WK 18045/2026",
+   "version": "WK 18045/2026 ADD 1",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": true,
+    "versions": [
+     "WK 18045/2026 ADD 1"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "parlament_at"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 18045/2026 ADD 1"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "parlament_at"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Østrigs EU-database: processed/probable"
+   ]
+  },
+  {
+   "group": "regression_11_4",
+   "case": "2026/0265(COD)",
+   "base": "WK 16561/2026",
+   "version": "WK 16561/2026 REV 1",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 16561/2026 REV 1"
+    ],
+    "confidence": "confirmed",
+    "sources": [
+     "parlament_at"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 0,
+    "text_languages": []
+   }
+  },
+  {
+   "group": "regression_11_4",
+   "case": "2026/0265(COD)",
+   "base": "CM 4835/2026",
+   "version": "CM 4835/2026 REV 1",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": true,
+    "versions": [
+     "CM 4835/2026 REV 1"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "rss"
+    ],
+    "access": [
+     "public"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "CM 4835/2026 REV 1"
+    ],
+    "confidence": "confirmed",
+    "sources": [
+     "parlament_at",
+     "rss"
+    ],
+    "access": [
+     "public"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": [
+     "en"
+    ]
+   }
+  },
+  {
+   "group": "regression_11_4",
+   "case": "2026/0265(COD)",
+   "base": "CM 4853/2026",
+   "version": null,
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": false
+   },
+   "cause": [
+    "Ingen tilgængelig kilde i indsamlingen nævner dokumentet"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 15346/2021",
+   "version": "WK 15346/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-12-13",
+   "subject": "Artificial Intelligence Act : Slovakia's non- paper in relation to Governance model under Artificial Intelligence Act - European System of AI (Digital) Supervision",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 15346/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 14638/2021",
+   "version": "WK 14638/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-11-30",
+   "subject": "Artificial Intelligence Act compromise proposal by SI Presidency (Articles 1-7 and Annexes I- III)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": true,
+    "versions": [
+     "WK 14638/2021 INIT"
+    ],
+    "confidence": "possible",
+    "sources": [
+     "parlament_at"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 14638/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "parlament_at",
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 1,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation",
+    "Østrigs EU-database: processed/probable"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 14182/2021",
+   "version": "WK 14182/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-11-19",
+   "subject": "Artificial Intelligence Act - Additional PT comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 14182/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 14062/2021",
+   "version": "WK 14062/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-11-18",
+   "subject": "Artificial Intelligence Act - Consolidated table of comments from HU, IE, FR(Additional)- (Articles 1-29, Annexes I-IV) (doc. 8115/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": true,
+    "versions": [
+     "WK 14062/2021 INIT"
+    ],
+    "confidence": "confirmed",
+    "sources": [
+     "parlament_at"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 14062/2021 INIT"
+    ],
+    "confidence": "confirmed",
+    "sources": [
+     "parlament_at",
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 1,
+    "text_languages": []
+   }
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 14060/2021",
+   "version": "WK 14060/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-11-18",
+   "subject": "Artificial Intelligence Act - Consolidated table of comments from PT, PL, BG, SK, CZ, IT, MT, LV, AT, EE, DK, NL, BE, ES, FR, SE, FI (Articles 1-29, Annexes I-IV) (doc. 8115/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": true,
+    "versions": [
+     "WK 14060/2021 INIT"
+    ],
+    "confidence": "confirmed",
+    "sources": [
+     "parlament_at"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 14060/2021 INIT"
+    ],
+    "confidence": "confirmed",
+    "sources": [
+     "parlament_at",
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 1,
+    "text_languages": []
+   }
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 13875/2021",
+   "version": "WK 13875/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-11-16",
+   "subject": "Artificial Intelligence Act - PowerPoint Presentation : Articles 73-85",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": true,
+    "versions": [
+     "WK 13875/2021 INIT"
+    ],
+    "confidence": "possible",
+    "sources": [
+     "parlament_at"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 13875/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "parlament_at",
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 1,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation",
+    "Østrigs EU-database: processed/probable"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 13239/2021",
+   "version": "WK 13239/2021 ADD 1",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-11-11",
+   "subject": "Artificial Intelligence Act - Additional FR comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 13239/2021 ADD 1"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 13457/2021",
+   "version": "WK 13457/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-11-09",
+   "subject": "Artificial Intelligence Act - FI comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 13457/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 13455/2021",
+   "version": "WK 13455/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-11-09",
+   "subject": "Artificial Intelligence Act - IE comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 13455/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 13433/2021",
+   "version": "WK 13433/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-11-09",
+   "subject": "Artificial Intelligence Act - PowerPoint Presentation : Articles 60-62, 70- 72",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": true,
+    "versions": [
+     "WK 13433/2021 INIT"
+    ],
+    "confidence": "possible",
+    "sources": [
+     "parlament_at"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 13433/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "parlament_at",
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 1,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation",
+    "Østrigs EU-database: processed/probable"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 13348/2021",
+   "version": "WK 13348/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-11-08",
+   "subject": "Artificial Intelligence Act - PT comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 13348/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 13182/2021",
+   "version": "WK 13182/2021 REV 1",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-11-05",
+   "subject": "Artificial Intelligence Act - Revised ES comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 13182/2021 REV 1"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 13298/2021",
+   "version": "WK 13298/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-11-05",
+   "subject": "Artificial Intelligence Act - HU comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 13298/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 13269/2021",
+   "version": "WK 13269/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-11-04",
+   "subject": "Artificial Intelligence Act - SE comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 13269/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 13239/2021",
+   "version": "WK 13239/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-11-04",
+   "subject": "Artificial Intelligence Act - FR comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 13239/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 13199/2021",
+   "version": "WK 13199/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-11-03",
+   "subject": "Artificial Intelligence Act - IT comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 13199/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 13197/2021",
+   "version": "WK 13197/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-11-03",
+   "subject": "Artificial Intelligence Act - LV comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 13197/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 13196/2021",
+   "version": "WK 13196/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-11-03",
+   "subject": "Artificial Intelligence Act - PL comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 13196/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 13195/2021",
+   "version": "WK 13195/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-11-03",
+   "subject": "Artificial Intelligence Act - EE comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 13195/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 13194/2021",
+   "version": "WK 13194/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-11-03",
+   "subject": "Artificial Intelligence Act - DK comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 13194/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 13191/2021",
+   "version": "WK 13191/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-11-03",
+   "subject": "Artificial Intelligence Act - AT comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 13191/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 13185/2021",
+   "version": "WK 13185/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-11-03",
+   "subject": "Artificial Intelligence Act - BE comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 13185/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 13184/2021",
+   "version": "WK 13184/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-11-03",
+   "subject": "Artificial Intelligence Act - CZ comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 13184/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 13182/2021",
+   "version": "WK 13182/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-11-03",
+   "subject": "Artificial Intelligence Act - ES comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 13182/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 13178/2021",
+   "version": "WK 13178/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-11-03",
+   "subject": "Artificial Intelligence Act - MT comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 13178/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 13177/2021",
+   "version": "WK 13177/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-11-03",
+   "subject": "Artificial Intelligence Act - NL comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 13177/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 13176/2021",
+   "version": "WK 13176/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-11-03",
+   "subject": "Artificial Intelligence Act - BG comments Articles 1-29, Annexes I-IV (doc. 8115/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 13176/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 13173/2021",
+   "version": "WK 13173/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-11-03",
+   "subject": "Artificial Intelligence Act - SK comments Articles 1-29",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 13173/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 12805/2021",
+   "version": "WK 12805/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-10-26",
+   "subject": "Artificial Intelligence Act - PowerPoint Presentation : Articles 56-59, 63- 68",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": true,
+    "versions": [
+     "WK 12805/2021 INIT"
+    ],
+    "confidence": "possible",
+    "sources": [
+     "parlament_at"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 12805/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "parlament_at",
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 1,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation",
+    "Østrigs EU-database: processed/probable"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 12798/2021",
+   "version": "WK 12798/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-10-26",
+   "subject": "Artificial Intelligence Act - PowerPoint Presentation : Feedback - Initiative",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": true,
+    "versions": [
+     "WK 12798/2021 INIT"
+    ],
+    "confidence": "possible",
+    "sources": [
+     "parlament_at"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 12798/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "parlament_at",
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 1,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation",
+    "Østrigs EU-database: processed/probable"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 12097/2021",
+   "version": "WK 12097/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-10-12",
+   "subject": "Artificial Intelligence Act - PowerPoint Presentation : Articles 40-51",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": true,
+    "versions": [
+     "WK 12097/2021 INIT"
+    ],
+    "confidence": "possible",
+    "sources": [
+     "parlament_at"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 12097/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "parlament_at",
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 1,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation",
+    "Østrigs EU-database: processed/probable"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 12092/2021",
+   "version": "WK 12092/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-10-12",
+   "subject": "Artificial Intelligence Act - PowerPoint Presentation : TITLE V - Support of Innovation",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": true,
+    "versions": [
+     "WK 12092/2021 INIT"
+    ],
+    "confidence": "possible",
+    "sources": [
+     "parlament_at"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 12092/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "parlament_at",
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 1,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation",
+    "Østrigs EU-database: processed/probable"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 11794/2021",
+   "version": "WK 11794/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-10-05",
+   "subject": "Artificial Intelligence Act - PowerPoint Presentation : AI Act proposal: Articles 30-39",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": true,
+    "versions": [
+     "WK 11794/2021 INIT"
+    ],
+    "confidence": "possible",
+    "sources": [
+     "parlament_at"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 11794/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "parlament_at",
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 1,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation",
+    "Østrigs EU-database: processed/probable"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 11729/2021",
+   "version": "WK 11729/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-10-05",
+   "subject": "Artificial Intelligence Act - PowerPoint Presentation : AI Act proposal: Articles 24-29",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": true,
+    "versions": [
+     "WK 11729/2021 INIT"
+    ],
+    "confidence": "possible",
+    "sources": [
+     "parlament_at"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 11729/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "parlament_at",
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 1,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation",
+    "Østrigs EU-database: processed/probable"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 11117/2021",
+   "version": "WK 11117/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-09-21",
+   "subject": "Artificial Intelligence Act - PowerPoint Presentation : AI Act proposal: Article 7, Annex III, Art 16-23",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": true,
+    "versions": [
+     "WK 11117/2021 INIT"
+    ],
+    "confidence": "possible",
+    "sources": [
+     "parlament_at"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 11117/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "parlament_at",
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 1,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation",
+    "Østrigs EU-database: processed/probable"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 10971/2021",
+   "version": "WK 10971/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-09-20",
+   "subject": "Artificial Intelligence Act: Trade and Technology Council WG1 – working draft statement on semiconductors",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": true,
+    "versions": [
+     "WK 10971/2021 INIT"
+    ],
+    "confidence": "possible",
+    "sources": [
+     "parlament_at"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 10971/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "parlament_at",
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation",
+    "Østrigs EU-database: processed/probable"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 10809/2021",
+   "version": "WK 10809/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-09-15",
+   "subject": "Artificial Intelligence Act : Trade and Technology Council WG1 – working draft statement on AI",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 10809/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 10581/2021",
+   "version": "WK 10581/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-09-09",
+   "subject": "Artificial Intelligence Act : PT comments",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 10581/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 10567/2021",
+   "version": "WK 10567/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-09-09",
+   "subject": "Artificial Intelligence Act : CZ comments (Articles 1-4)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 10567/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 10399/2021",
+   "version": "WK 10399/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-09-06",
+   "subject": "Artificial Intelligence Act - PowerPoint Presentation : AI Act proposal: Article 6 and Annex II",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": true,
+    "versions": [
+     "WK 10399/2021 INIT"
+    ],
+    "confidence": "possible",
+    "sources": [
+     "parlament_at"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 10399/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "parlament_at",
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 1,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation",
+    "Østrigs EU-database: processed/probable"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 10396/2021",
+   "version": "WK 10396/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-09-06",
+   "subject": "Artificial Intelligence Act - PowerPoint Presentation : AI Act proposal: Prohibited practices in Art. 5",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": true,
+    "versions": [
+     "WK 10396/2021 INIT"
+    ],
+    "confidence": "possible",
+    "sources": [
+     "parlament_at"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 10396/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "parlament_at",
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 1,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation",
+    "Østrigs EU-database: processed/probable"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 9004/2021",
+   "version": "WK 9004/2021 INIT",
+   "list": "ST 6172/2022 INIT",
+   "created": "2021-07-06",
+   "subject": "Artificial Intelligence Act - PowerPoint Presentation : AI Articles 1-4",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": true,
+    "versions": [
+     "WK 9004/2021 INIT"
+    ],
+    "confidence": "possible",
+    "sources": [
+     "parlament_at"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 9004/2021 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "parlament_at",
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 1,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6172/2022 INIT, men rækken opfylder ikke reglen for en relation",
+    "Østrigs EU-database: processed/probable"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 6191/2022",
+   "version": "WK 6191/2022 INIT",
+   "list": "ST 5530/2023 INIT",
+   "created": "2022-04-29",
+   "subject": "Artificial Intelligence Act - DE comments (doc. 14278/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 6191/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5530/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 3209/2022",
+   "version": "WK 3209/2022 INIT",
+   "list": "ST 5530/2023 INIT",
+   "created": "2022-03-03",
+   "subject": "Artificial Intelligence Act - Additional SK comments EE comments: European Declaration on Digital Rights and",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 3209/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5530/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 1046/2022",
+   "version": "WK 1046/2022 INIT",
+   "list": "ST 5530/2023 INIT",
+   "created": "2022-01-25",
+   "subject": "Artificial Intelligence Act - AT comments (doc. 14278/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 1046/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5530/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 868/2022",
+   "version": "WK 868/2022 INIT",
+   "list": "ST 5530/2023 INIT",
+   "created": "2022-01-25",
+   "subject": "Artificial Intelligence Act - NL comments (doc. 14278/21) Opinion of the European Committe of the Regions European approach to artificial intelligence – Artificial",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 868/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5530/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 465/2022",
+   "version": "WK 465/2022 INIT",
+   "list": "ST 5530/2023 INIT",
+   "created": "2022-01-14",
+   "subject": "Artificial Intelligence Act - DK comments (doc. 14278/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 465/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5530/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 419/2022",
+   "version": "WK 419/2022 INIT",
+   "list": "ST 5530/2023 INIT",
+   "created": "2022-01-13",
+   "subject": "Artificial Intelligence Act - HU comments (doc. 14278/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 419/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5530/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 352/2022",
+   "version": "WK 352/2022 INIT",
+   "list": "ST 5530/2023 INIT",
+   "created": "2022-01-12",
+   "subject": "Artificial Intelligence Act - CZ comments (doc. 14278/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 352/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5530/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 350/2022",
+   "version": "WK 350/2022 INIT",
+   "list": "ST 5530/2023 INIT",
+   "created": "2022-01-12",
+   "subject": "Artificial Intelligence Act - FI comments (doc. 14278/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 350/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5530/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 372/2022",
+   "version": "WK 372/2022 INIT",
+   "list": "ST 5530/2023 INIT",
+   "created": "2022-01-12",
+   "subject": "Artificial Intelligence Act - EE comments (doc. 14278/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 372/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5530/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 255/2022",
+   "version": "WK 255/2022 INIT",
+   "list": "ST 5530/2023 INIT",
+   "created": "2022-01-11",
+   "subject": "Artificial Intelligence Act - HR comments (doc. 14278/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 255/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5530/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 257/2022",
+   "version": "WK 257/2022 INIT",
+   "list": "ST 5530/2023 INIT",
+   "created": "2022-01-11",
+   "subject": "Artificial Intelligence Act - SE comments (doc. 14278/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 257/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5530/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 251/2022",
+   "version": "WK 251/2022 INIT",
+   "list": "ST 5530/2023 INIT",
+   "created": "2022-01-10",
+   "subject": "Artificial Intelligence Act - MT comments (doc. 14278/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 251/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5530/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 242/2022",
+   "version": "WK 242/2022 INIT",
+   "list": "ST 5530/2023 INIT",
+   "created": "2022-01-10",
+   "subject": "Artificial Intelligence Act - IT comments (doc. 14278/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 242/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5530/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 224/2022",
+   "version": "WK 224/2022 INIT",
+   "list": "ST 5530/2023 INIT",
+   "created": "2022-01-10",
+   "subject": "Artificial Intelligence Act - PL comments (doc. 14278/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 224/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5530/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 221/2022",
+   "version": "WK 221/2022 INIT",
+   "list": "ST 5530/2023 INIT",
+   "created": "2022-01-10",
+   "subject": "Artificial Intelligence Act - LT comments (doc. 14278/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 221/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5530/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 213/2022",
+   "version": "WK 213/2022 INIT",
+   "list": "ST 5530/2023 INIT",
+   "created": "2022-01-10",
+   "subject": "Artificial Intelligence Act - SI comments (doc. 14278/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 213/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5530/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 202/2022",
+   "version": "WK 202/2022 INIT",
+   "list": "ST 5530/2023 INIT",
+   "created": "2022-01-10",
+   "subject": "Artificial Intelligence Act - LV comments (doc. 14278/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 202/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5530/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 192/2022",
+   "version": "WK 192/2022 INIT",
+   "list": "ST 5530/2023 INIT",
+   "created": "2022-01-07",
+   "subject": "Artificial Intelligence Act - BG comments (doc. 14278/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 192/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5530/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 190/2022",
+   "version": "WK 190/2022 INIT",
+   "list": "ST 5530/2023 INIT",
+   "created": "2022-01-07",
+   "subject": "Artificial Intelligence Act - PT comments (doc. 14278/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 190/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5530/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 132/2022",
+   "version": "WK 132/2022 INIT",
+   "list": "ST 5530/2023 INIT",
+   "created": "2022-01-06",
+   "subject": "Artificial Intelligence Act - ES comments (doc. 14278/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 132/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5530/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 130/2022",
+   "version": "WK 130/2022 INIT",
+   "list": "ST 5530/2023 INIT",
+   "created": "2022-01-06",
+   "subject": "Artificial Intelligence Act - IE comments (doc. 14278/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 130/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5530/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 128/2022",
+   "version": "WK 128/2022 INIT",
+   "list": "ST 5530/2023 INIT",
+   "created": "2022-01-06",
+   "subject": "Artificial Intelligence Act - SK comments (doc. 14278/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 128/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5530/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 124/2022",
+   "version": "WK 124/2022 INIT",
+   "list": "ST 5530/2023 INIT",
+   "created": "2022-01-06",
+   "subject": "Artificial Intelligence Act - BE comments (doc. 14278/21)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 124/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5530/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 12224/2022",
+   "version": "WK 12224/2022 INIT",
+   "list": "ST 5635/2023 INIT",
+   "created": "2022-09-19",
+   "subject": "Artificial Intelligence Act - DE comments (ST 11124/22) Artificial Intelligence Act - Consolidated table of comments",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 12224/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5635/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 11910/2022",
+   "version": "WK 11910/2022 INIT",
+   "list": "ST 5635/2023 INIT",
+   "created": "2022-09-13",
+   "subject": "Artificial Intelligence Act - AT comments (ST 11124/22) Artificial Intelligence Act - Additional EE comments (ST",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 11910/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5635/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 11852/2022",
+   "version": "WK 11852/2022 INIT",
+   "list": "ST 5635/2023 INIT",
+   "created": "2022-09-12",
+   "subject": "Artificial Intelligence Act - EE comments (ST 11124/22)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 11852/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5635/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 11851/2022",
+   "version": "WK 11851/2022 INIT",
+   "list": "ST 5635/2023 INIT",
+   "created": "2022-09-12",
+   "subject": "Artificial Intelligence Act - NL comments (ST 11124/22) Artificial Intelligence Act - Revised BE comments (ST",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 11851/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5635/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 11792/2022",
+   "version": "WK 11792/2022 INIT",
+   "list": "ST 5635/2023 INIT",
+   "created": "2022-09-09",
+   "subject": "Artificial Intelligence Act - BE comments (ST 11124/22) Opinion of the European Central Bank on a proposal for a Regulation on harmonised rules on fair access to and use of",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 11792/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5635/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 11769/2022",
+   "version": "WK 11769/2022 INIT",
+   "list": "ST 5635/2023 INIT",
+   "created": "2022-09-09",
+   "subject": "Artificial Intelligence Act - DK comments (ST 11124/22)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 11769/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5635/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 11734/2022",
+   "version": "WK 11734/2022 INIT",
+   "list": "ST 5635/2023 INIT",
+   "created": "2022-09-09",
+   "subject": "Artificial Intelligence Act - MT comments (ST 11124/22)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 11734/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5635/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 11564/2022",
+   "version": "WK 11564/2022 INIT",
+   "list": "ST 5635/2023 INIT",
+   "created": "2022-09-06",
+   "subject": "Artificial Intelligence Act - PT comments (ST 11124/22)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 11564/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5635/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 11546/2022",
+   "version": "WK 11546/2022 INIT",
+   "list": "ST 5635/2023 INIT",
+   "created": "2022-09-06",
+   "subject": "Artificial Intelligence Act - SI comments (ST 11124/22)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 11546/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5635/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 11523/2022",
+   "version": "WK 11523/2022 INIT",
+   "list": "ST 5635/2023 INIT",
+   "created": "2022-09-06",
+   "subject": "Artificial Intelligence Act - ES comments (ST 11124/22)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 11523/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5635/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 11513/2022",
+   "version": "WK 11513/2022 INIT",
+   "list": "ST 5635/2023 INIT",
+   "created": "2022-09-06",
+   "subject": "Artificial Intelligence Act - HR comments (ST 11124/22) Non-paper by Poland concerning the transactional aspect of",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 11513/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5635/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 11481/2022",
+   "version": "WK 11481/2022 INIT",
+   "list": "ST 5635/2023 INIT",
+   "created": "2022-09-05",
+   "subject": "Artificial Intelligence Act - SE comments (ST 11124/22)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 11481/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5635/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 11475/2022",
+   "version": "WK 11475/2022 INIT",
+   "list": "ST 5635/2023 INIT",
+   "created": "2022-09-05",
+   "subject": "Artificial Intelligence Act - PL comments (ST 11124/22)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 11475/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5635/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 11473/2022",
+   "version": "WK 11473/2022 INIT",
+   "list": "ST 5635/2023 INIT",
+   "created": "2022-09-05",
+   "subject": "Artificial Intelligence Act - SK comments (ST 11124/22)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 11473/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5635/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 11471/2022",
+   "version": "WK 11471/2022 INIT",
+   "list": "ST 5635/2023 INIT",
+   "created": "2022-09-05",
+   "subject": "Artificial Intelligence Act - BG comments (ST 11124/22)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 11471/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5635/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 11419/2022",
+   "version": "WK 11419/2022 INIT",
+   "list": "ST 5635/2023 INIT",
+   "created": "2022-09-02",
+   "subject": "Artificial Intelligence Act - IE comments (ST 11124/22)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 11419/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5635/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 11383/2022",
+   "version": "WK 11383/2022 REV 1",
+   "list": "ST 5635/2023 INIT",
+   "created": "2022-09-02",
+   "subject": "Artificial Intelligence Act - Revised IT comments (ST 11124/22)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 11383/2022 REV 1"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5635/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 11412/2022",
+   "version": "WK 11412/2022 INIT",
+   "list": "ST 5635/2023 INIT",
+   "created": "2022-09-02",
+   "subject": "Artificial Intelligence Act - LV comments (ST 11124/22)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 11412/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5635/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 11410/2022",
+   "version": "WK 11410/2022 INIT",
+   "list": "ST 5635/2023 INIT",
+   "created": "2022-09-02",
+   "subject": "Artificial Intelligence Act - FI comments (ST 11124/22)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 11410/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5635/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 11401/2022",
+   "version": "WK 11401/2022 INIT",
+   "list": "ST 5635/2023 INIT",
+   "created": "2022-09-02",
+   "subject": "Artificial Intelligence Act - HU comments (ST 11124/22)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 11401/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5635/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 11383/2022",
+   "version": "WK 11383/2022 INIT",
+   "list": "ST 5635/2023 INIT",
+   "created": "2022-09-02",
+   "subject": "Artificial Intelligence Act - IT comments (ST 11124/22)",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 11383/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5635/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 10261/2022",
+   "version": "WK 10261/2022 INIT",
+   "list": "ST 5635/2023 INIT",
+   "created": "2022-07-13",
+   "subject": "Artificial Intelligence Act - SI comments Technical discussion on eID: electronic ledgers, QWACs and electronic archiving : Power Point Presentation by the",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 10261/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5635/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 10003/2022",
+   "version": "WK 10003/2022 INIT",
+   "list": "ST 5635/2023 INIT",
+   "created": "2022-07-08",
+   "subject": "Artificial Intelligence Act - PT comments",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 10003/2022 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5635/2023 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 8796/2023",
+   "version": "WK 8796/2023 INIT",
+   "list": "ST 5446/2024 INIT",
+   "created": "2023-06-29",
+   "subject": "Artificial Intelligence Act - Preparatory exchange of views ahead of the 2nd trilogue",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": true,
+    "versions": [
+     "WK 8796/2023 INIT"
+    ],
+    "confidence": "possible",
+    "sources": [
+     "parlament_at"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 8796/2023 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "parlament_at",
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": true,
+    "meetings": 1,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5446/2024 INIT, men rækken opfylder ikke reglen for en relation",
+    "Østrigs EU-database: processed/probable"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 8800/2023",
+   "version": "WK 8800/2023 INIT",
+   "list": "ST 5446/2024 INIT",
+   "created": "2023-06-29",
+   "subject": "Artificial Intelligence Act – 4-column document",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 8800/2023 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 5446/2024 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 13697/2023",
+   "version": "WK 13697/2023 INIT",
+   "list": "ST 6555/2024 INIT",
+   "created": "2023-10-23",
+   "subject": "Artificial Intelligence Act - EDPS opinion",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 13697/2023 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6555/2024 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  },
+  {
+   "group": "ai_wk_candidates_6d",
+   "case": "2021/0106(COD)",
+   "base": "WK 10592/2023",
+   "version": "WK 10592/2023 INIT",
+   "list": "ST 6555/2024 INIT",
+   "created": "2023-08-21",
+   "subject": "Artificial Intelligence Act - IE initial comments on the compromise text of Articles 53 and 54",
+   "production": {
+    "found": false
+   },
+   "phase_6cd": {
+    "found": false
+   },
+   "phase_6e": {
+    "found": true,
+    "versions": [
+     "WK 10592/2023 INIT"
+    ],
+    "confidence": "probable",
+    "sources": [
+     "wk_list"
+    ],
+    "access": [
+     "unknown"
+    ],
+    "limite": false,
+    "meetings": 0,
+    "text_languages": []
+   },
+   "cause": [
+    "Står i læst WK-liste ST 6555/2024 INIT, men rækken opfylder ikke reglen for en relation"
+   ]
+  }
+ ]
+}

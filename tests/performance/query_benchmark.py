@@ -48,6 +48,25 @@ QUERIES = {
     "meetings.documents": ("""SELECT meeting_id,base_id,version_id,title FROM public.monitor_meeting_documents
         WHERE case_id=%s ORDER BY version_id LIMIT 2000""", (CASES[1],)),
     "meetings.duplicates": ("SELECT * FROM public.monitor_meeting_duplicates WHERE case_id=%s", (CASES[2],)),
+    # Phase 6E: the consolidated meeting blocks and case-filtered editions used by the web app.
+    "overview.next_meetings": ("""SELECT case_id,meeting_date,bodies,meeting_evidence FROM public.monitor_next_meetings
+        WHERE case_id = ANY(%s)""", (CASES,)),
+    "case.next_meeting": ("SELECT meeting_date,bodies,meeting_evidence FROM public.monitor_next_meetings WHERE case_id=%s",
+                          (CASES[1],)),
+    "documents.block_links": ("""SELECT version_id,block_id FROM public.monitor_meeting_block_documents WHERE case_id=%s
+        ORDER BY version_id,block_id LIMIT 400""", (CASES[1],)),
+    "documents.blocks": ("""SELECT block_id,meeting_date,bodies,confidence FROM public.monitor_meeting_blocks
+        WHERE case_id=%s ORDER BY block_id LIMIT 400""", (CASES[1],)),
+    "documents.case_editions": ("""SELECT version_id,language,index_status,component,has_published_file,url,release_kind
+        FROM public.monitor_case_editions WHERE case_id=%s ORDER BY version_id,language,component LIMIT 400""", (CASES[1],)),
+    "meetings.blocks_all": ("""SELECT block_id,meeting_date,end_date,confidence,timing,meeting_evidence,has_cancelled,bodies
+        FROM public.monitor_meeting_blocks WHERE case_id=%s ORDER BY meeting_date NULLS LAST,block_id LIMIT 400""",
+                            (CASES[1],)),
+    "meetings.block_documents": ("""SELECT block_id,base_id,version_id,version_label,title,access,document_confidence
+        FROM public.monitor_meeting_block_documents WHERE case_id=%s ORDER BY block_id,version_id LIMIT 400""",
+                                 (CASES[1],)),
+    "search.blocks": ("""SELECT block_id,meeting_date,bodies FROM public.monitor_meeting_blocks
+        ORDER BY meeting_date DESC NULLS LAST,block_id LIMIT 300""", ()),
     "search.cases": ("SELECT case_id,short_title,title FROM public.monitor_cases ORDER BY case_id LIMIT 1000", ()),
     "search.meetings": ("""SELECT meeting_id,body,title,meeting_date FROM public.monitor_meetings
         ORDER BY meeting_date DESC NULLS LAST LIMIT 300""", ()),

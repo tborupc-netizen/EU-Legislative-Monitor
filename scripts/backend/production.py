@@ -23,6 +23,7 @@ from psycopg.types.json import Jsonb
 from scripts.monitor.measurement import collect
 from scripts.monitor.sources.council_register import RegisterSettings
 from scripts.monitor.sources.parlament_at import AtSettings
+from scripts.monitor.sources.wk_lists import WkSettings
 from scripts.monitor.store import Store
 
 from . import case_requests, checkpoints
@@ -35,7 +36,8 @@ from .target import PostgresTarget
 COPENHAGEN = ZoneInfo("Europe/Copenhagen")
 RUN_LOCK = 7226030157
 EARLIEST_LOCAL_HOUR = 6
-ALERT_SOURCES = ("tracker", "cellar", "rss", "identity", "tracker_xml", "eurlex", "register")
+ALERT_SOURCES = ("tracker", "cellar", "rss", "identity", "tracker_xml", "eurlex", "register", "parlament_at_run",
+                 "wk_list_run")
 
 
 class ProductionTarget(PostgresTarget):
@@ -52,6 +54,19 @@ class ProductionTarget(PostgresTarget):
             from .rss_inbox import project_history
 
             project_history(self.conn, batch, studies, known, prior)
+
+    def wk_list_feed(self):
+        """Council notes titled "List of working papers" in the retained RSS archive (phase 6C)."""
+        if os.environ.get("MONITOR_RSS_ENABLED") != "true":
+            return []
+        if not self.conn.execute("SELECT to_regclass('monitor.rss_payload') IS NOT NULL").fetchone()[0]:
+            return []
+        return self.conn.execute(
+            """SELECT DISTINCT p.item->>'version', coalesce(p.item->'fields'->'description'->>0,
+                 p.item->'fields'->'title'->>0), p.item->'fields'->'link'->>0, p.item->>'access'
+               FROM monitor.rss_payload p
+               WHERE coalesce(p.item->'fields'->'description'->>0,'') ILIKE '%list of working papers%'"""
+        ).fetchall()
 
     def publish(self, state):
         def after(conn, store, digest, runs):
@@ -200,11 +215,13 @@ def run(
     checkpoint_copy=None,
     register=None,
     parliament_at=None,
+    wk=None,
 ):
     now = _now(now)
     # Disabled unless the environment configures it. Fase 1B never passes register settings.
     register = register or RegisterSettings.from_env()
     parliament_at = parliament_at or AtSettings.from_env()
+    wk = wk or WkSettings.from_env()
     day = now.astimezone(COPENHAGEN).date()
     mail = mail or MailSettings.from_env()
     output = Path(output)
@@ -248,6 +265,7 @@ def run(
                     priority_limit=priority_limit,
                     register=register,
                     parliament_at=parliament_at,
+                    wk=wk,
                 )
             if checkpoint_copy:
                 shutil.copyfile(state_path, checkpoint_copy)
@@ -261,6 +279,7 @@ def run(
             publication={k: publication.get(k) for k in ("digest", "already_imported", "versions", "checkpoint")},
             register=report.get("register") or {"mode": register.mode, "status": "not_reported"},
             parliament_at=report.get("parliament_at") or {"mode": parliament_at.mode, "status": "not_reported"},
+            wk_lists=report.get("wk_lists") or {"mode": wk.mode, "status": "not_reported"},
         )
         # A queued case that the run attempted but could not evidence returns to the retry queue.
         if publication.get("digest"):

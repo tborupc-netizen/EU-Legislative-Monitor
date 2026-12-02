@@ -8,6 +8,7 @@ import { Documents } from "@/components/documents";
 import { Meetings } from "@/components/meetings";
 import { Coverage } from "@/components/coverage";
 import { CaseHeader } from "@/components/case-header";
+import { nextMeeting } from "@/lib/meeting-blocks";
 
 const tabs = {
   dokumenter: "Dokumenter",
@@ -37,13 +38,11 @@ export default async function Page({
   const since = recentSince();
   const [caseRow, next, documents, fresh, jar] = await Promise.all([
     db.from("monitor_cases").select("*").eq("case_id", id).maybeSingle(),
+    // The next confirmed meeting date, from the same consolidated blocks as the meeting tab.
     db
-      .from("monitor_meetings")
-      .select("meeting_date,body,title,event_id,meeting_number")
+      .from("monitor_next_meetings")
+      .select("meeting_date,bodies,meeting_evidence")
       .eq("case_id", id)
-      .eq("confidence", "confirmed")
-      .eq("timing", "upcoming_or_today")
-      .order("meeting_date")
       .limit(1),
     db
       .from("monitor_documents")
@@ -73,7 +72,7 @@ export default async function Page({
       <CaseHeader
         id={id}
         c={c}
-        meeting={next.data?.[0] ?? null}
+        meeting={nextMeeting(next.data?.[0] ?? null)}
         documentCount={documents.count ?? 0}
         newCount={new Set((fresh.data ?? []).map((r) => r.subject_key)).size}
         isStart={isStart}

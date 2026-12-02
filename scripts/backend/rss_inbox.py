@@ -69,6 +69,7 @@ def save_window(conn, channel, when, rows):
                    SELECT %s,key,%s,value FROM jsonb_each_text(%s)""",
                 (channel, stamp, Jsonb({g: window[g] for g in new_keys})),
             )
+        index_window(conn, channel, stamp, rows)
         if previous and window == old:
             conn.execute("UPDATE monitor.rss_window SET observed=%s WHERE channel=%s", (stamp, channel))
         else:
@@ -77,6 +78,26 @@ def save_window(conn, channel, when, rows):
                    SET members=excluded.members,observed=excluded.observed""", (channel, stamp, Jsonb(window))
             )
     return issue
+
+
+def index_window(conn, channel, stamp, rows):
+    """Keep compact metadata of every versioned item without expiry (phase 6E). Skipped while the
+    migration that creates the index is not installed."""
+    if not conn.execute("SELECT to_regclass('monitor.rss_document_index') IS NOT NULL").fetchone()[0]:
+        return
+    entries = [
+        (channel, r["guid"], r["version"], (next(iter(r["fields"].get("description", [])), "") or "")[:600],
+         (next(iter(r["fields"].get("link", [])), "") or "")[:400], r["access"], r.get("source_time"), stamp, stamp)
+        for r in rows if r.get("version")
+    ]
+    with conn.cursor() as cur:
+        cur.executemany(
+            """INSERT INTO monitor.rss_document_index VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)
+               ON CONFLICT (channel,guid,version_key) DO UPDATE SET last_seen=greatest(
+                 monitor.rss_document_index.last_seen,excluded.last_seen),subject=excluded.subject,
+                 link=excluded.link,access=excluded.access,source_time=excluded.source_time""",
+            entries,
+        )
 
 
 def prune(conn):
@@ -147,6 +168,22 @@ def project_history(conn, batch, studies, known, prior):
                 feeds.project(batch, channel, observed.isoformat(), row, matches)
                 tracked.add(row["version"])
                 hits.update(matches.keys())
+    # Items whose full payload has expired (365 days) remain matchable through the compact index.
+    if conn.execute("SELECT to_regclass('monitor.rss_document_index') IS NOT NULL").fetchone()[0]:
+        with conn.transaction(), conn.cursor(name="rss_index_history") as cur:
+            cur.execute("""SELECT i.channel,i.first_seen,i.guid,i.version_key,i.subject,i.link,i.access,i.source_time
+                           FROM monitor.rss_document_index i
+                           WHERE NOT EXISTS (SELECT FROM monitor.rss_appearance a
+                                             WHERE a.channel=i.channel AND a.guid=i.guid)
+                           ORDER BY i.first_seen,i.channel,i.guid""")
+            for channel, observed, guid, version, subject, link, access, source_time in cur:
+                row = {"guid": guid, "version": version, "base": " ".join(version.split()[:2]),
+                       "access": access or "unknown",
+                       "source_time": source_time, "fields": {"description": [subject or ""], "link": [link or ""]}}
+                matches = {m.case: evidence for m in matchers if (evidence := m.match(row))}
+                if matches and channel in feeds.CHANNELS:
+                    feeds.project(batch, channel, observed.isoformat(), row, matches)
+                    hits.update(matches.keys())
     recent = {ch: (issue, stale) for ch, issue, stale in conn.execute(
         """SELECT DISTINCT ON (channel) channel,issue,observed < now()-interval '8 hours'
            FROM monitor.rss_poll ORDER BY channel,observed DESC""")}

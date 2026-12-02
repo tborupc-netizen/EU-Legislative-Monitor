@@ -1,3 +1,4 @@
+import { blockLabel, bodiesOf } from "@/lib/meeting-blocks";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {
@@ -127,10 +128,13 @@ export async function Search({ params }: { params: Params }) {
       : params.fra && params.til && params.fra > params.til
         ? "Fra-datoen skal ligge før eller på til-datoen."
         : null;
+  // Suggestions are consolidated meeting dates (one per case and date); the filter also accepts a
+  // single registration id.
   let meetingsQuery = db
-    .from("monitor_meetings")
-    .select("meeting_id,body,title,meeting_date")
+    .from("monitor_meeting_blocks")
+    .select("block_id,meeting_date,bodies")
     .order("meeting_date", { ascending: false, nullsFirst: false })
+    .order("block_id")
     .limit(300);
   if (params.sag) meetingsQuery = meetingsQuery.eq("case_id", params.sag);
   const [cases, meetings, results] = await Promise.all([
@@ -176,7 +180,7 @@ export async function Search({ params }: { params: Params }) {
     "moede",
   ].filter((key) => params[key]);
   const meetingOptions = new Map(
-    (meetings.data ?? []).map((m) => [m.meeting_id, m]),
+    (meetings.data ?? []).map((m) => [m.block_id, m]),
   );
   return (
     <div className="space-y-5">
@@ -284,9 +288,10 @@ export async function Search({ params }: { params: Params }) {
                 <datalist id="meeting-search-list">
                   {Array.from(meetingOptions.values()).map(
                     (m) =>
-                      m.meeting_id && (
-                        <option key={m.meeting_id} value={m.meeting_id}>
-                          {m.meeting_date} · {m.body || m.title || m.meeting_id}
+                      m.block_id && (
+                        <option key={m.block_id} value={m.block_id}>
+                          {m.meeting_date} ·{" "}
+                          {blockLabel(bodiesOf(m.bodies)) || m.block_id}
                         </option>
                       ),
                   )}

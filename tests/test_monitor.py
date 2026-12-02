@@ -200,6 +200,11 @@ class StoreTests(unittest.TestCase):
         )
         self.assertEqual(self.store.view()["language"][REF.key + "@en"]["access"], "public")
         self.assertEqual(pdf.extract(b"html").status, "extract_error")
+        self.assertEqual(pdf.extract(b"<?xml version='1.0'?><error/>").status, "extract_error")
+        # CELLAR serves PDF/A files only when the request also accepts a (low-priority) wildcard.
+        with patch.object(Client, "get", return_value=small_pdf(["Words"])) as get:
+            pdf.index(self.store, Client(Batch()), [REF.key], refresh=True)
+        self.assertIn("*/*;q=0.1", get.call_args.args[2])
         self.assertEqual(pdf.extract(small_pdf([""])).status, "no_text")
         self.assertEqual(pdf.extract(small_pdf(["Words", ""])).status, "partial_text")
 
@@ -393,3 +398,12 @@ class AdapterTests(unittest.TestCase):
             (info["number"], info["date"], info["status"]), ("100", "2026-12-03", "cancelled")
         )
         self.assertEqual(link["confidence"], "possible")
+        self.assertIsNone(info["end_date"])
+
+    def test_meeting_over_two_days_keeps_its_interval(self):
+        url = meetings.CALENDAR.replace("calendar/", "mpo/2026/12/compet-(101)/")
+        content = b"<main><h1>Competitiveness Council, 9-10 December 2026</h1></main>"
+        b = Batch()
+        meetings.page(b, Reply(content), CASE, url, ["Synthetic act"], ["Competitiveness Council"], set(), {})
+        info = b.facts[0][3]
+        self.assertEqual((info["date"], info["end_date"]), ("2026-12-09", "2026-12-10"))

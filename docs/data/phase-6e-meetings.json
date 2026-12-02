@@ -1,0 +1,291 @@
+{
+ "measured": "2026-12-02",
+ "command": "python -m scripts.monitor.acceptance meetings --database <local database>",
+ "frozen_production_checkpoint": {
+  "2026/0265(COD)": {
+   "registrations": 57,
+   "registration_dates": 38,
+   "undated_registrations": 0,
+   "blocks": 38,
+   "blocks_with_merged_registrations": 16,
+   "merged_registrations": 19,
+   "blocks_with_several_bodies": 15,
+   "repeated_dated_blocks": 0,
+   "procedure_event_only_blocks": 9,
+   "cancelled_blocks": 0,
+   "relations_before": 47,
+   "relations_after": 47,
+   "versions_before": 27,
+   "versions_after": 27,
+   "registration_sources_before": 66,
+   "registration_sources_after": 66,
+   "block_confidence": {
+    "confirmed": 10,
+    "possible": 28
+   },
+   "registration_confidence": {
+    "confirmed": 11,
+    "possible": 45,
+    "probable": 1
+   },
+   "lost_relations": 0,
+   "lost_versions": 0,
+   "lost_source_registrations": 0
+  },
+  "2021/0106(COD)": {
+   "registrations": 1,
+   "registration_dates": 1,
+   "undated_registrations": 0,
+   "blocks": 1,
+   "blocks_with_merged_registrations": 0,
+   "merged_registrations": 0,
+   "blocks_with_several_bodies": 0,
+   "repeated_dated_blocks": 0,
+   "procedure_event_only_blocks": 1,
+   "cancelled_blocks": 0,
+   "relations_before": 2,
+   "relations_after": 2,
+   "versions_before": 2,
+   "versions_after": 2,
+   "registration_sources_before": 2,
+   "registration_sources_after": 2,
+   "block_confidence": {
+    "confirmed": 1
+   },
+   "registration_confidence": {
+    "confirmed": 1
+   },
+   "lost_relations": 0,
+   "lost_versions": 0,
+   "lost_source_registrations": 0
+  },
+  "2023/0156(COD)": {
+   "registrations": 65,
+   "registration_dates": 62,
+   "undated_registrations": 0,
+   "blocks": 62,
+   "blocks_with_merged_registrations": 3,
+   "merged_registrations": 3,
+   "blocks_with_several_bodies": 2,
+   "repeated_dated_blocks": 0,
+   "procedure_event_only_blocks": 37,
+   "cancelled_blocks": 0,
+   "relations_before": 101,
+   "relations_after": 101,
+   "versions_before": 86,
+   "versions_after": 86,
+   "registration_sources_before": 103,
+   "registration_sources_after": 103,
+   "block_confidence": {
+    "confirmed": 37,
+    "possible": 25
+   },
+   "registration_confidence": {
+    "confirmed": 39,
+    "possible": 26
+   },
+   "lost_relations": 0,
+   "lost_versions": 0,
+   "lost_source_registrations": 0
+  },
+  "2025/0555(COD)": {
+   "registrations": 0,
+   "registration_dates": 0,
+   "undated_registrations": 0,
+   "blocks": 0,
+   "blocks_with_merged_registrations": 0,
+   "merged_registrations": 0,
+   "blocks_with_several_bodies": 0,
+   "repeated_dated_blocks": 0,
+   "procedure_event_only_blocks": 0,
+   "cancelled_blocks": 0,
+   "relations_before": 0,
+   "relations_after": 0,
+   "versions_before": 0,
+   "versions_after": 0,
+   "registration_sources_before": 0,
+   "registration_sources_after": 0,
+   "block_confidence": {},
+   "registration_confidence": {},
+   "lost_relations": 0,
+   "lost_versions": 0,
+   "lost_source_registrations": 0
+  },
+  "2022/0047(COD)": {
+   "registrations": 0,
+   "registration_dates": 0,
+   "undated_registrations": 0,
+   "blocks": 0,
+   "blocks_with_merged_registrations": 0,
+   "merged_registrations": 0,
+   "blocks_with_several_bodies": 0,
+   "repeated_dated_blocks": 0,
+   "procedure_event_only_blocks": 0,
+   "cancelled_blocks": 0,
+   "relations_before": 0,
+   "relations_after": 0,
+   "versions_before": 0,
+   "versions_after": 0,
+   "registration_sources_before": 0,
+   "registration_sources_after": 0,
+   "block_confidence": {},
+   "registration_confidence": {},
+   "lost_relations": 0,
+   "lost_versions": 0,
+   "lost_source_registrations": 0
+  }
+ },
+ "after_phase_6e_collection": {
+  "2026/0265(COD)": {
+   "registrations": 70,
+   "registration_dates": 41,
+   "undated_registrations": 0,
+   "blocks": 41,
+   "blocks_with_merged_registrations": 25,
+   "merged_registrations": 29,
+   "blocks_with_several_bodies": 15,
+   "repeated_dated_blocks": 0,
+   "procedure_event_only_blocks": 0,
+   "cancelled_blocks": 0,
+   "relations_before": 82,
+   "relations_after": 82,
+   "versions_before": 34,
+   "versions_after": 34,
+   "registration_sources_before": 79,
+   "registration_sources_after": 79,
+   "block_confidence": {
+    "confirmed": 11,
+    "possible": 29,
+    "probable": 1
+   },
+   "registration_confidence": {
+    "confirmed": 20,
+    "possible": 46,
+    "probable": 4
+   },
+   "lost_relations": 0,
+   "lost_versions": 0,
+   "lost_source_registrations": 0
+  },
+  "2021/0106(COD)": {
+   "registrations": 51,
+   "registration_dates": 48,
+   "undated_registrations": 0,
+   "blocks": 48,
+   "blocks_with_merged_registrations": 3,
+   "merged_registrations": 3,
+   "blocks_with_several_bodies": 1,
+   "repeated_dated_blocks": 0,
+   "procedure_event_only_blocks": 0,
+   "cancelled_blocks": 0,
+   "relations_before": 92,
+   "relations_after": 92,
+   "versions_before": 89,
+   "versions_after": 89,
+   "registration_sources_before": 52,
+   "registration_sources_after": 52,
+   "block_confidence": {
+    "confirmed": 28,
+    "probable": 20
+   },
+   "registration_confidence": {
+    "confirmed": 28,
+    "probable": 23
+   },
+   "lost_relations": 0,
+   "lost_versions": 0,
+   "lost_source_registrations": 0
+  },
+  "2023/0156(COD)": {
+   "registrations": 111,
+   "registration_dates": 80,
+   "undated_registrations": 0,
+   "blocks": 80,
+   "blocks_with_merged_registrations": 29,
+   "merged_registrations": 31,
+   "blocks_with_several_bodies": 6,
+   "repeated_dated_blocks": 0,
+   "procedure_event_only_blocks": 10,
+   "cancelled_blocks": 0,
+   "relations_before": 193,
+   "relations_after": 193,
+   "versions_before": 136,
+   "versions_after": 136,
+   "registration_sources_before": 149,
+   "registration_sources_after": 149,
+   "block_confidence": {
+    "confirmed": 44,
+    "possible": 26,
+    "probable": 10
+   },
+   "registration_confidence": {
+    "confirmed": 65,
+    "possible": 27,
+    "probable": 19
+   },
+   "lost_relations": 0,
+   "lost_versions": 0,
+   "lost_source_registrations": 0
+  },
+  "2025/0555(COD)": {
+   "registrations": 106,
+   "registration_dates": 64,
+   "undated_registrations": 0,
+   "blocks": 64,
+   "blocks_with_merged_registrations": 40,
+   "merged_registrations": 42,
+   "blocks_with_several_bodies": 37,
+   "repeated_dated_blocks": 0,
+   "procedure_event_only_blocks": 16,
+   "cancelled_blocks": 0,
+   "relations_before": 285,
+   "relations_after": 285,
+   "versions_before": 164,
+   "versions_after": 164,
+   "registration_sources_before": 161,
+   "registration_sources_after": 161,
+   "block_confidence": {
+    "confirmed": 56,
+    "possible": 4,
+    "probable": 4
+   },
+   "registration_confidence": {
+    "confirmed": 90,
+    "possible": 4,
+    "probable": 12
+   },
+   "lost_relations": 0,
+   "lost_versions": 0,
+   "lost_source_registrations": 0
+  },
+  "2022/0047(COD)": {
+   "registrations": 39,
+   "registration_dates": 38,
+   "undated_registrations": 0,
+   "blocks": 38,
+   "blocks_with_merged_registrations": 1,
+   "merged_registrations": 1,
+   "blocks_with_several_bodies": 0,
+   "repeated_dated_blocks": 0,
+   "procedure_event_only_blocks": 0,
+   "cancelled_blocks": 0,
+   "relations_before": 60,
+   "relations_after": 60,
+   "versions_before": 56,
+   "versions_after": 56,
+   "registration_sources_before": 39,
+   "registration_sources_after": 39,
+   "block_confidence": {
+    "confirmed": 19,
+    "probable": 19
+   },
+   "registration_confidence": {
+    "confirmed": 19,
+    "probable": 20
+   },
+   "lost_relations": 0,
+   "lost_versions": 0,
+   "lost_source_registrations": 0
+  }
+ }
+}

@@ -175,3 +175,34 @@ Alle kald blev sendt serielt fra 21.05 til 21.39 UTC med en gennemsigtig User-Ag
 | `GET https://data.consilium.europa.eu/doc/document/ST-11462-2023-INIT/en/pdf` og syv telekomlister | HTTP 200, `application/pdf`. Kun tekst, udtrukket i hukommelsen. 340.759 byte for ST 11462/2023. |
 
 Begrænsninger: Den robots-forbudte dokumentnummersøgning er ikke kaldt. LIMITE-mærkede WK-lister er ikke forsøgt hentet. Parlamentets dokumentfiler er ikke hentet. Kolonnelayoutet i søgningen er observeret, ikke en garanteret kontrakt.
+
+## Fase 6E, 2. december 2026
+
+Alle kald blev sendt serielt med projektets User-Agent, uden cookies eller login. Rå svar fra Østrigs parlament blev kun gemt i sessionens private cache uden for repoet, så den samme snapshot kunne genbruges til sammenligningen af fase 6D og 6E. Ingen PDF blev gemt; WK-lister og offentlige PDF'er blev læst i hukommelsen. [Rapport](phase-6e-report.md) · [Dokumentdækning](document-coverage-acceptance.md) · [Møder](meeting-consolidation-acceptance.md)
+
+| Tid (UTC) | Kald | Svar |
+|---|---|---|
+| 11.54 | `POST /Filter/api/json/post?jsMode=FIELDS&FBEZ=WFP_031` og `…WFP_032` | HTTP 200, JSON. WFP_031 (»Gremien«): `R_AKTJM` (AKT/JM), `TOPLUS` (»Auch Dokumente, die diese Sitzung betreffen«), `EUST` (92 organer, fx `WWVERG`, `R-1595` Zollunion, `R-1030` Telekom, `R-0010`/`R-0020` AStV, `AHMFEFW`), `SUCH`. WFP_032: `THEMA` (29), `SG` (216 rådsemnekoder), `AG` (131 organer), `ITYP` (23 typer), `SUCH`, `BASIS`. |
+| 11.55 | `POST …jsMode=EVAL&FBEZ=WFP_031&pageNumber=1&pagesize=100`, krop `{"R_AKTJM":["JM"],"JAMO":["202610"],"EUST":["WWVERG"],"TOPLUS":["true"]}` | HTTP 200, 19 rækker. Kolonnerne er `gp, ityp, inr, zukz, datumsort, Datum, Art, Betreff, EU-Nr., Nr., Arbeitsgruppe, Betreff-Standard, RSS-Descr, link`; `Datum` er mødedatoen. Rækkerne omfattede bl.a. WK 16561/26 REV1 og WK 18045/26, som fase 1 kun kendte fra registeret. |
+| 11.55 | `…FBEZ=WFP_032…` med `AG=WWVERG` og med `SG=MAP`, oktober 2026 | HTTP 200, 7 og 39 rækker; anden kolonneopstilling (`EU Nr.`, `RSS Title`). Bruges ikke i adapteren. |
+| 11.56 | `GET /gegenstand/XXVIII/EU/93427?json=TRUE` (CM 4305/26) og `…/93901` (WK 14815/26), `…/95971` (WK 14963/26) | HTTP 200. Dagsordenen har feltet `agenda` (»Referenzierte Dokumente der Tagesordnung«) med `RAT: 12969/26`, `sessions` 2.10.2026 og `doktyp` `EUTO`. WK 14815/26 har ingen `interinst`, men `samesession` med dagsordenen. WK 14963/26 har `interinst` 2026/0265 COD, fire sessioner og `proposal` → ST 12969/26. |
+| 12.18–13.00 og fra 13.30 | Opvarmning og accept-pipeline (WFP_030, WFP_031, sagssider) | Se tal for forespørgsler i [fase 6E-rapporten](phase-6e-report.md). |
+| 12.24 | CELLAR SPARQL, `bif:contains '"list of working papers"'` (engelske udtryk, `consil`-aliaser) | HTTP 200 på 1,9 s, 278 træffere 2017–2025, bl.a. sagsspecifikke lister (digital euro, CMDI, EMIR) og kvartalslister (IP, tekniske harmonisering). |
+| 12.25–12.40 | `GET https://data.consilium.europa.eu/doc/document/ST-{6172-2022, 5530-2023, 5635-2023, 5446-2024, 6555-2024, 11462-2023, 7921-2021, 11378-2021, 12132-2024, 8474-2024, 12118-2024-REV-1}-…/en/pdf` | HTTP 200, `application/pdf`, 271–1.098 kB. Ét kald gav »Truncated response« og lykkedes ved gentagelse. Ordkoordinater (`pdftotext -bbox`) blev udtrukket i hukommelsen. |
+| 12.37 | 43 dokumentfeeds fra Rådets RSS-katalog (22 EN, 21 DA) | Alle HTTP 200, 8.625.092 byte i alt. Gemt privat som fast snapshot for både 6C- og 6E-matchning. |
+| 12.32 | `GET https://data.europarl.europa.eu/api/v2/procedures/2023-0156` og `…/events` | HTTP 200 (25,7 og 9,5 kB). Begivenheder (fx 5 trilogmøder 2025–2026) men ingen rådsdokumentnumre. |
+| 12.33–12.43 | `GET https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=…` for de fem sager | HTTP 200 (133–179 kB). Rådsdokumenter: PE-CONS 24/2024 (AI), PE-CONS 49/2023 (Data Act), PE-CONS 62/2026 og 08190/2/2026 (told), intet for udbud og ECF. |
+| 12.32 | `GET https://oda.ft.dk/api/Dokument?$filter=substringof('2023/0156',titel)` og et samlenotat-filter | HTTP 200. 0 dokumenter med sagsnummeret; samlenotater til ministerrådsmøder findes. |
+| 12.33 | `GET https://secure.ipex.eu/…/COM20230258.do` og `https://ipex.eu/IPEXL-WEB/document/COM-2023-0258` | HTTP 307 til http og en JavaScript-app-skal på 6,9 kB uden data; robots.txt gav HTTP 404. |
+
+**Accept-indsamlingerne 2. december** (lokal database, produktionskoden, kl. 13.30–14.56 UTC):
+
+| Kilde | Kald | Observation |
+|---|---|---|
+| Østrigs EU-database | 1.073 unikke svar (WFP_030, WFP_031, sagssider), alle hentet live med mindst 4 sekunders mellemrum og derefter genbrugt fra en privat cache | WFP_031's antal (`count`) omfatter Østrigs egne mødereferater (type EUSV, `ityp` EUBTG), som ikke er rådsdokumenter: 40 af 64 sessionslister havde flere rækker end dokumenter. Fritekstsøgningen »List of working papers« har tre sider for 2021 |
+| CELLAR, PDF | Fire PDF/A-filer | HTTP 406 på `Accept: application/pdf,application/octet-stream`; HTTP 200 `application/pdf;type=pdfa2a` med et ekstra `*/*;q=0.1` |
+| `data.consilium.europa.eu` | WK-lister (275 læst med den endelige parser) og offentlige PDF'er, i hukommelsen | Lister uden kolonneoverskrift (ST 9148/25), referencer brudt over to linjer (ST 12845/24, ST 13642/24, ST 6555/24) og referencer helt uden version (ST 9148/25) |
+| `www.consilium.europa.eu/robots.txt` og mødesiden `…/meetings/compet/2026/12/03/` | Ét GET hver, ca. kl. 15.20 | HTTP 403, HTML-siden »Browser check - Consilium«. Ikke forsøgt omgået |
+| GitHub Actions | API | `document-rss.yml`: første planlagte kørsel kl. 14.10 (planlagt 12.47) blev sprunget over (variablen ikke sat). Fase 5A fejlede kl. 15.05 med »HTTP 503: Egress is over the account limit« ved hentning af et artefakt. Ingen produktionskørsel i dagvinduet pr. kl. 19.56 |
+
+Observationer af GitHub Actions (repositoriets API, 2. december kl. 11.50–12.30 UTC): `document-rss.yml` (aktiv siden 1. december 15.47) havde **ingen kørsler**. Den daglige produktion kørte manuelt 1. december 11.28; de planlagte kørsler kom 1. december 22.52 (springes over, allerede kørt) og 2. december 00.02 (springes over, før kl. 06 dansk tid). Ingen planlagt kørsel for 2. december var startet kl. 12.30. Repository-variabler kan ikke læses med sessionens adgang.

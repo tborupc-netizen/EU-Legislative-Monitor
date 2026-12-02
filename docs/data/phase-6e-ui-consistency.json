@@ -1,0 +1,277 @@
+{
+ "measured": "2026-12-02",
+ "database": "local Supabase, final checkpoint of the phase 6E acceptance collection",
+ "consistency": {
+  "cases": [
+   {
+    "case": "2026/0265(COD)",
+    "problems": [],
+    "documents": {
+     "database_bases": 34,
+     "ui_bases": 34,
+     "ui_count_label": 34,
+     "page_load_seconds": 0.4,
+     "expanded_checked": 7,
+     "without_meeting": {
+      "database": 14,
+      "ui": 14
+     }
+    },
+    "meetings": {
+     "registrations": 70,
+     "registration_dates": 41,
+     "undated_registrations": 0,
+     "database_blocks": 41,
+     "ui_blocks": 41,
+     "repeated_dates_in_ui": 0,
+     "page_load_seconds": 0.3,
+     "lost_document_relations": 0,
+     "possible_duplicate_labels": 0
+    },
+    "next_meeting": {
+     "database": "2026-12-03",
+     "ui": "Næste møde 3. dec. 2026 Ministerråd · Competitiveness Council"
+    }
+   },
+   {
+    "case": "2021/0106(COD)",
+    "problems": [],
+    "documents": {
+     "database_bases": 258,
+     "ui_bases": 258,
+     "ui_count_label": 258,
+     "page_load_seconds": 0.4,
+     "expanded_checked": 10,
+     "without_meeting": {
+      "database": 192,
+      "ui": 192
+     }
+    },
+    "meetings": {
+     "registrations": 51,
+     "registration_dates": 48,
+     "undated_registrations": 0,
+     "database_blocks": 48,
+     "ui_blocks": 48,
+     "repeated_dates_in_ui": 0,
+     "page_load_seconds": 0.3,
+     "lost_document_relations": 0,
+     "possible_duplicate_labels": 0
+    },
+    "next_meeting": {
+     "database": null,
+     "ui": "Næste møde Intet planlagt Ingen bekræftede kommende møder"
+    }
+   },
+   {
+    "case": "2023/0156(COD)",
+    "problems": [],
+    "documents": {
+     "database_bases": 132,
+     "ui_bases": 132,
+     "ui_count_label": 132,
+     "page_load_seconds": 0.3,
+     "expanded_checked": 10,
+     "without_meeting": {
+      "database": 41,
+      "ui": 41
+     }
+    },
+    "meetings": {
+     "registrations": 111,
+     "registration_dates": 80,
+     "undated_registrations": 0,
+     "database_blocks": 80,
+     "ui_blocks": 80,
+     "repeated_dates_in_ui": 0,
+     "page_load_seconds": 0.4,
+     "lost_document_relations": 0,
+     "possible_duplicate_labels": 0
+    },
+    "next_meeting": {
+     "database": null,
+     "ui": "Næste møde Intet planlagt Ingen bekræftede kommende møder"
+    }
+   },
+   {
+    "case": "2025/0555(COD)",
+    "problems": [],
+    "documents": {
+     "database_bases": 195,
+     "ui_bases": 195,
+     "ui_count_label": 195,
+     "page_load_seconds": 0.3,
+     "expanded_checked": 10,
+     "without_meeting": {
+      "database": 58,
+      "ui": 58
+     }
+    },
+    "meetings": {
+     "registrations": 106,
+     "registration_dates": 64,
+     "undated_registrations": 0,
+     "database_blocks": 64,
+     "ui_blocks": 64,
+     "repeated_dates_in_ui": 0,
+     "page_load_seconds": 0.4,
+     "lost_document_relations": 0,
+     "possible_duplicate_labels": 0
+    },
+    "next_meeting": {
+     "database": null,
+     "ui": "Næste møde Intet planlagt Ingen bekræftede kommende møder"
+    }
+   },
+   {
+    "case": "2022/0047(COD)",
+    "problems": [],
+    "documents": {
+     "database_bases": 186,
+     "ui_bases": 186,
+     "ui_count_label": 186,
+     "page_load_seconds": 0.3,
+     "expanded_checked": 10,
+     "without_meeting": {
+      "database": 142,
+      "ui": 142
+     }
+    },
+    "meetings": {
+     "registrations": 39,
+     "registration_dates": 38,
+     "undated_registrations": 0,
+     "database_blocks": 38,
+     "ui_blocks": 38,
+     "repeated_dates_in_ui": 0,
+     "page_load_seconds": 0.2,
+     "lost_document_relations": 0,
+     "possible_duplicate_labels": 0
+    },
+    "next_meeting": {
+     "database": null,
+     "ui": "Næste møde Intet planlagt Ingen bekræftede kommende møder"
+    }
+   }
+  ],
+  "passed": true
+ },
+ "query_benchmark_ms": {
+  "layout.my_cases": {
+   "median_ms": 1.56,
+   "rows": 3
+  },
+  "overview.my_cases": {
+   "median_ms": 17.65,
+   "rows": 3
+  },
+  "overview.latest_per_case": {
+   "median_ms": 2.19,
+   "rows": 12
+  },
+  "overview.meetings": {
+   "median_ms": 1.2,
+   "rows": 2
+  },
+  "overview.new_events": {
+   "median_ms": 27.32,
+   "rows": 381
+  },
+  "overview.requests": {
+   "median_ms": 0.62,
+   "rows": 0
+  },
+  "case.header": {
+   "median_ms": 9.02,
+   "rows": 1
+  },
+  "case.document_count": {
+   "median_ms": 2.19,
+   "rows": 1
+  },
+  "documents.first_pages_30": {
+   "median_ms": 3.41,
+   "rows": 0
+  },
+  "documents.case_meetings": {
+   "median_ms": 1.4,
+   "rows": 111
+  },
+  "documents.versions": {
+   "median_ms": 2.51,
+   "rows": 188
+  },
+  "documents.meeting_links": {
+   "median_ms": 3.6,
+   "rows": 193
+  },
+  "documents.editions_30": {
+   "median_ms": 3.8,
+   "rows": 48
+  },
+  "meetings.case_confirmed": {
+   "median_ms": 3.19,
+   "rows": 65
+  },
+  "meetings.documents": {
+   "median_ms": 6.0,
+   "rows": 193
+  },
+  "meetings.duplicates": {
+   "median_ms": 6.02,
+   "rows": 14
+  },
+  "overview.next_meetings": {
+   "median_ms": 57.02,
+   "rows": 1
+  },
+  "case.next_meeting": {
+   "median_ms": 29.01,
+   "rows": 0
+  },
+  "documents.block_links": {
+   "median_ms": 5.06,
+   "rows": 157
+  },
+  "documents.blocks": {
+   "median_ms": 30.63,
+   "rows": 80
+  },
+  "documents.case_editions": {
+   "median_ms": 5.19,
+   "rows": 321
+  },
+  "meetings.blocks_all": {
+   "median_ms": 31.29,
+   "rows": 80
+  },
+  "meetings.block_documents": {
+   "median_ms": 5.42,
+   "rows": 157
+  },
+  "search.blocks": {
+   "median_ms": 119.72,
+   "rows": 271
+  },
+  "search.cases": {
+   "median_ms": 0.62,
+   "rows": 9
+  },
+  "search.meetings": {
+   "median_ms": 2.37,
+   "rows": 300
+  },
+  "search.rpc": {
+   "median_ms": 175.21,
+   "rows": 5
+  },
+  "coverage.case": {
+   "median_ms": 8.99,
+   "rows": 4
+  },
+  "coverage.shared": {
+   "median_ms": 37.49,
+   "rows": 5
+  }
+ }
+}

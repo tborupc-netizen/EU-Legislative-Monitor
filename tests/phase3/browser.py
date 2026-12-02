@@ -297,15 +297,16 @@ def phase4_checks(page, conn, folder, user_id):
     link = page.get_by_role("link", name=re.compile(r"^Åbn PDF på side \d+"))
     expect(link.first).to_be_visible()
     assert re.search(r"#page=\d+$", link.first.get_attribute("href") or "")
-    # Meetings: possible duplicates across source families are flagged, never merged.
+    # Meetings (phase 6E): registrations of one case and date are one block; no duplicate label.
     dup = conn.execute(
-        """SELECT d.case_id,m.confidence FROM public.monitor_meeting_duplicates d JOIN public.monitor_meetings m
-           ON m.case_id=d.case_id AND m.meeting_id=d.meeting_id ORDER BY d.case_id LIMIT 1"""
+        """SELECT case_id,block_id,confidence FROM public.monitor_meeting_blocks WHERE registration_count>1
+           ORDER BY case_id,block_id LIMIT 1"""
     ).fetchone()
     if dup:
-        page.goto(case_url(dup[0], "moeder") + ("" if dup[1] == "confirmed" else "&alle=1"))
-        expect(page.get_by_test_id("meeting-duplicate").first).to_be_visible()
-        snapshot(page, folder, "moededubletter")
+        page.goto(case_url(dup[0], "moeder") + ("" if dup[2] == "confirmed" else "&alle=1") + "&afholdte=alle")
+        expect(page.locator(f'[data-testid="meeting"][data-block="{dup[1]}"]')).to_have_count(1)
+        expect(page.get_by_text("Mulig dublet")).to_have_count(0)
+        snapshot(page, folder, "moedeblok")
     page.goto(case_url(CUSTOMS, "datakilder"))
     expect(page.get_by_role("heading", name="Automatisk indsamling")).to_be_visible()
     expect(page.get_by_role("heading", name="Kendte strukturelle dækningsbegrænsninger")).to_be_visible()
@@ -314,7 +315,7 @@ def phase4_checks(page, conn, folder, user_id):
         snapshot(page, folder, "datakilder")
     print(
         "PASS request progress, cancel/retry, personal notification settings, document filters, "
-        f"PDF page links, meeting duplicates ({'checked' if dup else 'none in data'}), collection status "
+        f"PDF page links, meeting blocks ({'checked' if dup else 'none merged in data'}), collection status "
         f"({status} runs)"
     )
 
@@ -323,15 +324,16 @@ def start_case(page):
     """A chosen start case opens directly; "Mine sager" still shows every case; the choice can be undone."""
     page.goto(case_url(CUSTOMS))
     page.get_by_role("button", name="Gør til startside").click()
-    expect(page.get_by_role("button", name="Startside")).to_be_visible()
+    # Exact: "Startside" is also a substring of "Gør til startside"; wait for the server action.
+    expect(page.get_by_role("button", name="Startside", exact=True)).to_be_visible()
     page.goto("/")
     # The router may or may not percent-encode the parentheses of the procedure number.
     expect(page).to_have_url(re.compile(r"/sag/2023%2F0156(\(|%28)COD(\)|%29)"))
     page.goto("/sager")
     expect(page.get_by_test_id("case-card")).to_have_count(len(CASES))
     page.goto(case_url(CUSTOMS))
-    page.get_by_role("button", name="Startside").click()
-    expect(page.get_by_role("button", name="Gør til startside")).to_be_visible()
+    page.get_by_role("button", name="Startside", exact=True).click()
+    expect(page.get_by_role("button", name="Gør til startside", exact=True)).to_be_visible()
     page.goto("/")
     expect(page).to_have_url(re.compile(r"/$"))
     print("PASS start case opens directly and can be removed")
