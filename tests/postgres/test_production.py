@@ -13,18 +13,20 @@ import uuid
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 import psycopg
 from psycopg import sql
 from psycopg.conninfo import conninfo_to_dict, make_conninfo
 
-from scripts.backend import case_requests, checkpoints, production
+from scripts.backend import case_requests, checkpoints, production, rss_inbox
 from scripts.backend.identifiers import normalize
 from scripts.backend.importer import import_checkpoint
 from scripts.backend.mail import MailSettings, MemoryTransport, deliver
 from scripts.backend.resolver import Identity, TechnicalFailure, Unidentified
+from scripts.monitor import measurement
 from scripts.monitor.model import Batch, Evidence, reference
-from scripts.monitor.sources import parlament_at as at
+from scripts.monitor.sources import parlament_at as at, wk_lists
 from scripts.monitor.store import Store
 from tests.postgres.fixtures import setup_files
 
@@ -548,9 +550,9 @@ class ProductionTests(unittest.TestCase):
         def published():
             # Observe committed state through an independent connection, including checkpoint bytes.
             tables = ("collection_queue", "collection_run", "import_receipt", "collector_checkpoint",
-                      "version", "meeting", "case_document", "case_meeting", "meeting_document",
-                      "source_observation", "case_change")
-            return {t: self.conn.execute(sql.SQL("SELECT * FROM monitor.{} ORDER BY 1,2").format(
+                      "document", "version", "meeting", "relation", "source_observation", "source_check",
+                      "change_event", "case_change")
+            return {t: self.conn.execute(sql.SQL("SELECT to_jsonb(t) FROM monitor.{} AS t ORDER BY 1").format(
                 sql.Identifier(t))).fetchall() for t in tables}
 
         history = """SELECT complete,tasks,complete_tasks,searches_with_open_items,open_items,failed_items
@@ -583,12 +585,63 @@ class ProductionTests(unittest.TestCase):
         self.assertEqual(recovered["restored"], {"initialized": False, "last_run": restored["last_run"]})
         self.assertEqual(self.conn.execute(history, (CASE,)).fetchone(), (True, 1, 1, 0, 0, 0))
         self.assertEqual(self.conn.execute(
-            "SELECT meeting_id,version_id FROM monitor.meeting_document ORDER BY meeting_id"
+            "SELECT meeting_id,version_id FROM monitor.relation WHERE kind='meeting_document' ORDER BY meeting_id"
         ).fetchall(), [("event:followup", ADD.key), ("event:negotiation", REV.key)])
         self.assertEqual(self.scalar("SELECT count(*) FROM public.monitor_watches WHERE user_id=%s", (U1,)), 1)
         final = checkpoints.restore(collector, self.dir / "recovered.sqlite")
         self.assertEqual((final["lineage"], final["last_run"], final["digest"]),
                          (restored["lineage"], restored["last_run"] + 1, recovered["publication"]["checkpoint"]))
+
+    def test_austrian_items_and_rss_wk_list_in_one_production_run(self):
+        from tests import test_parlament_at as fixture
+
+        self.bootstrap()
+        collector = self.collector_login()
+        list_ref = reference("ST 12001/2026 INIT")
+        subject = f"List of working papers for {CASE}"
+        row = {"guid": "synthetic-list", "version": list_ref.key, "base": list_ref.base, "access": "public",
+               "source_time": START.isoformat(), "fields": {"description": [subject]}}
+        for day in (0, 1):  # Initial insert and ON CONFLICT update in the compact RSS index.
+            rss_inbox.save_window(collector, "en/LD", (START + timedelta(days=day)).isoformat(), [row])
+        self.assertEqual(self.conn.execute(
+            "SELECT first_seen,last_seen FROM monitor.rss_document_index WHERE version_key=%s", (list_ref.key,)
+        ).fetchone(), (START, START + timedelta(days=1)))
+
+        title = "Synthetic negotiating text"
+        searches = fixture.searches([fixture.row(100, "WK 900/26", title)], term=CASE[:9])
+        items = {"/gegenstand/XXVIII/EU/100": fixture.page(
+            100, "WK 900/26", title, procedures=(CASE,), sessions=("17.11.2026",))}
+        parsed = wk_lists.LayoutList(subject, None, "top", [
+            wk_lists.LayoutRow(reference("WK 101/2026 INIT"), "2026-11-14", CASE, CASE, 1, "cell")])
+        # Exercise measurement.collect, including its normal checkpoint hooks. Replace external
+        # I/O with Austrian JSON, an empty CELLAR result and a synthetic parsed public list.
+        with (
+            patch.dict(os.environ, MONITOR_AT_MODE="live", MONITOR_RSS_ENABLED="true", MONITOR_WK_LISTS="on"),
+            patch.object(measurement, "Batch", return_value=Batch(observed=START.isoformat())),
+            patch.object(at, "Client", side_effect=lambda batch, **kw: fixture.Scripted(batch, searches, items)),
+            patch.object(measurement, "Client") as client,
+            patch.object(measurement.tracker, "timeline"),
+            patch.object(measurement.cellar, "collect"),
+            patch.dict(measurement.rss.FEEDS, clear=True),
+            patch.object(wk_lists, "read_list", return_value=("0" * 64, parsed)) as read,
+        ):
+            client.return_value.json.return_value = {"results": {"bindings": []}}
+            result = production.run(collector, self.dir / "combined", mail=DRY, pdf_limit=0, now=START)
+        # The omitted daily feed windows make this a partial collection with a committed publication.
+        self.assertEqual(result["status"], "partial", result)
+        self.assertEqual(result["parliament_at"]["mode"], "live")
+        self.assertEqual(result["wk_lists"]["discovered"][list_ref.key], ["rss"])
+        self.assertEqual(result["wk_lists"]["read"], [list_ref.key])
+        self.assertEqual(read.call_args.args[1].key, list_ref.key)
+        rows = self.conn.execute(
+            """SELECT entity_key,source FROM monitor.source_observation
+               WHERE kind='version' AND source IN ('rss','parlament_at','wk_list')""").fetchall()
+        self.assertTrue({(list_ref.key, "rss"), ("WK 900/2026 INIT", "parlament_at"),
+                         ("WK 101/2026 INIT", "wk_list")}.issubset(rows), rows)
+        self.assertGreater(self.scalar("SELECT count(*) FROM monitor.collection_queue WHERE case_id=%s", (CASE,)), 0)
+        self.assertEqual(self.conn.execute(
+            """SELECT meeting_id FROM monitor.relation WHERE kind='meeting_document' AND version_id=%s""",
+            ("WK 900/2026 INIT",)).fetchall(), [("at:WPSYN:2026-11-17",)])
 
 
 if __name__ == "__main__":
