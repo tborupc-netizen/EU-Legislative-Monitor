@@ -469,7 +469,7 @@ def level_6cd(frozen, final, cache, rss, output):
             matches = {m.case: e for m in matchers if (e := m.match(row))}
             if matches:
                 project(batch, channel, info["observed"], row, matches)
-                hits.update(matches)
+                hits.update(matches.keys())
     state.apply(batch)
     state.db.close()
     return {"at": outcome.summary(), "at_live_requests": client.live, "at_cached": client.cached,
