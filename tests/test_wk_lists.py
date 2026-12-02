@@ -196,6 +196,68 @@ class Collection(unittest.TestCase):
         self.assertEqual(states, {"ST 12001/2023 INIT": "parsed", "ST 5061/2024 INIT": "not_public"})
         self.assertEqual(self.store.db.execute("SELECT count(*) FROM wk_list_rows").fetchone()[0], 2)
 
+    def test_austrian_list_search_resumes_on_its_next_page_and_keeps_rows(self):
+        """Observed live 2 December 2026: the 2021 search has 3 pages and the budget of 3 requests ended on
+        page 3 in every run, so the search restarted on page 1 and the lists on pages 1-2 were lost."""
+        from test_parlament_at import Scripted, result, row as at_row
+
+        from scripts.monitor.sources import parlament_at as at
+
+        def listing(numbers):
+            return [at_row(700 + n, f"{n}/21", f"List of working papers (WK) distributed in the Working Party on "
+                           f"Synthetic Markets {n}", "EUWK") for n in numbers]
+
+        term = "List of working papers"
+        found = {("2021", term): result(listing([5001, 5002]), count=5, pages=3),
+                 ("2021", term, 2): result(listing([5003, 5004]), count=5, pages=3),
+                 ("2021", term, 3): result(listing([5005]), count=5, pages=3)}
+        settings = at.AtSettings(mode="live", interval=3.0)
+        now = datetime(2026, 12, 2, 6, 0)
+        cases = {"2021/0106(COD)": None}
+        keys, calls = [], []
+        for observed in ("2026-12-02T06:00:00+00:00", "2026-12-02T10:00:00+00:00", "2026-12-02T14:00:00+00:00"):
+            batch = Batch(observed=observed)
+            client = Scripted(batch, found, {})
+            rows, state = wk_lists.at_discovery(batch, self.store, settings, cases, now, client=client, budget=3)
+            self.store.apply(batch, hook=lambda db, s=state: wk_lists.save_at(db, s))
+            keys += [r[0] for r in rows]
+            calls.append([c for c in client.calls if c[0] == "POST"])
+        # Run 1: the current year and pages 1-2 of 2021; their rows are returned although page 3 is missing.
+        self.assertEqual(calls[0], [("POST", "2026", term), ("POST", "2021", term), ("POST", "2021", term, 2)])
+        self.assertEqual(set(keys[:4]), {"ST 5001/2021 INIT", "ST 5002/2021 INIT", "ST 5003/2021 INIT", "ST 5004/2021 INIT"})
+        # Run 2 continues on page 3 instead of starting again, then goes on to the next years.
+        self.assertEqual(calls[1][:2], [("POST", "2026", term), ("POST", "2021", term, 3)])
+        self.assertIn("ST 5005/2021 INIT", keys)
+        state = {y: (s, n) for y, s, n in self.store.db.execute("SELECT year,searched,next_page FROM wk_at_searches")}
+        self.assertEqual(state[2021], ("2026-12-02T10:00:00+00:00", 1))
+        # Run 3 does not search the completed year again (only after the revisit interval).
+        self.assertNotIn(("POST", "2021", term), calls[2])
+
+    def test_austrian_list_state_of_an_older_checkpoint_gets_the_new_columns(self):
+        self.store.db.execute("CREATE TABLE wk_at_searches (year INTEGER PRIMARY KEY, searched TEXT NOT NULL, total INTEGER)")
+        self.store.db.execute("INSERT INTO wk_at_searches VALUES (2021,'2026-12-01T00:00:00+00:00',NULL)")
+        wk_lists.save_at(self.store.db, {2022: ("", 200, 2, 100)})
+        rows = [tuple(r) for r in self.store.db.execute("SELECT year,next_page,rows_read FROM wk_at_searches ORDER BY year")]
+        self.assertEqual(rows, [(2021, 1, 0), (2022, 2, 100)])
+
+    def test_backlog_counts_unread_lists_of_the_cases_working_parties(self):
+        class Client:
+            def json(self, source, url, accept):
+                return {"results": {"bindings": [
+                    {"alias": {"value": f"http://publications.europa.eu/resource/consil/ST_{n}_2023_INIT"},
+                     "title": {"value": f"List of working papers (WK) distributed in the Working Party on {wp}"},
+                     "date": {"value": "2023-01-20"}}
+                    for n, wp in ((12001, "Synthetic Markets"), (12002, "Synthetic Markets"), (12003, "Fisheries"))]}}
+
+        original = wk_lists.read_list
+        wk_lists.read_list = lambda client, ref: ("0" * 64, wk_lists.parse_words([page(header() + FOOTER)]))
+        self.addCleanup(setattr, wk_lists, "read_list", original)
+        out = wk_lists.collect(Batch(observed="2026-12-02T06:00:00+00:00"), self.store, {CASE: Study(None, [], [])},
+                               {CASE: TITLE}, Client(), wk_lists.WkSettings(max_lists=1),
+                               bodies={CASE: ["Working Party on Synthetic Markets"]})
+        self.assertEqual(len(out.read), 1)
+        self.assertEqual(out.summary()["backlog"], {"working_party_lists": 1, "period_lists": 1})
+
     def test_disabled(self):
         batch = Batch()
         out = wk_lists.collect(batch, self.store, {}, {}, None, wk_lists.WkSettings(mode="off"))

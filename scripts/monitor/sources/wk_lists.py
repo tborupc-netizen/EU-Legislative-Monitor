@@ -474,13 +474,14 @@ class WkOutcome:
     read: list = field(default_factory=list)
     found: dict = field(default_factory=dict)
     discovered: dict = field(default_factory=dict)
+    backlog: dict = field(default_factory=dict)
 
     def summary(self):
         states = {}
         for info in self.lists.values():
             states[info["state"]] = states.get(info["state"], 0) + 1
         return {"status": self.status, "lists": len(self.lists), "states": states, "read": self.read,
-                "discovered": self.discovered,
+                "discovered": self.discovered, "backlog": self.backlog,
                 "candidates": {c: {lvl: sum(v == lvl for v in found.values()) for lvl in ("confirmed", "probable", "possible")}
                                for c, found in self.found.items()}}
 
@@ -651,6 +652,10 @@ def collect(batch, store, studies, titles, client, settings, *, view=None, feed_
                            + [b for s in studies.values() for b in (s.bodies or [])])
     queue = sorted((e for e in lists.values() if e["state"] in ("pending", "failed") and e["attempts"] < 3
                     and e.get("public") != 0), key=lambda e: _priority(e, studies, phrases), reverse=True)
+    for entry in queue[settings.max_lists:]:
+        named, in_period = _priority(entry, studies, phrases)[:2]
+        kind = "working_party_lists" if named else "period_lists" if in_period else "older_lists"
+        outcome.backlog[kind] = outcome.backlog.get(kind, 0) + 1
     for entry in queue[: settings.max_lists]:
         ref = reference(entry["list_key"])
         entry["url"] = pdf_url(ref)
@@ -693,47 +698,81 @@ def collect(batch, store, studies, titles, client, settings, *, view=None, feed_
 
 
 AT_STATE = """CREATE TABLE IF NOT EXISTS wk_at_searches (
-    year INTEGER PRIMARY KEY, searched TEXT NOT NULL, total INTEGER)"""
+    year INTEGER PRIMARY KEY, searched TEXT NOT NULL, total INTEGER, next_page INTEGER NOT NULL DEFAULT 1,
+    rows_read INTEGER NOT NULL DEFAULT 0)"""
+
+
+def _at_schema(db):
+    db.execute(AT_STATE)
+    columns = {r[1] for r in db.execute("PRAGMA table_info(wk_at_searches)")}
+    # Checkpoints from before page resumption get the columns (additive).
+    if "next_page" not in columns:
+        db.execute("ALTER TABLE wk_at_searches ADD COLUMN next_page INTEGER NOT NULL DEFAULT 1")
+    if "rows_read" not in columns:
+        db.execute("ALTER TABLE wk_at_searches ADD COLUMN rows_read INTEGER NOT NULL DEFAULT 0")
 
 
 def at_discovery(batch, store, at_settings, cases, now, client=None, budget=3, revisit_days=30):
     """List notes in the Austrian EU database ("List of working papers" per year), within a small
-    request budget of its own. Only when that source is enabled. Returns (rows, searched years)."""
+    request budget of its own. Only when that source is enabled.
+
+    A year's search continues on its next page in the next run when the budget ends, and the rows of
+    the pages already read are returned at once (they are stored as discovered lists in the same
+    transaction). A year is complete when all pages are read and the rows match the source's count;
+    it is searched again after `revisit_days`, the current year in every run.
+    Returns (rows, state) where state maps year to (searched, total, next_page, rows_read).
+    """
     from datetime import timedelta
 
     from . import parlament_at as at
 
     if at_settings is None or at_settings.blocker():
         return [], {}
-    store.db.execute(AT_STATE)
-    done = dict(store.db.execute("SELECT year,searched FROM wk_at_searches").fetchall())
+    _at_schema(store.db)
+    done = {y: (s, t, p, r) for y, s, t, p, r in store.db.execute(
+        "SELECT year,searched,total,next_page,rows_read FROM wk_at_searches")}
     first = min((int(c[:4]) for c in cases), default=now.year)
     stale = (now - timedelta(days=revisit_days)).isoformat()
-    years = [now.year] + [y for y in range(first, now.year) if (done.get(y) or "") < stale]
+    older = [y for y in range(first, now.year) if y not in done or (done[y][0] or "") < stale or done[y][2] > 1]
+    # Searches already under way continue first, so that a small budget always progresses.
+    years = [now.year] + sorted(older, key=lambda y: (done.get(y, ("", None, 1, 0))[2] <= 1, y))
     settings = at.AtSettings(mode="live", interval=at_settings.interval, max_requests=budget, max_items=0)
     transport = at.Transport(batch, settings, client)
-    found, searched = [], {}
+    found, state = [], {}
     for year in years:
+        searched, _, page, read = done.get(year, ("", None, 1, 0))
+        if page <= 1:
+            page, read = 1, 0
         params = {**at.BASE_QUERY, "JAMO": [str(year)], "SUCH": ["List of working papers"]}
-        rows, page, pages, total = [], 1, 1, None
-        try:
-            while page <= pages and page <= at.MAX_PAGES:
-                total, pages, part = at.rows(transport.search("WFP_030", params, page))
-                pages = pages or 0
-                rows += part
-                page += 1
-        except (at.Stop, at.SourceError, ValueError, KeyError) as error:
-            batch.check(SOURCE, at.SEARCH.format(page=page, size=at.PAGE_SIZE), "budget" if isinstance(error, at.Stop)
-                        else "failed", query="wk_list_discovery", year=year, error=str(error))
-            break
-        for r in rows:
-            if r.ref:
-                found.append((r.ref.key, r.title, r.received, r.marking))
-        if total is not None and len({r.item for r in rows}) == total:
-            searched[year] = batch.observed
-    return found, searched
+        pages, total, stop = page, None, None
+        while page <= pages and page <= at.MAX_PAGES:
+            try:
+                payload = transport.search("WFP_030", params, page)
+                total, pages, part = at.rows(payload)
+            except (at.Stop, at.SourceError, ValueError, KeyError) as error:
+                stop = error
+                batch.check(SOURCE, at.SEARCH.format(page=page, size=at.PAGE_SIZE),
+                            "budget" if isinstance(error, at.Stop) else "failed", query="wk_list_discovery",
+                            year=year, page=page, error=str(error))
+                break
+            pages = pages or 0
+            read += len(payload.get("rows") or [])
+            found += [(r.ref.key, r.title, r.received, r.marking) for r in part if r.ref]
+            page += 1
+        if stop is not None:
+            # The pages read so far are kept; the search continues on this page in the next run.
+            state[year] = (searched or "", total, page, read)
+            if isinstance(stop, at.Stop):
+                break
+            continue
+        complete = total is not None and read == total
+        state[year] = (batch.observed if complete else (searched or ""), total, 1, 0)
+        batch.check(SOURCE, at.SEARCH.format(page=1, size=at.PAGE_SIZE), "parsed" if complete else "partial",
+                    query="wk_list_discovery", year=year, total=total, rows=read)
+    return found, state
 
 
-def save_at(db, searched):
-    db.execute(AT_STATE)
-    db.executemany("INSERT OR REPLACE INTO wk_at_searches VALUES (?,?,NULL)", sorted(searched.items()))
+def save_at(db, state):
+    _at_schema(db)
+    db.executemany("INSERT OR REPLACE INTO wk_at_searches(year,searched,total,next_page,rows_read) VALUES (?,?,?,?,?)",
+                   [(y, *v) for y, v in sorted(state.items())])

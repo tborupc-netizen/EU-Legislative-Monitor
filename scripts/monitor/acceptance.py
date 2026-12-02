@@ -150,14 +150,23 @@ def oeil_references(case):
     return url, found
 
 
-def text_citations(checkpoint, case):
-    """Council documents cited in the public text of the case's confirmed Council documents."""
+def text_citations(checkpoint, case, confirmed_from=None):
+    """Council documents cited in the public text of the case's confirmed Council documents.
+
+    `confirmed_from` (a checkpoint) chooses the cited-in documents, `checkpoint` provides their text:
+    the documents are those confirmed before phase 6E, so the selection does not depend on 6E.
+    """
     from scripts.backend.importer import snapshot
 
     out = {}
+    if confirmed_from:
+        with snapshot(confirmed_from) as (store, _):
+            view = store.view()
+            confirmed = {r["right"] for r in relations(view, "case_document", case) if r["confidence"] == "confirmed"}
     with snapshot(checkpoint) as (store, _):
-        view = store.view()
-        confirmed = {r["right"] for r in relations(view, "case_document", case) if r["confidence"] == "confirmed"}
+        if not confirmed_from:
+            view = store.view()
+            confirmed = {r["right"] for r in relations(view, "case_document", case) if r["confidence"] == "confirmed"}
         pages = defaultdict(list)
         for key, page, text in store.db.execute("SELECT key,page,text FROM pages"):
             doc = key.rsplit("@", 1)[0]
@@ -240,6 +249,35 @@ def build_references(output, checkpoint, folder=None):
     return data
 
 
+def build_citations(output, frozen, final):
+    """A second, separately dated reference list: Council documents cited in the public text of the
+    documents confirmed in the frozen checkpoint. The texts were extracted during the 6E acceptance
+    run (the frozen checkpoint only had the proposals' texts); the selection is the frozen one."""
+    refs = []
+    texts = {}
+    for case in CASES:
+        found = text_citations(final, case, confirmed_from=frozen)
+        for (base, version), info in sorted(found.items(), key=lambda x: (x[0][0], x[0][1] or "")):
+            texts.setdefault(case, set()).add(info["cited_in"].rsplit(" p.", 1)[0])
+            refs.append({"case": case, "base": base, "version": version, "relevance": "cited",
+                         "source": f"Public text of {info['cited_in']}",
+                         "sources": [f"Public text of {info['cited_in']}"],
+                         "basis": "Council document cited in a document confirmed before phase 6E",
+                         "context": info["context"][:240]})
+    data = {
+        "frozen_at": utcnow(),
+        "method": ("Documents confirmed for the case in the frozen production checkpoint (1 December 2026 "
+                   "11:28 UTC) whose public DA/EN text was extracted during the phase 6E acceptance run. Every "
+                   "ST number cited in that text (pattern acceptance.CITATION) from the procedure year on is "
+                   "a reference. Citations are not checked for relevance; they are reported separately "
+                   "from the verified list."),
+        "cited_in": {c: sorted(v) for c, v in texts.items()},
+        "references": refs,
+    }
+    Path(output).write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n")
+    return data
+
+
 # --- Pipeline -------------------------------------------------------------------------------------
 
 
@@ -316,7 +354,9 @@ def pipeline(database, checkpoint, cache, rss, output, runs=6, at_budget=1500, p
                                 "wk_lists": summary.get("wk_lists"), "finished": utcnow()})
             (output / "pipeline.json").write_text(json.dumps(log, ensure_ascii=False, indent=1, default=str))
             done = history and all(h.get("historical_complete") for h in history.values()) and set(history) >= set(CASES)
-            if done and summary.get("status") in ("succeeded", "partial"):
+            # The WK lists naming a case's working party must also have been read.
+            backlog = ((summary.get("wk_lists") or {}).get("backlog") or {}).get("working_party_lists", 0)
+            if done and not backlog and summary.get("status") in ("succeeded", "partial"):
                 break
     log["finished"] = utcnow()
     (output / "pipeline.json").write_text(json.dumps(log, ensure_ascii=False, indent=1, default=str))
@@ -517,7 +557,9 @@ def summarise_recall(rows):
 
 
 def compare(frozen, level2, final, references, output):
-    refs = json.loads(Path(references).read_text())["references"]
+    refs = []
+    for path in references if isinstance(references, (list, tuple)) else [references]:
+        refs += json.loads(Path(path).read_text())["references"]
     out = {"generated": utcnow(), "inputs": {
         "frozen": hashlib.sha256(Path(frozen).read_bytes()).hexdigest(),
         "phase_6cd": hashlib.sha256(Path(level2).read_bytes()).hexdigest(),
@@ -605,6 +647,124 @@ def review_sample(frozen, final, output, per_stratum=25, seed=6):
     return out
 
 
+# The task's regression documents (section 11.4) for the public procurement case: base documents
+# (all versions) or exact versions.
+REGRESSION = [("CM 4828/2026", None), ("ST 15211/2026", None), ("ST 15694/2026", None), ("WK 15018/2026", None),
+              ("WK 15445/2026", None), ("WK 16163/2026", None), ("WK 18045/2026", "WK 18045/2026 INIT"),
+              ("WK 18045/2026", "WK 18045/2026 ADD 1"), ("WK 16561/2026", "WK 16561/2026 REV 1"),
+              ("CM 4835/2026", "CM 4835/2026 REV 1"), ("CM 4853/2026", None)]
+
+
+def _level_state(path, cases):
+    from scripts.backend.importer import snapshot
+    from .sources import parlament_at
+
+    with snapshot(path) as (store, _):
+        view = store.view()
+        has = lambda name: store.db.execute("SELECT 1 FROM sqlite_master WHERE name=?", (name,)).fetchone()  # noqa: E731
+        queue = parlament_at.load_queue(store.db) if has("parlament_at_pending") else None
+        wk_rows = defaultdict(list)
+        lists = {}
+        if has("wk_list_rows"):
+            for list_key, wk_key in store.db.execute("SELECT list_key,wk_key FROM wk_list_rows"):
+                wk_rows[wk_key].append(list_key)
+            lists = dict(store.db.execute("SELECT list_key,state FROM wk_lists").fetchall())
+        indexed = defaultdict(set)
+        for key, status in store.db.execute("SELECT key,status FROM indexed"):
+            if status in ("indexed", "partial_text"):
+                indexed[key.rsplit("@", 1)[0]].add(key.rsplit("@", 1)[-1].split("#")[0])
+    out = {}
+    for case in cases:
+        versions = case_versions(view, case)
+        links = {r["right"]: r for r in relations(view, "case_document", case)}
+        meetings = defaultdict(set)
+        for r in relations(view, "case_meeting", case):
+            for d in relations(view, "meeting_document", r["right"]):
+                meetings[d["right"]].add(r["right"])
+        at_items = defaultdict(list)
+        if queue:
+            for (c, _), p in queue.pending.items():
+                ref = (p.info or {}).get("ref")
+                if c == case and ref:
+                    at_items[ref].append({"state": p.state, "result": p.result, "origin": p.origin})
+        out[case] = (view, versions, links, meetings, at_items)
+    return out, wk_rows, lists, indexed
+
+
+def _describe(state, case, base, version, wk_rows, lists, indexed):
+    view, versions, links, meetings, at_items = state[case]
+    keys = [version] if version else sorted(k for k, v in versions.items() if v["base"] == base)
+    keys = [k for k in keys if k in versions]
+    if not keys:
+        return {"found": False}
+    best = max((links[k]["confidence"] for k in keys if k in links), key=lambda x: LEVELS[x], default=None)
+    sources = sorted({families([e["source"]]).pop() for k in keys for e in links.get(k, {}).get("evidence", [])})
+    return {
+        "found": True, "versions": keys, "confidence": best, "sources": sources,
+        "access": sorted({view["version"][k].get("access") or "unknown" for k in keys}),
+        "limite": any("LIMITE" in (view["version"][k].get("markings") or []) for k in keys),
+        "meetings": len({m for k in keys for m in meetings.get(k, ())}),
+        "text_languages": sorted({lang for k in keys for lang in indexed.get(k, ()) if lang in ("da", "en")}),
+    }
+
+
+def _cause(final, case, base, version, wk_rows, lists, list_hint=None):
+    """Why an item is missing or weak in the 6E result, from the collector's own state."""
+    keys = [version] if version else [k for k in wk_rows if base_of(k) == base]
+    reasons = []
+    in_lists = sorted({lst for k in keys for lst in wk_rows.get(k, [])})
+    if in_lists:
+        reasons.append(f"Står i læst WK-liste {', '.join(in_lists)}, men rækken opfylder ikke reglen for en relation")
+    elif list_hint:
+        state = lists.get(list_hint)
+        reasons.append(f"WK-listen {list_hint} er {'ikke opdaget' if state is None else 'opdaget, men ikke læst (budget)' if state == 'pending' else state}")
+    at_rows = [r for k, rows in final[case][4].items() if (k == version or base_of(k) == base) for r in rows]
+    if at_rows:
+        reasons.append("Østrigs EU-database: " + ", ".join(sorted({f"{r['state']}/{r['result'] or '-'}" for r in at_rows})))
+    if not reasons:
+        reasons.append("Ingen tilgængelig kilde i indsamlingen nævner dokumentet")
+    return reasons
+
+
+def classify(frozen, level2, final, audit, output):
+    """Regression documents (11.4) and the 92 AI WK candidates of phase 6D at all three levels."""
+    levels = {}
+    for name, path in (("production", frozen), ("phase_6cd", level2), ("phase_6e", final)):
+        levels[name] = _level_state(path, CASES)
+    final_state, wk_rows, lists, _ = levels["phase_6e"]
+    rows = []
+    for base, version in REGRESSION:
+        row = {"group": "regression_11_4", "case": PRIMARY, "base": base, "version": version}
+        for name, (state, rows_, lists_, idx) in levels.items():
+            row[name] = _describe(state, PRIMARY, base, version, rows_, lists_, idx)
+        if not row["phase_6e"]["found"] or row["phase_6e"]["confidence"] != "confirmed":
+            row["cause"] = _cause(final_state, PRIMARY, base, version, wk_rows, lists)
+        rows.append(row)
+    seen = set()
+    for lst in json.loads(Path(audit).read_text())["wk_lists"]:
+        for cand in lst["cases"].get(AI, {}).get("candidates", []):
+            if cand["version"] in seen:
+                continue
+            seen.add(cand["version"])
+            row = {"group": "ai_wk_candidates_6d", "case": AI, "base": base_of(cand["version"]),
+                   "version": cand["version"], "list": lst["document"], "created": cand.get("created"),
+                   "subject": cand.get("context", "")[:200]}
+            for name, (state, rows_, lists_, idx) in levels.items():
+                row[name] = _describe(state, AI, row["base"], cand["version"], rows_, lists_, idx)
+            if not row["phase_6e"]["found"] or row["phase_6e"]["confidence"] != "confirmed":
+                row["cause"] = _cause(final_state, AI, row["base"], cand["version"], wk_rows, lists, lst["document"])
+            rows.append(row)
+
+    def bucket(r):
+        e = r["phase_6e"]
+        return e["confidence"] if e["found"] and e["confidence"] else ("found_unrelated" if e["found"] else "not_found")
+
+    summary = {g: dict(Counter(bucket(r) for r in rows if r["group"] == g)) for g in ("regression_11_4", "ai_wk_candidates_6d")}
+    data = {"generated": utcnow(), "summary": summary, "rows": rows}
+    Path(output).write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n")
+    return data
+
+
 MEETING_SQL = {
     "registrations": "SELECT count(*) FROM public.monitor_meeting_registrations WHERE case_id=%(c)s",
     "registration_dates": "SELECT count(DISTINCT meeting_date) FROM public.monitor_meeting_registrations WHERE case_id=%(c)s",
@@ -664,6 +824,16 @@ def main(argv=None):
     pl.add_argument("--runs", type=int, default=6)
     pl.add_argument("--at-budget", type=int, default=1500)
     pl.add_argument("--pdf-limit", type=int, default=24)
+    cl = sub.add_parser("classify")
+    cl.add_argument("--frozen", type=Path, required=True)
+    cl.add_argument("--phase-6cd", type=Path, required=True)
+    cl.add_argument("--final", type=Path, required=True)
+    cl.add_argument("--audit", type=Path, default=ROOT / "docs/data/phase-6d-at-audit.json")
+    cl.add_argument("--output", type=Path, required=True)
+    ct = sub.add_parser("citations")
+    ct.add_argument("--frozen", type=Path, required=True)
+    ct.add_argument("--final", type=Path, required=True)
+    ct.add_argument("--output", type=Path, required=True)
     rv = sub.add_parser("review")
     rv.add_argument("--frozen", type=Path, required=True)
     rv.add_argument("--final", type=Path, required=True)
@@ -676,7 +846,7 @@ def main(argv=None):
     c.add_argument("--final", type=Path, required=True)
     c.add_argument("--at-cache", type=Path, required=True)
     c.add_argument("--rss", type=Path, required=True)
-    c.add_argument("--references", type=Path, required=True)
+    c.add_argument("--references", type=Path, required=True, action="append")
     c.add_argument("--work", type=Path, required=True, help="Private directory for the 6C/6D level checkpoint")
     c.add_argument("--output", type=Path, required=True)
     args = p.parse_args(argv)
@@ -687,6 +857,12 @@ def main(argv=None):
         log = pipeline(args.database, args.checkpoint, args.at_cache, args.rss, args.output, args.runs,
                        args.at_budget, args.pdf_limit)
         print(json.dumps(log["runs"][-1] if log["runs"] else log, ensure_ascii=False, default=str)[:4000])
+    elif args.cmd == "classify":
+        data = classify(args.frozen, args.phase_6cd, args.final, args.audit, args.output)
+        print(json.dumps(data["summary"]))
+    elif args.cmd == "citations":
+        data = build_citations(args.output, args.frozen, args.final)
+        print(json.dumps(Counter(r["case"] for r in data["references"]).most_common()))
     elif args.cmd == "review":
         review_sample(args.frozen, args.final, args.output)
     elif args.cmd == "meetings":
