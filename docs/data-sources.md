@@ -195,4 +195,14 @@ Alle kald blev sendt serielt med projektets User-Agent, uden cookies eller login
 | 12.32 | `GET https://oda.ft.dk/api/Dokument?$filter=substringof('2023/0156',titel)` og et samlenotat-filter | HTTP 200. 0 dokumenter med sagsnummeret; samlenotater til ministerrådsmøder findes. |
 | 12.33 | `GET https://secure.ipex.eu/…/COM20230258.do` og `https://ipex.eu/IPEXL-WEB/document/COM-2023-0258` | HTTP 307 til http og en JavaScript-app-skal på 6,9 kB uden data; robots.txt gav HTTP 404. |
 
+**Accept-indsamlingerne 2. december** (lokal database, produktionskoden, kl. 13.30–14.56 UTC):
+
+| Kilde | Kald | Observation |
+|---|---|---|
+| Østrigs EU-database | 1.073 unikke svar (WFP_030, WFP_031, sagssider), alle hentet live med mindst 4 sekunders mellemrum og derefter genbrugt fra en privat cache | WFP_031's antal (`count`) omfatter Østrigs egne mødereferater (type EUSV, `ityp` EUBTG), som ikke er rådsdokumenter: 40 af 64 sessionslister havde flere rækker end dokumenter. Fritekstsøgningen »List of working papers« har tre sider for 2021 |
+| CELLAR, PDF | Fire PDF/A-filer | HTTP 406 på `Accept: application/pdf,application/octet-stream`; HTTP 200 `application/pdf;type=pdfa2a` med et ekstra `*/*;q=0.1` |
+| `data.consilium.europa.eu` | WK-lister (275 læst med den endelige parser) og offentlige PDF'er, i hukommelsen | Lister uden kolonneoverskrift (ST 9148/25), referencer brudt over to linjer (ST 12845/24, ST 13642/24, ST 6555/24) og referencer helt uden version (ST 9148/25) |
+| `www.consilium.europa.eu/robots.txt` og mødesiden `…/meetings/compet/2026/12/03/` | Ét GET hver, ca. kl. 15.20 | HTTP 403, HTML-siden »Browser check - Consilium«. Ikke forsøgt omgået |
+| GitHub Actions | API | `document-rss.yml`: første planlagte kørsel kl. 14.10 (planlagt 12.47) blev sprunget over (variablen ikke sat). Fase 5A fejlede kl. 15.05 med »HTTP 503: Egress is over the account limit« ved hentning af et artefakt. Ingen produktionskørsel i dagvinduet pr. kl. 19.56 |
+
 Observationer af GitHub Actions (repositoriets API, 2. december kl. 11.50–12.30 UTC): `document-rss.yml` (aktiv siden 1. december 15.47) havde **ingen kørsler**. Den daglige produktion kørte manuelt 1. december 11.28; de planlagte kørsler kom 1. december 22.52 (springes over, allerede kørt) og 2. december 00.02 (springes over, før kl. 06 dansk tid). Ingen planlagt kørsel for 2. december var startet kl. 12.30. Repository-variabler kan ikke læses med sessionens adgang.
