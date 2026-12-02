@@ -356,7 +356,16 @@ def pipeline(database, checkpoint, cache, rss, output, runs=6, at_budget=1500, p
             done = history and all(h.get("historical_complete") for h in history.values()) and set(history) >= set(CASES)
             # The WK lists naming a case's working party must also have been read.
             backlog = ((summary.get("wk_lists") or {}).get("backlog") or {}).get("working_party_lists", 0)
-            if done and not backlog and summary.get("status") in ("succeeded", "partial"):
+            # ... and the Austrian search for lists must have covered every year of the cases.
+            with closing(sqlite3.connect(output / "monitor.sqlite")) as db:
+                years = {y: (s, p) for y, s, p in db.execute("SELECT year,searched,next_page FROM wk_at_searches")} \
+                    if db.execute("SELECT 1 FROM sqlite_master WHERE name='wk_at_searches'").fetchone() else {}
+            first = min(int(c[:4]) for c in CASES)
+            open_years = [y for y in range(first, datetime.now(UTC).year + 1) if not (years.get(y) or ("", 1))[0]
+                          or years[y][1] > 1]
+            log["runs"][-1]["open_list_search_years"] = open_years
+            (output / "pipeline.json").write_text(json.dumps(log, ensure_ascii=False, indent=1, default=str))
+            if done and not backlog and not open_years and summary.get("status") in ("succeeded", "partial"):
                 break
     log["finished"] = utcnow()
     (output / "pipeline.json").write_text(json.dumps(log, ensure_ascii=False, indent=1, default=str))

@@ -13,6 +13,7 @@ cells vertically, so only the text on a row's own line counts as evidence.
 """
 
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime
 
@@ -568,25 +569,58 @@ def discover(batch, client, view=None, feed_rows=(), at_rows=()):
     return found
 
 
+GENERIC_QUALIFIER = re.compile(r"\d|attach|expert|half-day|meeting|videoconf|informal|high level|am\b|pm\b", re.I)
+
+
+def _body_parts(name):
+    """("main name", "configuration" or None) of a Council working party, or None for other bodies.
+
+    "Working Party (Attachés) on Competitiveness and Growth (Public Procurement)" gives
+    ("competitiveness and growth", "public procurement"); qualifiers such as dates or attachés are ignored.
+    """
+    text = re.sub(r"\(([^()]*)\)", lambda m: " " if GENERIC_QUALIFIER.search(m[1]) else m[0], name or "")
+    m = re.search(r"\b(?:working party|working parties|group)\b\s*(?:on:?\s+(?:the\s+)?)?(.+)$", text, re.I)
+    if not m:
+        return None
+    rest = m[1]
+    config = re.search(r"\(([^()]{6,})\)", rest)
+    main = compact(re.sub(r"\(.*?\)|\bmeetings?\b", " ", rest, flags=re.I)).strip(" -–,.").casefold()
+    if len(main) < 6:
+        main = None
+    if not main and not config:
+        return None
+    return main, compact(config[1]).casefold() if config else None
+
+
 def body_phrases(bodies):
-    """The distinctive part of Council body names: "Working Party on Customs Union" -> "customs union"."""
-    out = set()
+    """Distinctive phrases of a case's Council working parties, from body names with repetitions
+    (EU Law Tracker and the case's confirmed meetings). For each working party the most frequent
+    configuration is used ("public procurement" rather than "competitiveness and growth", which
+    covers many configurations); without a configuration the name itself ("customs union")."""
+    counts = {}
     for name in bodies or []:
-        m = re.search(r"\b(?:working party|working parties|group)\s+(?:on\s+(?:the\s+)?)?(.+)$", name or "", re.I)
-        phrase = compact(re.sub(r"\(.*?\)", "", m[1] if m else "")).casefold()
-        if len(phrase) >= 6:
+        parts = _body_parts(name)
+        if parts:
+            counts.setdefault(parts[0] or parts[1], Counter())[parts[1]] += 1
+    out = set()
+    for main, configs in counts.items():
+        config, _ = max(configs.items(), key=lambda kv: (kv[1], kv[0] is None))
+        phrase = config or main
+        if phrase and len(phrase) >= 6:
             out.add(phrase)
     return out
 
 
-def _priority(info, cases, phrases=frozenset()):
-    """Lists naming one of the cases' working parties first, then lists of the cases' period, newest
-    first. Every public list is read eventually; the order only decides which runs read it."""
+def _priority(info, cases, phrases=None):
+    """Lists naming one of a case's working parties from the case's own year first, then lists of
+    the cases' period, newest first. Every public list is read eventually; the order only decides
+    which runs read it. `phrases` maps case to its phrases (a set applies to every case)."""
     year = int((info.get("listed") or "0000")[:4] or 0)
     start = min((int(c[:4]) for c in cases), default=0)
     title = (info.get("title") or "").casefold()
-    named = any(p in title for p in phrases)
-    return (named and year >= start, year >= start, info.get("listed") or "", info["list_key"])
+    per_case = phrases if isinstance(phrases, dict) else {c: phrases or () for c in cases}
+    named = any(year >= int(c[:4]) and any(p in title for p in per_case.get(c, ())) for c in cases)
+    return (named, year >= start, info.get("listed") or "", info["list_key"])
 
 
 def read_list(client, ref):
@@ -648,8 +682,8 @@ def collect(batch, store, studies, titles, client, settings, *, view=None, feed_
         outcome.discovered[key] = sources
     from ..model import reference
 
-    phrases = body_phrases([b for c in studies for b in (bodies or {}).get(c, [])]
-                           + [b for s in studies.values() for b in (s.bodies or [])])
+    phrases = {c: body_phrases(list((bodies or {}).get(c, [])) + list(getattr(studies[c], "bodies", None) or []))
+               for c in studies}
     queue = sorted((e for e in lists.values() if e["state"] in ("pending", "failed") and e["attempts"] < 3
                     and e.get("public") != 0), key=lambda e: _priority(e, studies, phrases), reverse=True)
     for entry in queue[settings.max_lists:]:

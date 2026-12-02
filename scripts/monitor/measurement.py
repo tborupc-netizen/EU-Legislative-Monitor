@@ -339,6 +339,10 @@ def collect(
             council[case] = [p.get("value") for d in details for i in d.get("institutions") or []
                              if i.get("header") == "Council of the European Union"
                              for p in i.get("properties") or [] if p.get("value")]
+            # The bodies of the case's confirmed meetings name the working party's configuration
+            # ("... (Public Procurement)"); only the order in which lists are read depends on it.
+            council[case] += [prior["meeting"].get(r["right"], {}).get("body") or ""
+                              for r in report.relations(prior, "case_meeting", case) if r["confidence"] == "confirmed"]
         try:
             feed_rows = target.wk_list_feed() if hasattr(target, "wk_list_feed") else ()
             # The Austrian database is not contacted again after it blocked this run.

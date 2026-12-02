@@ -240,6 +240,32 @@ class Collection(unittest.TestCase):
         rows = [tuple(r) for r in self.store.db.execute("SELECT year,next_page,rows_read FROM wk_at_searches ORDER BY year")]
         self.assertEqual(rows, [(2021, 1, 0), (2022, 2, 100)])
 
+    def test_working_party_phrases_prefer_the_configuration(self):
+        """Observed 2 December 2026: "competitiveness and growth" named 35 Internal Market lists first,
+        while the procurement case's meetings name the configuration (Public Procurement)."""
+        procurement = (["Working Party on Competitiveness and Growth"]
+                       + ["Working Party on Competitiveness and Growth (Public Procurement)"] * 5
+                       + ["Working Party (Attachés) on Competitiveness and Growth (Public Procurement)",
+                          "Working Party on Competitiveness and Growth (Public Procurement) (17 September am - attachés)",
+                          "Working party", "Research Working Party Meeting", "Coreper I", "Council"])
+        self.assertEqual(wk_lists.body_phrases(procurement), {"public procurement"})
+        customs = (["Working Party on Customs Union"] * 4
+                   + ["Working Party on Customs Union (Directors General of Customs)",
+                      "Working Party on Customs Union - (Half-day meeting)", "Jurists/Linguists Group"])
+        self.assertEqual(wk_lists.body_phrases(customs), {"customs union"})
+        lists = {"a": {"list_key": "ST 1/2024 INIT", "listed": "2024-01-10",
+                       "title": "List of working papers (WK) distributed in the Working Party on Competitiveness and "
+                                "Growth (Internal Market) in the second semester of 2023"},
+                 "b": {"list_key": "ST 2/2021 INIT", "listed": "2021-07-01",
+                       "title": "List of working papers (WK) distributed in the Working Party on Public Procurement"},
+                 "c": {"list_key": "ST 3/2027 INIT", "listed": "2027-01-15",
+                       "title": "List of working papers (WK) distributed in the Working Party on Competitiveness and "
+                                "Growth (Public Procurement) in the second semester of 2026"}}
+        phrases = {"2026/0265(COD)": {"public procurement"}, "2021/0106(COD)": {"telecommunications and information society"}}
+        named = {k: wk_lists._priority(v, phrases, phrases)[0] for k, v in lists.items()}
+        # Another configuration is not named; a list older than the case is not named for it.
+        self.assertEqual(named, {"a": False, "b": False, "c": True})
+
     def test_backlog_counts_unread_lists_of_the_cases_working_parties(self):
         class Client:
             def json(self, source, url, accept):
