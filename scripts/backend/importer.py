@@ -193,7 +193,7 @@ def import_entities(conn, view):
     )
     bodies = {}
     for k, r in view["meeting"].items():
-        bodies[k] = r.get("body") or body_name(r.get("title", "")) or r.get("title")
+        bodies[k] = r.get("body") or body_name(r.get("title", "")) or r.get("title") or r.get("at_working_party")
     merge(conn, "council_body", "name", "name", {(n,) for n in bodies.values() if n})
     merge(
         conn,
@@ -205,7 +205,7 @@ def import_entities(conn, view):
                 k,
                 bodies[k],
                 r.get("date") or None,
-                r.get("title"),
+                r.get("title") or r.get("at_working_party"),
                 r.get("status"),
                 r.get("url"),
                 r.get("number"),

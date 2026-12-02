@@ -603,9 +603,11 @@ def record_sessions(batch, page, case, level, basis):
             case_level = "probable"
             why = f"Case document {page.ref.key} ({level}) is assigned to this session in the Austrian EU database"
         ev = Evidence(SOURCE, page.url, f"session {date}", why)
-        batch.add("meeting", key, ev, date=date, title=page.body_name, body=page.body_name,
-                  at_working_party=page.working_party, at_working_party_code=code,
-                  agenda_versions=[page.ref.key] if page.is_agenda else [])
+        # Only an agenda names the body in English; other pages keep the German group as metadata,
+        # so the order of facts never replaces the English name.
+        names = {"title": page.body_name, "body": page.body_name} if page.is_agenda else {}
+        batch.add("meeting", key, ev, date=date, at_working_party=page.working_party,
+                  at_working_party_code=code, agenda_versions=[page.ref.key] if page.is_agenda else [], **names)
         batch.relate("case_meeting", case, key, ev, case_level)
         link = Evidence(SOURCE, page.url, f"session {date}",
                         "Document assigned to this session in the Austrian EU database")
