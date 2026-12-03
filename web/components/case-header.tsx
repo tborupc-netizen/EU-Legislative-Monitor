@@ -1,5 +1,6 @@
 import { ExternalLink, Pin } from "lucide-react";
 import { caseName } from "@/lib/format";
+import { euDkStatusLink } from "@/lib/document-labels";
 import { setStartCase } from "@/lib/actions";
 import type { Phase } from "@/lib/phase";
 import { PhaseStepper, StatusPill } from "@/components/marks";
@@ -30,7 +31,12 @@ export function CaseHeader({
   isStart: boolean;
   children: React.ReactNode;
 }) {
-  const details = c.details as { commission_reference?: string } | null;
+  const details = c.details as {
+    commission_reference?: string;
+    eu_dk_status_url?: string;
+  } | null;
+  // The status sheet on eu.dk; the session in its address comes from Folketingets åbne data.
+  const statusSheet = euDkStatusLink(details?.eu_dk_status_url);
   const ref = id.match(/^(\d+)\/(\d+)\(/);
   const alias = ref ? ref[1] + "_" + Number(ref[2]) : "";
   return (
@@ -48,9 +54,26 @@ export function CaseHeader({
           </h1>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-ink-2">
             <span>{id}</span>
-            {details?.commission_reference && (
-              <span>{details.commission_reference}</span>
-            )}
+            {details?.commission_reference &&
+              (statusSheet ? (
+                <a
+                  href={statusSheet}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 hover:underline"
+                  title="Åbn statusbladet på eu.dk (Folketingets EU-Oplysning)"
+                  aria-label={
+                    "Statusblad for " +
+                    details.commission_reference +
+                    " på eu.dk"
+                  }
+                >
+                  {details.commission_reference}
+                  <ExternalLink className="size-3" aria-hidden="true" />
+                </a>
+              ) : (
+                <span>{details.commission_reference}</span>
+              ))}
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">

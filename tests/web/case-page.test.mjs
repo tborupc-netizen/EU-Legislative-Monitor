@@ -7,7 +7,7 @@ import test from "node:test";
 const { readableTitle, documentHandle, outlookSearch, topicOf, documentType } = await import("../../web/lib/present.ts");
 const { englishBodyName, englishNamesByCode, noticeTitle, readableEnglishBody } = await import("../../web/lib/body-names.ts");
 const { feedOf } = await import("../../web/lib/feed.ts");
-const { austrianFileLink, evidenceLink } = await import("../../web/lib/document-labels.ts");
+const { austrianFileLink, evidenceLink, euDkStatusLink } = await import("../../web/lib/document-labels.ts");
 
 test("a trailing reference block is not the title; the part before the proposal is", () => {
   const title =
@@ -225,4 +225,21 @@ test("a document that refers to an agenda item is not an agenda", () => {
   assert.equal(topicOf("Draft agenda for the meeting"), "Dagsorden");
   assert.equal(topicOf("Revised agenda"), "Dagsorden");
   assert.equal(topicOf("Dagsorden"), "Dagsorden");
+});
+
+test("the COM number links to the eu.dk status sheet only at its exact address", () => {
+  const sheet = "https://www.eu.dk/samling/20261/kommissionsforslag/kom(2026)0590/index.htm";
+  assert.equal(euDkStatusLink(sheet), sheet);
+  for (const bad of [
+    "http://www.eu.dk/samling/20261/kommissionsforslag/kom(2026)0590/index.htm",
+    "https://eu.dk.example.org/samling/20261/kommissionsforslag/kom(2026)0590/index.htm",
+    "https://www.eu.dk/samling/20261/kommissionsforslag/kom(2026)0590/index.htm?x=1",
+    "https://www.eu.dk/samling/20263/kommissionsforslag/kom(2026)0590/index.htm",
+    "https://www.eu.dk/samling/20261/kommissionsforslag/kom(2026)590/index.htm",
+    "https://www.eu.dk/samling/20261/kommissionsforslag/kom(2026)0590/bilag/1/index.htm",
+    "javascript:alert(1)",
+    undefined,
+    null,
+  ])
+    assert.equal(euDkStatusLink(bad), null, String(bad));
 });
