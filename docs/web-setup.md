@@ -23,6 +23,8 @@ For at afprøve produktionsbygget lokalt køres `npm run build` og derefter `npm
 
 En indsamlet sag kan følges med sagsnummer, `COD/…`, COM, KOM, CELEX eller et link fra EUR-Lex eller EU Law Tracker. Databasen normaliserer input. Ukendte identifikatorer lægges i en fælles kø med én post pr. kanonisk identifikator. Der er plads til 20 åbne anmodninger pr. bruger. Den daglige produktionskørsel verificerer identiteten i Law Tracker og CELLAR, konfigurerer indsamlingen og henter sagen historisk. Når publiceringen har kildebelæg for sagen, afslutter databasen anmodningen og opretter overvågningen i samme transaktion. Siden **Tilføj sag** viser status og fremdrift. En bruger kan annullere en afventende anmodning og genforsøge en afsluttet anmodning højst én gang i timen. [Produktionsopsætning](production-setup.md)
 
+En bruger, der følger en sag, kan lukke den med **Luk sag** i sagshovedet efter at have skrevet sagsnummeret. Følger ingen andre sagen, slettes dens egne data ved næste daglige kørsel. **Indstillinger → Lagerplads** viser forbruget. `MONITOR_STORAGE_LIMIT_MB` (serverside, valgfri, standard 500) angiver databasens grænse i MB. [Luk sag og lagerplads](production-setup.md#luk-sag-og-lagerplads-4-december-2026)
+
 Manuel godkendelse eller afvisning i dokumentpanelet kræver en autentificeret operatør på tilladelseslisten. En betroet administrator kan tilføje Auth-brugerens UUID med parameterbundet SQL i en privat databaseforbindelse:
 
 ```sql

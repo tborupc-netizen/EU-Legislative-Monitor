@@ -148,6 +148,27 @@ export type Database = {
           },
         ]
       }
+      monitor_case_closures: {
+        Row: {
+          case_id: string | null
+          finished_at: string | null
+          requested_at: string | null
+          status: string | null
+        }
+        Insert: {
+          case_id?: string | null
+          finished_at?: string | null
+          requested_at?: string | null
+          status?: string | null
+        }
+        Update: {
+          case_id?: string | null
+          finished_at?: string | null
+          requested_at?: string | null
+          status?: string | null
+        }
+        Relationships: []
+      }
       monitor_case_editions: {
         Row: {
           case_id: string | null
@@ -1241,6 +1262,10 @@ export type Database = {
         Args: { p_identifier: string }
         Returns: string
       }
+      monitor_close_case: {
+        Args: { p_case: string; p_confirmation: string }
+        Returns: string
+      }
       monitor_follow_or_request: {
         Args: { p_identifier: string }
         Returns: string
@@ -1270,6 +1295,14 @@ export type Database = {
           base_id: string
           hit_count: number
           hits: Json
+        }[]
+      }
+      monitor_storage_usage: {
+        Args: never
+        Returns: {
+          bytes: number
+          schema_name: string
+          table_name: string
         }[]
       }
     }

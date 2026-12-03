@@ -177,7 +177,23 @@ export function CaseCard({
   );
 }
 
-export async function Overview() {
+/** The message after "Luk sag" (lib/actions.ts closeCase). */
+function closedMessage(id: string | undefined, kind: string | undefined) {
+  if (!id || !/^[0-9]{4}\/[0-9]{4}\([A-Z]{2,5}\)$/.test(id)) return null;
+  return kind === "slettes"
+    ? `Sagen ${id} er lukket. Indsamlingen er stoppet, og sagens data slettes ved næste daglige kørsel.`
+    : `Sagen ${id} er fjernet fra dine sager. Andre følger den stadig, så den indsamles fortsat og slettes ikke.`;
+}
+
+export async function Overview({
+  searchParams,
+}: {
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+} = {}) {
+  const params = searchParams ? await searchParams : {};
+  const one = (v: string | string[] | undefined) =>
+    Array.isArray(v) ? v[0] : v;
+  const closed = closedMessage(one(params.lukket), one(params.s));
   const [db, cases] = await Promise.all([getClient(), myCases()]);
   const ids = cases.flatMap((c) => (c.case_id ? [c.case_id] : []));
   const since = recentSince();
@@ -240,8 +256,8 @@ export async function Overview() {
           <h1>Mine lovgivningssager</h1>
           <p className="text-sm text-muted-foreground">
             {active.length === 1 ? "1 sag" : active.length + " sager"} ·{" "}
-            {newTotal === 1 ? "1 nyt dokument" : newTotal + " nye dokumenter"}{" "}
-            · opdateret {dateTime(last)}
+            {newTotal === 1 ? "1 nyt dokument" : newTotal + " nye dokumenter"} ·
+            opdateret {dateTime(last)}
           </p>
         </div>
         <Button asChild className="h-auto px-4 py-[9px] text-sm">
@@ -251,6 +267,14 @@ export async function Overview() {
           </Link>
         </Button>
       </div>
+      {closed && (
+        <p
+          role="status"
+          className="rounded-lg border bg-surface-subtle px-4 py-2.5 text-sm"
+        >
+          {closed}
+        </p>
+      )}
       {waiting.length > 0 && (
         <p className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900">
           <Hourglass className="size-4" aria-hidden="true" />

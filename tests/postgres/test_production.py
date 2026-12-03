@@ -40,6 +40,7 @@ ST = reference("ST 100 2026 INIT")
 REV = reference("ST 100 2026 REV 1")
 ADD = reference("ST 100 2026 REV 1 ADD 1")
 NEWDOC = reference("ST 900 2020 INIT")
+SHARED = reference("ST 555 2026 INIT")
 SETTINGS = MailSettings("send", "Monitor <monitor@example.invalid>", "https://monitor.example", "drift@example.invalid", None)
 DRY = MailSettings("dry-run", None, "https://monitor.example", "drift@example.invalid", None)
 INPUTS = [
@@ -197,6 +198,151 @@ class ProductionTests(unittest.TestCase):
         ).fetchall()
 
     # Tests -----------------------------------------------------------------------------------
+    # Closing a case ("Luk sag") -------------------------------------------------------------
+    def shared_setup(self):
+        """CASE and NEW share one document and one meeting; CASE alone has ST 100 and event:m1."""
+        self.bootstrap()
+        follow = "SELECT public.monitor_follow_or_request(%s)"
+        self.as_user(U1, follow, (CASE,))
+        self.as_user(U2, follow, (CASE,))
+        self.as_user(U1, follow, ("KOM(2020) 825",))
+
+        def shared(b, case):
+            b.document(SHARED, EV, access="public", title="Shared document")
+            b.relate("case_document", case, SHARED.key, EV)
+            b.add("meeting", "event:m2", EV, date="2026-12-12", body="Coreper I", title="Coreper I")
+            b.relate("case_meeting", case, "event:m2", EV)
+            b.relate("meeting_document", "event:m2", SHARED.key, EV)
+
+        self.sources.extra[0] = shared
+        self.assertEqual(self.run_day(0, mail=DRY)["status"], "succeeded")
+
+    def restored_facts(self):
+        path = self.dir / ("restored-" + uuid.uuid4().hex[:6] + ".sqlite")
+        checkpoints.restore(self.conn, path)
+        db = sqlite3.connect(path)
+        try:
+            return {(k, key) for k, key in db.execute("SELECT kind,key FROM facts")}
+        finally:
+            db.close()
+
+    def test_closing_a_case_deletes_only_its_own_data_in_the_next_run(self):
+        self.shared_setup()
+        close = "SELECT public.monitor_close_case(%s,%s)"
+        with self.assertRaisesRegex(psycopg.errors.InvalidParameterValue, "sagsnummeret"):
+            self.as_user(U1, close, (CASE, "2023/0156"))
+        # Another user still follows the case: only U1's own watch goes.
+        self.assertEqual(self.as_user(U1, close, (CASE, CASE))[0][0], "unfollowed")
+        self.assertTrue(self.scalar("SELECT active FROM monitor.collection_config WHERE case_id=%s", (CASE,)))
+        with self.assertRaisesRegex(psycopg.errors.InvalidParameterValue, "følger ikke"):
+            self.as_user(U1, close, (CASE, CASE))
+        self.assertEqual(self.as_user(U2, close, (CASE, " " + CASE + " "))[0][0], "closing")
+        self.assertFalse(self.scalar("SELECT active FROM monitor.collection_config WHERE case_id=%s", (CASE,)))
+        self.assertEqual(self.as_user(U1, "SELECT status FROM public.monitor_case_closures"), [("pending",)])
+        before = self.scalar("SELECT count(*) FROM monitor.source_observation")
+
+        result = self.run_day(1, conn=self.collector_login(), mail=DRY)
+        self.assertEqual(result["status"], "succeeded", result)
+        self.assertEqual(result["closed_cases"], {"planned": [CASE], "purged": [CASE]})
+        self.assertEqual(self.sources.cases[1][0], [NEW])
+        self.assertEqual(self.scalar("SELECT count(*) FROM monitor.legislative_case WHERE case_id=%s", (CASE,)), 0)
+        versions = {r[0] for r in self.conn.execute("SELECT version_id FROM monitor.version")}
+        self.assertNotIn(ST.key, versions)
+        self.assertTrue({SHARED.key, NEWDOC.key} <= versions)
+        meetings = {r[0] for r in self.conn.execute("SELECT meeting_id FROM monitor.meeting")}
+        self.assertEqual(meetings, {"event:m2"})
+        shared = self.conn.execute(
+            "SELECT case_id FROM monitor.relation WHERE kind='case_document' AND version_id=%s", (SHARED.key,)
+        ).fetchall()
+        self.assertEqual(shared, [(NEW,)])
+        self.assertEqual(self.scalar("SELECT count(*) FROM monitor.source_check WHERE case_id=%s", (CASE,)), 0)
+        self.assertEqual(self.scalar("SELECT count(*) FROM monitor.case_request_job WHERE case_id=%s", (CASE,)), 0)
+        self.assertLess(self.scalar("SELECT count(*) FROM monitor.source_observation"), before)
+        self.assertEqual(self.scalar("SELECT status FROM monitor.case_closure WHERE case_id=%s", (CASE,)), "purged")
+        facts = self.restored_facts()
+        self.assertNotIn(("case", CASE), facts)
+        self.assertNotIn(("version", ST.key), facts)
+        self.assertNotIn(("meeting", "event:m1"), facts)
+        self.assertIn(("version", SHARED.key), facts)
+        self.assertIn(("meeting", "event:m2"), facts)
+
+        # Later runs do not bring the case back, and nothing waits for it.
+        self.assertEqual(self.run_day(2, mail=DRY)["status"], "succeeded")
+        self.assertEqual(self.scalar("SELECT count(*) FROM monitor.version WHERE version_id=%s", (ST.key,)), 0)
+        self.assertEqual(self.run_day(3, mail=DRY)["closed_cases"], {"planned": [], "purged": []})
+        # The case can be requested again from scratch.
+        self.assertEqual(self.as_user(U2, "SELECT public.monitor_follow_or_request(%s)", (CASE,))[0][0], "pending")
+        self.assertEqual(self.run_day(4, mail=DRY)["status"], "succeeded")
+        self.assertEqual(self.scalar("SELECT count(*) FROM public.monitor_watches WHERE case_id=%s", (CASE,)), 1)
+
+    def test_following_a_closed_case_again_cancels_the_deletion(self):
+        self.shared_setup()
+        self.as_user(U1, "SELECT public.monitor_close_case(%s,%s)", (CASE, CASE))
+        self.as_user(U2, "SELECT public.monitor_close_case(%s,%s)", (CASE, CASE))
+        self.as_user(U1, "SELECT public.monitor_follow_or_request(%s)", (CASE,))
+        result = self.run_day(1, mail=DRY)
+        self.assertEqual(result["closed_cases"], {"planned": [], "purged": []})
+        self.assertEqual(self.scalar("SELECT status FROM monitor.case_closure WHERE case_id=%s", (CASE,)), "cancelled")
+        self.assertTrue(self.scalar("SELECT active FROM monitor.collection_config WHERE case_id=%s", (CASE,)))
+        self.assertEqual(sorted(self.sources.cases[1][0]), sorted([CASE, NEW]))
+        self.assertIn(("version", ST.key), self.restored_facts())
+
+    def test_a_failed_run_deletes_nothing_and_the_next_run_does(self):
+        self.shared_setup()
+        self.as_user(U1, "SELECT public.monitor_close_case(%s,%s)", (CASE, CASE))
+        self.as_user(U2, "SELECT public.monitor_close_case(%s,%s)", (CASE, CASE))
+        self.sources.fail_at = {1}
+        self.assertEqual(self.run_day(1, mail=DRY)["status"], "failed")
+        self.assertEqual(self.scalar("SELECT count(*) FROM monitor.version WHERE version_id=%s", (ST.key,)), 1)
+        self.assertEqual(self.scalar("SELECT status FROM monitor.case_closure WHERE case_id=%s", (CASE,)), "pending")
+        self.assertIn(("version", ST.key), self.restored_facts())
+        self.assertEqual(self.run_day(2, mail=DRY)["closed_cases"]["purged"], [CASE])
+        self.assertEqual(self.scalar("SELECT count(*) FROM monitor.version WHERE version_id=%s", (ST.key,)), 0)
+
+    def test_following_again_during_the_run_keeps_the_case(self):
+        self.shared_setup()
+        self.as_user(U1, "SELECT public.monitor_close_case(%s,%s)", (CASE, CASE))
+        self.as_user(U2, "SELECT public.monitor_close_case(%s,%s)", (CASE, CASE))
+        follow = "SELECT public.monitor_follow_or_request(%s)"
+        # The follow arrives after the run planned the deletion and before it publishes.
+        self.sources.extra[1] = lambda b, case: self.as_user(U1, follow, (CASE,))
+        result = self.run_day(1, mail=DRY)
+        self.assertEqual(result["status"], "succeeded", result)
+        self.assertEqual(result["closed_cases"], {"planned": [CASE], "purged": []})
+        self.assertEqual(self.scalar("SELECT status FROM monitor.case_closure WHERE case_id=%s", (CASE,)), "cancelled")
+        self.assertEqual(self.scalar("SELECT count(*) FROM monitor.version WHERE version_id=%s", (ST.key,)), 1)
+        self.assertTrue(self.scalar("SELECT active FROM monitor.collection_config WHERE case_id=%s", (CASE,)))
+        # Collection resumes and brings the case's facts back into the checkpoint.
+        self.assertEqual(self.run_day(2, mail=DRY)["status"], "succeeded")
+        self.assertIn(("case", CASE), self.restored_facts())
+
+    def test_closing_the_last_case_is_published_without_any_collection(self):
+        self.bootstrap()
+        self.as_user(U1, "SELECT public.monitor_follow_or_request(%s)", (CASE,))
+        self.assertEqual(self.as_user(U1, "SELECT public.monitor_close_case(%s,%s)", (CASE, CASE))[0][0], "closing")
+
+        def nothing(store, output, limit, *, target, **kw):
+            self.assertEqual(target.studies(), {})
+            return {"status": "no_active_cases", "cases": {}}
+
+        result = production.run(self.conn, self.dir / "out", trigger="schedule", mail=DRY, collect_fn=nothing,
+                                resolve=resolver, now=START)
+        self.assertEqual(result["closed_cases"], {"planned": [CASE], "purged": [CASE]}, result)
+        self.assertEqual(self.scalar("SELECT count(*) FROM monitor.legislative_case"), 0)
+        self.assertEqual(self.scalar("SELECT count(*) FROM monitor.version"), 0)
+        self.assertNotIn(("case", CASE), self.restored_facts())
+
+    def test_storage_usage_is_readable_by_users(self):
+        self.bootstrap()
+        rows = self.as_user(U1, "SELECT schema_name,table_name,bytes FROM public.monitor_storage_usage()")
+        names = {(s, t) for s, t, _ in rows}
+        self.assertIn((None, "database"), names)
+        self.assertIn(("monitor", "text_page"), names)
+        self.assertIn(("checkpoint", "raw"), names)
+        self.assertTrue(all(b is not None and b >= 0 for _, _, b in rows))
+        with self.assertRaises(psycopg.errors.InsufficientPrivilege):
+            self.as_user(U1, "SELECT compressed FROM monitor.collector_checkpoint")
+
     def test_identifier_parsers_agree(self):
         from scripts.backend.identifiers import InvalidIdentifier
 

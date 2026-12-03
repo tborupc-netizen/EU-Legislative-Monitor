@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Storage } from "@/components/storage";
 
 const statusMessages: Record<string, string> = {
   gemt: "Indstillingerne er gemt.",
@@ -187,6 +188,12 @@ export default async function Page({
         {!history.data?.length && (
           <p className="empty">Ingen mails er dannet endnu.</p>
         )}
+      </section>
+      <section className="panel" aria-labelledby="storage-title">
+        <h2 id="storage-title" className="panel-head">
+          Lagerplads
+        </h2>
+        <Storage />
       </section>
       <form action={logout}>
         <Button variant="outline">Log ud</Button>
