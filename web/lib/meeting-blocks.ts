@@ -6,7 +6,13 @@
  */
 import type { Json } from "@/lib/database.types";
 import { bodyLabel } from "@/lib/phase";
-import { englishBodyName } from "@/lib/body-names";
+import {
+  austrianCode,
+  englishBodyName,
+  englishNamesByCode,
+  isGermanBody,
+  readableEnglishBody,
+} from "@/lib/body-names";
 
 export type Confidence = "confirmed" | "probable" | "possible";
 
@@ -48,8 +54,43 @@ function text(value: unknown): string | null {
   return typeof value === "string" ? value : null;
 }
 
+/**
+ * The displayed name of a body: English as the Council writes it. A German name from the Austrian
+ * EU database gives way to an English registration of the same body, then to the English name of
+ * the same working party from one of the case's agendas (`known`, by Austrian code), and only then
+ * to a translation. The registrations keep the names as collected.
+ */
+function displayName(
+  raw: string | null,
+  registrations: Registration[],
+  known?: Map<string, string>,
+) {
+  if (!raw) return null;
+  if (!isGermanBody(raw)) return readableEnglishBody(raw);
+  const english = registrations.find(
+    (r) => r.body && !isGermanBody(r.body) && !isGenericBody(r.body),
+  );
+  if (english) return readableEnglishBody(english.body!);
+  for (const r of registrations) {
+    const code = austrianCode(r.meeting_id);
+    const name = code ? known?.get(code) : undefined;
+    if (name) return name;
+  }
+  return englishBodyName(raw);
+}
+
+/** English working party names by Austrian code, from all blocks of a case (see displayName). */
+export function knownBodyNames(values: (Json | unknown)[]) {
+  return englishNamesByCode(
+    values.flatMap((v) => bodiesOf(v).flatMap((b) => b.registrations)),
+  );
+}
+
 /** The bodies of a block from the view's JSON, defensively: unknown shapes are dropped. */
-export function bodiesOf(value: Json | unknown): BlockBody[] {
+export function bodiesOf(
+  value: Json | unknown,
+  known?: Map<string, string>,
+): BlockBody[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((b) => {
     if (!b || typeof b !== "object") return [];
@@ -86,8 +127,8 @@ export function bodiesOf(value: Json | unknown): BlockBody[] {
     return [
       {
         key: String(o.key ?? ""),
-        // Displayed in English; the registrations below keep the name as collected.
-        name: text(o.name) && englishBodyName(text(o.name)!),
+        // Displayed in English; the registrations keep the name as collected.
+        name: displayName(text(o.name), registrations, known),
         confidence,
         cancelled: o.cancelled === true,
         meeting_evidence: o.meeting_evidence === true,

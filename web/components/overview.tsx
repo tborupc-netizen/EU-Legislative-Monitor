@@ -12,6 +12,7 @@ import {
 } from "@/lib/format";
 import { translateSubject } from "@/lib/document-labels";
 import { isFileLabel, readableTitle, versionNumber } from "@/lib/present";
+import { noticeTitle } from "@/lib/body-names";
 import { openRequest } from "@/lib/requests";
 import {
   baseOf,
@@ -56,6 +57,7 @@ type NextBlock = {
 function docTitle(d: DocRow, number: string) {
   const raw = d.title ?? "";
   return (
+    noticeTitle(raw) ||
     readableTitle(raw) ||
     (raw && !isFileLabel(raw) ? "Forslagets tekst" : "") ||
     translateSubject(d.subject_label) ||

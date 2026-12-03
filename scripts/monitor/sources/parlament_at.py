@@ -37,6 +37,9 @@ name the case; whether such a document belongs to the case is still decided by t
 The "LIMITE" marking is kept as a marking. It is not an access status: the Parliament's notice that it
 does not show the file says nothing about the Council's own disclosure. A "PUBLIC" marking together with
 a file shown by the Parliament is recorded as a weak public assertion without a downloadable link.
+For a public English copy the address of the Parliament's PDF (/dokument/{GP}/EU/{nr}/....pdf, as the
+item page lists it) is kept as `at_file_link`, so the site can link to it. It is never requested, and it
+is not the language fact's `url`, so the indexer never downloads it. German copies get no file link.
 
 Sessions: an item page lists the body's sessions that the document was distributed for. An official
 agenda (CM) that lists a confirmed case document confirms that the case was on that session's agenda.
@@ -331,6 +334,8 @@ class Copy:
     received: str | None
     sender: str | None
     file_shown: bool
+    # The file's address on parlament.gv.at, for a link only: the adapter never reads the file.
+    file_link: str | None = None
 
 
 @dataclass
@@ -357,6 +362,9 @@ class Item:
     deleted: bool
     agenda_refs: list = field(default_factory=list)
     same_session: list = field(default_factory=list)
+    file_link: str | None = None
+    # False for an item cached before file links were parsed; such a public item is read once more.
+    file_link_checked: bool = False
 
     @property
     def is_agenda(self):
@@ -374,6 +382,21 @@ class Item:
 def _file_shown(document):
     links = ((document or {}).get("list") or {}).get("data", {}).get("links", [])
     return any(d.get("link") for link in links for d in link.get("documents", []))
+
+
+FILE_PATH = re.compile(r"/dokument/[A-Z]+/EU/\d+/[A-Za-z0-9_.-]+\.pdf")
+
+
+def _file_link(document):
+    """The address of the item's PDF on parlament.gv.at, or None. Only the address is kept: the
+    file itself is never requested. Any other host, path or file type is ignored."""
+    links = ((document or {}).get("list") or {}).get("data", {}).get("links", [])
+    for link in links:
+        for d in link.get("documents", []):
+            path = d.get("link") or ""
+            if (d.get("type") or "").upper() == "PDF" and FILE_PATH.fullmatch(path):
+                return ROOT + path
+    return None
 
 
 def _language(value):
@@ -409,7 +432,8 @@ def item(payload, url):
             continue
         copies.append(Copy(ref, s.get("zitation"), ITEM.format(gp=c.get("gp_code"), inr=inr), text(s.get("title")),
                            _language(s.get("language")), s.get("classification"), day(s.get("date")),
-                           day(s.get("arrival_date")), s.get("arrival_from"), _file_shown(s.get("document"))))
+                           day(s.get("arrival_date")), s.get("arrival_from"), _file_shown(s.get("document")),
+                           _file_link(s.get("document"))))
     related = []
     for name in ("reference", "referenced", "council", "proposal"):
         for e in ((c.get(name) or {}).get("entries") or []):
@@ -444,6 +468,8 @@ def item(payload, url):
         deleted=bool(c.get("deleted")),
         agenda_refs=agenda,
         same_session=same,
+        file_link=_file_link(document),
+        file_link_checked=True,
     )
 
 
@@ -575,8 +601,11 @@ def record(batch, copy, case, confidence, basis, page):
         **extra,
     )
     if copy.language:
+        # A direct link to the Parliament's file only for a public English copy; a German copy keeps
+        # the item page only. The key is not "url", so the file is never downloaded or indexed.
+        link = copy.file_link if public and copy.language == "en" else None
         batch.language(copy.ref, copy.language, ev, "public" if public else "unknown",
-                       at_file_shown=copy.file_shown)
+                       at_file_shown=copy.file_shown, at_file_link=link)
     files = {case} | (set(page.procedures) if page and page.ref and copy.ref.base == page.ref.base else set())
     for file in sorted(files):
         batch.relate("case_document", file, copy.ref.key, ev, confidence if file == case else "confirmed")
@@ -622,7 +651,7 @@ def copies_of(page, row_ref):
     """The item's own copy and the versions/languages of the same base document on the item page."""
     own = (
         [Copy(page.ref, page.zitation, page.url, page.title, page.language, page.marking, page.date,
-              page.received, page.sender, page.file_shown)]
+              page.received, page.sender, page.file_shown, page.file_link)]
         if page.ref
         else []
     )
@@ -631,6 +660,14 @@ def copies_of(page, row_ref):
 
 
 # --- Transport ----------------------------------------------------------------------------------------
+
+
+def _without_links(page):
+    """An item cached before file links were parsed that shows a public file: it is read once more, so
+    the address of a public English PDF can be kept."""
+    return not page.file_link_checked and any(
+        c.file_shown and c.marking == "PUBLIC" for c in [page, *page.copies]
+    )
 
 
 class Transport:
@@ -713,12 +750,23 @@ class Transport:
         fetched, page = entry
         if target in self.refreshed:
             return page
-        age = max_age if max_age is not None else self.fresh_days
-        if age == 0:
-            return None
-        if self.now and fetched and datetime.fromisoformat(fetched) < self.now - timedelta(days=age):
+        if not self._fresh(fetched, max_age) or _without_links(page):
             return None
         return page
+
+    def _fresh(self, fetched, max_age=None):
+        age = max_age if max_age is not None else self.fresh_days
+        if age == 0:
+            return False
+        return not (self.now and fetched and datetime.fromisoformat(fetched) < self.now - timedelta(days=age))
+
+    def _fallback(self, url, max_age=None):
+        """With the item budget used, a fresh cached item that only lacks file links is used as it is;
+        it is read again in a later run."""
+        entry = self.cache.get(self.aliases.get(url, url))
+        if entry and self._fresh(entry[0], max_age) and _without_links(entry[1]):
+            return entry[1]
+        return None
 
     def item(self, url, max_age=None):
         """The item page. A version page redirects to its base item, which is read instead.
@@ -728,6 +776,10 @@ class Transport:
         hit = self.cached(url, max_age)
         if hit is not None:
             return hit
+        if self.items >= self.settings.max_items or self.exhausted():
+            old = self._fallback(url, max_age)
+            if old is not None:
+                return old
         if self.items >= self.settings.max_items:
             return None
         if self.exhausted():

@@ -12,6 +12,7 @@ from datetime import datetime
 from pathlib import Path
 
 from scripts.monitor import report
+from scripts.monitor.access import files
 from scripts.monitor.http import Redirected, SourceError
 from scripts.monitor.model import Batch
 from scripts.monitor.sources import parlament_at as at
@@ -427,6 +428,66 @@ class Collection(AtCase):
         self.assertEqual(loaded.tasks[CASE, "term:2026:x"].next_page, 2)
         self.assertEqual(loaded.pending[CASE, "u1"].info, {"ref": "WK 1/2026 INIT"})
         self.assertEqual(loaded.cache[page.url][1], page)
+
+    def test_public_english_copy_keeps_its_file_link_only_as_a_link(self):
+        """December 2026: the site links straight to a public English PDF in the EU database. The
+        address is kept as at_file_link; the file is never requested and never becomes a release."""
+        _, _, _, client = self.run_at()
+        view = self.store.view()
+        english = view["language"]["ST 12345/2026 INIT@en"]
+        german = view["language"]["ST 12345/2026 INIT@de"]
+        self.assertEqual(english["access"], "public")
+        self.assertEqual(english["at_file_link"], at.ROOT + "/dokument/XXVIII/EU/200/imfname_2.pdf")
+        self.assertNotIn("at_file_link", german)  # a German copy gets no direct link
+        for key in ("ST 12345/2026 INIT@en", "ST 12345/2026 INIT@de"):
+            self.assertNotIn("url", view["language"][key])
+            self.assertNotIn("url", files(view).get(key, {}))
+        self.assertFalse([c for c in client.calls if "/dokument/" in c[1]])
+
+    def test_restricted_english_copy_gets_no_file_link(self):
+        items = dict(ITEMS)
+        items["/gegenstand/XXVIII/EU/100"] = page(100, "WK 900/26", WK_TITLE, procedures=(CASE,), file=True)
+        self.run_at(items=items)
+        self.assertNotIn("at_file_link", self.store.view()["language"]["WK 900/2026 INIT@en"])
+
+    def test_file_link_parsing_accepts_only_parliament_pdfs(self):
+        def doc(*documents):
+            return {"list": {"data": {"links": [{"documents": list(documents)}]}}}
+
+        good = {"link": "/dokument/XXVIII/EU/105993/imfname_11708943.pdf", "type": "PDF"}
+        self.assertEqual(at._file_link(doc(good)), at.ROOT + good["link"])
+        self.assertEqual(at._file_link(doc({"type": "DEFAULT"}, good)), at.ROOT + good["link"])
+        for bad in ({"link": good["link"], "type": "DOCX"},
+                    {"link": "/dokument/XXVIII/EU/105993/imfname_1.docx", "type": "PDF"},
+                    {"link": "https://example.org/dokument/XXVIII/EU/1/a.pdf", "type": "PDF"},
+                    {"link": "/dokument/XXVIII/EU/1/../a.pdf", "type": "PDF"},
+                    {"link": "/dokument/XXVIII/EU/1/a.pdf?x=1", "type": "PDF"}):
+            self.assertIsNone(at._file_link(doc(bad)), bad)
+        self.assertIsNone(at._file_link(None))
+
+    def test_item_cached_before_file_links_is_read_once_more(self):
+        page = at.item(ITEMS["/gegenstand/XXVIII/EU/200"], at.ITEM.format(gp="XXVIII", inr=200))
+        self.assertTrue(page.file_link_checked)
+        old = json.loads(at.dump_item(page))
+        for key in ("file_link", "file_link_checked"):
+            old.pop(key)
+        for c in old["copies"]:
+            c.pop("file_link")
+        cached = at.load_item(json.dumps(old))  # an entry written before December 2026 still loads
+        self.assertFalse(cached.file_link_checked)
+        self.assertIsNone(cached.file_link)
+        settings = at.AtSettings(mode="live", max_requests=100, max_items=50)
+        transport = at.Transport(Batch(observed=T0), settings, client=object(), cache={page.url: (T0, cached)},
+                                 now=NOW)
+        self.assertIsNone(transport.cached(page.url))  # public file shown: read again
+        # Without budget, the cached item is used as it is rather than kept waiting.
+        spent = at.Transport(Batch(observed=T0), at.AtSettings(mode="live", max_requests=100, max_items=0),
+                             client=object(), cache={page.url: (T0, cached)}, now=NOW)
+        self.assertIs(spent.item(page.url), cached)
+        restricted = at.item(ITEMS["/gegenstand/XXVIII/EU/100"], at.ITEM.format(gp="XXVIII", inr=100))
+        restricted.file_link_checked = False
+        transport.cache[restricted.url] = (T0, restricted)
+        self.assertIs(transport.cached(restricted.url), restricted)  # nothing public: no new request
 
 
 class Queue(AtCase):

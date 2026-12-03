@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Copy,
+  ExternalLink,
   EyeOff,
   Lock,
   Send,
@@ -18,6 +19,7 @@ import { relativeDay, shortDate } from "@/lib/format";
 import {
   documentHandle,
   documentType,
+  outlookSearch,
   isFileLabel,
   readableTitle,
   senderFromTitle,
@@ -26,6 +28,7 @@ import {
 } from "@/lib/present";
 import type { DocumentGroup, MeetingGroupInfo } from "@/lib/documents";
 import { feedOf, type FeedGroup, type Row } from "@/lib/feed";
+import { noticeTitle } from "@/lib/body-names";
 import {
   Mark,
   SeriesChip,
@@ -65,15 +68,18 @@ export function describe(group: { id: string; versions: Version[] }) {
   const subject = translateSubject(
     group.versions.find((v) => v.subject)?.subject ?? null,
   );
-  const short = readableTitle(raw);
+  // A meeting notice names its body and file, followed by date, time and venue.
+  const notice = noticeTitle(raw);
+  const short = notice ?? readableTitle(raw);
   // Without any title the formatted number stands in; never the file name.
   const title =
     short ||
     (raw && !isFileLabel(raw) ? "Forslagets tekst" : "") ||
     subject ||
     group.id;
-  const topic =
-    topicOf(short) ?? topicOf(subject) ?? header?.kind ?? topicOf(raw);
+  const topic = notice
+    ? "Mødeindkaldelse"
+    : (topicOf(short) ?? topicOf(subject) ?? header?.kind ?? topicOf(raw));
   const from = header?.from ?? senderFromTitle(short);
   return {
     type: documentType(latest.type),
@@ -120,6 +126,11 @@ function PdfLinks({ releases, id }: { releases: Release[]; id: string }) {
   );
 }
 
+/** A text the reader can open: an official DA/EN file, or a public copy in the Austrian EU database. */
+const hasText = (v: Version) =>
+  v.releases.length > 0 ||
+  (v.access === "public" && Boolean(v.sourceFile || v.sourcePage));
+
 /** Access in words; never colour alone. A published text links to the PDF. */
 export function Availability({
   versions,
@@ -147,6 +158,45 @@ export function Availability({
     public: { icon: null, label: "Offentlig, intet direkte link" },
     unknown: { icon: null, label: "Ikke offentliggjort" },
   };
+  // Public according to the Austrian Parliament's EU database. An English copy links straight to
+  // the PDF the database lists; the app only links to it and never fetches it.
+  const english = versions.find((v) => v.access === "public" && v.sourceFile);
+  if (english?.sourceFile)
+    return (
+      <a
+        href={english.sourceFile}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={
+          "Åbn PDF på engelsk – " +
+          english.id +
+          " – i Østrigs parlaments EU-database"
+        }
+        title="Offentlig ifølge Østrigs parlaments EU-database. Linket åbner den engelske PDF dér."
+        className="relative z-10 inline-flex items-center gap-1 rounded-sm border border-published-line bg-published px-2 py-0.5 text-xs whitespace-nowrap text-fresh-ink hover:underline"
+      >
+        EN · AT
+        <ExternalLink className="size-3" aria-hidden="true" />
+      </a>
+    );
+  // A German copy only: link to the item page, where the file is shown.
+  const austrian = versions.find((v) => v.access === "public" && v.sourcePage);
+  if (austrian?.sourcePage)
+    return (
+      <a
+        href={austrian.sourcePage}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={
+          "Offentlig – åbn " + austrian.id + " i Østrigs parlaments EU-database"
+        }
+        title="Offentlig ifølge Østrigs parlaments EU-database. Linket åbner dokumentets side dér, hvor filen kan hentes."
+        className="relative z-10 inline-flex items-center gap-1 rounded-sm border border-published-line bg-published px-2 py-0.5 text-xs whitespace-nowrap text-fresh-ink hover:underline"
+      >
+        Offentlig · AT
+        <ExternalLink className="size-3" aria-hidden="true" />
+      </a>
+    );
   const s = state[latest.access] ?? state.unknown;
   const Icon = s.icon;
   return (
@@ -274,7 +324,7 @@ export function DocumentTable({
         groupsOfSeries[s].includes(g.versions[0].type),
       );
       if (k) bySeries[k] = (bySeries[k] ?? 0) + 1;
-      if (g.versions.some((v) => v.releases.length)) published++;
+      if (g.versions.some(hasText)) published++;
       const t = described.get(g.id)?.topic ?? NO_TOPIC;
       byTopic.set(t, (byTopic.get(t) ?? 0) + 1);
     }
@@ -303,7 +353,7 @@ export function DocumentTable({
     const allowed = series ? groupsOfSeries[series] : null;
     return groups.flatMap((group) => {
       const versions = group.versions;
-      const published = versions.some((v) => v.releases.length);
+      const published = versions.some(hasText);
       if (allowed && !allowed.includes(versions[0].type)) return [];
       if (access === "open" && !published) return [];
       if (access === "closed" && published) return [];
@@ -587,17 +637,18 @@ export function DocumentTable({
   );
 }
 
-/** Copies a short document name ("st12969", "wk1496") to paste elsewhere. */
+/** Copies an Outlook search for the document ("st12969", "wk1496") to paste into Outlook's search. */
 function CopyHandle({ base }: { base: string }) {
   const [copied, setCopied] = useState(false);
   const handle = documentHandle(base);
+  const search = outlookSearch(base);
   async function copy() {
     try {
-      await navigator.clipboard.writeText(handle);
+      await navigator.clipboard.writeText(search);
     } catch {
       // Without the clipboard API (an insecure context), the selection route still works.
       const field = document.createElement("textarea");
-      field.value = handle;
+      field.value = search;
       document.body.append(field);
       field.select();
       document.execCommand("copy");
@@ -611,11 +662,14 @@ function CopyHandle({ base }: { base: string }) {
     <button
       type="button"
       onClick={copy}
-      aria-label={"Kopiér dokumentnavn " + handle}
-      title={copied ? "Kopieret: " + handle : "Kopiér " + handle}
-      className="relative z-10 inline-grid size-5 place-items-center rounded-sm text-faint hover:bg-line-soft hover:text-foreground"
+      aria-label={"Kopiér Outlook-søgning efter " + handle}
+      title={copied ? "Kopieret: " + search : "Kopiér Outlook-søgning: " + search}
+      className={cn(
+        "relative z-10 inline-grid size-7 place-items-center rounded-md border border-input bg-background text-ink-2 hover:border-brand hover:bg-brand-tint hover:text-brand",
+        copied && "border-brand bg-brand-tint text-brand",
+      )}
     >
-      <Icon className="size-3" aria-hidden="true" />
+      <Icon className="size-4" aria-hidden="true" />
       <span className="sr-only" aria-live="polite">
         {copied ? "Kopieret" : ""}
       </span>
@@ -676,7 +730,6 @@ function DocumentRow({
               {row.base}
             </button>
             {suffix && <span className="font-mono">{suffix.trim()}</span>}
-            <CopyHandle base={row.base} />
             <span>· {docDate(v.date)}</span>
             {row.versions.length > 1 && (
               <span>
@@ -725,6 +778,7 @@ function DocumentRow({
             </span>
           )}
           <Availability versions={row.linked} />
+          <CopyHandle base={row.base} />
         </div>
       </li>
       {open && (

@@ -29,7 +29,8 @@ export type FeedGroup = {
  * The feed, newest first: each document under every meeting one of its versions is associated
  * with. Versions without a meeting are placed by their own document date between the meetings,
  * each run under its own "Uden mødetilknytning" heading. No meeting is inferred from a date: the
- * date only decides the position in the list.
+ * date only decides the position in the list. A document under a confirmed meeting is not repeated
+ * under a probable or possible one.
  */
 export function feedOf(
   data: { id: string; versions: Version[] }[],
@@ -54,6 +55,20 @@ export function feedOf(
       if (k === LOOSE) loose.push(row);
       else rows.set(k, [...(rows.get(k) ?? []), row]);
     }
+  }
+  // A document already under a confirmed meeting is not repeated under a probable or possible one:
+  // its other versions are shown under the confirmed meeting ("x versioner"). The weaker association
+  // stays on the meeting tab and in the document's details.
+  const confirmed = new Set(
+    [...rows]
+      .filter(([k]) => blocks[k].confidence === "confirmed")
+      .flatMap(([, list]) => list.map((r) => r.base)),
+  );
+  for (const [k, list] of rows) {
+    if (blocks[k].confidence === "confirmed") continue;
+    const kept = list.filter((r) => !confirmed.has(r.base));
+    if (kept.length) rows.set(k, kept);
+    else rows.delete(k);
   }
   const newestFirst = (a: Row, b: Row) =>
     b.linked[0].date.localeCompare(a.linked[0].date) ||
