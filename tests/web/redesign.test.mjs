@@ -18,7 +18,7 @@ test("a case without status, events or meetings has no phase (the bar is hidden,
 test("a pending proposal without documented Council treatment is at the proposal stage", () => {
   const phase = derivePhase({ status: "Under behandling", events: [], meetings: [], today });
   assert.equal(phase.index, 0);
-  assert.equal(phase.label, "Forslag");
+  assert.equal(phase.label, "Fremsat");
   assert.equal(states(phase), "current,upcoming,upcoming,upcoming,upcoming");
   assert.equal(phase.steps[0].since, null);
 });

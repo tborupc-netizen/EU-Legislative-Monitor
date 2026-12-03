@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ExternalLink, FileText, Globe, Lock } from "lucide-react";
 import { bodyLabel } from "@/lib/phase";
+import { englishBodyName } from "@/lib/body-names";
 import { Mark, SpineDate, SpineDot, spineRow } from "@/components/marks";
 import { getClient } from "@/lib/server";
 import { caseUrl } from "@/lib/format";
@@ -137,7 +138,16 @@ function Registrations({ items }: { items: Registration[] }) {
         const page = sourceLink(r.source_url);
         return (
           <li key={r.meeting_id} className="break-words">
-            <span className="font-medium">{r.body ?? r.title ?? r.meeting_id}</span>
+            <span
+              className="font-medium"
+              title={
+                r.body && englishBodyName(r.body) !== r.body
+                  ? "I kilden: " + r.body
+                  : undefined
+              }
+            >
+              {r.body ? englishBodyName(r.body) : (r.title ?? r.meeting_id)}
+            </span>
             {" · "}
             {r.kind === "procedure_event"
               ? "Procedurehændelse uden mødeside"
