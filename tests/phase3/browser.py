@@ -81,6 +81,18 @@ def follow_cases(conn, user_id):
         )
 
 
+def page_to(page, locator):
+    """Page forward through the document feed until `locator` is on the page."""
+    number = 1
+    while not locator.count():
+        nxt = page.get_by_role("button", name="Næste side")
+        assert nxt.is_enabled(), "Not found on any feed page"
+        number += 1
+        nxt.click()
+        expect(page.get_by_text(re.compile(rf"^Side {number} af \d+$"))).to_be_visible()
+    return locator
+
+
 def document_checks(page, conn, folder):
     case = CUSTOMS
     base, versions = conn.execute(
@@ -90,16 +102,22 @@ def document_checks(page, conn, folder):
         (case,),
     ).fetchone()
     page.goto(case_url(case, "dokumenter"))
-    search = page.get_by_role("textbox", name="Søg i dokumenter")
-    expect(search).to_be_visible()
+    # The case page has no search field or filter menus (December 2026); the right column filters.
+    expect(page.get_by_test_id("document-count")).to_be_visible()
+    expect(page.get_by_role("textbox", name="Søg i dokumenter")).to_have_count(0)
     snapshot(page, folder, "dokumentoversigt")
+    # 50 feed entries per page; a document is an entry under each of its meetings, so a case with more
+    # than 50 documents always has a second page.
+    documents = int(page.get_by_test_id("document-count").inner_text().split()[0])
     next_page = page.get_by_role("button", name="Næste side")
-    expect(next_page).to_be_enabled()
-    next_page.click()
-    expect(page.get_by_role("button", name="Forrige side")).to_be_enabled()
-    search.fill(base)
+    if documents > 50:
+        expect(next_page).to_be_enabled()
+        next_page.click()
+        expect(page.get_by_role("button", name="Forrige side")).to_be_enabled()
+        page.goto(case_url(case, "dokumenter"))
+    print(f"INFO {documents} documents in the customs case; pagination {'checked' if documents > 50 else 'not needed'}")
     # The timeline shows a document under each meeting it is associated with: use the first entry.
-    page.get_by_role("button", name="Vis versioner for " + base, exact=True).first.click()
+    page_to(page, page.get_by_role("button", name="Vis versioner for " + base, exact=True)).first.click()
     for version in versions[:2]:
         expect(page.get_by_text(version, exact=True).first).to_be_visible()
     snapshot(page, folder, "revisioner")
@@ -112,9 +130,10 @@ def document_checks(page, conn, folder):
         "SELECT base_id FROM public.monitor_unlinked_versions WHERE case_id=%s ORDER BY base_id LIMIT 1",
         (case,),
     ).fetchone()[0]
-    search.fill(without)
-    page.get_by_label("Kun uden mødetilknytning").check()
-    expect(page.get_by_role("button", name=without, exact=True)).to_be_visible()
+    # Without a meeting, a document sits under an "Uden mødetilknytning" heading placed by its date.
+    page.goto(case_url(case, "dokumenter"))
+    loose = page.locator(f'[data-testid="feed-group"][data-group^="uden-moede"] [data-testid="document-row"][data-base="{without}"]')
+    expect(page_to(page, loose).first).to_be_visible()
     print("PASS grouping, exact revisions, pagination, details, documents without meeting")
 
 
@@ -265,7 +284,9 @@ def phase4_checks(page, conn, folder, user_id):
     total = page.get_by_text(re.compile(r"^\d+ dokumenter$"))
     expect(total).to_be_visible()
     before = int(total.inner_text().split()[0])
-    page.get_by_label("Dokumenttype", exact=True).select_option("CM")
+    series = page.locator("section[aria-labelledby=serier] button")
+    text = page.locator("section[aria-labelledby=tekst] button")
+    series.filter(has_text="Mødedokument").click()
     expect(total).not_to_have_text(f"{before} dokumenter")
     cm = int(total.inner_text().split()[0])
     expected = conn.execute(
@@ -278,8 +299,8 @@ def phase4_checks(page, conn, folder, user_id):
     ).fetchone()[0]
     if labelled:
         expect(page.get_by_test_id("document-row").filter(has_text="Dagsorden").first).to_be_visible()
-    page.get_by_label("Dokumenttype", exact=True).select_option("")
-    page.get_by_label("Adgang", exact=True).select_option("open")
+    series.filter(has_text="Mødedokument").click()
+    text.filter(has_text=re.compile(r"^Offentliggjort")).click()
     expected = conn.execute(
         """SELECT count(DISTINCT v.base_id) FROM public.monitor_versions v JOIN public.monitor_editions e USING(version_id)
            WHERE v.case_id=%s AND e.language IN ('da','en') AND e.has_published_file""",
@@ -290,8 +311,9 @@ def phase4_checks(page, conn, folder, user_id):
     if expected:
         expect(pdf.first).to_be_visible()
         assert "europa.eu" in (pdf.first.get_attribute("href") or "")
-    page.get_by_label("Adgang", exact=True).select_option("")
-    expect(page.get_by_role("button", name=re.compile(r"^Offentliggjort \(DA\/EN\)"))).to_be_visible()
+    text.filter(has_text=re.compile(r"^Offentliggjort")).click()
+    expect(total).to_have_text(f"{before} dokumenter")
+    expect(page.locator("section[aria-labelledby=emner] button").first).to_be_visible()
     snapshot(page, folder, "dokumentfiltre")
     # Search hits open the PDF on the matching page.
     page.goto("/soeg?" + urlencode({"q": "toldmyndighederne", "sag": CUSTOMS, "sprog": "da"}))
@@ -324,16 +346,16 @@ def phase4_checks(page, conn, folder, user_id):
 def start_case(page):
     """A chosen start case opens directly; "Mine sager" still shows every case; the choice can be undone."""
     page.goto(case_url(CUSTOMS))
-    page.get_by_role("button", name="Gør til startside").click()
-    # Exact: "Startside" is also a substring of "Gør til startside"; wait for the server action.
-    expect(page.get_by_role("button", name="Startside", exact=True)).to_be_visible()
+    page.get_by_role("button", name="Gør til startside", exact=True).click()
+    # Wait for the server action: the pin's label changes.
+    expect(page.get_by_role("button", name="Fjern som startside", exact=True)).to_be_visible()
     page.goto("/")
     # The router may or may not percent-encode the parentheses of the procedure number.
     expect(page).to_have_url(re.compile(r"/sag/2023%2F0156(\(|%28)COD(\)|%29)"))
     page.goto("/sager")
     expect(page.get_by_test_id("case-card")).to_have_count(len(CASES))
     page.goto(case_url(CUSTOMS))
-    page.get_by_role("button", name="Startside", exact=True).click()
+    page.get_by_role("button", name="Fjern som startside", exact=True).click()
     expect(page.get_by_role("button", name="Gør til startside", exact=True)).to_be_visible()
     page.goto("/")
     expect(page).to_have_url(re.compile(r"/$"))

@@ -1,5 +1,5 @@
 import { ExternalLink, Pin } from "lucide-react";
-import { caseName, dateTime } from "@/lib/format";
+import { caseName } from "@/lib/format";
 import { setStartCase } from "@/lib/actions";
 import type { Phase } from "@/lib/phase";
 import { PhaseStepper, StatusPill } from "@/components/marks";
@@ -8,7 +8,7 @@ const button =
   "inline-flex items-center gap-1.5 rounded-md border border-input px-3 py-2 text-[13px] whitespace-nowrap hover:bg-surface-hover";
 
 /**
- * The case heading: status, identifiers, title, the derived phase and the tabs (passed as children).
+ * The case heading: status, title, identifiers, the derived phase and the tabs (passed as children).
  * The former key-figure tiles live in the tabs, the phase stepper and the documents' right column.
  */
 export function CaseHeader({
@@ -24,7 +24,6 @@ export function CaseHeader({
     title: string | null;
     short_title: string | null;
     details: unknown;
-    last_success: string | null;
   };
   phase: Phase | null;
   today: string;
@@ -38,15 +37,8 @@ export function CaseHeader({
     <header className="flex flex-col gap-5 border-b px-4 pt-6 md:px-10 md:pt-8">
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div className="flex min-w-0 flex-col gap-2">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-2">
+          <div>
             <StatusPill details={c.details} />
-            <span className="font-mono text-xs">{id}</span>
-            {details?.commission_reference && (
-              <span className="font-mono text-xs">
-                {details.commission_reference}
-              </span>
-            )}
-            <span>Opdateret {dateTime(c.last_success)}</span>
           </div>
           <h1
             className="line-clamp-2 text-[clamp(24px,3vw,32px)]"
@@ -54,6 +46,12 @@ export function CaseHeader({
           >
             {caseName(id, c.short_title || c.title)}
           </h1>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-ink-2">
+            <span>{id}</span>
+            {details?.commission_reference && (
+              <span>{details.commission_reference}</span>
+            )}
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <a
@@ -73,19 +71,24 @@ export function CaseHeader({
             <button
               type="submit"
               className={
-                button +
+                "inline-grid size-[38px] place-items-center rounded-md border border-input hover:bg-surface-hover " +
                 (isStart
-                  ? " border-brand bg-brand-tint font-medium hover:bg-brand-tint"
-                  : "")
+                  ? "border-brand bg-brand-tint text-brand hover:bg-brand-tint"
+                  : "text-ink-2")
               }
+              aria-pressed={isStart}
+              aria-label={isStart ? "Fjern som startside" : "Gør til startside"}
               title={
                 isStart
                   ? "Appen åbner på denne sag. Klik for at fjerne."
-                  : "Åbn appen direkte på denne sag"
+                  : "Gør til startside: åbn appen direkte på denne sag"
               }
             >
-              {isStart && <Pin className="size-3.5" aria-hidden="true" />}
-              {isStart ? "Startside" : "Gør til startside"}
+              <Pin
+                className="size-4"
+                fill={isStart ? "currentColor" : "none"}
+                aria-hidden="true"
+              />
             </button>
           </form>
         </div>

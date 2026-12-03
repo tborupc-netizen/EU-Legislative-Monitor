@@ -38,7 +38,8 @@ SIDEBAR = [
     ("Indstillinger", "Indstillinger", "/indstillinger", "h1:Indstillinger"),
     ("Sag (toldreform)", "EU’s toldreform", "/sag/" + CASE, "text:" + CASE),
     ("Fane Møder", "Møder", "fane=moeder", "text:registrerede møderelationer|Kommende møder"),
-    ("Fane Dokumenter", "Dokumenter", "fane=dokumenter", "sel:input[aria-label='Søg i dokumenter']"),
+    ("Fane Dokumenter", "Dokumenter", "fane=dokumenter",
+     "sel:input[aria-label='Søg i dokumenter']|[data-testid='document-count']"),
     ("Fane Datakilder", "Datakilder|Kildestatus", "fane=datakilder", "text:Kildedækning"),
 ]
 
@@ -86,7 +87,8 @@ def create_user(api, admin_key):
 
 
 def click_target(page, label, text):
-    scope = "nav.tabs a" if label.startswith("Fane") else '[data-sidebar="menu-button"]'
+    # "Kildestatus" is a link at the bottom of the case page since December 2026, no longer a tab.
+    scope = "nav.tabs a, main footer a" if label.startswith("Fane") else '[data-sidebar="menu-button"]'
     for option in text.split("|"):
         link = page.locator(scope, has_text=option).first
         if link.count():

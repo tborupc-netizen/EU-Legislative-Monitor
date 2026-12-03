@@ -4,8 +4,8 @@ For every case given, the script compares what a signed-in user sees with what P
 
   documents  every base document over all feed pages, once under each meeting block it is associated
              with and once under "Uden mødetilknytning" if a version has no meeting (no other entries),
-             its version count, the versions shown when a row is expanded, and the filter for documents
-             without a meeting
+             its version count and the versions shown when a row is expanded. Documents without a
+             meeting are placed by date between the meetings, in groups "uden-moede|<first base>"
   meetings   one block per case and date (no repeated date), every block of the case, every base
              document of every block, no "possible duplicate" label, and the next meeting in the header
 
@@ -65,16 +65,20 @@ def database(conn, case):
 LOOSE = "uden-moede"
 
 
-def feed_entries(page):
-    """Every (meeting group, base) entry on every page of the document feed, in order."""
+def feed_entries(page, on_page=None):
+    """Every (meeting group, base) entry on every page of the document feed, in order. The groups of
+    documents without a meeting ("uden-moede|<first base>", one per run between meetings) count as LOOSE.
+    `on_page` is called on each page, e.g. to expand rows there."""
     seen = []
     number = 1
     while True:
         rows = page.get_by_test_id("document-row")
-        expect(rows.first.or_(page.get_by_text("Ingen dokumenter matcher."))).to_be_visible()
-        seen += [tuple(e) for e in page.get_by_test_id("feed-group").evaluate_all(
+        expect(rows.first.or_(page.get_by_text(re.compile(r"^Ingen dokumenter (matcher|endnu)\.$")))).to_be_visible()
+        seen += [(LOOSE if g.startswith(LOOSE) else g, base) for g, base in page.get_by_test_id("feed-group").evaluate_all(
             """els => els.flatMap(g => [...g.querySelectorAll('[data-testid="document-row"]')]
                  .map(r => [g.dataset.group, r.dataset.base]))""")]
+        if on_page:
+            on_page()
         nxt = page.get_by_role("button", name="Næste side")
         if not nxt.is_enabled():
             return seen
@@ -91,7 +95,28 @@ def check_case(page, conn, case, sample=10):
     expect(page.get_by_test_id("document-count")).to_be_visible(timeout=60000)
     loaded = round(monotonic() - started, 1)
     count = int(re.match(r"(\d+)", page.get_by_test_id("document-count").inner_text())[1])
-    entries = feed_entries(page)
+    # Version counts of every row and the expanded versions of a sample, on whichever page they are.
+    multi = sorted((b for b, n in db["bases"].items() if n > 1), key=lambda b: (-db["bases"][b], b))
+    pending = set(multi[:sample])
+    expanded = []
+
+    def expand_here():
+        for base in sorted(pending):
+            row = page.locator(f'[data-testid="document-row"][data-base="{base}"]').first
+            if not row.count():
+                continue
+            # A document is listed under each of its meetings: every entry carries all its versions.
+            expect(row).to_have_attribute("data-versions", str(db["bases"][base]))
+            page.get_by_role("button", name="Vis versioner for " + base, exact=True).first.click()
+            got = {v.get_attribute("data-version") for v in page.get_by_test_id("version-row").all()}
+            if got != db["versions"][base]:
+                result["problems"].append({"versions": base, "database": sorted(db["versions"][base]),
+                                           "ui": sorted(got)})
+            page.get_by_role("button", name="Skjul versioner for " + base, exact=True).first.click()
+            pending.discard(base)
+            expanded.append(base)
+
+    entries = feed_entries(page, expand_here)
     shown = {base for _, base in entries}
     result["documents"] = {"database_bases": len(db["bases"]), "ui_bases": len(shown), "ui_entries": len(entries),
                            "ui_count_label": count, "page_load_seconds": loaded}
@@ -109,25 +134,10 @@ def check_case(page, conn, case, sample=10):
     if got != want:
         result["problems"].append({"meeting_groups": {"missing": sorted(want - got)[:20],
                                                       "extra": sorted(got - want)[:20]}})
-    # Version counts of every row and the expanded versions of a sample (also from later pages).
-    search = page.get_by_role("textbox", name="Søg i dokumenter")
-    multi = sorted((b for b, n in db["bases"].items() if n > 1), key=lambda b: (-db["bases"][b], b))
-    checked = 0
-    for base in multi[:sample]:
-        search.fill(base)
-        # A document is listed under each of its meetings: every entry carries all its versions.
-        row = page.locator(f'[data-testid="document-row"][data-base="{base}"]').first
-        expect(row).to_have_attribute("data-versions", str(db["bases"][base]))
-        page.get_by_role("button", name="Vis versioner for " + base, exact=True).first.click()
-        got = {v.get_attribute("data-version") for v in page.get_by_test_id("version-row").all()}
-        if got != db["versions"][base]:
-            result["problems"].append({"versions": base, "database": sorted(db["versions"][base]), "ui": sorted(got)})
-        page.get_by_role("button", name="Skjul versioner for " + base, exact=True).first.click()
-        checked += 1
-    search.fill("")
-    result["documents"]["expanded_checked"] = checked
-    page.get_by_label("Kun uden mødetilknytning").check()
-    loose = [base for _, base in feed_entries(page)]
+    result["documents"]["expanded_checked"] = len(expanded)
+    if pending:
+        result["problems"].append({"versions_not_found": sorted(pending)})
+    loose = [base for group, base in entries if group == LOOSE]
     result["documents"]["without_meeting"] = {"database": len(db["unlinked"]), "ui": len(loose)}
     if set(loose) != db["unlinked"]:
         result["problems"].append({"without_meeting": {"missing": sorted(db["unlinked"] - set(loose))[:20],

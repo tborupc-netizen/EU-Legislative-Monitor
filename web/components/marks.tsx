@@ -41,7 +41,12 @@ export function SeriesChip({
           {inLink && <span className="sr-only"> ({t.short})</span>}
         </span>
       </TooltipTrigger>
-      <TooltipContent>{t.label}</TooltipContent>
+      <TooltipContent className="max-w-72">
+        <span className="block font-medium">{t.label}</span>
+        {t.description && (
+          <span className="block opacity-80">{t.description}</span>
+        )}
+      </TooltipContent>
     </Tooltip>
   );
 }
@@ -190,6 +195,7 @@ export function SpineDate({
   end,
   today,
   upcoming = false,
+  muted = false,
   empty = "–",
 }: {
   date: string | null;
@@ -197,6 +203,8 @@ export function SpineDate({
   /** Today's ISO date: the year is shown only for other years. */
   today: string;
   upcoming?: boolean;
+  /** A document date rather than a meeting date: shown in grey. */
+  muted?: boolean;
   empty?: string;
 }) {
   if (!date)
@@ -213,6 +221,7 @@ export function SpineDate({
         className={cn(
           "text-[22px] leading-none font-semibold",
           upcoming && "text-brand",
+          muted && "text-faint",
         )}
       >
         {d.day}

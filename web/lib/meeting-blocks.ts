@@ -6,6 +6,7 @@
  */
 import type { Json } from "@/lib/database.types";
 import { bodyLabel } from "@/lib/phase";
+import { englishBodyName } from "@/lib/body-names";
 
 export type Confidence = "confirmed" | "probable" | "possible";
 
@@ -85,7 +86,8 @@ export function bodiesOf(value: Json | unknown): BlockBody[] {
     return [
       {
         key: String(o.key ?? ""),
-        name: text(o.name),
+        // Displayed in English; the registrations below keep the name as collected.
+        name: text(o.name) && englishBodyName(text(o.name)!),
         confidence,
         cancelled: o.cancelled === true,
         meeting_evidence: o.meeting_evidence === true,

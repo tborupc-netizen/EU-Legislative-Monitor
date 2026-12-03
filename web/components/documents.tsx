@@ -3,13 +3,11 @@ import { DocumentTable, type NextMeetingSummary } from "./document-table";
 
 export async function Documents({
   caseId,
-  unlinked = false,
   initialDocument,
   next,
   today,
 }: {
   caseId: string;
-  unlinked?: boolean;
   initialDocument?: string;
   next: NextMeetingSummary;
   today: string;
@@ -20,7 +18,6 @@ export async function Documents({
       key={caseId}
       groups={groups}
       blocks={blocks}
-      unlinked={unlinked}
       initialDocument={initialDocument}
       next={next}
       today={today}

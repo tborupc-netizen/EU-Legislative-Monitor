@@ -8,31 +8,38 @@ export type Tone =
 
 export const documentTypes: Record<
   string,
-  { short: string; label: string; tone: Tone }
+  { short: string; label: string; description?: string; tone: Tone }
 > = {
   ST: {
     short: "Rådsdokument",
-    label: "Rådets standarddokument (ST)",
+    label: "Rådsdokument (ST) · Standard Document",
+    description:
+      "Lovforslag, kompromistekster, rådspositioner, beslutninger og konklusioner",
     tone: "blue",
   },
   WK: {
     short: "Arbejdsdokument",
-    label: "Arbejdsdokument i Rådets arbejdsgrupper (WK)",
+    label: "Arbejdsdokument (WK) · Working Document",
+    description:
+      "Arbejdspapirer, tekniske notater, medlemsstatskommentarer og uformelle kompromisforslag",
     tone: "amber",
   },
   CM: {
     short: "Mødedokument",
-    label: "Meddelelse fra Rådets generalsekretariat, fx dagsorden (CM)",
+    label: "Mødedokument (CM) · Communication",
+    description:
+      "Mødeindkaldelser, dagsordener, mødeændringer og praktiske oplysninger",
     tone: "teal",
   },
   COM: {
     short: "Kommissionen",
-    label: "Dokument fra Europa-Kommissionen (COM)",
+    label: "Kommissionsdokument (COM) · Commission Document",
     tone: "violet",
   },
   SWD: {
     short: "Kommissionen",
-    label: "Arbejdsdokument fra Kommissionens tjenestegrene (SWD)",
+    label:
+      "Arbejdsdokument fra Kommissionens tjenestegrene (SWD) · Staff Working Document",
     tone: "violet",
   },
   SEC: {
@@ -66,11 +73,15 @@ export function documentType(series: string) {
   );
 }
 
-/** Series chip colours (redesign 2a): ST, WK and CM have their own; every other series is neutral. */
+/** Series chip colours: ST, WK and CM have their own, the Commission's series share one. */
 const seriesChips: Record<string, string> = {
   ST: "bg-series-st text-series-st-ink",
   WK: "bg-series-wk text-series-wk-ink",
   CM: "bg-series-cm text-series-cm-ink",
+  COM: "bg-series-com text-series-com-ink",
+  SWD: "bg-series-com text-series-com-ink",
+  SEC: "bg-series-com text-series-com-ink",
+  JOIN: "bg-series-com text-series-com-ink",
 };
 export function seriesChipClass(series: string) {
   return seriesChips[series] ?? "bg-series-other text-series-other-ink";
@@ -90,6 +101,13 @@ export function readableTitle(title: string) {
   const t = title.replace(/\s+/g, " ").trim();
   const m = t.match(fileLabel);
   return shortTitle(m ? (m[1] ?? "") : t);
+}
+/** A short handle of a base document to paste elsewhere: "ST 12969/2026" -> "st12969". */
+export function documentHandle(base: string) {
+  const m = base.match(/^([A-Z][A-Z-]*) (\d+)\/\d{4}\b/);
+  return m
+    ? m[1].toLowerCase().replace(/-/g, "") + m[2]
+    : base.replace(/\s+/g, "").toLowerCase();
 }
 /** The formatted number of a version: "ST 15727/2026 REV 1"; the initial version has no suffix. */
 export function versionNumber(base: string, label: string | null | undefined) {
@@ -149,12 +167,37 @@ const separators = [" - ", " – ", " — "];
 export function shortTitle(title: string) {
   let t = title.replace(/\s+/g, " ").trim();
   if (!t) return "";
+  // A trailing reference block, "[ref. 2026/0265 (COD) - COM (2026) 590 final - 12969/26 + ADD 1-5]",
+  // only repeats numbers; its dashes must not be read as the title's separator.
+  t = t.replace(/\s*\[\s*(ref|réf|doc)\b[^\]]*\]?\s*$/i, "").trim();
   // "Public Procurement Act: Proposal for a REGULATION …" carries a short name before the proposal.
   t = t.replace(/^[^:]{3,60}:\s+(?=(draft )?proposal for)/i, "");
   t = t
     .replace(/^PERMANENT REPRESENTATIVES COMMITTEE \(Part 1\)/i, "Coreper I")
     .replace(/^PERMANENT REPRESENTATIVES COMMITTEE \(Part 2\)/i, "Coreper II")
     .replace(/^COUNCIL OF THE EUROPEAN UNION \((.+)\)$/i, "Rådsmøde ($1)");
+  // Commission documents name what they are before the proposal they accompany:
+  // "COMMISSION STAFF WORKING DOCUMENT EXECUTIVE SUMMARY … Accompanying the document Proposal …".
+  const accompanying = t.search(
+    /\s(accompanying the document|accompanying document to|ledsagedokument til)\b/i,
+  );
+  if (accompanying > 0) {
+    const head = t.slice(0, accompanying).trim();
+    const own = head
+      .replace(
+        /^(commission staff working document|arbejdsdokument fra kommissionens tjenestegrene)\b\s*/i,
+        "",
+      )
+      .trim();
+    return sentenceCase(own.length >= 3 ? own : head);
+  }
+  // "Consultation of the European Economic and Social Committee by the Council on a Proposal for a
+  // Regulation …": the part before the long proposal title says what the document is.
+  const about = t.search(
+    /\s(on|regarding|concerning|om|vedrørende) (a |an |the |et |en )?(draft )?(proposal for|forslag til)\b/i,
+  );
+  if (about >= 10 && about <= 140 && t.length - about > 60)
+    return sentenceCase(t.slice(0, about).trim());
   // The last segment after a separator, when everything before it is a long proposal title.
   const cut = Math.max(
     ...separators.map((s) => t.lastIndexOf(s)),
@@ -169,14 +212,26 @@ export function shortTitle(title: string) {
     if (
       tail.length >= 3 &&
       tail.length <= 180 &&
+      // A segment of words, not only a number or reference.
+      /[a-zæøå]{3}/i.test(tail.replace(/\b(ADD|COR|REV|INIT)\b/g, "")) &&
       /(proposal for|regulation|directive|decision|forordning|direktiv)/i.test(
         head,
       )
     )
       return tail.charAt(0).toUpperCase() + tail.slice(1);
   }
-  if (/^(draft )?proposal for a/i.test(t) && t.length > 120) return "";
-  return t;
+  if (/^(draft )?(proposal for a|forslag til)/i.test(t) && t.length > 120)
+    return "";
+  return sentenceCase(t);
+}
+
+/** "RESUMÉ AF RAPPORTEN OM KONSEKVENSANALYSEN" -> "Resumé af rapporten om konsekvensanalysen".
+ * Only a title written entirely in capitals is changed. */
+function sentenceCase(text: string) {
+  const letters = text.replace(/[^\p{L}]/gu, "");
+  if (letters.length < 8 || letters !== letters.toUpperCase()) return text;
+  const lower = text.toLocaleLowerCase("da");
+  return lower.charAt(0).toLocaleUpperCase("da") + lower.slice(1);
 }
 
 /** Senders and recipients in short Danish form. Personal names are dropped, bodies kept. */

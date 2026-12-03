@@ -6,7 +6,7 @@
  */
 
 export const PHASES = [
-  "Forslag",
+  "Fremsat",
   "Arbejdsgruppe",
   "Coreper/Rådet",
   "Trilog",
