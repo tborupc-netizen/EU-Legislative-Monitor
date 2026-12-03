@@ -1153,6 +1153,17 @@ export type Database = {
         }
         Relationships: []
       }
+      monitor_source_files: {
+        Row: {
+          entity_key: string | null
+          language: string | null
+          observed: string | null
+          source_page: string | null
+          url: string | null
+          version_id: string | null
+        }
+        Relationships: []
+      }
       monitor_unlinked_versions: {
         Row: {
           access: "public" | "partial" | "not_public" | "unknown" | null

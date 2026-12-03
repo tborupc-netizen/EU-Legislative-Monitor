@@ -283,6 +283,10 @@
       true
     ],
     [
+      "public.monitor_source_files",
+      true
+    ],
+    [
       "public.monitor_unlinked_versions",
       true
     ],
@@ -2066,6 +2070,11 @@
       "SELECT"
     ],
     [
+      "public.monitor_source_files",
+      "authenticated",
+      "SELECT"
+    ],
+    [
       "public.monitor_unlinked_versions",
       "authenticated",
       "SELECT"
@@ -2324,6 +2333,11 @@
     ],
     [
       "monitor.source_observation.entity_key",
+      "authenticated",
+      "SELECT"
+    ],
+    [
+      "monitor.source_observation.file_link",
       "authenticated",
       "SELECT"
     ],

@@ -128,7 +128,8 @@ function PdfLinks({ releases, id }: { releases: Release[]; id: string }) {
 
 /** A text the reader can open: an official DA/EN file, or a public copy in the Austrian EU database. */
 const hasText = (v: Version) =>
-  v.releases.length > 0 || (v.access === "public" && Boolean(v.sourcePage));
+  v.releases.length > 0 ||
+  (v.access === "public" && Boolean(v.sourceFile || v.sourcePage));
 
 /** Access in words; never colour alone. A published text links to the PDF. */
 export function Availability({
@@ -157,8 +158,28 @@ export function Availability({
     public: { icon: null, label: "Offentlig, intet direkte link" },
     unknown: { icon: null, label: "Ikke offentliggjort" },
   };
-  // Public according to the Austrian Parliament's EU database, which shows the file on its item
-  // page: link to that page. The file itself is never fetched or linked by the app.
+  // Public according to the Austrian Parliament's EU database. An English copy links straight to
+  // the PDF the database lists; the app only links to it and never fetches it.
+  const english = versions.find((v) => v.access === "public" && v.sourceFile);
+  if (english?.sourceFile)
+    return (
+      <a
+        href={english.sourceFile}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={
+          "Åbn PDF på engelsk – " +
+          english.id +
+          " – i Østrigs parlaments EU-database"
+        }
+        title="Offentlig ifølge Østrigs parlaments EU-database. Linket åbner den engelske PDF dér."
+        className="relative z-10 inline-flex items-center gap-1 rounded-sm border border-published-line bg-published px-2 py-0.5 text-xs whitespace-nowrap text-fresh-ink hover:underline"
+      >
+        EN · AT
+        <ExternalLink className="size-3" aria-hidden="true" />
+      </a>
+    );
+  // A German copy only: link to the item page, where the file is shown.
   const austrian = versions.find((v) => v.access === "public" && v.sourcePage);
   if (austrian?.sourcePage)
     return (

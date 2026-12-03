@@ -1,5 +1,9 @@
 import "server-only";
-import { evidenceLink, sourceLink } from "@/lib/document-labels";
+import {
+  austrianFileLink,
+  evidenceLink,
+  sourceLink,
+} from "@/lib/document-labels";
 import { parseHeader, type Header } from "@/lib/present";
 import { getClient } from "@/lib/server";
 import { recentSince } from "@/lib/format";
@@ -133,6 +137,27 @@ export async function documentGroups(caseId: string) {
       if (e.entity_key && url && !austrianPages.has(e.entity_key))
         austrianPages.set(e.entity_key, url);
     }
+  // A direct link to the public English PDF the Austrian EU database lists for such a version
+  // (monitor_source_files, set only for English copies). German copies keep the item page only.
+  const austrianFiles = new Map<string, string>();
+  if (unlinkedPublic.length)
+    for (const f of await optional(() =>
+      byIds(
+        unlinkedPublic.map((id) => id + "@en"),
+        (keys) =>
+          pages((a, b) =>
+            db
+              .from("monitor_source_files")
+              .select("version_id,language,url")
+              .in("entity_key", keys)
+              .order("entity_key")
+              .range(a, b),
+          ),
+      ),
+    )) {
+      const url = f.language === "en" ? austrianFileLink(f.url) : null;
+      if (f.version_id && url) austrianFiles.set(f.version_id, url);
+    }
   const meetingInfo = new Map(
     meetings.map((m) => [
       m.block_id,
@@ -203,6 +228,8 @@ export async function documentGroups(caseId: string) {
             access: String(v.access ?? "unknown"),
             // Only for a public version without an official file (see austrianPages).
             sourcePage: austrianPages.get(v.version_id) ?? null,
+            // The English PDF in the Austrian EU database, linked only (see austrianFiles).
+            sourceFile: austrianFiles.get(v.version_id) ?? null,
             // Council distribution marking (LIMITE), shown apart from the access status.
             markings: v.markings ?? [],
             isNew: fresh.has(v.version_id) || fresh.has(v.base_id),

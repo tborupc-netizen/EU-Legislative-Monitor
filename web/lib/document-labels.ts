@@ -55,6 +55,28 @@ export function evidenceLink(value: string | null | undefined) {
     return null;
   }
 }
+/**
+ * The address of a public English PDF in the Austrian Parliament's EU database, as its item page lists
+ * it (https://www.parlament.gv.at/dokument/XXVIII/EU/105993/imfname_11708943.pdf). Only linked, never
+ * fetched; any other host, path, query or file type gives null.
+ */
+export function austrianFileLink(value: string | null | undefined) {
+  if (!value) return null;
+  try {
+    const u = new URL(value);
+    return u.protocol === "https:" &&
+      !u.username &&
+      !u.password &&
+      !u.search &&
+      !u.hash &&
+      u.hostname === "www.parlament.gv.at" &&
+      /^\/dokument\/[A-Z]+\/EU\/\d+\/[A-Za-z0-9_.-]+\.pdf$/.test(u.pathname)
+      ? u.href
+      : null;
+  } catch {
+    return null;
+  }
+}
 export function docDate(value: string | null | undefined, withTime = false) {
   if (!value) return "—";
   return new Intl.DateTimeFormat("da-DK", {

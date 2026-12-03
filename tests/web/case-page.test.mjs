@@ -7,6 +7,7 @@ import test from "node:test";
 const { readableTitle, documentHandle, outlookSearch, topicOf, documentType } = await import("../../web/lib/present.ts");
 const { englishBodyName, englishNamesByCode, noticeTitle, readableEnglishBody } = await import("../../web/lib/body-names.ts");
 const { feedOf } = await import("../../web/lib/feed.ts");
+const { austrianFileLink, evidenceLink } = await import("../../web/lib/document-labels.ts");
 
 test("a trailing reference block is not the title; the part before the proposal is", () => {
   const title =
@@ -188,4 +189,24 @@ test("a document under a confirmed meeting is not repeated under a probable one 
   assert.equal(feed[1].rows[0].versions.length, 2);
   // Without any other document the probable block disappears from the feed.
   assert.deepEqual(feedOf(docs.slice(0, 1), blocks).map((g) => g.info.id), ["c"]);
+});
+
+test("a public English PDF in the Austrian EU database is linked only at its exact address", () => {
+  const pdf = "https://www.parlament.gv.at/dokument/XXVIII/EU/105993/imfname_11708943.pdf";
+  assert.equal(austrianFileLink(pdf), pdf);
+  for (const bad of [
+    "http://www.parlament.gv.at/dokument/XXVIII/EU/105993/imfname_11708943.pdf",
+    "https://parlament.gv.at.example.org/dokument/XXVIII/EU/105993/a.pdf",
+    "https://user:pw@www.parlament.gv.at/dokument/XXVIII/EU/105993/a.pdf",
+    "https://www.parlament.gv.at/dokument/XXVIII/EU/105993/a.pdf?download=1",
+    "https://www.parlament.gv.at/dokument/XXVIII/EU/105993/a.docx",
+    "https://www.parlament.gv.at/gegenstand/XXVIII/EU/105993",
+    "javascript:alert(1)",
+    null,
+  ])
+    assert.equal(austrianFileLink(bad), null, String(bad));
+  // The item page stays an evidence link; a file address is not one.
+  assert.equal(evidenceLink("https://www.parlament.gv.at/gegenstand/XXVIII/EU/105993"),
+    "https://www.parlament.gv.at/gegenstand/XXVIII/EU/105993");
+  assert.equal(evidenceLink(pdf), null);
 });
