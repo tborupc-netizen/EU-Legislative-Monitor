@@ -189,7 +189,7 @@ export async function Overview({
   searchParams,
 }: {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
-} = {}) {
+}) {
   const params = searchParams ? await searchParams : {};
   const one = (v: string | string[] | undefined) =>
     Array.isArray(v) ? v[0] : v;
