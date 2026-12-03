@@ -1384,15 +1384,23 @@ def reevaluate(batch, transport, queue, run, settings):
 
 def revisit_items(queue, case, now, settings):
     """Case documents processed longer ago than the item revisit interval return to the queue, and
-    items that failed three times are retried after the search revisit interval."""
+    items that failed three times are retried after the search revisit interval.
+
+    A case document whose cached item was read before file links were parsed, and that shows a
+    public file, also returns to the queue (origin "links"): otherwise it would keep the link to the
+    item page until the revisit interval, because a processed row is not read again before that."""
     old = (now - timedelta(days=settings.item_revisit_days)).isoformat()
     retry = (now - timedelta(days=settings.revisit_days)).isoformat()
-    for (c, _), entry in queue.pending.items():
+    for (c, url), entry in queue.pending.items():
         if c != case:
             continue
         if entry.state == "processed" and entry.result in ("confirmed", "probable", "possible") \
                 and entry.processed and entry.processed < old:
             entry.state, entry.origin = "pending", "revisit"
+        elif entry.state == "processed" and entry.result in ("confirmed", "probable", "possible"):
+            cached = queue.cache.get(queue.aliases.get(url, url))
+            if cached and _without_links(cached[1]):
+                entry.state, entry.origin = "pending", "links"
         elif entry.state == "failed" and entry.attempts >= 3 and (entry.processed or "") < retry:
             entry.attempts = 0
 
@@ -1405,7 +1413,7 @@ def promote_held(queue, case):
 
 
 ORIGIN_RANK = {"term": 0, "changed": 0, "agenda": 1, "session": 1, "proposal": 2, "reference": 2,
-               "referenced": 2, "council": 2, "reevaluate": 2, "samesession": 3, "revisit": 6}
+               "referenced": 2, "council": 2, "reevaluate": 2, "links": 2, "samesession": 3, "revisit": 6}
 TASK_RANK = {"current": 0, "historical": 1, "discovery": 2, "revisit": 5}
 
 

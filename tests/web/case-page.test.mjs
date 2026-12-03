@@ -210,3 +210,19 @@ test("a public English PDF in the Austrian EU database is linked only at its exa
     "https://www.parlament.gv.at/gegenstand/XXVIII/EU/105993");
   assert.equal(evidenceLink(pdf), null);
 });
+
+test("a document that refers to an agenda item is not an agenda", () => {
+  // Shape of a WK title in the Austrian EU database (synthetic file name and countries).
+  const comments = readableTitle(
+    "Synthetic Markets Act – Initial comments and questions from Member States (AT, DK, SE) on doc. 10001/99 INIT " +
+      "following the Working Party on Competitiveness and Growth (Internal Market) meeting on 22 September 2099 (agenda item 2.)",
+  );
+  assert.equal(topicOf(comments), "Bemærkninger");
+  assert.equal(topicOf("Notat om dagsordenspunkt 3"), "Notat");
+  assert.equal(topicOf("Presidency note on agenda points 4 and 5"), "Notat");
+  // Real agendas keep their topic.
+  assert.equal(topicOf("Provisional agenda"), "Dagsorden");
+  assert.equal(topicOf("Draft agenda for the meeting"), "Dagsorden");
+  assert.equal(topicOf("Revised agenda"), "Dagsorden");
+  assert.equal(topicOf("Dagsorden"), "Dagsorden");
+});

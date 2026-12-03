@@ -489,6 +489,33 @@ class Collection(AtCase):
         transport.cache[restricted.url] = (T0, restricted)
         self.assertIs(transport.cached(restricted.url), restricted)  # nothing public: no new request
 
+    def test_processed_case_document_cached_before_file_links_is_read_again_in_the_next_run(self):
+        """3 December 2026 (CM 5224/2026): a case document processed before file links were parsed kept
+        the link to the item page, because a processed row was only read again after the item revisit
+        interval (90 days). It now returns to the queue once, and its file link is recorded."""
+        self.run_at()
+        url = at.ITEM.format(gp="XXVIII", inr=200)
+        queue = at.load_queue(self.store.db)
+        fetched, page = queue.cache[url]
+        old = json.loads(at.dump_item(page))
+        for key in ("file_link", "file_link_checked"):
+            old.pop(key)
+        for c in old["copies"]:
+            c.pop("file_link")
+        queue.cache[url] = (fetched, at.load_item(json.dumps(old)))
+        queue.dirty_cache.add(url)
+        with self.store.db:
+            at.save_queue(self.store.db, queue)
+        get = at.ROOT + "/gegenstand/XXVIII/EU/200?json=TRUE"
+        batch, outcome, _, client = self.run_at(historical=False)
+        self.assertIn(get, [c[1] for c in client.calls if c[0] == "GET"])
+        self.assertEqual(outcome.queue.pending[CASE, url].state, "processed")
+        links = {key: data.get("at_file_link") for kind, key, _, data in batch.facts if kind == "language"}
+        self.assertEqual(links["ST 12345/2026 INIT@en"], at.ROOT + "/dokument/XXVIII/EU/200/imfname_2.pdf")
+        # Once read with its links, the item is not read again before the revisit interval.
+        _, _, _, client = self.run_at(historical=False)
+        self.assertNotIn(get, [c[1] for c in client.calls if c[0] == "GET"])
+
 
 class Queue(AtCase):
     """Phase 6E: the persistent queue under small budgets, interruptions and source failures."""
