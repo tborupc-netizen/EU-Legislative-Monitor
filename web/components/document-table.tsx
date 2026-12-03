@@ -2,20 +2,21 @@
 import { useMemo, useState } from "react";
 import {
   CalendarDays,
+  Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Copy,
   EyeOff,
   Lock,
-  Search,
   Send,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { docDate, translateSubject } from "@/lib/document-labels";
 import { relativeDay, shortDate } from "@/lib/format";
 import {
+  documentHandle,
   documentType,
   isFileLabel,
   readableTitle,
@@ -24,6 +25,7 @@ import {
   versionNumber,
 } from "@/lib/present";
 import type { DocumentGroup, MeetingGroupInfo } from "@/lib/documents";
+import { feedOf, type FeedGroup, type Row } from "@/lib/feed";
 import {
   Mark,
   SeriesChip,
@@ -37,9 +39,9 @@ type Version = DocumentGroup["versions"][number];
 type Release = Version["releases"][number];
 
 /** Feed entries per page: one entry is a document under one meeting. */
-const PAGE = 25;
-/** The group of documents without a meeting association. */
-const LOOSE = "uden-moede";
+const PAGE = 50;
+/** The topic filter's value for documents without a derived topic. */
+const NO_TOPIC = "\u0000";
 /** Series filter groups, coarse enough for a quick look. */
 const groupsOfSeries: Record<string, string[]> = {
   ST: ["ST"],
@@ -85,7 +87,9 @@ export function describe(group: { id: string; versions: Version[] }) {
 }
 
 function PdfLinks({ releases, id }: { releases: Release[]; id: string }) {
-  const byLanguage = ["en", "da"].flatMap((lang) => {
+  // With a Danish text the English one adds nothing to the list; it stays in the details.
+  const languages = releases.some((r) => r.language === "da") ? ["da"] : ["en"];
+  const byLanguage = languages.flatMap((lang) => {
     const files = releases.filter((r) => r.language === lang);
     return files.map((f, i) => ({ ...f, part: files.length > 1 ? i + 1 : 0 }));
   });
@@ -180,48 +184,12 @@ function MeetingChip({ versions }: { versions: Version[] }) {
   );
 }
 
-type Row = {
-  key: string;
-  base: string;
-  /** Every version of the document (only those without a meeting under "Uden møde"). */
-  versions: Version[];
-  /** The versions associated with this group's meeting, newest first. */
-  linked: Version[];
-};
-type FeedGroup = { key: string; info: MeetingGroupInfo | null; rows: Row[] };
 export type NextMeetingSummary = {
   block: string | null;
   date: string;
   kind: string;
   forum: string;
 } | null;
-
-/** A filter toggle: a real checkbox that looks like a button. */
-function Toggle({
-  label,
-  name,
-  checked,
-  onChange,
-}: {
-  label: string;
-  name: string;
-  checked: boolean;
-  onChange: (v: boolean) => void;
-}) {
-  return (
-    <label className="relative inline-flex h-9 cursor-pointer items-center rounded-md border border-input px-3 text-[13px] whitespace-nowrap select-none hover:bg-surface-hover has-checked:border-brand has-checked:bg-brand-tint has-checked:font-medium has-focus-visible:outline-2 has-focus-visible:outline-ring">
-      {/* A real checkbox, invisible on top of the button, so clicks and keys reach the input itself. */}
-      <input
-        type="checkbox"
-        className="absolute inset-0 m-0 cursor-pointer appearance-none opacity-0"
-        aria-label={name}
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-      />
-      {label}
-    </label>
-  );
-}
 
 /** Rows of the right column that also work as filters. */
 function FilterRow({
@@ -253,6 +221,13 @@ function FilterRow({
   );
 }
 
+/** "3. nov." or "3. nov. – 12. nov. 2026" for the documents of a group without a meeting. */
+function dateSpan([newest, oldest]: [string, string]) {
+  if (!newest) return "uden dato";
+  if (!oldest || oldest === newest) return "dateret " + shortDate(newest);
+  return "dateret " + shortDate(oldest) + " – " + shortDate(newest);
+}
+
 const levels: Record<string, string> = {
   probable: "Sandsynlig behandling",
   possible: "Mulig behandling",
@@ -261,23 +236,19 @@ const levels: Record<string, string> = {
 export function DocumentTable({
   groups,
   blocks,
-  unlinked,
   initialDocument,
   next,
   today,
 }: {
   groups: DocumentGroup[];
   blocks: Record<string, MeetingGroupInfo>;
-  unlinked: boolean;
   initialDocument?: string;
   next: NextMeetingSummary;
   today: string;
 }) {
-  const [query, setQuery] = useState(""),
-    [series, setSeries] = useState(""),
+  const [series, setSeries] = useState(""),
     [access, setAccess] = useState(""),
-    [onlyLoose, setOnlyLoose] = useState(unlinked),
-    [onlyNew, setOnlyNew] = useState(false),
+    [topic, setTopic] = useState<string | null>(null),
     [page, setPage] = useState(0),
     [expanded, setExpanded] = useState<string[]>([]),
     [selected, setSelected] = useState<string | null>(
@@ -296,6 +267,7 @@ export function DocumentTable({
   // The right column: counts over all documents of the case, independent of the filters.
   const totals = useMemo(() => {
     const bySeries: Record<string, number> = {};
+    const byTopic = new Map<string, number>();
     let published = 0;
     for (const g of groups) {
       const k = Object.keys(groupsOfSeries).find((s) =>
@@ -303,83 +275,47 @@ export function DocumentTable({
       );
       if (k) bySeries[k] = (bySeries[k] ?? 0) + 1;
       if (g.versions.some((v) => v.releases.length)) published++;
+      const t = described.get(g.id)?.topic ?? NO_TOPIC;
+      byTopic.set(t, (byTopic.get(t) ?? 0) + 1);
     }
+    // Most frequent topics first; documents without a topic last.
+    const topics = [...byTopic].sort(
+      ([a, x], [b, y]) =>
+        Number(a === NO_TOPIC) - Number(b === NO_TOPIC) ||
+        y - x ||
+        a.localeCompare(b, "da"),
+    );
     const atNext = next?.block
       ? groups.filter((g) =>
           g.versions.some((v) => v.meetings.some((m) => m.id === next.block)),
         ).length
       : 0;
-    return { bySeries, published, closed: groups.length - published, atNext };
-  }, [groups, next]);
+    return {
+      bySeries,
+      topics,
+      published,
+      closed: groups.length - published,
+      atNext,
+    };
+  }, [groups, described, next]);
   // Filters work per base document, as in the earlier table; the count is of base documents.
   const data = useMemo(() => {
-    const needle = query.trim().toLocaleLowerCase("da");
     const allowed = series ? groupsOfSeries[series] : null;
     return groups.flatMap((group) => {
-      const versions = onlyLoose
-        ? group.versions.filter((v) => !v.meetings.length)
-        : group.versions;
-      if (!versions.length) return [];
-      const d = described.get(group.id)!;
+      const versions = group.versions;
       const published = versions.some((v) => v.releases.length);
       if (allowed && !allowed.includes(versions[0].type)) return [];
       if (access === "open" && !published) return [];
       if (access === "closed" && published) return [];
-      if (onlyNew && !versions.some((v) => v.isNew)) return [];
-      const haystack = [
-        group.id,
-        d.title,
-        d.fullTitle,
-        d.topic,
-        d.from,
-        d.to,
-        ...versions.map((v) => v.id + " " + v.title),
-      ]
-        .join(" ")
-        .toLocaleLowerCase("da");
-      if (needle && !haystack.includes(needle)) return [];
+      if (
+        topic !== null &&
+        (described.get(group.id)?.topic ?? NO_TOPIC) !== topic
+      )
+        return [];
       return [{ id: group.id, versions }];
     });
-  }, [groups, described, query, series, access, onlyLoose, onlyNew]);
-  // The feed: each document under every meeting one of its versions is associated with, and the
-  // versions without a meeting under "Uden mødetilknytning". Newest meetings first.
-  const feed = useMemo(() => {
-    const rows = new Map<string, Row[]>();
-    for (const doc of data) {
-      const linked = new Map<string, Version[]>();
-      for (const v of doc.versions) {
-        const keys = v.meetings.length ? v.meetings.map((m) => m.id) : [LOOSE];
-        for (const k of new Set(keys)) linked.set(k, [...(linked.get(k) ?? []), v]);
-      }
-      for (const [k, list] of linked) {
-        if (k !== LOOSE && !blocks[k]) continue;
-        rows.set(k, [
-          ...(rows.get(k) ?? []),
-          { key: k + "|" + doc.id, base: doc.id, versions: doc.versions, linked: list },
-        ]);
-      }
-    }
-    const order = [...rows.keys()]
-      .filter((k) => k !== LOOSE)
-      .sort((a, b) => {
-        const x = blocks[a].date ?? "",
-          y = blocks[b].date ?? "";
-        if (!x !== !y) return x ? -1 : 1;
-        return y.localeCompare(x) || a.localeCompare(b);
-      });
-    if (rows.has(LOOSE)) order.push(LOOSE);
-    return order.map((k) => ({
-      key: k,
-      info: k === LOOSE ? null : blocks[k],
-      rows: rows
-        .get(k)!
-        .sort(
-          (a, b) =>
-            b.linked[0].date.localeCompare(a.linked[0].date) ||
-            b.base.localeCompare(a.base, "da", { numeric: true }),
-        ),
-    }));
-  }, [data, blocks]);
+  }, [groups, described, series, access, topic]);
+  const feed = useMemo(() => feedOf(data, blocks), [data, blocks]);
   const entries = useMemo(
     () => feed.flatMap((g) => g.rows.map((row) => ({ group: g, row }))),
     [feed],
@@ -397,6 +333,7 @@ export function DocumentTable({
       shown.push({
         key: e.group.key,
         info: e.group.info,
+        range: e.group.range,
         rows: [e.row],
         continued: i === 0 && e.group.rows[0] !== e.row,
       });
@@ -407,59 +344,9 @@ export function DocumentTable({
       setPage(0);
     };
   }
-  // Sized to the chosen option where the browser supports it, so the filters fit on one line.
-  const field =
-    "h-9 rounded-md border border-input bg-background px-3 text-[13px] [field-sizing:content] hover:bg-surface-hover";
   return (
     <div className="grid gap-x-10 gap-y-6 desk:grid-cols-[minmax(0,1fr)_280px]">
       <section aria-label="Dokumentoversigt" className="flex min-w-0 flex-col gap-6">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative min-w-[200px] flex-1">
-            <Search className="pointer-events-none absolute top-2.5 left-3 size-4 text-faint" />
-            <Input
-              aria-label="Søg i dokumenter"
-              placeholder="Søg i titel, nummer, afsender…"
-              className="h-9 rounded-md border-input pl-9 text-[13px] md:text-[13px]"
-              value={query}
-              onChange={(e) => reset(setQuery)(e.target.value)}
-            />
-          </div>
-          <select
-            className={field}
-            aria-label="Dokumenttype"
-            value={series}
-            onChange={(e) => reset(setSeries)(e.target.value)}
-          >
-            <option value="">Alle typer</option>
-            {present.map(([k]) => (
-              <option key={k} value={k}>
-                {k === "KOM" ? "Kommissionen" : k + " · " + seriesName(k)}
-              </option>
-            ))}
-          </select>
-          <select
-            className={field}
-            aria-label="Adgang"
-            value={access}
-            onChange={(e) => reset(setAccess)(e.target.value)}
-          >
-            <option value="">Alle</option>
-            <option value="open">Med offentlig PDF</option>
-            <option value="closed">Uden offentlig PDF</option>
-          </select>
-          <Toggle
-            label="Kun nye"
-            name="Kun nye"
-            checked={onlyNew}
-            onChange={reset(setOnlyNew)}
-          />
-          <Toggle
-            label="Uden møde"
-            name="Kun uden mødetilknytning"
-            checked={onlyLoose}
-            onChange={reset(setOnlyLoose)}
-          />
-        </div>
         <ol className="flex flex-col" aria-label="Dokumenter efter møde">
           {shown.map((g) => (
             <li
@@ -470,9 +357,10 @@ export function DocumentTable({
             >
               <SpineDate
                 today={today}
-                date={g.info?.date ?? null}
+                date={g.info ? g.info.date : (g.range?.[0] ?? null)}
                 end={g.info?.endDate}
                 upcoming={g.info?.timing === "upcoming_or_today"}
+                muted={!g.info}
                 empty={g.info ? "?" : "–"}
               />
               <SpineDot
@@ -508,7 +396,8 @@ export function DocumentTable({
                   </div>
                   {!g.info ? (
                     <span className="text-[13px] text-faint">
-                      Dokumenter der ikke er knyttet til et møde
+                      Ikke knyttet til et møde
+                      {g.range && " · " + dateSpan(g.range)}
                     </span>
                   ) : (
                     g.info.agenda.length > 0 && (
@@ -545,7 +434,7 @@ export function DocumentTable({
         </ol>
         {!data.length && (
           <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
-            Ingen dokumenter matcher.
+            {groups.length ? "Ingen dokumenter matcher." : "Ingen dokumenter endnu."}
           </p>
         )}
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
@@ -645,7 +534,7 @@ export function DocumentTable({
               count={totals.published}
               onClick={() => reset(setAccess)(access === "open" ? "" : "open")}
             >
-              Offentliggjort (DA/EN)
+              Offentliggjort
             </FilterRow>
             <FilterRow
               pressed={access === "closed"}
@@ -658,6 +547,33 @@ export function DocumentTable({
             </FilterRow>
           </ul>
         </section>
+        {totals.topics.length > 0 && (
+          <section className="flex flex-col gap-2" aria-labelledby="emner">
+            <h2
+              id="emner"
+              className="font-mono text-[11px] font-normal text-faint"
+              title="Emnet er udledt af titel, kildens emnemærkning eller dokumenthoved"
+            >
+              EMNE
+            </h2>
+            <ul>
+              {totals.topics.map(([t, n]) => (
+                <FilterRow
+                  key={t}
+                  pressed={topic === t}
+                  count={n}
+                  onClick={() => reset(setTopic)(topic === t ? null : t)}
+                >
+                  {t === NO_TOPIC ? (
+                    <span className="text-muted-foreground">Uden emne</span>
+                  ) : (
+                    t
+                  )}
+                </FilterRow>
+              ))}
+            </ul>
+          </section>
+        )}
       </aside>
       {selected && (
         <DocumentSheet
@@ -668,6 +584,42 @@ export function DocumentTable({
         />
       )}
     </div>
+  );
+}
+
+/** Copies a short document name ("st12969", "wk1496") to paste elsewhere. */
+function CopyHandle({ base }: { base: string }) {
+  const [copied, setCopied] = useState(false);
+  const handle = documentHandle(base);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(handle);
+    } catch {
+      // Without the clipboard API (an insecure context), the selection route still works.
+      const field = document.createElement("textarea");
+      field.value = handle;
+      document.body.append(field);
+      field.select();
+      document.execCommand("copy");
+      field.remove();
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  }
+  const Icon = copied ? Check : Copy;
+  return (
+    <button
+      type="button"
+      onClick={copy}
+      aria-label={"Kopiér dokumentnavn " + handle}
+      title={copied ? "Kopieret: " + handle : "Kopiér " + handle}
+      className="relative z-10 inline-grid size-5 place-items-center rounded-sm text-faint hover:bg-line-soft hover:text-foreground"
+    >
+      <Icon className="size-3" aria-hidden="true" />
+      <span className="sr-only" aria-live="polite">
+        {copied ? "Kopieret" : ""}
+      </span>
+    </button>
   );
 }
 
@@ -686,7 +638,12 @@ function DocumentRow({
 }) {
   const v = row.linked[0];
   const suffix = versionNumber(row.base, v.label).slice(row.base.length);
-  const isNew = row.versions.some((x) => x.isNew);
+  // The topic leads the title, unless the title already starts with it ("Dagsorden", "Forslagets tekst").
+  const lead =
+    d.topic &&
+    !d.title.toLocaleLowerCase("da").startsWith(d.topic.toLocaleLowerCase("da"))
+      ? d.topic
+      : null;
   const markings = [...new Set(row.linked.flatMap((x) => x.markings))];
   return (
     <>
@@ -698,11 +655,16 @@ function DocumentRow({
       >
         <SeriesChip series={v.type} className="relative z-10 w-10" />
         <div className="flex min-w-0 flex-col gap-0.5">
-          <span
-            className="text-sm font-medium break-words"
-            title={d.fullTitle || d.title}
-          >
-            {d.title}
+          <span className="text-sm break-words" title={d.fullTitle || d.title}>
+            {lead && (
+              <strong
+                className="font-semibold"
+                title="Emne udledt af titel eller dokumenthoved"
+              >
+                {lead}:{" "}
+              </strong>
+            )}
+            <span className={lead ? undefined : "font-medium"}>{d.title}</span>
           </span>
           <span className="flex flex-wrap items-center gap-x-1 text-xs text-faint">
             {/* The number opens the details; the whole row is its click target. */}
@@ -714,11 +676,7 @@ function DocumentRow({
               {row.base}
             </button>
             {suffix && <span className="font-mono">{suffix.trim()}</span>}
-            {d.topic && (
-              <span title="Udledt af titel eller dokumenthoved">
-                · {d.topic}
-              </span>
-            )}
+            <CopyHandle base={row.base} />
             <span>· {docDate(v.date)}</span>
             {row.versions.length > 1 && (
               <span>
@@ -766,7 +724,6 @@ function DocumentRow({
               {markings.join(", ")}
             </span>
           )}
-          {isNew && <Mark>Ny</Mark>}
           <Availability versions={row.linked} />
         </div>
       </li>
@@ -786,7 +743,6 @@ function DocumentRow({
                     {x.markings.join(", ")}
                   </span>
                 )}
-                {x.isNew && <Mark>Ny</Mark>}
                 <span className="text-faint">{docDate(x.date)}</span>
                 <MeetingChip versions={[x]} />
                 <span className="ms-auto">

@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/sidebar";
 import { caseName, caseUrl } from "@/lib/format";
 import { LinkPending } from "@/components/link-pending";
+import { TOPBAR_END } from "@/components/topbar";
 const menu = [
   ["/sager", "Mine sager", LayoutGrid],
   ["/tilfoej", "Tilføj sag", Plus],
@@ -75,8 +76,8 @@ function Navigation({
   }
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="border-b px-4 py-[18px] group-data-[collapsible=icon]:px-2">
-        <Link href="/sager" className="flex items-center gap-2.5">
+      <SidebarHeader className="flex-row items-center gap-2 border-b px-4 py-[18px] group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:px-2">
+        <Link href="/sager" className="flex min-w-0 flex-1 items-center gap-2.5">
           <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-brand text-white">
             <Landmark size={18} aria-hidden="true" />
           </span>
@@ -85,6 +86,10 @@ function Navigation({
             <span className="text-xs text-muted-foreground">Sager i Rådet</span>
           </span>
         </Link>
+        <SidebarTrigger
+          className="shrink-0 text-muted-foreground"
+          title="Skift sidepanel"
+        />
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup className="px-2.5 py-3 group-data-[collapsible=icon]:px-2">
@@ -156,9 +161,15 @@ export function Shell({
           Gå til indhold
         </a>
         <header className="flex h-12 items-center gap-3 border-b px-4 md:px-6">
-          <SidebarTrigger />
-          <span className="h-4 border-l" />
+          {/* On phones the sidebar is a drawer, so it needs an opener outside it. */}
+          <SidebarTrigger className="md:hidden" />
+          <span className="h-4 border-l md:hidden" />
           <span className="truncate text-sm font-medium">{name}</span>
+          {/* A page puts its own status here, e.g. the case's last update (components/topbar.tsx). */}
+          <div
+            id={TOPBAR_END}
+            className="ms-auto shrink-0 text-xs whitespace-nowrap text-muted-foreground"
+          />
         </header>
         {/* The case page lays out its own full-width header and body; other pages get the padding. */}
         <main

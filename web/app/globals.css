@@ -47,13 +47,15 @@
   --color-surface-hover: #f7f8f6;
   --color-surface-next: oklch(0.96 0.02 170);
   --color-next-ink: oklch(0.36 0.07 170);
-  /* Document series chips: ST, WK, CM; every other series is neutral. */
-  --color-series-st: oklch(0.95 0.03 230);
-  --color-series-st-ink: oklch(0.4 0.1 230);
-  --color-series-wk: oklch(0.95 0.05 85);
-  --color-series-wk-ink: oklch(0.45 0.1 65);
-  --color-series-cm: oklch(0.95 0.035 170);
-  --color-series-cm-ink: oklch(0.38 0.07 170);
+  /* Document series chips: ST, WK, CM and the Commission; every other series is neutral. */
+  --color-series-st: oklch(0.93 0.045 255);
+  --color-series-st-ink: oklch(0.38 0.14 260);
+  --color-series-wk: oklch(0.94 0.06 60);
+  --color-series-wk-ink: oklch(0.44 0.12 45);
+  --color-series-cm: oklch(0.94 0.04 320);
+  --color-series-cm-ink: oklch(0.4 0.12 320);
+  --color-series-com: oklch(0.94 0.035 25);
+  --color-series-com-ink: oklch(0.44 0.12 30);
   --color-series-other: #f0f1ed;
   --color-series-other-ink: #525855;
   /* "Ny", "Kommende" and published text. */

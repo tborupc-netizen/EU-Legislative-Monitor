@@ -47,30 +47,29 @@ Workflowen starter en midlertidig Supabase-instans, gendanner standardbranchens 
 
 Appen er bygget op om de fulgte lovgivningssager.
 
-- **Mine sager** viser ét kort pr. sag med status, fase, næste bekræftede møde og de tre nyeste grunddokumenter. »Ny« markerer et dokument, hvor dokumentet eller en af dets versioner er set første gang inden for de seneste 14 dage. Hver sag har sin egen side med fanerne **Dokumenter**, **Møder** og **Kildestatus**. Fanerne viser antal grunddokumenter og bekræftede mødedatoer.
-- **Gør til startside** på en sag får appen til at åbne direkte på den sag. Valget gemmes i en cookie i den aktuelle browser og kan fjernes med samme knap. **Mine sager** viser altid alle sager.
-- **Fasen** (Forslag, Arbejdsgruppe, Coreper/Rådet, Trilog, Vedtaget) udledes kun af kildedata i `web/lib/phase.ts`:
+- **Mine sager** viser ét kort pr. sag med status, fase, næste bekræftede møde og de tre nyeste grunddokumenter. »Ny« markerer et dokument, hvor dokumentet eller en af dets versioner er set første gang inden for de seneste 14 dage. Hver sag har sin egen side med fanerne **Dokumenter** og **Møder**. Fanerne viser antal grunddokumenter og bekræftede mødedatoer. **Kildestatus** er et link nederst på sagssiden. Sagens seneste opdatering står i øverste højre hjørne af topbjælken.
+- **Gør til startside** (knappenålsikonet) på en sag får appen til at åbne direkte på den sag. Valget gemmes i en cookie i den aktuelle browser og kan fjernes med samme knap. **Mine sager** viser altid alle sager.
+- **Fasen** (Fremsat, Arbejdsgruppe, Coreper/Rådet, Trilog, Vedtaget) udledes kun af kildedata i `web/lib/phase.ts`:
   - procedurehændelser fra EU Law Tracker/CELLAR, fx `DELIB_WP_byCONSIL` → Arbejdsgruppe, `NGT_INST_byEP_CONSIL_COM` → Trilog og `APR_R1_byCONSIL` → Vedtaget
   - afholdte, bekræftede mødeblokke (arbejdsgruppe → Arbejdsgruppe, Coreper eller ministerråd → Coreper/Rådet)
   - CELLAR-status »Vedtaget«
   - en hændelse med fremtidig dato tæller som planlagt og ikke som nået
-  - en verserende sag uden dokumenteret behandling i Rådet står på »Forslag«
+  - en verserende sag uden dokumenteret behandling i Rådet står på »Fremsat«
   - uden nogen kilde vises ingen fase
   - Trilog vises kun, når en procedurehændelse dokumenterer den
 - **Dokumenter** er et tidslinje-feed grupperet efter mødeblok, nyeste møde først:
-  - Et dokument vises under hvert møde, som en af dets versioner er knyttet til. Versioner uden møde vises til sidst under »Uden mødetilknytning«.
-  - Optællingen og filtrene gælder grunddokumenter. Sidedelingen er 25 indslag pr. side. En mødegruppe, der fortsætter på næste side, markeres »(fortsat)«.
+  - Et dokument vises under hvert møde, som en af dets versioner er knyttet til. Versioner uden møde placeres efter deres egen dokumentdato mellem møderne, og hvert løb af dokumenter mellem to møder får sin egen overskrift »Uden mødetilknytning« med datospænd. Datoen bestemmer kun placeringen; der udledes ingen mødetilknytning af den (`web/lib/feed.ts`).
+  - Optællingen og filtrene gælder grunddokumenter. Sidedelingen er 50 indslag pr. side. En mødegruppe, der fortsætter på næste side, markeres »(fortsat)«.
   - Hver række viser:
-    - farvet typemærke (ST, WK, CM, Kommissionen m.fl.)
-    - en læsbar titel
-    - nummer og emne
-    - dato og antal versioner
-    - direkte links til offentliggjorte engelske og danske PDF'er, eller markeringen »Ikke offentliggjort« eller »Ikke offentlig«
-  - Højrekolonnen viser næste bekræftede møde, dokumentserier og offentliggjort tekst. Serier og tekst virker også som filtre.
+    - farvet typemærke (ST, WK, CM, Kommissionen m.fl.) med en forklaring af dokumenttypen ved mouseover
+    - det udledte emne med fed foran en læsbar titel, fx »Bemærkninger: Member states' General Comments«
+    - nummer, et kopiikon der kopierer et kort dokumentnavn (fx »st12969« eller »wk1496«), dato og antal versioner
+    - direkte link til den offentliggjorte PDF: kun »DA«, når der findes en dansk udgave, ellers »EN«; eller markeringen »Ikke offentliggjort« eller »Ikke offentlig«
+  - Der er ingen søgefelt, filtermenuer eller »Ny«-mærker på sagssiden. Højrekolonnen viser næste bekræftede møde, dokumentserier, tekst (offentliggjort eller ej) og emner. Serier, tekst og emner virker som filtre.
   - Under ca. 1100 px ligger højrekolonnen over feedet. Under ca. 760 px viser fasen kun den aktuelle fase og »x af 5«.
 - **Læsbare titler**: EU Law Tracker navngiver nogle dokumenter med filnavn, fx »ST_15727_2026_REV_1 (Provisional agenda)«. Her vises emnet i parentesen. Et filnavn uden emne vises ikke som titel.
-- **Den korte titel** fjerner den lange forslagstitel, som Rådets titler gentager, og viser den del, der beskriver dokumentet. Den fulde originaltitel vises ved mouseover og i detaljepanelet.
+- **Den korte titel** fjerner den lange forslagstitel, som Rådets titler gentager, og viser den del, der beskriver dokumentet. En afsluttende referenceblok som »[ref. … - 12969/26 + ADD 1-5]« ignoreres. Står det beskrivende først (»Consultation of the European Economic and Social Committee by the Council on a Proposal for …«), bruges delen før forslagstitlen. Kommissionens arbejdsdokumenter navngives efter deres egen del før »Ledsagedokument til«/»Accompanying the document«, fx »Resumé af rapporten om konsekvensanalysen«; titler med lutter versaler vises med almindelig skrivemåde. Den fulde originaltitel vises ved mouseover og i detaljepanelet.
 - **Afsender, modtager og emne** læses fra den offentliggjorte PDF's første side (»From«, »To«, »Subject«, på dansk »fra«, »til«, »Vedr.«). Hvis siden mangler, udledes afsender af titlen, fx »Comments by Poland«, og vises som udledt.
-- **Møder** vises på samme tidslinje med dato, organtype (arbejdsgruppe, Coreper eller ministerråd), forum og sagens dokumenter fra mødet. Sandsynlige og mulige møder kan vises med ét klik.
+- **Møder** vises på samme tidslinje med dato, organtype (arbejdsgruppe, Coreper eller ministerråd), forum og sagens dokumenter fra mødet. Tyske organnavne fra Østrigs parlaments EU-database vises på engelsk (`web/lib/body-names.ts`), fx »Competitiveness Council (…)« og »Coreper I«; kendte navne oversættes, ukendte vises uændret, og kildens navn står ved mouseover i registreringerne. Sandsynlige og mulige møder kan vises med ét klik.
 
 Migrationen `20261202000100_first_pages.sql` tilføjer læse-viewet `monitor_first_pages`. Viewet indeholder første side af hver offentliggjort fil, og de eksisterende RLS-regler gælder. Installér migrationen i hosted Supabase med **Fase 5A** (dry-run, derefter apply). Indtil da viser appen dokumentlisten uden PDF-sidens afsender, modtager og emne.

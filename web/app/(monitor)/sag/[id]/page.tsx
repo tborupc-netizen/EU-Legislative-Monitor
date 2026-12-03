@@ -4,7 +4,15 @@ import { notFound } from "next/navigation";
 import { LinkPending } from "@/components/link-pending";
 import { getClient } from "@/lib/server";
 import { casePhases } from "@/lib/data";
-import { START_CASE, caseUrl, cleanParams, todayIso } from "@/lib/format";
+import {
+  START_CASE,
+  caseUrl,
+  cleanParams,
+  dateTime,
+  todayIso,
+} from "@/lib/format";
+import { TopbarEnd } from "@/components/topbar";
+import { Database } from "lucide-react";
 import { Documents } from "@/components/documents";
 import { Meetings } from "@/components/meetings";
 import { Coverage } from "@/components/coverage";
@@ -16,6 +24,8 @@ const tabs = {
   moeder: "Møder",
   datakilder: "Kildestatus",
 } as const;
+/** The tabs in the header; "Kildestatus" is linked at the bottom of the page instead. */
+const headerTabs = ["dokumenter", "moeder"] as const;
 
 export default async function Page({
   params,
@@ -76,19 +86,16 @@ export default async function Page({
         isStart={jar.get(START_CASE)?.value === id}
       >
         <nav className="tabs" aria-label="Sagens faner">
-          {Object.entries(tabs).map(([k, label]) => {
-            const n = counts[k as keyof typeof tabs];
+          {headerTabs.map((k) => {
+            const n = counts[k];
             return (
               <Link
                 key={k}
                 href={caseUrl(id, k)}
                 aria-current={tab === k ? "page" : undefined}
-                className={
-                  "inline-flex items-center gap-1.5" +
-                  (k === "datakilder" ? " tab:ms-auto" : "")
-                }
+                className="inline-flex items-center gap-1.5"
               >
-                {label}
+                {tabs[k]}
                 {typeof n === "number" && (
                   <span className="font-normal text-faint">{n}</span>
                 )}
@@ -98,6 +105,7 @@ export default async function Page({
           })}
         </nav>
       </CaseHeader>
+      <TopbarEnd>Opdateret {dateTime(c.last_success)}</TopbarEnd>
       <div className="space-y-6 px-4 pt-6 pb-10 md:px-10">
         {tab === "moeder" ? (
           <Meetings caseId={id} params={p} today={today} />
@@ -106,7 +114,6 @@ export default async function Page({
         ) : (
           <Documents
             caseId={id}
-            unlinked={p.udenMoede === "1"}
             initialDocument={p.dokument}
             today={today}
             next={
@@ -120,6 +127,17 @@ export default async function Page({
             }
           />
         )}
+        <footer className="flex border-t pt-4">
+          <Link
+            href={caseUrl(id, "datakilder")}
+            aria-current={tab === "datakilder" ? "page" : undefined}
+            className="inline-flex items-center gap-1.5 text-[13px] text-muted-foreground hover:text-foreground hover:underline aria-[current=page]:font-medium aria-[current=page]:text-foreground"
+          >
+            <Database className="size-3.5" aria-hidden="true" />
+            {tabs.datakilder}
+            <LinkPending className="ml-0" />
+          </Link>
+        </footer>
       </div>
     </>
   );
