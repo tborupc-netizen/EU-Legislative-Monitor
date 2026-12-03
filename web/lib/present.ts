@@ -122,9 +122,14 @@ export function versionNumber(base: string, label: string | null | undefined) {
     : base + " " + l;
 }
 
-/** Topic of a document, from the PDF heading, the source's subject label or literal title words. */
+/** Topic of a document, from the PDF heading, the source's subject label or literal title words.
+ * A reference to an agenda item ("… meeting on 22 September 2026 (agenda item 2.)", "dagsordenspunkt")
+ * does not make a document an agenda; the later patterns decide its topic. */
 const topics: [RegExp, string][] = [
-  [/provisional agenda|draft agenda|\bagenda\b|dagsorden/i, "Dagsorden"],
+  [
+    /provisional agenda|draft agenda|\bagenda\b(?!\s*(items?|points?)\b)|dagsorden(?!s?punkt)/i,
+    "Dagsorden",
+  ],
   [/four[- ]column|4-column/i, "Firkolonnedokument"],
   [/compromise|kompromis/i, "Kompromistekst"],
   [/mandate for negotiations|partial mandate|forhandlingsmandat/i, "Mandat"],

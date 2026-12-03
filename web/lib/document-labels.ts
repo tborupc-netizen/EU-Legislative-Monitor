@@ -77,6 +77,30 @@ export function austrianFileLink(value: string | null | undefined) {
     return null;
   }
 }
+/**
+ * The address of a Commission proposal's status sheet on eu.dk, as the collector derives it from
+ * Folketingets åbne data (https://www.eu.dk/samling/20261/kommissionsforslag/kom(2026)0590/index.htm).
+ * Only linked, never fetched; any other host, path, query or form gives null.
+ */
+export function euDkStatusLink(value: string | null | undefined) {
+  if (!value) return null;
+  try {
+    const u = new URL(value);
+    return u.protocol === "https:" &&
+      !u.username &&
+      !u.password &&
+      !u.search &&
+      !u.hash &&
+      u.hostname === "www.eu.dk" &&
+      /^\/samling\/\d{4}[12]\/kommissionsforslag\/kom\(\d{4}\)\d{4}\/index\.htm$/.test(
+        u.pathname,
+      )
+      ? u.href
+      : null;
+  } catch {
+    return null;
+  }
+}
 export function docDate(value: string | null | undefined, withTime = false) {
   if (!value) return "—";
   return new Intl.DateTimeFormat("da-DK", {

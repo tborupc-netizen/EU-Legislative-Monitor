@@ -17,6 +17,8 @@ HOSTS = {
     "op.europa.eu",
     # Austrian Parliament EU database: JSON metadata only, never document files (phase 6D).
     "www.parlament.gv.at",
+    # Folketingets åbne data: the session of a Commission proposal, for the eu.dk status sheet link.
+    "oda.ft.dk",
 }
 PARLAMENT = "www.parlament.gv.at"
 

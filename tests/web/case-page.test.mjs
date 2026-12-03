@@ -7,7 +7,7 @@ import test from "node:test";
 const { readableTitle, documentHandle, outlookSearch, topicOf, documentType } = await import("../../web/lib/present.ts");
 const { englishBodyName, englishNamesByCode, noticeTitle, readableEnglishBody } = await import("../../web/lib/body-names.ts");
 const { feedOf } = await import("../../web/lib/feed.ts");
-const { austrianFileLink, evidenceLink } = await import("../../web/lib/document-labels.ts");
+const { austrianFileLink, evidenceLink, euDkStatusLink } = await import("../../web/lib/document-labels.ts");
 
 test("a trailing reference block is not the title; the part before the proposal is", () => {
   const title =
@@ -209,4 +209,37 @@ test("a public English PDF in the Austrian EU database is linked only at its exa
   assert.equal(evidenceLink("https://www.parlament.gv.at/gegenstand/XXVIII/EU/105993"),
     "https://www.parlament.gv.at/gegenstand/XXVIII/EU/105993");
   assert.equal(evidenceLink(pdf), null);
+});
+
+test("a document that refers to an agenda item is not an agenda", () => {
+  // Shape of a WK title in the Austrian EU database (synthetic file name and countries).
+  const comments = readableTitle(
+    "Synthetic Markets Act – Initial comments and questions from Member States (AT, DK, SE) on doc. 10001/99 INIT " +
+      "following the Working Party on Competitiveness and Growth (Internal Market) meeting on 22 September 2099 (agenda item 2.)",
+  );
+  assert.equal(topicOf(comments), "Bemærkninger");
+  assert.equal(topicOf("Notat om dagsordenspunkt 3"), "Notat");
+  assert.equal(topicOf("Presidency note on agenda points 4 and 5"), "Notat");
+  // Real agendas keep their topic.
+  assert.equal(topicOf("Provisional agenda"), "Dagsorden");
+  assert.equal(topicOf("Draft agenda for the meeting"), "Dagsorden");
+  assert.equal(topicOf("Revised agenda"), "Dagsorden");
+  assert.equal(topicOf("Dagsorden"), "Dagsorden");
+});
+
+test("the COM number links to the eu.dk status sheet only at its exact address", () => {
+  const sheet = "https://www.eu.dk/samling/20261/kommissionsforslag/kom(2026)0590/index.htm";
+  assert.equal(euDkStatusLink(sheet), sheet);
+  for (const bad of [
+    "http://www.eu.dk/samling/20261/kommissionsforslag/kom(2026)0590/index.htm",
+    "https://eu.dk.example.org/samling/20261/kommissionsforslag/kom(2026)0590/index.htm",
+    "https://www.eu.dk/samling/20261/kommissionsforslag/kom(2026)0590/index.htm?x=1",
+    "https://www.eu.dk/samling/20263/kommissionsforslag/kom(2026)0590/index.htm",
+    "https://www.eu.dk/samling/20261/kommissionsforslag/kom(2026)590/index.htm",
+    "https://www.eu.dk/samling/20261/kommissionsforslag/kom(2026)0590/bilag/1/index.htm",
+    "javascript:alert(1)",
+    undefined,
+    null,
+  ])
+    assert.equal(euDkStatusLink(bad), null, String(bad));
 });

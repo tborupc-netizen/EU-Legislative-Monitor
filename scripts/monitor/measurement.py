@@ -12,7 +12,7 @@ from . import feeds, pdf, report
 from .access import files
 from .http import Client
 from .model import Batch, Evidence, reference
-from .sources import attempt, cellar, council_register, meetings, parlament_at, rss, tracker, wk_lists
+from .sources import attempt, cellar, council_register, ft_oda, meetings, parlament_at, rss, tracker, wk_lists
 from .store import dump
 from .studies import CUSTOMS
 from .targets import CollectionTarget, SQLiteTarget
@@ -263,6 +263,12 @@ def collect(
                 batch.check(
                     "identity", cellar.ENDPOINT, "failed", expected=study.com, actual=sorted(coms)
                 )
+        if ft_oda.enabled():
+            # The eu.dk status sheet of the case's Commission proposal (one ODA request per case).
+            com = next((v["commission_reference"] for k, key, _, v in batch.facts
+                        if k == "case" and key == case and v.get("commission_reference")),
+                       prior["case"].get(case, {}).get("commission_reference") or study.com)
+            attempt(batch, ft_oda.SOURCE, ft_oda.ROOT, ft_oda.collect, batch, client, case, com)
         for check in batch.checks[start_checks:]:
             check["case"] = case
         known[case] = {

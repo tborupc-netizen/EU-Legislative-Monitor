@@ -185,6 +185,10 @@ Rækkefølgen er vigtig: databasen først, derefter indsamling og web. [Fase 6E-
 6. **Stop og genoptagelse.** `MONITOR_AT_MODE=off` standser kaldene; køen ligger i checkpointet og fortsætter, når tilstanden sættes til `live` igen. En afbrudt kørsel publicerer intet, og næste kørsel genoptager fra det seneste publicerede checkpoint. Søgninger og dokumentsider, der fejler tre gange, prøves igen efter genbesøgsintervallet og vises imens som åbne.
 7. **Mail** forbliver i dry-run; intet i fase 6E sender mail.
 
+### Statusblad på eu.dk (3. december 2026)
+
+COM-nummeret i sagshovedet linker til forslagets statusblad på eu.dk. Indsamleren slår forslagets folketingssamling op i Folketingets åbne data (`oda.ft.dk`). Det er én forespørgsel pr. sag pr. kørsel. Opslaget er slået til som standard og kræver ingen migration. Det kan slås fra med variablen `MONITOR_FT_MODE=off`. Linket vises efter den første kørsel med opslaget. Indtil da vises COM-nummeret uden link.
+
 ### Genoptagelse efter RLS-fejlen den 2. december 2026
 
 Den manuelle kørsel på `3489371` brugte Østrig i live-tilstand, RSS-arkivet, WK-lister og mail i dry-run. Efter 29 min. 25 sek. fejlede publiceringstrinnet ved `COPY FROM` til `monitor.collection_queue`. Loggen viser nul behandlede sagsanmodninger, en gemt fejlrapport og en oversprunget sekundær checkpointkopi. Den separate RSS-kørsel var lykkedes tidligere samme aften. [Produktionslog](https://github.com/tborupc-netizen/EU-Legislative-Monitor/actions/runs/46967372566/job/143772042606) · [RSS-kørsel](https://github.com/tborupc-netizen/EU-Legislative-Monitor/actions/runs/46966884560)
