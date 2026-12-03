@@ -301,16 +301,22 @@ def phase4_checks(page, conn, folder, user_id):
         expect(page.get_by_test_id("document-row").filter(has_text="Dagsorden").first).to_be_visible()
     series.filter(has_text="Mødedokument").click()
     text.filter(has_text=re.compile(r"^Offentliggjort")).click()
+    # Published: an official Danish or English file, or a public version without any official file
+    # whose Austrian EU database item page shows it (linked from the list since December 2026).
     expected = conn.execute(
-        """SELECT count(DISTINCT v.base_id) FROM public.monitor_versions v JOIN public.monitor_editions e USING(version_id)
-           WHERE v.case_id=%s AND e.language IN ('da','en') AND e.has_published_file""",
+        """SELECT count(DISTINCT v.base_id) FROM public.monitor_versions v WHERE v.case_id=%s AND (
+             EXISTS(SELECT FROM public.monitor_editions e WHERE e.version_id=v.version_id
+                    AND e.language IN ('da','en') AND e.has_published_file)
+             OR (v.access='public'
+                 AND NOT EXISTS(SELECT FROM public.monitor_editions e WHERE e.version_id=v.version_id AND e.has_published_file)
+                 AND EXISTS(SELECT FROM public.monitor_evidence x WHERE x.entity_key=v.version_id AND x.source='parlament_at')))""",
         (CUSTOMS,),
     ).fetchone()[0]
     expect(total).to_have_text(f"{expected} dokumenter")
-    pdf = page.get_by_role("link", name=re.compile(r"^Åbn PDF på (engelsk|dansk)"))
+    pdf = page.get_by_role("link", name=re.compile(r"^(Åbn PDF på (engelsk|dansk)|Offentlig – åbn )"))
     if expected:
         expect(pdf.first).to_be_visible()
-        assert "europa.eu" in (pdf.first.get_attribute("href") or "")
+        assert re.match(r"https://(([a-z.]+\.)?europa\.eu|www\.parlament\.gv\.at)/", pdf.first.get_attribute("href") or "")
     text.filter(has_text=re.compile(r"^Offentliggjort")).click()
     expect(total).to_have_text(f"{before} dokumenter")
     expect(page.locator("section[aria-labelledby=emner] button").first).to_be_visible()

@@ -4,8 +4,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-const { readableTitle, documentHandle, topicOf, documentType } = await import("../../web/lib/present.ts");
-const { englishBodyName } = await import("../../web/lib/body-names.ts");
+const { readableTitle, documentHandle, outlookSearch, topicOf, documentType } = await import("../../web/lib/present.ts");
+const { englishBodyName, englishNamesByCode, noticeTitle, readableEnglishBody } = await import("../../web/lib/body-names.ts");
 const { feedOf } = await import("../../web/lib/feed.ts");
 
 test("a trailing reference block is not the title; the part before the proposal is", () => {
@@ -57,6 +57,11 @@ test("the document handle is the lower-case series and number without the year",
   assert.equal(documentHandle("PE-CONS 12/2026"), "pecons12");
 });
 
+test("the copy button gives an Outlook search for mails with the document attached", () => {
+  assert.equal(outlookSearch("ST 15648/2026"), 'vedhæftetfil:"st15648" harvedhæftedefiler:ja');
+  assert.equal(outlookSearch("WK 1496/2026"), 'vedhæftetfil:"wk1496" harvedhæftedefiler:ja');
+});
+
 test("the series tooltips carry the explanations", () => {
   assert.match(documentType("ST").description, /kompromistekster/);
   assert.match(documentType("WK").description, /medlemsstatskommentarer/);
@@ -76,10 +81,57 @@ test("German body names from the Austrian EU database are shown in English", () 
   assert.equal(englishBodyName("Working Party on Public Procurement"), "Working Party on Public Procurement");
   // An unknown German name is kept rather than guessed.
   assert.equal(englishBodyName('Gruppe "Unbekannt"'), 'Gruppe "Unbekannt"');
+  assert.equal(englishBodyName('Gruppe "Wettbewerbsfähigkeit und Unbekanntes"'), 'Gruppe "Wettbewerbsfähigkeit und Unbekanntes"');
+});
+
+test("German working party names are translated part by part when every part is known", () => {
+  assert.equal(
+    englishBodyName('Gruppe "Wettbewerbsfähigkeit und Wachstum" – Binnenmarkt'),
+    "Working Party on Competitiveness and Growth (Internal Market)",
+  );
+  assert.equal(
+    englishBodyName('Gruppe "Wettbewerbsfähigkeit und Wachstum (Öffentliches Auftragswesen)"'),
+    "Working Party on Competitiveness and Growth (Public Procurement)",
+  );
+});
+
+test("a group naming the Council and Coreper is shown as both bodies", () => {
+  assert.equal(
+    englishBodyName('Rat "Wettbewerbsfähigkeit (Binnenmarkt, Industrie, Forschung und Raumfahrt)", Ausschuss der Ständigen Vertreter (AStV) - 1. Teil'),
+    "Competitiveness Council (Internal Market, Industry, Research and Space) / Coreper I",
+  );
+});
+
+test("an English name from an agenda of the same working party is preferred over a translation", () => {
+  const known = englishNamesByCode([
+    { meeting_id: "at:WWBIN:2099-12-02", body: "ATT. WORKING PARTY ON COMPETITIVENESS AND GROWTH (Internal Market) - SYNTHETIC MARKETS ACT" },
+    { meeting_id: "at:WWBIN:2099-11-20", body: 'Gruppe "Wettbewerbsfähigkeit und Wachstum" – Binnenmarkt' },
+    { meeting_id: "event:2099_1.2099-12-03_DELIB_byCONSIL", body: "Council" },
+  ]);
+  assert.deepEqual([...known], [["WWBIN", "Working Party on Competitiveness and Growth (Internal Market)"]]);
+  assert.equal(englishBodyName('Gruppe "Irgendetwas"', known.get("WWBIN")), "Working Party on Competitiveness and Growth (Internal Market)");
+});
+
+test("names in capitals are written normally, with the attachés format in parentheses", () => {
+  assert.equal(
+    readableEnglishBody("ATT. WORKING PARTY ON COMPETITIVENESS AND GROWTH (Internal Market) - SYNTHETIC MARKETS ACT"),
+    "Working Party on Competitiveness and Growth (Internal Market) (attachés) – Synthetic Markets Act",
+  );
+  assert.equal(readableEnglishBody("Working Party on Public Procurement"), "Working Party on Public Procurement");
+  assert.equal(readableEnglishBody("Coreper (Part 1)"), "Coreper (Part 1)");
+  assert.equal(readableEnglishBody("EU TRADE POLICY COMMITTEE"), "EU Trade Policy Committee");
+});
+
+test("a meeting notice's title names the body and file without date, time and venue", () => {
+  assert.equal(
+    noticeTitle("ATT. WORKING PARTY ON COMPETITIVENESS AND GROWTH (Internal Market) - SYNTHETIC MARKETS ACT Date: 2 December 2099 Time: 10:00 Venue: COUNCIL JUSTUS LIPSIUS BUILDING Rue de la Loi 175, 1048 BRUSSELS"),
+    "Working Party on Competitiveness and Growth (Internal Market) (attachés) – Synthetic Markets Act",
+  );
+  assert.equal(noticeTitle("Presidency compromise text"), null);
 });
 
 const version = (id, date, meetings = []) => ({ id, base: id, label: "INIT", date, meetings, releases: [] });
-const block = (id, date) => ({ id, date, endDate: null, timing: "past", confidence: "confirmed", cancelled: false, kind: "Arbejdsgruppe", forum: "", agenda: [] });
+const block = (id, date, confidence = "confirmed") => ({ id, date, endDate: null, timing: "past", confidence, cancelled: false, kind: "Arbejdsgruppe", forum: "", agenda: [] });
 
 test("documents without a meeting are placed by date between the meetings, each run with its own heading", () => {
   const blocks = { a: block("a", "2026-11-20"), b: block("b", "2026-10-10") };
@@ -119,4 +171,21 @@ test("a document with versions both with and without a meeting appears under bot
   }];
   const feed = feedOf(docs, blocks);
   assert.deepEqual(feed.map((g) => g.info?.id ?? "loose"), ["loose", "a"]);
+});
+
+test("a document under a confirmed meeting is not repeated under a probable one on another date", () => {
+  // As ST 15648/2026: INIT and REV 1 confirmed for the Council on 3 December, INIT also assigned to a
+  // session on 4 December in the Austrian EU database (probable treatment of the case).
+  const blocks = { c: block("c", "2099-12-03"), p: block("p", "2099-12-04", "probable") };
+  const at = (id) => ({ id, date: blocks[id].date, body: "", confidence: blocks[id].confidence });
+  const docs = [
+    { id: "ST 9/2099", versions: [version("ST 9/2099 REV 1", "2099-11-17", [at("c")]), version("ST 9/2099", "2099-11-16", [at("c"), at("p")])] },
+    { id: "WK 8/2099", versions: [version("WK 8/2099", "2099-11-30", [at("p")])] },
+  ];
+  const feed = feedOf(docs, blocks);
+  assert.deepEqual(feed.map((g) => [g.info.id, g.rows.map((r) => r.base)]), [["p", ["WK 8/2099"]], ["c", ["ST 9/2099"]]]);
+  // The row under the confirmed meeting carries both versions.
+  assert.equal(feed[1].rows[0].versions.length, 2);
+  // Without any other document the probable block disappears from the feed.
+  assert.deepEqual(feedOf(docs.slice(0, 1), blocks).map((g) => g.info.id), ["c"]);
 });

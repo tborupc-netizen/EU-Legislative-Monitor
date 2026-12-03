@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ExternalLink, FileText, Globe, Lock } from "lucide-react";
 import { bodyLabel } from "@/lib/phase";
-import { englishBodyName } from "@/lib/body-names";
+import { englishBodyName, noticeTitle } from "@/lib/body-names";
 import { Mark, SpineDate, SpineDot, spineRow } from "@/components/marks";
 import { getClient } from "@/lib/server";
 import { caseUrl } from "@/lib/format";
@@ -12,6 +12,7 @@ import { sourceName } from "@/components/coverage";
 import {
   blockAgenda,
   bodiesOf,
+  knownBodyNames,
   isGenericBody,
   type BlockBody,
   type Registration,
@@ -76,6 +77,7 @@ export async function Meetings({
         .range(a, b),
     ),
   ]);
+  const known = knownBodyNames(blocks.map((b) => b.bodies));
   const docs: Record<string, BlockDocument[]> = {};
   const index = new Map<string, BlockDocument>();
   for (const d of documents) {
@@ -88,7 +90,8 @@ export async function Meetings({
       index.set(key, entry);
       (docs[d.block_id] ??= []).push(entry);
     }
-    entry.title ||= readableTitle(d.title ?? "") || "";
+    entry.title ||=
+      noticeTitle(d.title ?? "") || readableTitle(d.title ?? "") || "";
     entry.versions.push({
       id: d.version_id,
       label: d.version_label ?? d.version_id,
@@ -110,7 +113,7 @@ export async function Meetings({
                 timing: b.timing,
                 meeting_evidence: b.meeting_evidence === true,
                 has_cancelled: b.has_cancelled === true,
-                bodies: bodiesOf(b.bodies),
+                bodies: bodiesOf(b.bodies, known),
               },
             ]
           : [],

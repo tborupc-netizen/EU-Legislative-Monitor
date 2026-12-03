@@ -206,3 +206,20 @@ Alle kald blev sendt serielt med projektets User-Agent, uden cookies eller login
 | GitHub Actions | API | `document-rss.yml`: første planlagte kørsel kl. 14.10 (planlagt 12.47) blev sprunget over (variablen ikke sat). Fase 5A fejlede kl. 15.05 med »HTTP 503: Egress is over the account limit« ved hentning af et artefakt. Ingen produktionskørsel i dagvinduet pr. kl. 19.56 |
 
 Observationer af GitHub Actions (repositoriets API, 2. december kl. 11.50–12.30 UTC): `document-rss.yml` (aktiv siden 1. december 15.47) havde **ingen kørsler**. Den daglige produktion kørte manuelt 1. december 11.28; de planlagte kørsler kom 1. december 22.52 (springes over, allerede kørt) og 2. december 00.02 (springes over, før kl. 06 dansk tid). Ingen planlagt kørsel for 2. december var startet kl. 12.30. Repository-variabler kan ikke læses med sessionens adgang.
+
+## Sagssiden og Østrigs EU-database, 3. december 2026
+
+Manuelle opslag ved fejlsøgning af sagssiden. Fire anmodninger med mindst 3 sekunders mellemrum, user-agent `EU-Legislative-Monitor`, ingen filer hentet:
+
+| Anmodning | Status | Observation |
+|---|---|---|
+| `GET https://www.parlament.gv.at/gegenstand/XXVIII/EU/105993?json=TRUE` (CM 5224/2026) | 200 | `classification` PUBLIC. Filen vises på siden (`/dokument/XXVIII/EU/105993/imfname_….pdf`). Gruppe `Gruppe "Wettbewerbsfähigkeit und Wachstum" – Binnenmarkt` med kode `EUST=WWBIN`. Titlen (dagsorden, `doktyp` EUTO) navngiver organet på engelsk: »ATT. WORKING PARTY ON COMPETITIVENESS AND GROWTH (Internal Market) - AFFORDABLE HOUSING ACT Date: …«. |
+| `POST …/Filter/api/json/post?jsMode=EVAL&FBEZ=WFP_030` med `SUCH=15648/26`, `JAMO=2026` | 200 | 4 træf. ST 15648/26 INIT = `/gegenstand/XXVIII/EU/103696`. |
+| `GET …/gegenstand/XXVIII/EU/103696?json=TRUE` (ST 15648/2026 INIT) | 200 | Gruppen er `Rat "Wettbewerbsfähigkeit (Binnenmarkt, Industrie, Forschung und Raumfahrt)", Ausschuss der Ständigen Vertreter (AStV) - 1. Teil` med kode `RWFKT`. Sessionerne er 18.11.2026, 03.12.2026 og **04.12.2026**. |
+| `GET …/gegenstand/XXVIII/EU/103969?json=TRUE` (REV 1) | 303 | Videresendelse til basisemnet, som beskrevet i fase 6D. Ikke fulgt. |
+
+Konsekvenser og begrænsninger:
+
+- **4. december-mødet** for ST 15648/2026 stammer fra den østrigske sessionsliste. Adapteren registrerer sagens behandling på sessionen som *sandsynlig* (`record_sessions`). Gruppenavnet nævner både Rådet og Coreper. `monitor.body_family` tester Coreper (»1. Teil«) før Rådet, så sessionen klassificeres som Coreper I. Det er ikke ændret i databasen. Sagssiden gentager nu ikke et dokument under et sandsynligt eller muligt møde, når dokumentet allerede står under et bekræftet møde (`web/lib/feed.ts`). Den sammensatte gruppe vises som »Competitiveness Council (…) / Coreper I«.
+- **Offentlig uden link**: Adapteren læser aldrig Parlamentets filer. Den registrerer PUBLIC med vist fil som en svag offentlighedsangivelse uden fil-URL. Appen linker nu til emnesiden (`/gegenstand/{GP}/EU/{nr}`) fra kildebeviset (`monitor_evidence`, kilde `parlament_at`). Det sker kun for offentlige versioner uden officiel fil. Filen linkes ikke direkte.
+- **Tyske gruppenavne**: Kun dagsordener (CM) navngiver organet på engelsk. Andre dokumenter har kun den tyske gruppe. Appen bruger det engelske navn fra en dagsorden med samme gruppekode i sagen. Ellers bruger den en oversættelse, når alle dele er kendte, og ellers vises det tyske navn uændret.

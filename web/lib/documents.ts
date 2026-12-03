@@ -1,5 +1,5 @@
 import "server-only";
-import { sourceLink } from "@/lib/document-labels";
+import { evidenceLink, sourceLink } from "@/lib/document-labels";
 import { parseHeader, type Header } from "@/lib/present";
 import { getClient } from "@/lib/server";
 import { recentSince } from "@/lib/format";
@@ -9,6 +9,7 @@ import {
   blockHeading,
   blockLabel,
   bodiesOf,
+  knownBodyNames,
 } from "@/lib/meeting-blocks";
 
 /** Reads that only enrich the view. A missing view (migration not yet installed) is not fatal. */
@@ -100,12 +101,44 @@ export async function documentGroups(caseId: string) {
       ),
     ),
   ]);
+  // English working party names learned from the case's own agendas (lib/body-names.ts).
+  const known = knownBodyNames(meetings.map((m) => m.bodies));
+  // The Austrian EU database's item page of a public version without an official file: the source
+  // shows the file there (lib/document-labels.ts evidenceLink accepts only those item pages).
+  const publishedVersions = new Set(
+    editions.filter((e) => e.has_published_file).map((e) => e.version_id),
+  );
+  const unlinkedPublic = versions.flatMap((v) =>
+    v.version_id && v.access === "public" && !publishedVersions.has(v.version_id)
+      ? [v.version_id]
+      : [],
+  );
+  const austrianPages = new Map<string, string>();
+  if (unlinkedPublic.length)
+    for (const e of await optional(() =>
+      byIds(unlinkedPublic, (keys) =>
+        pages((a, b) =>
+          db
+            .from("monitor_evidence")
+            .select("entity_key,url")
+            .in("entity_key", keys)
+            .eq("source", "parlament_at")
+            .order("entity_key")
+            .order("url")
+            .range(a, b),
+        ),
+      ),
+    )) {
+      const url = evidenceLink(e.url);
+      if (e.entity_key && url && !austrianPages.has(e.entity_key))
+        austrianPages.set(e.entity_key, url);
+    }
   const meetingInfo = new Map(
     meetings.map((m) => [
       m.block_id,
       {
         date: m.meeting_date ?? "",
-        body: blockLabel(bodiesOf(m.bodies)),
+        body: blockLabel(bodiesOf(m.bodies, known)),
         confidence: m.confidence ?? "possible",
       },
     ]),
@@ -114,7 +147,7 @@ export async function documentGroups(caseId: string) {
   const blocks: Record<string, MeetingGroupInfo> = {};
   for (const m of meetings) {
     if (!m.block_id) continue;
-    const bodies = bodiesOf(m.bodies);
+    const bodies = bodiesOf(m.bodies, known);
     blocks[m.block_id] = {
       id: m.block_id,
       date: m.meeting_date,
@@ -168,6 +201,8 @@ export async function documentGroups(caseId: string) {
             category: v.category ?? "",
             date: v.document_date ?? "",
             access: String(v.access ?? "unknown"),
+            // Only for a public version without an official file (see austrianPages).
+            sourcePage: austrianPages.get(v.version_id) ?? null,
             // Council distribution marking (LIMITE), shown apart from the access status.
             markings: v.markings ?? [],
             isNew: fresh.has(v.version_id) || fresh.has(v.base_id),

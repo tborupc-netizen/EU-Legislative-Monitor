@@ -128,7 +128,11 @@ def check_case(page, conn, case, sample=10):
                                                  "extra": extra[:20]}})
     # Each document sits under exactly the meeting blocks it is associated with, and without a meeting
     # only when a version has none.
-    want = {(block, base) for block, bases in db["block_docs"].items() for base in bases}
+    # A document under a confirmed block is not repeated under a probable or possible one (web/lib/feed.ts).
+    firm = {base for block, bases in db["block_docs"].items()
+            if db["blocks"].get(block, {}).get("confidence") == "confirmed" for base in bases}
+    want = {(block, base) for block, bases in db["block_docs"].items() for base in bases
+            if db["blocks"].get(block, {}).get("confidence") == "confirmed" or base not in firm}
     want |= {(LOOSE, base) for base in db["unlinked"]}
     got = set(entries)
     if got != want:

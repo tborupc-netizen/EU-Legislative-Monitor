@@ -109,6 +109,11 @@ export function documentHandle(base: string) {
     ? m[1].toLowerCase().replace(/-/g, "") + m[2]
     : base.replace(/\s+/g, "").toLowerCase();
 }
+/** An Outlook search (Danish Outlook) for mails with the document attached:
+ * vedhæftetfil:"st15648" harvedhæftedefiler:ja */
+export function outlookSearch(base: string) {
+  return 'vedhæftetfil:"' + documentHandle(base) + '" harvedhæftedefiler:ja';
+}
 /** The formatted number of a version: "ST 15727/2026 REV 1"; the initial version has no suffix. */
 export function versionNumber(base: string, label: string | null | undefined) {
   const l = (label ?? "").trim();
