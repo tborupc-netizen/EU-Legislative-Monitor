@@ -9,6 +9,10 @@
       false
     ],
     [
+      "monitor.case_closure",
+      true
+    ],
+    [
       "monitor.case_identifier",
       true
     ],
@@ -180,6 +184,10 @@
     ],
     [
       "public.monitor_access_history",
+      true
+    ],
+    [
+      "public.monitor_case_closures",
       true
     ],
     [
@@ -377,6 +385,10 @@
       true
     ],
     [
+      "public.monitor_close_case(p_case text, p_confirmation text)",
+      true
+    ],
+    [
       "public.monitor_follow_or_request(p_identifier text)",
       true
     ],
@@ -391,6 +403,10 @@
     [
       "public.monitor_search(p_query text, p_case text, p_language text, p_document_type text, p_date_from date, p_date_to date, p_access text, p_meeting text, p_limit integer, p_offset integer, p_hits_per_document integer, p_base_id text, p_hit_offset integer)",
       false
+    ],
+    [
+      "public.monitor_storage_usage()",
+      true
     ]
   ],
   "types": [
@@ -430,6 +446,20 @@
     ],
     [
       "monitor.access_observation:read_access",
+      "SELECT",
+      [
+        "authenticated"
+      ]
+    ],
+    [
+      "monitor.case_closure:collector_all",
+      "ALL",
+      [
+        "monitor_collector"
+      ]
+    ],
+    [
+      "monitor.case_closure:read_closures",
       "SELECT",
       [
         "authenticated"
@@ -920,6 +950,26 @@
       "UPDATE"
     ],
     [
+      "monitor.case_closure",
+      "monitor_collector",
+      "DELETE"
+    ],
+    [
+      "monitor.case_closure",
+      "monitor_collector",
+      "INSERT"
+    ],
+    [
+      "monitor.case_closure",
+      "monitor_collector",
+      "SELECT"
+    ],
+    [
+      "monitor.case_closure",
+      "monitor_collector",
+      "UPDATE"
+    ],
+    [
       "monitor.case_identifier",
       "authenticated",
       "SELECT"
@@ -1771,6 +1821,16 @@
     ],
     [
       "public.monitor_access_history",
+      "monitor_collector",
+      "SELECT"
+    ],
+    [
+      "public.monitor_case_closures",
+      "authenticated",
+      "SELECT"
+    ],
+    [
+      "public.monitor_case_closures",
       "monitor_collector",
       "SELECT"
     ],
@@ -1798,6 +1858,11 @@
       "public.monitor_case_requests",
       "authenticated",
       "SELECT"
+    ],
+    [
+      "public.monitor_case_requests",
+      "monitor_collector",
+      "DELETE"
     ],
     [
       "public.monitor_case_requests",
@@ -2117,6 +2182,11 @@
     [
       "public.monitor_watches",
       "monitor_collector",
+      "DELETE"
+    ],
+    [
+      "public.monitor_watches",
+      "monitor_collector",
       "INSERT"
     ],
     [
@@ -2178,6 +2248,26 @@
     ],
     [
       "monitor.access_observation.version_id",
+      "authenticated",
+      "SELECT"
+    ],
+    [
+      "monitor.case_closure.case_id",
+      "authenticated",
+      "SELECT"
+    ],
+    [
+      "monitor.case_closure.finished_at",
+      "authenticated",
+      "SELECT"
+    ],
+    [
+      "monitor.case_closure.requested_at",
+      "authenticated",
+      "SELECT"
+    ],
+    [
+      "monitor.case_closure.status",
       "authenticated",
       "SELECT"
     ],
@@ -2474,6 +2564,11 @@
       "EXECUTE"
     ],
     [
+      "public.monitor_close_case(p_case text, p_confirmation text)",
+      "authenticated",
+      "EXECUTE"
+    ],
+    [
       "public.monitor_follow_or_request(p_identifier text)",
       "authenticated",
       "EXECUTE"
@@ -2490,6 +2585,11 @@
     ],
     [
       "public.monitor_search(p_query text, p_case text, p_language text, p_document_type text, p_date_from date, p_date_to date, p_access text, p_meeting text, p_limit integer, p_offset integer, p_hits_per_document integer, p_base_id text, p_hit_offset integer)",
+      "authenticated",
+      "EXECUTE"
+    ],
+    [
+      "public.monitor_storage_usage()",
       "authenticated",
       "EXECUTE"
     ]

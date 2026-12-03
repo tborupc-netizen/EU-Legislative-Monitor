@@ -189,6 +189,18 @@ Rækkefølgen er vigtig: databasen først, derefter indsamling og web. [Fase 6E-
 
 COM-nummeret i sagshovedet linker til forslagets statusblad på eu.dk. Indsamleren slår forslagets folketingssamling op i Folketingets åbne data (`oda.ft.dk`). Det er én forespørgsel pr. sag pr. kørsel. Opslaget er slået til som standard og kræver ingen migration. Det kan slås fra med variablen `MONITOR_FT_MODE=off`. Linket vises efter den første kørsel med opslaget. Indtil da vises COM-nummeret uden link.
 
+### Luk sag og lagerplads (4. december 2026)
+
+**Rækkefølge.** Kør **Fase 5A – installér migrationer i hosted Supabase** som dry-run. Den skal vise én ventende migration: `20261204000100_close_case.sql`. Den er additiv: tabellen `monitor.case_closure`, viewet `public.monitor_case_closures`, funktionerne `public.monitor_close_case` og `public.monitor_storage_usage` samt `DELETE`-rettighed for indsamlerrollen på `public.monitor_case_requests` og `public.monitor_watches`. Kør apply og læs verifikationen. Migrationen skal være installeret, før denne kode kører: indsamleren læser `monitor.case_closure` i starten af hver produktionskørsel og fejler uden tabellen, og webappen kalder de nye funktioner.
+
+**Luk sag.** Knappen **Luk sag** i sagshovedet vises kun for brugere, der følger sagen. Brugeren skal skrive sagsnummeret for at bekræfte, og databasen kontrollerer det igen. Lukningen fjerner brugerens egen overvågning og egne anmodninger. Følger andre stadig sagen, sker der ikke mere. Ellers stopper indsamlingen straks (`collection_config.active=false`), og sagen markeres som `pending` i `monitor.case_closure`.
+
+**Sletning.** Den næste produktionskørsel sletter sagens egne data i SQLite-checkpointet før indsamlingen og i PostgreSQL i samme transaktion som publiceringen. Det gælder dokumenter, versioner, sprogudgaver, tekst, møder, milepæle, relationer og kildebelæg. Dokumenter og møder, som en anden sag også bruger, bevares. Følges sagen igen inden eller under kørslen, annulleres sletningen (`cancelled`, »Sagen følges igen«), og indsamlingen genoptages. En fejlet kørsel sletter intet. Kørselshistorik, ændringsloggen og det fælles RSS-arkiv bevares. Kørselsresumeet har `closed_cases.planned` og `closed_cases.purged`.
+
+**Begrænsning.** De op til 7 ældre checkpoints (`KEEP`) indeholder stadig sagens data, indtil de er roteret ud efter 7 vellykkede kørsler. Pladsen i databasen frigives først helt, når PostgreSQL har genbrugt den (autovacuum). Den samlede databasestørrelse falder derfor ikke nødvendigvis med det samme.
+
+**Lagerplads.** **Indstillinger → Lagerplads** viser databasens størrelse mod grænsen, det nyeste checkpoint mod indsamlerens grænse på 512 MiB, fordelingen på områder og et groft skøn for 10 og 20 sager. Grænsen er 500 MB (Supabases gratisplan, ikke kontrolleret mod projektets faktiske plan). Sæt `MONITOR_STORAGE_LIMIT_MB` i webappens miljø ved en anden plan.
+
 ### Genoptagelse efter RLS-fejlen den 2. december 2026
 
 Den manuelle kørsel på `3489371` brugte Østrig i live-tilstand, RSS-arkivet, WK-lister og mail i dry-run. Efter 29 min. 25 sek. fejlede publiceringstrinnet ved `COPY FROM` til `monitor.collection_queue`. Loggen viser nul behandlede sagsanmodninger, en gemt fejlrapport og en oversprunget sekundær checkpointkopi. Den separate RSS-kørsel var lykkedes tidligere samme aften. [Produktionslog](https://github.com/tborupc-netizen/EU-Legislative-Monitor/actions/runs/46967372566/job/143772042606) · [RSS-kørsel](https://github.com/tborupc-netizen/EU-Legislative-Monitor/actions/runs/46966884560)

@@ -11,7 +11,7 @@ import html
 import json
 import os
 import shutil
-from contextlib import closing
+from contextlib import closing as closing_db
 from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -26,7 +26,7 @@ from scripts.monitor.sources.parlament_at import AtSettings
 from scripts.monitor.sources.wk_lists import WkSettings
 from scripts.monitor.store import Store
 
-from . import case_requests, checkpoints
+from . import case_requests, checkpoints, closing
 from .importer import import_checkpoint
 from .mail import MailSettings, MemoryTransport, ResendTransport, deliver
 from .notifications import build_digests
@@ -48,6 +48,9 @@ class ProductionTarget(PostgresTarget):
         self.production_run = production_run
         self.initialized = initialized
         self.keep = keep
+        # Closed cases removed from the working copy; removed from PostgreSQL in the same publication.
+        self.closing = closing.Plan()
+        self.purged = []
 
     def project_rss_inbox(self, batch, studies, known, prior):
         if os.environ.get("MONITOR_RSS_ENABLED") == "true":
@@ -78,6 +81,7 @@ class ProductionTarget(PostgresTarget):
                     (checkpoints.checkpoint_lineage(store.db), digest, max(runs)),
                 )
             info = checkpoints.store_checkpoint(conn, store, digest, runs, self.production_run, self.keep)
+            self.purged = closing.purge_database(conn, self.closing)
             conn.execute(
                 """UPDATE monitor.production_run SET collection_run=%s,checkpoint_digest=%s
                    WHERE production_run_id=%s""",
@@ -255,7 +259,9 @@ def run(
             summary["requests"] = {"counts": requests["counts"], "collecting": requests["collecting"]}
             target = ProductionTarget(conn, production_run, restored["initialized"], keep)
             store = Store(state_path)
-            with closing(store.db):
+            with closing_db(store.db):
+                # Closed cases that nobody follows leave the working copy before collection.
+                target.closing = closing.purge_store(store, closing.prepare(conn))
                 report = collect_fn(
                     store,
                     output,
@@ -267,6 +273,10 @@ def run(
                     parliament_at=parliament_at,
                     wk=wk,
                 )
+                if target.closing and not (report.get("publication") or {}).get("digest"):
+                    # Without any active case the collector publishes nothing; the deletion still is.
+                    report["publication"] = target.publish(store)
+            summary["closed_cases"] = {"planned": sorted(target.closing.cases), "purged": target.purged}
             if checkpoint_copy:
                 shutil.copyfile(state_path, checkpoint_copy)
         publication = report.get("publication") or {}

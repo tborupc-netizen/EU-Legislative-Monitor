@@ -243,3 +243,32 @@ test("the COM number links to the eu.dk status sheet only at its exact address",
   ])
     assert.equal(euDkStatusLink(bad), null, String(bad));
 });
+
+test("the storage overview groups the database and estimates the room for cases", async () => {
+  const { summarize, estimate, limitBytes, level, mb, MB } = await import("../../web/lib/storage.ts");
+  const rows = [
+    { schema_name: null, table_name: "database", bytes: 100 * MB },
+    { schema_name: "monitor", table_name: "text_page", bytes: 30 * MB },
+    { schema_name: "monitor", table_name: "collector_checkpoint", bytes: 20 * MB },
+    { schema_name: "monitor", table_name: "source_observation", bytes: 10 * MB },
+    { schema_name: "monitor", table_name: "rss_payload", bytes: 15 * MB },
+    { schema_name: "public", table_name: "monitor_watches", bytes: 0 },
+    { schema_name: "checkpoint", table_name: "raw", bytes: 60 * MB },
+    { schema_name: "checkpoint", table_name: "compressed", bytes: 9 * MB },
+  ];
+  const s = summarize(rows);
+  assert.equal(s.total, 100 * MB);
+  assert.equal(s.checkpointRaw, 60 * MB);
+  const by = Object.fromEntries(s.areas.map((a) => [a.key, a.bytes / MB]));
+  assert.deepEqual(by, { text: 30, checkpoints: 20, evidence: 10, rss: 15, system: 25 });
+  // 60 MB grows with the 4 cases (15 MB each); 40 MB is shared.
+  const e = estimate(s, 4, limitBytes(undefined));
+  assert.equal(e.perCase, 15 * MB);
+  assert.equal(e.at(20), 340 * MB);
+  assert.equal(e.capacity, 30); // (500 - 40) / 15
+  assert.equal(limitBytes("8192"), 8192 * MB);
+  assert.equal(limitBytes("nonsense"), 500 * MB);
+  assert.deepEqual([level(50), level(70), level(95)], ["ok", "warning", "critical"]);
+  assert.equal(mb(1.25 * MB), "1,3 MB");
+  assert.equal(estimate(s, 0, 500 * MB).capacity, null);
+});

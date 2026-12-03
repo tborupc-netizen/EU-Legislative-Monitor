@@ -113,3 +113,34 @@ export async function setStartCase(form: FormData) {
     });
   revalidatePath("/", "layout");
 }
+
+/**
+ * "Luk sag". The database checks the typed case number again and that the user follows the case.
+ * When nobody else follows it, collection stops and the next daily run deletes the case's own data.
+ */
+export async function closeCase(form: FormData) {
+  const id = String(form.get("case_id") ?? "");
+  const confirmation = String(form.get("confirmation") ?? "").slice(0, 64);
+  if (!/^[0-9]{4}\/[0-9]{4}\([A-Z]{2,5}\)$/.test(id)) redirect("/sager");
+  const db = await getClient();
+  const { data, error } = await db.rpc("monitor_close_case", {
+    p_case: id,
+    p_confirmation: confirmation,
+  });
+  if (error)
+    redirect(
+      "/sag/" +
+        encodeURIComponent(id) +
+        "?luk=" +
+        (error.message.includes("følger ikke") ? "foelger-ikke" : "bekraeft"),
+    );
+  const jar = await cookies();
+  if (jar.get(START_CASE)?.value === id) jar.delete(START_CASE);
+  revalidatePath("/", "layout");
+  redirect(
+    "/sager?lukket=" +
+      encodeURIComponent(id) +
+      "&s=" +
+      (data === "closing" ? "slettes" : "fjernet"),
+  );
+}

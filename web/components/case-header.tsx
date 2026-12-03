@@ -4,6 +4,13 @@ import { euDkStatusLink } from "@/lib/document-labels";
 import { setStartCase } from "@/lib/actions";
 import type { Phase } from "@/lib/phase";
 import { PhaseStepper, StatusPill } from "@/components/marks";
+import { CloseCase } from "@/components/close-case";
+
+const closeErrors: Record<string, string> = {
+  bekraeft:
+    "Sagen blev ikke lukket. Skriv sagsnummeret præcist for at bekræfte.",
+  "foelger-ikke": "Sagen blev ikke lukket, fordi du ikke følger den.",
+};
 
 const button =
   "inline-flex items-center gap-1.5 rounded-md border border-input px-3 py-2 text-[13px] whitespace-nowrap hover:bg-surface-hover";
@@ -18,6 +25,9 @@ export function CaseHeader({
   phase,
   today,
   isStart,
+  follows = false,
+  closing = false,
+  closeError,
   children,
 }: {
   id: string;
@@ -29,6 +39,11 @@ export function CaseHeader({
   phase: Phase | null;
   today: string;
   isStart: boolean;
+  /** The user follows the case and can close it. */
+  follows?: boolean;
+  /** The case is closed and waits for deletion in the next daily run. */
+  closing?: boolean;
+  closeError?: string;
   children: React.ReactNode;
 }) {
   const details = c.details as {
@@ -88,6 +103,9 @@ export function CaseHeader({
             EU Law Tracker
             <ExternalLink className="size-3.5" aria-hidden="true" />
           </a>
+          {follows && (
+            <CloseCase id={id} name={caseName(id, c.short_title || c.title)} />
+          )}
           <form action={setStartCase}>
             <input type="hidden" name="case_id" value={id} />
             {isStart && <input type="hidden" name="clear" value="1" />}
@@ -116,6 +134,20 @@ export function CaseHeader({
           </form>
         </div>
       </div>
+      {closing && (
+        <p
+          role="status"
+          className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900"
+        >
+          Sagen er lukket. Indsamlingen er stoppet, og sagens data slettes ved
+          næste daglige kørsel, medmindre nogen følger den igen inden da.
+        </p>
+      )}
+      {closeError && closeErrors[closeError] && (
+        <p role="alert" className="text-sm text-destructive">
+          {closeErrors[closeError]}
+        </p>
+      )}
       {phase && <PhaseStepper phase={phase} today={today} />}
       {children}
     </header>
