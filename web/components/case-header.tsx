@@ -77,9 +77,7 @@ export function CaseHeader({
                   : "text-ink-2")
               }
               aria-pressed={isStart}
-              aria-label={
-                isStart ? "Startside: fjern som startside" : "Gør til startside"
-              }
+              aria-label={isStart ? "Fjern som startside" : "Gør til startside"}
               title={
                 isStart
                   ? "Appen åbner på denne sag. Klik for at fjerne."
