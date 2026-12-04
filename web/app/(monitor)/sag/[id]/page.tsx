@@ -46,7 +46,7 @@ export default async function Page({
     Object.hasOwn(tabs, p.fane ?? "") ? p.fane : "dokumenter"
   ) as keyof typeof tabs;
   const db = await getClient();
-  const [caseRow, next, documents, meetings, jar, watch, closure] =
+  const [caseRow, next, documents, meetings, jar, watch, closure, others] =
     await Promise.all([
       db.from("monitor_cases").select("*").eq("case_id", id).maybeSingle(),
       // The next confirmed meeting date, from the same consolidated blocks as the meeting tab.
@@ -77,6 +77,8 @@ export default async function Page({
         .select("status")
         .eq("case_id", id)
         .maybeSingle(),
+      // Whether others follow the case: "Luk sag" then only removes it from the user's overview.
+      db.rpc("monitor_case_followed_by_others", { p_case: id }),
     ]);
   if (caseRow.error) throw Error("Sagen kunne ikke hentes");
   const c = caseRow.data;
@@ -97,6 +99,7 @@ export default async function Page({
         today={today}
         isStart={jar.get(START_CASE)?.value === id}
         follows={Boolean(watch.data)}
+        shared={others.error ? null : others.data}
         closing={closure.data?.status === "pending"}
         closeError={p.luk}
       >

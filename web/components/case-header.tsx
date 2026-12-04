@@ -1,8 +1,8 @@
-import { ExternalLink, Pin } from "lucide-react";
-import { caseTitle } from "@/lib/format";
+import { ExternalLink, Info, Pin } from "lucide-react";
+import { caseTitle, status } from "@/lib/format";
 import { euDkStatusLink } from "@/lib/document-labels";
 import { setStartCase } from "@/lib/actions";
-import type { Phase } from "@/lib/phase";
+import { isAdopted, type Phase } from "@/lib/phase";
 import { PhaseStepper, StatusPill } from "@/components/marks";
 import { CloseCase } from "@/components/close-case";
 
@@ -26,6 +26,7 @@ export function CaseHeader({
   today,
   isStart,
   follows = false,
+  shared = null,
   closing = false,
   closeError,
   children,
@@ -41,6 +42,8 @@ export function CaseHeader({
   isStart: boolean;
   /** The user follows the case and can close it. */
   follows?: boolean;
+  /** Others follow the case too, so closing only removes it from the user's overview (null: unknown). */
+  shared?: boolean | null;
   /** The case is closed and waits for deletion in the next daily run. */
   closing?: boolean;
   closeError?: string;
@@ -53,6 +56,8 @@ export function CaseHeader({
   // The status sheet on eu.dk; the session in its address comes from Folketingets åbne data.
   const statusSheet = euDkStatusLink(details?.eu_dk_status_url);
   const heading = caseTitle(id, c);
+  // An adopted case needs no more following: remind the user to close it.
+  const adopted = isAdopted(status(c.details), phase);
   const ref = id.match(/^(\d+)\/(\d+)\(/);
   const alias = ref ? ref[1] + "_" + Number(ref[2]) : "";
   return (
@@ -104,7 +109,7 @@ export function CaseHeader({
             EU Law Tracker
             <ExternalLink className="size-3.5" aria-hidden="true" />
           </a>
-          {follows && <CloseCase id={id} name={heading} />}
+          {follows && <CloseCase id={id} name={heading} shared={shared} />}
           <form action={setStartCase}>
             <input type="hidden" name="case_id" value={id} />
             {isStart && <input type="hidden" name="clear" value="1" />}
@@ -141,6 +146,25 @@ export function CaseHeader({
           Sagen er lukket. Indsamlingen er stoppet, og sagens data slettes ved
           næste daglige kørsel, medmindre nogen følger den igen inden da.
         </p>
+      )}
+      {follows && adopted && !closing && (
+        <div
+          className="flex items-start gap-2.5 rounded-lg border border-brand/25 bg-brand-tint px-4 py-2.5 text-sm"
+          data-testid="adopted-reminder"
+        >
+          <Info
+            className="mt-0.5 size-4 shrink-0 text-brand"
+            aria-hidden="true"
+          />
+          <p>
+            Sagen er vedtaget. Du kan med fordel lukke den, så den ikke fylder i
+            dit overblik.{" "}
+            {shared
+              ? "Andre følger den også, så den fjernes kun fra dit eget overblik. "
+              : ""}
+            <CloseCase id={id} name={heading} shared={shared} trigger="link" />
+          </p>
+        </div>
       )}
       {closeError && closeErrors[closeError] && (
         <p role="alert" className="text-sm text-destructive">

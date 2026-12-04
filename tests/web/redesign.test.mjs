@@ -145,3 +145,14 @@ test("the timeline's date words count calendar days in Copenhagen", () => {
   // 23.30 UTC on 2 December is already 3 December in Copenhagen.
   assert.equal(todayIso(new Date("2026-12-02T23:30:00Z")), "2026-12-03");
 });
+
+test("an adopted case is one CELLAR calls adopted or whose phase reached Vedtaget", async () => {
+  const { isAdopted, derivePhase } = await import("../../web/lib/phase.ts");
+  const today = "2026-12-04";
+  assert.equal(isAdopted("Vedtaget", null), true);
+  assert.equal(isAdopted("Vedtaget", derivePhase({ status: "Vedtaget", events: [], meetings: [], today })), true);
+  const pending = derivePhase({ status: "Under behandling", events: [], meetings: [], today });
+  assert.equal(isAdopted("Under behandling", pending), false);
+  assert.equal(isAdopted("Status uafklaret", null), false);
+  assert.equal(isAdopted("Under behandling", { ...pending, index: 4 }), true);
+});
