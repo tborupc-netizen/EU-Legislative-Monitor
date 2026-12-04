@@ -226,7 +226,7 @@ Kørt 4. december 2026 på denne gren:
 |---|---|
 | `python -m unittest discover -s tests` | 174 test, OK |
 | `MONITOR_TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:5432/postgres python -m unittest discover -s tests/postgres` | 79 test, OK, 2 sprunget over (serveren tilbyder ikke TLS; `SUPABASE_CLI` er ikke sat) |
-| `npm run lint` og `npm run typecheck` i `web/` | OK |
+| `npm run lint`, `npm run typecheck` og `npm run build` i `web/` | OK (ingen `/soeg`-rute) |
 | `node --test tests/web/present.test.mjs tests/web/redesign.test.mjs tests/web/case-page.test.mjs` | 40 test, OK |
 
 Nye og ændrede test:
