@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { session } from "@/lib/server";
 import { myCases } from "@/lib/data";
-import { START_CASE, caseName } from "@/lib/format";
+import { START_CASE, caseLabel } from "@/lib/format";
 import { Shell } from "@/components/shell";
 export const dynamic = "force-dynamic";
 export default async function Layout({
@@ -19,9 +19,7 @@ export default async function Layout({
       email={user.email ?? "Bruger"}
       start={jar.get(START_CASE)?.value}
       items={cases.flatMap((c) =>
-        c.case_id
-          ? [{ id: c.case_id, name: caseName(c.case_id, c.short_title) }]
-          : [],
+        c.case_id ? [{ id: c.case_id, name: caseLabel(c.case_id, c) }] : [],
       )}
     >
       {children}

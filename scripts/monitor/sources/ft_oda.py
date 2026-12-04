@@ -4,10 +4,11 @@ eu.dk names a Commission proposal's status sheet by the Folketing session (samli
 in: https://www.eu.dk/samling/20261/kommissionsforslag/kom(2026)0590/index.htm. The session cannot be
 derived from the COM number or its date (KOM(2026) 0590 of 9 September 2026 is in 20261), and eu.dk
 answers automated reads with a browser challenge. ODA's "Sag" entity of type 7 (Kommissionsforslag)
-gives the session as Periode.kode:
+gives the session as Periode.kode and the short Danish title of the status sheet as titelkort
+("Forslag til FORORDNING om offentlige udbud"), which the case page uses as its heading:
 
   GET https://oda.ft.dk/api/Sag?$format=json&$filter=typeid eq 7 and nummer eq 'KOM (2026) 0590'
-      &$expand=Periode&$select=id,nummer,Periode/kode
+      &$expand=Periode&$select=id,nummer,titelkort,Periode/kode
 
 One request per case and run. Exactly one matching case gives the address; none or several give no
 address and a check, never a guess. eu.dk is never requested: the address is only linked.
@@ -24,6 +25,7 @@ ROOT = "https://oda.ft.dk/api/Sag"
 EU_DK = "https://www.eu.dk/samling/{session}/kommissionsforslag/kom({year}){number:04d}/index.htm"
 COMMISSION = re.compile(r"COM (\d{1,4})/(\d{4}) (FINAL|UNSPECIFIED)")
 SESSION = re.compile(r"\d{4}[12]")
+MAX_TITLE = 300
 
 
 def enabled(env=None):
@@ -43,13 +45,19 @@ def ft_number(commission_reference):
 def query_url(ft):
     flt = f"typeid eq 7 and nummer eq '{ft}'"
     return (ROOT + "?$format=json&$filter=" + quote(flt, safe="'()")
-            + "&$expand=Periode&$select=id,nummer,Periode/kode")
+            + "&$expand=Periode&$select=id,nummer,titelkort,Periode/kode")
 
 
 def status_url(session, year, number):
     if not SESSION.fullmatch(session or ""):
         return None
     return EU_DK.format(session=session, year=year, number=number)
+
+
+def short_title(value):
+    """ODA's titelkort as written, with whitespace (ODA has trailing blanks and line breaks) collapsed."""
+    text = " ".join(str(value or "").split())
+    return text[:MAX_TITLE] if text else None
 
 
 def project(batch, payload, case, commission_reference, url):
@@ -66,7 +74,11 @@ def project(batch, payload, case, commission_reference, url):
         batch.check(SOURCE, url, "failed", case=case, number=ft, error=f"Unexpected session {sessions[0]!r}")
         return None
     ev = Evidence(SOURCE, url, f"Sag {rows[0].get('id')}", f"{ft} is registered in session {sessions[0]}")
-    batch.add("case", case, ev, ft_case_number=ft, ft_session=sessions[0], eu_dk_status_url=link)
+    facts = {"ft_case_number": ft, "ft_session": sessions[0], "eu_dk_status_url": link}
+    title = short_title(rows[0].get("titelkort"))
+    if title:
+        facts["ft_title"] = title
+    batch.add("case", case, ev, **facts)
     batch.check(SOURCE, url, "parsed", case=case, number=ft, session=sessions[0])
     return link
 

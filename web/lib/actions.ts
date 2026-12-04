@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
-import { START_CASE } from "./format";
+import { START_CASE, cleanLabel } from "./format";
 import { getClient, session } from "./server";
 import { eventCategories } from "./requests";
 
@@ -22,13 +22,21 @@ export async function follow(form: FormData) {
     .trim()
     .slice(0, 400);
   if (!value) redirect("/tilfoej?status=ugyldig");
+  // The populærtitel shown in the sidebar. The database checks the length again.
+  const label = cleanLabel(form.get("label"));
+  if (!label) redirect("/tilfoej?status=titel");
   const { data, error } = await db.rpc("monitor_follow_or_request", {
     p_identifier: value,
+    p_label: label,
   });
   if (error)
     redirect(
       "/tilfoej?status=" +
-        (error.message.includes("Højst") ? "graense" : "ugyldig"),
+        (error.message.includes("Højst")
+          ? "graense"
+          : error.message.includes("Populærtitlen")
+            ? "titel"
+            : "ugyldig"),
     );
   revalidatePath("/", "layout");
   redirect("/tilfoej?status=" + encodeURIComponent(String(data)));
@@ -67,6 +75,8 @@ export async function settings(form: FormData) {
     .getAll("event")
     .map(String)
     .filter((e) => Object.hasOwn(eventCategories, e));
+  const label = cleanLabel(form.get("label"));
+  if (label === undefined) redirect("/indstillinger?status=titel");
   if (!languages.length) redirect("/indstillinger?status=sprog");
   if (!events.length) redirect("/indstillinger?status=haendelser");
   const { error } = await db
@@ -74,6 +84,8 @@ export async function settings(form: FormData) {
     .update({
       active: form.has("active"),
       email: form.has("email"),
+      // Empty removes the populærtitel; the sidebar then shows the case's usual name.
+      label,
       languages,
       // An empty list means every category, also categories added later.
       event_types:

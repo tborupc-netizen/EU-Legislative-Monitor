@@ -6,6 +6,40 @@ export const names: Record<string, string> = {
 export function caseName(id: string | null, title?: string | null) {
   return names[id ?? ""] || title || id || "Uden titel";
 }
+/** The longest populærtitel; the database enforces the same limit (monitor.case_label). */
+export const LABEL_MAX = 22;
+/**
+ * The populærtitel as stored: trimmed and with whitespace collapsed. Empty gives null; a longer
+ * name gives undefined (invalid), so the caller can refuse it rather than cut it.
+ */
+export function cleanLabel(value: unknown): string | null | undefined {
+  const text = String(value ?? "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!text) return null;
+  return [...text].length <= LABEL_MAX ? text : undefined;
+}
+/** The user's own short name for a followed case (sidebar, lists); else the usual name. */
+export function caseLabel(
+  id: string | null,
+  c: { label?: string | null; short_title?: string | null },
+) {
+  return c.label || caseName(id, c.short_title);
+}
+/**
+ * The heading of the case page: the short Danish title of the proposal's status sheet on eu.dk,
+ * from Folketingets åbne data (details.ft_title); else the name from EU Law Tracker/CELLAR.
+ */
+export function caseTitle(
+  id: string | null,
+  c: { details?: unknown; short_title?: string | null; title?: string | null },
+) {
+  const ft = (c.details as { ft_title?: unknown } | null)?.ft_title;
+  return (
+    (typeof ft === "string" && ft.trim()) ||
+    caseName(id, c.short_title || c.title)
+  );
+}
 export const START_CASE = "startsag";
 export const caseUrl = (id: string, tab = "dokumenter") =>
   "/sag/" + encodeURIComponent(id) + "?fane=" + tab;

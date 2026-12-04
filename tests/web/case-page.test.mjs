@@ -272,3 +272,38 @@ test("the storage overview groups the database and estimates the room for cases"
   assert.equal(mb(1.25 * MB), "1,3 MB");
   assert.equal(estimate(s, 0, 500 * MB).capacity, null);
 });
+
+// Populærtitel and the status sheet's title (4 December 2026).
+const { caseLabel, caseTitle, cleanLabel, LABEL_MAX } = await import("../../web/lib/format.ts");
+
+test("a populærtitel is trimmed, collapsed and refused when too long, never cut", () => {
+  assert.equal(cleanLabel("  Digital \n Networks   Act "), "Digital Networks Act");
+  assert.equal(cleanLabel(""), null);
+  assert.equal(cleanLabel("   "), null);
+  assert.equal(cleanLabel(null), null);
+  assert.equal(cleanLabel("x".repeat(LABEL_MAX)), "x".repeat(LABEL_MAX));
+  assert.equal(cleanLabel("x".repeat(LABEL_MAX + 1)), undefined);
+  // Characters, not UTF-16 units: Danish letters and emoji count once.
+  assert.equal(cleanLabel("æ".repeat(LABEL_MAX)), "æ".repeat(LABEL_MAX));
+});
+
+test("the sidebar shows the user's name, else the known name, the short title or the number", () => {
+  assert.equal(caseLabel("2026/0286(COD)", { label: "Kids-act", short_title: null }), "Kids-act");
+  assert.equal(caseLabel("2026/0265(COD)", { label: null, short_title: null }), "Udbudsforordningen");
+  assert.equal(caseLabel("2099/0001(COD)", { label: null, short_title: "Synthetic Act" }), "Synthetic Act");
+  assert.equal(caseLabel("2099/0001(COD)", { label: null, short_title: null }), "2099/0001(COD)");
+});
+
+test("the case page heading is the status sheet's title from ODA when there is one", () => {
+  const c = {
+    title: "Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL EU KIDS ACT - 'EU Keeping Internet Digital Spaces Accountable and Trustworthy'",
+    short_title: null,
+  };
+  assert.equal(
+    caseTitle("2026/0286(COD)", { ...c, details: { ft_title: "Forslag til forordning EU KIDS ACT" } }),
+    "Forslag til forordning EU KIDS ACT",
+  );
+  assert.equal(caseTitle("2026/0286(COD)", { ...c, details: {} }), c.title);
+  assert.equal(caseTitle("2026/0286(COD)", { ...c, details: { ft_title: "  " } }), c.title);
+  assert.equal(caseTitle("2026/0265(COD)", { ...c, details: null }), "Udbudsforordningen");
+});

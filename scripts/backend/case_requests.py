@@ -90,9 +90,12 @@ def finish(conn, item, identity=None, error=None, technical=False):
             conn.execute("SELECT monitor.sync_requests(%s)", (item.value,))
             if status == "ready":
                 conn.execute(
-                    """INSERT INTO public.monitor_watches(user_id,case_id)
-                       SELECT DISTINCT user_id,%s FROM public.monitor_case_requests
-                       WHERE identifier=%s AND status='ready' ON CONFLICT(user_id,case_id) DO NOTHING""",
+                    # The request's populærtitel comes along; an existing watch keeps its own.
+                    """INSERT INTO public.monitor_watches(user_id,case_id,label)
+                       SELECT user_id,%s,label FROM public.monitor_case_requests
+                       WHERE identifier=%s AND status='ready'
+                       ON CONFLICT(user_id,case_id) DO UPDATE SET label=excluded.label
+                       WHERE monitor_watches.label IS NULL AND excluded.label IS NOT NULL""",
                     (identity.case, item.value),
                 )
             return status

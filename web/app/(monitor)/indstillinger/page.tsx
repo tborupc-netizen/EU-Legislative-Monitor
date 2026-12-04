@@ -1,10 +1,11 @@
 import { getClient } from "@/lib/server";
 import { myCases } from "@/lib/data";
 import { settings, logout, mailSettings } from "@/lib/actions";
-import { rows, caseName, date } from "@/lib/format";
+import { rows, caseLabel, date, LABEL_MAX } from "@/lib/format";
 import { eventCategories, notificationStatus } from "@/lib/requests";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Storage } from "@/components/storage";
@@ -13,6 +14,7 @@ const statusMessages: Record<string, string> = {
   gemt: "Indstillingerne er gemt.",
   sprog: "Vælg mindst ét sprog.",
   haendelser: "Vælg mindst én hændelsestype.",
+  titel: "Populærtitlen må højst være " + LABEL_MAX + " tegn.",
 };
 
 export default async function Page({
@@ -35,12 +37,7 @@ export default async function Page({
       .limit(10),
   ]);
   if (global.error) throw Error("Databaseopslag mislykkedes");
-  const names = new Map(
-    cases.map((c) => [
-      c.case_id,
-      caseName(c.case_id, c.short_title || c.title),
-    ]),
-  );
+  const names = new Map(cases.map((c) => [c.case_id, caseLabel(c.case_id, c)]));
   const emailEnabled = global.data?.email_enabled ?? true;
   const status = (await searchParams).status;
   return (
@@ -94,6 +91,20 @@ export default async function Page({
               <div className="flex flex-wrap items-baseline gap-2">
                 <strong>{names.get(w.case_id) ?? w.case_id}</strong>
                 <span className="text-xs subtle">{w.case_id}</span>
+              </div>
+              <div className="grid max-w-xs gap-1.5">
+                <Label htmlFor={id + "-label"}>Populærtitel</Label>
+                <Input
+                  id={id + "-label"}
+                  name="label"
+                  maxLength={LABEL_MAX}
+                  defaultValue={w.label ?? ""}
+                  autoComplete="off"
+                  aria-describedby={id + "-label-help"}
+                />
+                <p id={id + "-label-help"} className="text-xs subtle">
+                  Vises i menuen. Højst {LABEL_MAX} tegn.
+                </p>
               </div>
               <div className="flex flex-wrap gap-x-8 gap-y-3">
                 <div className="flex items-center gap-2">
