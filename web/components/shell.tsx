@@ -113,7 +113,7 @@ function Navigation({
                     onClick={() => setOpenMobile(false)}
                   >
                     {c.id === start ? <Pin /> : <Folder />}
-                    <span>{c.name}</span>
+                    <span className="truncate">{c.name}</span>
                     <LinkPending className="group-data-[collapsible=icon]:hidden" />
                   </Link>
                 </SidebarMenuButton>

@@ -578,6 +578,40 @@ class ProductionTests(unittest.TestCase):
         self.assertTrue(import_checkpoint(self.conn, self.dir / "again.sqlite")["already_imported"])
         self.assertEqual(self.scalar("SELECT access FROM monitor.version WHERE version_id=%s", (ST.key,)), "not_public")
 
+    def test_populaertitel_is_personal_checked_and_survives_the_request_queue(self):
+        self.bootstrap()
+        follow = "SELECT public.monitor_follow_or_request(%s,%s)"
+        mine = "SELECT case_id,label FROM public.monitor_my_cases ORDER BY case_id"
+        # A known case: the name is trimmed and its whitespace collapsed.
+        self.assertEqual(self.as_user(U1, follow, (CASE, "  Told \n reform ")), [("followed",)])
+        self.assertEqual(self.as_user(U1, mine), [(CASE, "Told reform")])
+        # Following again without a name keeps it; a new name replaces it.
+        self.as_user(U1, "SELECT public.monitor_follow_or_request(%s)", (CASE,))
+        self.assertEqual(self.as_user(U1, mine), [(CASE, "Told reform")])
+        self.as_user(U1, follow, (CASE, "Toldreformen"))
+        self.assertEqual(self.as_user(U1, mine), [(CASE, "Toldreformen")])
+        # Too long is refused, never cut, and nothing is followed.
+        with self.assertRaisesRegex(psycopg.errors.InvalidParameterValue, "Populærtitlen"):
+            self.as_user(U2, follow, (CASE, "x" * 23))
+        self.assertEqual(self.as_user(U2, mine), [])
+        self.as_user(U2, follow, (CASE, "x" * 22))
+        self.assertEqual(self.as_user(U2, mine), [(CASE, "x" * 22)])
+        # Names are personal; renaming in Indstillinger is a plain update, checked by the table.
+        self.as_user(U2, "UPDATE public.monitor_watches SET label=NULL WHERE case_id=%s", (CASE,))
+        self.assertEqual(self.as_user(U1, mine), [(CASE, "Toldreformen")])
+        self.assertEqual(self.as_user(U2, mine), [(CASE, None)])
+        for bad in ("y" * 23, " padded", ""):
+            with self.assertRaises(psycopg.errors.CheckViolation):
+                self.as_user(U2, "UPDATE public.monitor_watches SET label=%s WHERE case_id=%s", (bad, CASE))
+        # A new case: the name waits on the request and comes along when it becomes a watch.
+        self.assertEqual(self.as_user(U1, follow, ("KOM(2020) 825", "DSA")), [("pending",)])
+        self.assertEqual(self.as_user(U2, follow, ("CELEX:52020PC0825", None)), [("pending",)])
+        self.assertEqual(self.as_user(U1, "SELECT label FROM public.monitor_my_requests WHERE status='pending'"),
+                         [("DSA",)])
+        self.assertEqual(self.run_day(0, mail=DRY)["status"], "succeeded")
+        self.assertEqual(self.as_user(U1, mine), [(NEW, "DSA"), (CASE, "Toldreformen")])
+        self.assertEqual(self.as_user(U2, mine), [(NEW, None), (CASE, None)])
+
     def test_request_cancel_retry_and_user_separation(self):
         self.bootstrap()
         follow = "SELECT public.monitor_follow_or_request(%s)"

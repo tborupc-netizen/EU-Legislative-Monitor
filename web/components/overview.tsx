@@ -3,7 +3,7 @@ import { Hourglass, Plus } from "lucide-react";
 import { getClient } from "@/lib/server";
 import { casePhases, myCases } from "@/lib/data";
 import {
-  caseName,
+  caseTitle,
   caseUrl,
   dateTime,
   recentSince,
@@ -79,6 +79,8 @@ export function CaseCard({
   fresh: Set<string>;
 }) {
   const id = c.case_id!;
+  // The user's populærtitel, else the status sheet's title as on the case page.
+  const name = c.label || caseTitle(id, c);
   const next = nextMeeting(meeting);
   const heading = meeting ? blockHeading(bodiesOf(meeting.bodies)) : null;
   const where = heading
@@ -97,7 +99,7 @@ export function CaseCard({
               href={caseUrl(id)}
               className="case-link inline-flex items-center gap-1.5 text-[17px] font-semibold outline-none after:absolute after:inset-0 after:content-['']"
             >
-              {caseName(id, c.short_title || c.title)}
+              {name}
               <LinkPending className="ml-0" />
             </Link>
             <StatusPill details={c.details} />
@@ -128,7 +130,7 @@ export function CaseCard({
       </div>
       <ul
         className="flex flex-col border-t border-line-soft bg-surface-subtle"
-        aria-label={"Seneste dokumenter i " + caseName(id, c.short_title)}
+        aria-label={"Seneste dokumenter i " + name}
       >
         {latest.map((d) => {
           const number = versionNumber(d.base_id!, d.version_label);
@@ -328,7 +330,7 @@ export async function Overview({
                   className="tag hover:bg-accent"
                   href={caseUrl(c.case_id!)}
                 >
-                  {caseName(c.case_id, c.short_title || c.title)}
+                  {c.label || caseTitle(c.case_id, c)}
                 </Link>
               </li>
             ))}

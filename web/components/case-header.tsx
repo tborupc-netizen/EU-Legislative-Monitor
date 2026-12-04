@@ -1,5 +1,5 @@
 import { ExternalLink, Pin } from "lucide-react";
-import { caseName } from "@/lib/format";
+import { caseTitle } from "@/lib/format";
 import { euDkStatusLink } from "@/lib/document-labels";
 import { setStartCase } from "@/lib/actions";
 import type { Phase } from "@/lib/phase";
@@ -52,6 +52,7 @@ export function CaseHeader({
   } | null;
   // The status sheet on eu.dk; the session in its address comes from Folketingets åbne data.
   const statusSheet = euDkStatusLink(details?.eu_dk_status_url);
+  const heading = caseTitle(id, c);
   const ref = id.match(/^(\d+)\/(\d+)\(/);
   const alias = ref ? ref[1] + "_" + Number(ref[2]) : "";
   return (
@@ -65,7 +66,7 @@ export function CaseHeader({
             className="line-clamp-2 text-[clamp(24px,3vw,32px)]"
             title={c.title ?? undefined}
           >
-            {caseName(id, c.short_title || c.title)}
+            {heading}
           </h1>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-ink-2">
             <span>{id}</span>
@@ -103,9 +104,7 @@ export function CaseHeader({
             EU Law Tracker
             <ExternalLink className="size-3.5" aria-hidden="true" />
           </a>
-          {follows && (
-            <CloseCase id={id} name={caseName(id, c.short_title || c.title)} />
-          )}
+          {follows && <CloseCase id={id} name={heading} />}
           <form action={setStartCase}>
             <input type="hidden" name="case_id" value={id} />
             {isStart && <input type="hidden" name="clear" value="1" />}

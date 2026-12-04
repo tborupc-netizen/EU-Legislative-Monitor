@@ -317,6 +317,10 @@
       false
     ],
     [
+      "monitor.case_label(p_label text)",
+      false
+    ],
+    [
       "monitor.clear_pages()",
       false
     ],
@@ -389,7 +393,7 @@
       true
     ],
     [
-      "public.monitor_follow_or_request(p_identifier text)",
+      "public.monitor_follow_or_request(p_identifier text, p_label text)",
       true
     ],
     [
@@ -2569,7 +2573,7 @@
       "EXECUTE"
     ],
     [
-      "public.monitor_follow_or_request(p_identifier text)",
+      "public.monitor_follow_or_request(p_identifier text, p_label text)",
       "authenticated",
       "EXECUTE"
     ],

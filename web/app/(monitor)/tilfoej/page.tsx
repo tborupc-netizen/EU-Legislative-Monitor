@@ -5,7 +5,7 @@ import { cancelRequest, follow, retryRequest } from "@/lib/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { rows, date, caseName, caseUrl } from "@/lib/format";
+import { rows, date, caseName, caseUrl, LABEL_MAX } from "@/lib/format";
 import {
   canCancel,
   canRetry,
@@ -24,6 +24,7 @@ const messages: Record<string, string> = {
   vent: "Genforsøg er muligt én gang i timen og højst ti gange.",
   graense: "Du har allerede 20 åbne anmodninger.",
   ugyldig: "Kontrollér identifikatoren, og prøv igen.",
+  titel: "Skriv en populærtitel på højst " + LABEL_MAX + " tegn.",
 };
 
 function Progress({ status }: { status: string | null }) {
@@ -103,6 +104,24 @@ export default async function Page({
               aria-describedby="identifier-help"
             />
           </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="label">Populærtitel</Label>
+            <Input
+              id="label"
+              name="label"
+              required
+              maxLength={LABEL_MAX}
+              placeholder="F.eks. Udbudsforordningen"
+              autoComplete="off"
+              className="max-w-xs"
+              aria-describedby="label-help"
+            />
+            <p id="label-help" className="text-sm subtle">
+              Dit eget korte navn for sagen. Det vises i menuen til venstre i
+              stedet for sagsnummeret. Højst {LABEL_MAX} tegn. Kan ændres under
+              Indstillinger.
+            </p>
+          </div>
           <datalist id="known">
             {rows(known).map((c) => (
               <option key={c.case_id} value={c.case_id ?? ""}>
@@ -148,7 +167,8 @@ export default async function Page({
               {r.case_id && (
                 <p className="text-sm">
                   <Link className="textlink" href={caseUrl(r.case_id)}>
-                    {caseName(r.case_id, r.case_short_title || r.case_title)}
+                    {r.label ||
+                      caseName(r.case_id, r.case_short_title || r.case_title)}
                   </Link>{" "}
                   <span className="subtle">· {r.case_id}</span>
                 </p>

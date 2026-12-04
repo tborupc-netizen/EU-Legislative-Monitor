@@ -189,6 +189,14 @@ Rækkefølgen er vigtig: databasen først, derefter indsamling og web. [Fase 6E-
 
 COM-nummeret i sagshovedet linker til forslagets statusblad på eu.dk. Indsamleren slår forslagets folketingssamling op i Folketingets åbne data (`oda.ft.dk`). Det er én forespørgsel pr. sag pr. kørsel. Opslaget er slået til som standard og kræver ingen migration. Det kan slås fra med variablen `MONITOR_FT_MODE=off`. Linket vises efter den første kørsel med opslaget. Indtil da vises COM-nummeret uden link.
 
+### Populærtitel og statusbladets titel (4. december 2026)
+
+**Rækkefølge.** Kør **Fase 5A – installér migrationer i hosted Supabase** som dry-run. Den skal vise én ventende migration: `20261204000200_case_label.sql`. Kør apply og læs verifikationen. Installér migrationen, før webappen deployes. Den nye webapp sender `p_label` til `monitor_follow_or_request`, og den funktion findes ikke før migrationen. Den gamle webapp virker også efter migrationen, fordi `p_label` har standardværdien `null`.
+
+**Migrationen** tilføjer kolonnen `label` (højst 22 tegn) til `public.monitor_watches` og `public.monitor_case_requests` og tilføjer `label` sidst i viewene `public.monitor_my_cases` og `public.monitor_my_requests`. Den erstatter `public.monitor_follow_or_request(text)` med `public.monitor_follow_or_request(text, text default null)` og opdaterer `monitor.complete_case_requests`, så navnet følger med, når en anmodning bliver til en overvågning. Den sætter populærtitlerne BusinessWallet (2025/0358(COD)), CSA-forordningen (2022/0155(COD)), Digital Networks Act (2026/0013(COD)) og Kids-act (2026/0286(COD)) på alle eksisterende overvågninger af de sager, som endnu ikke har en populærtitel. Hvis andre brugere følger de sager, får de samme navn og kan ændre det under Indstillinger.
+
+**Statusbladets titel** kræver ingen migration. Den hentes i ODA-opslaget, som allerede kører, og vises efter den første daglige kørsel med den nye kode.
+
 ### Luk sag og lagerplads (4. december 2026)
 
 **Rækkefølge.** Kør **Fase 5A – installér migrationer i hosted Supabase** som dry-run. Den skal vise én ventende migration: `20261204000100_close_case.sql`. Den er additiv: tabellen `monitor.case_closure`, viewet `public.monitor_case_closures`, funktionerne `public.monitor_close_case` og `public.monitor_storage_usage` samt `DELETE`-rettighed for indsamlerrollen på `public.monitor_case_requests` og `public.monitor_watches`. Kør apply og læs verifikationen. Migrationen skal være installeret, før denne kode kører: indsamleren læser `monitor.case_closure` i starten af hver produktionskørsel og fejler uden tabellen, og webappen kalder de nye funktioner.

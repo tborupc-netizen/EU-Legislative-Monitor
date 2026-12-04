@@ -14,6 +14,7 @@ export type Database = {
           case_id: string | null
           created_at: string
           identifier: string
+          label: string | null
           scheme: string
           status: string
           updated_at: string
@@ -23,6 +24,7 @@ export type Database = {
           case_id?: string | null
           created_at?: string
           identifier: string
+          label?: string | null
           scheme: string
           status?: string
           updated_at?: string
@@ -32,6 +34,7 @@ export type Database = {
           case_id?: string | null
           created_at?: string
           identifier?: string
+          label?: string | null
           scheme?: string
           status?: string
           updated_at?: string
@@ -79,6 +82,7 @@ export type Database = {
           created_at: string
           email: boolean
           event_types: string[]
+          label: string | null
           languages: string[]
           notify_after: number
           updated_at: string
@@ -90,6 +94,7 @@ export type Database = {
           created_at?: string
           email?: boolean
           event_types?: string[]
+          label?: string | null
           languages?: string[]
           notify_after?: number
           updated_at?: string
@@ -101,6 +106,7 @@ export type Database = {
           created_at?: string
           email?: boolean
           event_types?: string[]
+          label?: string | null
           languages?: string[]
           notify_after?: number
           updated_at?: string
@@ -825,6 +831,7 @@ export type Database = {
           document_count: number | null
           event_types: string[] | null
           identifiers: Json | null
+          label: string | null
           languages: string[] | null
           last_success: string | null
           observed_meetings: number | null
@@ -867,6 +874,7 @@ export type Database = {
           case_title: string | null
           created_at: string | null
           identifier: string | null
+          label: string | null
           scheme: string | null
           status: string | null
           updated_at: string | null
@@ -1267,7 +1275,7 @@ export type Database = {
         Returns: string
       }
       monitor_follow_or_request: {
-        Args: { p_identifier: string }
+        Args: { p_identifier: string; p_label?: string }
         Returns: string
       }
       monitor_retry_request: { Args: { p_identifier: string }; Returns: string }

@@ -205,11 +205,18 @@ def anonymous_actions(api):
 
 def personal_settings(page, conn, second, first_uid):
     page.goto("/tilfoej")
-    for key, status in [("52023PC0258", "followed"), ("2199/9999(COD)", "pending")]:
+    for key, label, status in [("52023PC0258", "Toldkodeks", "followed"), ("2199/9999(COD)", "Testsag", "pending")]:
         page.get_by_label("Identifikator").fill(key)
+        page.get_by_label("Populærtitel").fill(label)
         page.get_by_role("button", name="Tilføj", exact=True).click()
         expect(page).to_have_url(re.compile("status=" + status))
     expect(page.get_by_text("2199/9999(COD)", exact=True)).to_be_visible()
+    # The populærtitel is the user's own and shown for the followed case.
+    saved = conn.execute(
+        "SELECT label FROM public.monitor_watches WHERE user_id=%s AND case_id=%s", (second[2], CUSTOMS)
+    ).fetchone()
+    assert saved and saved[0] == "Toldkodeks", "Populærtitel not saved"
+    expect(page.locator('[data-sidebar="menu-button"]', has_text="Toldkodeks").first).to_be_attached()
     page.goto("/indstillinger")
     page.get_by_label("Engelsk", exact=True).uncheck()
     page.get_by_role("button", name="Gem", exact=True).click()
@@ -233,6 +240,7 @@ def phase4_checks(page, conn, folder, user_id):
     page.goto("/tilfoej")
     for key in ("KOM(2199) 1 endelig", "COD/2199/0002"):
         page.get_by_label("Identifikator").fill(key)
+        page.get_by_label("Populærtitel").fill("Anmodning " + key[-1])
         page.get_by_role("button", name="Tilføj", exact=True).click()
         expect(page).to_have_url(re.compile("status=pending"))
     expect(page.get_by_text("COM 1/2199 FINAL", exact=True)).to_be_visible()

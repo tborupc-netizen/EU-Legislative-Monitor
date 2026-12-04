@@ -249,3 +249,23 @@ Brugeren ønskede, at COM-nummeret i sagshovedet linker til forslagets statusbla
   - `MONITOR_FT_MODE=off` slår opslaget fra. Værten `oda.ft.dk` er føjet til `scripts/monitor/http.py`.
 - **Web**: `euDkStatusLink` (`web/lib/document-labels.ts`) accepterer kun `https://www.eu.dk/samling/{samling}/kommissionsforslag/kom({år}){nnnn}/index.htm` uden forespørgsel. Ellers vises COM-nummeret uden link.
 - **Vilkår**: Folketingets vilkår for åbne data kunne ikke læses (HTTP 403). ODA er udgivet som åbne data, og opslaget er på én forespørgsel pr. sag pr. dag. Vilkårene bør bekræftes af ejeren.
+
+## Statusbladets titel fra ODA og populærtitler, 4. december 2026
+
+Brugeren ønskede, at sagssidens overskrift er titlen fra statusbladet på eu.dk i stedet for hele den engelske titel, og at menuen viser en populærtitel, som brugeren selv angiver.
+
+- **Hvorfor kun én sag havde en titel i menuen.** Menuen viste `short_title`, som kommer fra EU Law Trackers `noticeHeader.titleShort`. Live-opslag `GET https://law-tracker.europa.eu/notice/timeline?reference={år}_{nr}&version=null&lang=en` 4. december 2026 kl. ca. 08.15 UTC gav HTTP 200 for alle fire sager. Kun 2025/0358(COD) har `titleShort` (»European Business Wallet: digital identity, secure data exchange and legal notifications for simple, digital business«). For 2022/0155(COD), 2026/0013(COD) og 2026/0286(COD) er `titleShort` tom, så menuen faldt tilbage til sagsnummeret. Udbudsforordningen har et fast navn i `web/lib/format.ts`. Svarene gav COM-numrene COM/2025/838, COM/2022/209, COM/2026/16 og COM/2026/681.
+- **ODA-feltet `titelkort`.** `GET https://oda.ft.dk/api/Sag?$format=json&$filter=typeid eq 7 and nummer eq '…'&$expand=Periode&$select=id,nummer,titelkort,Periode/kode` 4. december 2026 kl. 08.15–08.20 UTC, alle HTTP 200 `application/json; charset=utf-8`, præcis én sag hver:
+
+  | Sag | ODA-nummer | ODA-id | Samling | `titelkort` (som modtaget) |
+  |---|---|---|---|---|
+  | 2026/0265(COD) | KOM (2026) 0590 | 105834 | 20261 | »Forslag til FORORDNING om offentlige udbud« |
+  | 2025/0358(COD) | KOM (2025) 0838 | 103741 | 20251 | »Forslag til forordning om europæiske virksomhedstegnebøger« |
+  | 2022/0155(COD) | KOM (2022) 0209 | 92290 | 20221 | »Forslag til forordning om bekæmpelse af seksuelt misbrug af børn (CSA-forordningen)\n\n« |
+  | 2026/0013(COD) | KOM (2026) 0016 | 104397 | 20261 | »Forslag til FORORDNING om digitale net« |
+  | 2026/0286(COD) | KOM (2026) 0681 | 105927 | 20261 | »Forslag til forordning EU KIDS ACT « |
+
+  Feltet `titel` er den fulde danske titel (for KOM (2026) 0590 over 500 tegn). `titelkort` antages at være statusbladets overskrift. Det kunne ikke sammenholdes med eu.dk, fordi eu.dk svarer med en browserkontrol (se ovenfor).
+- **Adapter**: `ft_oda` vælger nu også `titelkort` i samme ene forespørgsel og gemmer faktummet `ft_title` på sagen (i `monitor.legislative_case.details`), når ODA har præcis én sag. Mellemrum og linjeskift samles til ét mellemrum. Store og små bogstaver bevares som i ODA. Titlen afkortes ved 300 tegn som værn. Ingen ny forespørgsel og ingen ny vært.
+- **Web**: Sagssidens overskrift (og kortet under »Mine sager«, når der ikke er en populærtitel) bruger `details.ft_title`. Uden ODA-titel bruges det hidtidige navn (fast navn, Law Trackers kortitel eller titlen). Den fulde titel vises stadig som værktøjstip på overskriften. De eksisterende sager får ODA-titlen ved den første daglige kørsel med den nye kode.
+- **Populærtitel**: brugerens eget navn for en fulgt sag (`public.monitor_watches.label`), højst 22 tegn. Det vises i menuen, i topbjælken, på kortene under »Mine sager« og under Indstillinger. Grænsen er målt på brugerens skærmbillede (skalering 1,5): menupunktets tekstfelt er ca. 144 CSS-px, og »Affordable housing act« (22 tegn) fylder ca. 147 px. Længere tekst afkortes med »…« som værn. Navnet afvises (ikke afkortes), hvis det er for langt.
