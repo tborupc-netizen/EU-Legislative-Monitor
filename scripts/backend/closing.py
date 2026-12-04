@@ -200,6 +200,11 @@ def purge_store(store, cases):
             _delete(db, "DELETE FROM parlament_at_alias WHERE item IN ({})", only)
         if "register_queries" in tables:
             _delete(db, "DELETE FROM register_queries WHERE case_id IN ({})", p.cases)
+        if "rss_case" in tables:
+            # A reopened case is reviewed against the RSS archive again, and its removed documents
+            # count as new when they become tracked again (scripts/backend/rss_inbox.py).
+            _delete(db, "DELETE FROM rss_case WHERE case_id IN ({})", p.cases)
+            _delete(db, "DELETE FROM rss_tracked WHERE version IN ({})", p.version)
     return p
 
 

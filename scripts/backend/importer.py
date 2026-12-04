@@ -412,6 +412,34 @@ def import_queue(conn, db, case_ids):
     return len(rows)
 
 
+def import_rss_review(conn, db, case_ids):
+    """Publish how far each case's review of the retained RSS archive has come (scripts/backend/
+    rss_inbox.py) to the collection queue, source 'rss_archive'. A run that read the whole archive
+    (no change marker in the database) keeps no review state and publishes no rows."""
+    if not conn.execute("SELECT to_regclass('monitor.collection_queue') IS NOT NULL").fetchone()[0]:
+        return None
+    names = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    cursor = db.execute("SELECT observed FROM rss_cursor").fetchone() if "rss_cursor" in names else None
+    rows = []
+    if cursor and "rss_case" in names:
+        for case, sweep in db.execute("SELECT case_id,sweep FROM rss_case ORDER BY case_id"):
+            if case not in case_ids:
+                continue
+            sweep = json.loads(sweep) if sweep else None
+            state, total, read = ("partial", sweep.get("total"), sweep.get("read", 0)) if sweep else ("complete", None, 0)
+            rows.append((case, "rss_archive", "archive", "archive", "historical", state, total, read, 0, 0, 0, None,
+                         cursor[0], None, None, None))
+    conn.execute("DELETE FROM monitor.collection_queue WHERE source='rss_archive'")
+    with conn.cursor() as cur:
+        cur.executemany(
+            """INSERT INTO monitor.collection_queue(case_id,source,task,kind,reason,state,total,row_count,
+               open_items,failed_items,attempts,last_error,updated,results_complete,completed,due)
+               VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+            rows,
+        )
+    return len(rows)
+
+
 def index_states(conn):
     """The release_file index states this database accepts. A database without the header-processing
     migration does not know 'not_needed'; such a file is then published as 'pending'."""
@@ -594,6 +622,7 @@ def import_checkpoint(conn, path, after=None):
         import_observations(conn, db)
         import_logs(conn, db, ids)
         queued = import_queue(conn, db, ids)
+        reviews = import_rss_review(conn, db, ids)
         skipped = import_text(conn, db, view)
         conn.execute(
             "INSERT INTO monitor.import_receipt(digest,last_run) VALUES (%s,%s)", (digest, max(runs))
@@ -607,4 +636,5 @@ def import_checkpoint(conn, path, after=None):
             "pages": conn.execute("SELECT count(*) FROM monitor.text_page").fetchone()[0],
             "skipped_unpublished_pages": skipped,
             "collection_queue": queued,
+            "rss_reviews": reviews,
         }

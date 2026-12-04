@@ -52,11 +52,14 @@ class ProductionTarget(PostgresTarget):
         self.closing = closing.Plan()
         self.purged = []
 
-    def project_rss_inbox(self, batch, studies, known, prior):
+    def project_rss_inbox(self, batch, studies, known, prior, db):
+        """The retained RSS archive, read incrementally (scripts/backend/rss_inbox.py). Returns the
+        projection state that the collection stores with the run's facts."""
         if os.environ.get("MONITOR_RSS_ENABLED") == "true":
-            from .rss_inbox import project_history
+            from .rss_inbox import project_archive
 
-            project_history(self.conn, batch, studies, known, prior)
+            return project_archive(self.conn, batch, studies, known, prior, db)
+        return None
 
     def wk_list_feed(self):
         """Council notes titled "List of working papers" in the retained RSS archive (phase 6C)."""

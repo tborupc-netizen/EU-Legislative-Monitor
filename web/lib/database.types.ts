@@ -544,9 +544,11 @@ export type Database = {
           incomplete_searches: number | null
           open_items: number | null
           open_searches: number | null
+          row_count: number | null
           searches_with_open_items: number | null
           source: string | null
           tasks: number | null
+          total: number | null
           updated: string | null
         }
         Relationships: [

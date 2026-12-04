@@ -318,8 +318,9 @@ def collect(
                 )
         except (ValueError, OSError, SyntaxError) as exc:
             batch.check("rss", url, "failed", feed=name, error=str(exc))
+    rss_progress = None
     if inbox := getattr(target, "project_rss_inbox", None):
-        inbox(batch, studies, known, prior)
+        rss_progress = inbox(batch, studies, known, prior, store.db)
     register_outcome = None
     if register is not None:
         register_outcome = council_register.collect(
@@ -371,7 +372,10 @@ def collect(
     drop_dangling(batch, prior)
 
     def source_state(db):
-        # The Austrian queue is written in the same transaction as the facts it produced.
+        # The RSS archive position and the Austrian queue are written in the same transaction as the
+        # facts they produced, and published with them or not at all.
+        if rss_progress:
+            rss_progress.save(db)
         if at_outcome and at_outcome.queue is not None:
             parlament_at.save_queue(db, at_outcome.queue)
         if wk_outcome and wk_outcome.status != "disabled":

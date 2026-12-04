@@ -14,6 +14,7 @@ const sources: Record<string, string> = {
   eurlex: "EUR-Lex",
   reference_pdf: "Kontrolreference",
   parlament_at: "Østrigs parlament, EU-database",
+  rss_archive: "Rådets RSS-arkiv",
 };
 
 export function sourceName(value: string | null) {
@@ -137,6 +138,21 @@ function registerState(rows: CoverageRow[]) {
   };
 }
 
+function archiveProgress(q: {
+  complete: boolean | null;
+  row_count?: number | null;
+  total?: number | null;
+}) {
+  if (q.complete)
+    return "Hele det gemte RSS-arkiv er gennemgået for sagen. Nye og ændrede poster behandles ved hver kørsel.";
+  const read = q.row_count ?? 0;
+  const count = (n: number) => n.toLocaleString("da-DK");
+  const progress = q.total
+    ? `${count(Math.min(read, q.total))} af ${count(q.total)}`
+    : count(read);
+  return `${progress} poster i det gemte RSS-arkiv er gennemgået for sagen. Nye poster behandles allerede ved hver kørsel.`;
+}
+
 export async function Coverage({ caseId }: { caseId: string }) {
   const db = await getClient();
   const [specific, shared, runs, production, history] = await Promise.all([
@@ -175,11 +191,17 @@ export async function Coverage({ caseId }: { caseId: string }) {
           Historisk indsamling
         </h2>
         {queue === null ? (
-          <p className="mt-1 text-sm text-muted-foreground" data-testid="history-status">
+          <p
+            className="mt-1 text-sm text-muted-foreground"
+            data-testid="history-status"
+          >
             Status for den historiske indsamling er ikke tilgængelig endnu.
           </p>
         ) : queue.length === 0 ? (
-          <p className="mt-1 text-sm text-muted-foreground" data-testid="history-status">
+          <p
+            className="mt-1 text-sm text-muted-foreground"
+            data-testid="history-status"
+          >
             Ingen historiske indsamlingsopgaver er registreret for sagen.
           </p>
         ) : (
@@ -191,24 +213,43 @@ export async function Coverage({ caseId }: { caseId: string }) {
                 data-testid="history-status"
               >
                 <span className="font-medium">{sourceName(q.source)}</span>
-                <span className="tag">
-                  {q.complete ? "Afsluttet inden for søgegrundlaget" : "I gang"}
-                </span>
-                <span className="text-muted-foreground">
-                  {q.complete_tasks ?? 0} af {q.tasks ?? 0} søgninger afsluttet ·{" "}
-                  {q.open_items ?? 0} dokumentsider afventer
-                  {q.failed_items ? ` · ${q.failed_items} med fejl, prøves igen` : ""}
-                  {q.incomplete_searches
-                    ? ` · ${q.incomplete_searches} søgninger med ufuldstændige resultater`
-                    : ""}
-                </span>
+                {q.source === "rss_archive" ? (
+                  <>
+                    <span className="tag">
+                      {q.complete ? "Gennemgået" : "I gang"}
+                    </span>
+                    <span className="text-muted-foreground">
+                      {archiveProgress(q)}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className="tag">
+                      {q.complete
+                        ? "Afsluttet inden for søgegrundlaget"
+                        : "I gang"}
+                    </span>
+                    <span className="text-muted-foreground">
+                      {q.complete_tasks ?? 0} af {q.tasks ?? 0} søgninger
+                      afsluttet · {q.open_items ?? 0} dokumentsider afventer
+                      {q.failed_items
+                        ? ` · ${q.failed_items} med fejl, prøves igen`
+                        : ""}
+                      {q.incomplete_searches
+                        ? ` · ${q.incomplete_searches} søgninger med ufuldstændige resultater`
+                        : ""}
+                    </span>
+                  </>
+                )}
               </li>
             ))}
           </ul>
         )}
         <p className="mt-2 text-sm text-muted-foreground">
-          Historiske søgninger fortsætter over flere kørsler. En søgning er først afsluttet,
-          når alle resultatsider og tilhørende dokumentsider er behandlet.
+          Historiske søgninger fortsætter over flere kørsler. En søgning er
+          først afsluttet, når alle resultatsider og tilhørende dokumentsider er
+          behandlet. Nye, genåbnede og ændrede sager sammenholdes også med hele
+          det gemte RSS-arkiv over flere kørsler.
         </p>
       </section>
       <section aria-labelledby="register-title">

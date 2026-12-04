@@ -353,6 +353,18 @@
       true
     ],
     [
+      "monitor.rss_appearance_marker()",
+      false
+    ],
+    [
+      "monitor.rss_appearance_removed()",
+      false
+    ],
+    [
+      "monitor.rss_index_marker()",
+      false
+    ],
+    [
       "monitor.sync_requests(p_identifier text)",
       true
     ],
@@ -830,6 +842,15 @@
     ],
     [
       "monitor.release_file:file_changed"
+    ],
+    [
+      "monitor.rss_appearance:rss_appearance_marker"
+    ],
+    [
+      "monitor.rss_appearance:rss_appearance_removed"
+    ],
+    [
+      "monitor.rss_document_index:rss_index_marker"
     ],
     [
       "monitor.text_page:check_page"
@@ -2475,6 +2496,21 @@
     [
       "monitor.recipient_email(p_user uuid)",
       "monitor_collector",
+      "EXECUTE"
+    ],
+    [
+      "monitor.rss_appearance_marker()",
+      "default",
+      "EXECUTE"
+    ],
+    [
+      "monitor.rss_appearance_removed()",
+      "default",
+      "EXECUTE"
+    ],
+    [
+      "monitor.rss_index_marker()",
+      "default",
       "EXECUTE"
     ],
     [
