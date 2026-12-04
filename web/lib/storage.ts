@@ -28,9 +28,9 @@ const areas: { key: string; label: string; perCase: boolean; match: RegExp }[] =
   [
     {
       key: "text",
-      label: "Dokumenttekst og søgeindeks",
+      label: "Dokumenthoveder (første side af hver PDF)",
       perCase: true,
-      match: /^monitor\.(text_page|search_metadata)$/,
+      match: /^monitor\.text_page$/,
     },
     {
       key: "checkpoints",

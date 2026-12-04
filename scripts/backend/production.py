@@ -26,7 +26,7 @@ from scripts.monitor.sources.parlament_at import AtSettings
 from scripts.monitor.sources.wk_lists import WkSettings
 from scripts.monitor.store import Store
 
-from . import case_requests, checkpoints, closing
+from . import case_requests, checkpoints, closing, text_cleanup
 from .importer import import_checkpoint
 from .mail import MailSettings, MemoryTransport, ResendTransport, deliver
 from .notifications import build_digests
@@ -52,11 +52,14 @@ class ProductionTarget(PostgresTarget):
         self.closing = closing.Plan()
         self.purged = []
 
-    def project_rss_inbox(self, batch, studies, known, prior):
+    def project_rss_inbox(self, batch, studies, known, prior, db):
+        """The retained RSS archive, read incrementally (scripts/backend/rss_inbox.py). Returns the
+        projection state that the collection stores with the run's facts."""
         if os.environ.get("MONITOR_RSS_ENABLED") == "true":
-            from .rss_inbox import project_history
+            from .rss_inbox import project_archive
 
-            project_history(self.conn, batch, studies, known, prior)
+            return project_archive(self.conn, batch, studies, known, prior, db)
+        return None
 
     def wk_list_feed(self):
         """Council notes titled "List of working papers" in the retained RSS archive (phase 6C)."""
@@ -255,6 +258,9 @@ def run(
             state_path = Path(work) / "monitor.sqlite"
             restored = checkpoints.restore(conn, state_path, allow_initialize=allow_initialize)
             summary["restored"] = {k: restored[k] for k in ("initialized", "last_run") if k in restored}
+            # Header processing: text beyond the document header leaves the working copy before
+            # collection and is published with this run, or not at all (scripts/backend/text_cleanup.py).
+            summary["text_cleanup"] = text_cleanup.clean_file(state_path)
             requests = case_requests.process(conn, request_limit, resolve=resolve)
             summary["requests"] = {"counts": requests["counts"], "collecting": requests["collecting"]}
             target = ProductionTarget(conn, production_run, restored["initialized"], keep)

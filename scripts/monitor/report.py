@@ -1,7 +1,6 @@
 from collections import Counter, defaultdict
 from datetime import date
 
-from .access import files
 
 
 def relations(view, kind, left=None):
@@ -71,60 +70,6 @@ def coverage(view, case, today=None):
         },
         "exclusive_bases": {s: sorted(items) for s, items in exclusive.items()},
     }
-
-
-def search(store, case, query):
-    view = store.view()
-    versions = case_versions(view, case)
-    db = store.db
-    db.execute("DROP TABLE IF EXISTS temp.search_index")
-    db.execute(
-        "CREATE VIRTUAL TABLE temp.search_index USING fts5(doc UNINDEXED, lang UNINDEXED, page UNINDEXED, text, part UNINDEXED)"
-    )
-    for key, doc in versions.items():
-        fields = [
-            key,
-            doc.get("title", ""),
-            doc.get("category", ""),
-            doc.get("date", ""),
-            doc["access"],
-            *doc.get("fields", {}).values(),
-        ]
-        db.execute(
-            "INSERT INTO search_index VALUES (?,?,?,?,?)", (key, "", None, " ".join(fields), None)
-        )
-    for key, lang in files(view).items():
-        doc = lang["document"]
-        if doc not in versions or lang["language"] not in ("en", "da"):
-            continue
-        if lang.get("title"):
-            db.execute(
-                "INSERT INTO search_index VALUES (?,?,?,?,?)",
-                (doc, lang["language"], None, lang["title"], None),
-            )
-        if lang.get("url"):
-            db.executemany(
-                "INSERT INTO search_index VALUES (?,?,?,?,?)",
-                (
-                    (
-                        doc,
-                        lang["language"],
-                        row["page"],
-                        row["text"],
-                        lang.get("part") or (lang.get("url", "").rsplit("/", 1)[-1]),
-                    )
-                    for row in db.execute("SELECT page,text FROM pages WHERE key=?", (key,))
-                ),
-            )
-    result = defaultdict(list)
-    for row in db.execute(
-        """SELECT doc,lang,page,part,snippet(search_index,3,'[',']',' … ',14) AS excerpt
-        FROM search_index WHERE search_index MATCH ? ORDER BY doc,lang,page""",
-        (query,),
-    ):
-        result[versions[row["doc"]]["base"]].append(dict(row))
-    db.commit()
-    return dict(result)
 
 
 def sample(store, case, selected, limit=4):

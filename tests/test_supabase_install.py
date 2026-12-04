@@ -173,10 +173,14 @@ class Workflow(unittest.TestCase):
 
         manifest = json.loads((ROOT / "supabase/expected-schema.json").read_text())
         sql = "\n".join(p.read_text() for p in sorted((ROOT / "supabase/migrations").glob("*.sql")))
-        for name in re.findall(r"create (?:or replace )?view (public\.monitor_\w+)", sql):
+        # A later migration may drop an object again (20261204000400_remove_search.sql).
+        dropped = set(re.findall(r"drop (?:table|view) (?:if exists )?((?:monitor|public)\.\w+)", sql))
+        for name in set(re.findall(r"create (?:or replace )?view (public\.monitor_\w+)", sql)) - dropped:
             self.assertIn(name, [v[0] for v in manifest["views"]])
-        for name in re.findall(r"create table (monitor\.\w+|public\.monitor_\w+)", sql):
+        for name in set(re.findall(r"create table (monitor\.\w+|public\.monitor_\w+)", sql)) - dropped:
             self.assertIn(name, [t[0] for t in manifest["tables"]])
+        for name in dropped:
+            self.assertNotIn(name, [t[0] for t in manifest["tables"]] + [v[0] for v in manifest["views"]])
         self.assertTrue(all(name.startswith(("monitor.", "public.monitor_")) for name, _ in manifest["tables"]))
         self.assertFalse([g for k in ("table_grants", "column_grants", "function_grants", "schema_grants")
                           for g in manifest[k] if g[1] == "anon"])

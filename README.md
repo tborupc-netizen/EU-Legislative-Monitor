@@ -43,17 +43,17 @@ python -m scripts.monitor --db checkpoint.sqlite register-quality --output datak
 
 ## Webapplikation
 
-Webapplikationen i `web/` bruger Next.js App Router, TypeScript, Tailwind og shadcn/ui. Log ind med en oprettet Supabase-bruger for at følge sager, gennemgå dokumentversioner, se mødebelæg og søge i danske og engelske dokumenttekster. Start lokal Supabase og importér et checkpoint, angiv de to offentlige Supabase-variabler i `web/.env.local`, og kør `npm ci` og `npm run dev` fra `web/`. [Opsætning](docs/web-setup.md) · [Fase 3-rapport](docs/phase-3-report.md) · [Fase 6A – performance](docs/phase-6a-report.md)
+Webapplikationen i `web/` bruger Next.js App Router, TypeScript, Tailwind og shadcn/ui. Log ind med en oprettet Supabase-bruger for at følge sager, gennemgå dokumentversioner med deres dokumenthoveder og se mødebelæg. Der er ingen fuldtekstsøgning; dokumenter findes gennem sagerne og deres filtre. Start lokal Supabase og importér et checkpoint, angiv de to offentlige Supabase-variabler i `web/.env.local`, og kør `npm ci` og `npm run dev` fra `web/`. [Opsætning](docs/web-setup.md) · [Fase 3-rapport](docs/phase-3-report.md) · [Fase 6A – performance](docs/phase-6a-report.md)
 
 ## PostgreSQL-backend
 
-Fase 2 tilføjer et permanent PostgreSQL-skema, en kontrollerbar import fra de faktiske målinger og et Supabase-læse-API til den kommende brugergrænseflade. Søgningen grupperer efter grunddokument og viser den matchende version, sprogudgave, fil og fysiske side. En bruger kan følge egne sager gennem Supabase Auth.
+Fase 2 tilføjer et permanent PostgreSQL-skema, en kontrollerbar import fra de faktiske målinger og et Supabase-læse-API til brugergrænsefladen. En bruger kan følge egne sager gennem Supabase Auth. Fase 2's fuldtekstsøgning blev fjernet i december 2026 for at spare lagerplads; databasen har nu kun dokumenthovederne. [Lagerforbrug og dataindsamling](docs/storage-optimization.md)
 
 Start lokalt med Docker og Supabase CLI. Installér Python-afhængigheder med `python -m pip install -r requirements-postgres.txt`, og kør `supabase start`. Opsætningsvejledningen viser, hvordan du indlæser den private serverforbindelse, henter et Actions-checkpoint, importerer det to gange og verificerer alle sider og relationer. Den eksisterende hverdagsmåling bruger fortsat SQLite og sine oprindelige afhængigheder. [Supabase, import og API](docs/supabase-setup.md) · [Faktiske testresultater](docs/phase-2-report.md) · [PostgreSQL-test i Actions](.github/workflows/phase-2.yml)
 
 ## Installation og test af SQLite-prototypen
 
-Kommandoerne køres i repoets rod på Linux med Python 3.11+, SQLite med FTS5 og Popplers `pdftotext` på PATH. På Debian og Ubuntu findes programmet i `poppler-utils`. SQLite-prototypens eneste Python-afhængighed er lxml.
+Kommandoerne køres i repoets rod på Linux med Python 3.11+, SQLite og Popplers `pdftotext` på PATH. På Debian og Ubuntu findes programmet i `poppler-utils`. SQLite-prototypens eneste Python-afhængighed er lxml.
 
 ```sh
 python -m venv .venv
@@ -70,17 +70,15 @@ Workflowen måler udbudsforordningen, AI-forordningen og toldreformen på hverda
 ```sh
 python -m scripts.monitor --db maaling.sqlite measure --output maaling --pdf-limit 8
 python -m scripts.monitor --db maaling.sqlite measure --output historik --pdf-limit 32 --history
-python -m scripts.monitor --db maaling.sqlite search --case '2023/0156(COD)' 'toldmyndighederne'
-python -m scripts.monitor --db maaling.sqlite search --case '2023/0156(COD)' '"customs authorities"'
 ```
 
 Brug samme database ved næste kørsel. `--history` medtager den store XML-eksport for toldreformen. Hver måling læser hver af de otte tilladte feeds én gang og afstemmer alle tre sager med Law Trackers JSON og CELLAR. Resultatmappen indeholder den fulde `measurement.json`, den kompakte `comparison.json` og den læsbare `report.md`. Måling og rapport viser faktisk måletid, problemer og status for hverdagsmålet. JSON indeholder desuden samtlige medlemmer af LD og LPD, første/seneste observation, overlap, nye versioner, ændret adgang og dokumenterne på hvert møde. Første vindue er en baseline. Manglende overlap eller et ugyldigt vindue markeres. Flere kørsler på samme danske dato tæller som én hverdag. Målingen gemmer brugbare delresultater ved kildefejl. Læs `complete`, `problems`, `gaps` og `complete_weekdays` for datakvaliteten.
 
 **Historik mellem Actions-kørsler.** Hver kørsel downloader den senest udgivne kumulative SQLite-fil fra samme repositorium, workflow og standardbranch, kontrollerer databasens integritet og tidligere gennemførte kørsler og udgiver et nyt `phase-1b-state-<run>-<attempt>`. Workflowen serialiserer skrivning og bruger kun `contents: read` og `actions: read` til målejobbet. GitHubs artifact-tjeneste håndterer upload. Rapporten har sit eget artifact. En kopi af state-artifactet kan pakkes ud og bruges med CLI’en på en anden maskine.
 
-Hvert artifact har op til 90 dages opbevaring inden for repositoriets loft. En ny kørsel fornyer opbevaringen af hele den hidtidige serie. Ved en længere pause skal den seneste SQLite-fil arkiveres privat inden udløb. Mangler historikken fra en tidligere gennemført kørsel, stopper workflowen. Kun en tom serie uden tidligere gennemførte kørsler initialiseres automatisk. Nuværende søgeadgang og historiske sikkerhedskopier har forskellige levetider. Fjern berørte ældre artifacts og sikkerhedskopier særskilt ved en tilbagetrækning, der også kræver sletning fra backup.
+Hvert artifact har op til 90 dages opbevaring inden for repositoriets loft. En ny kørsel fornyer opbevaringen af hele den hidtidige serie. Ved en længere pause skal den seneste SQLite-fil arkiveres privat inden udløb. Mangler historikken fra en tidligere gennemført kørsel, stopper workflowen. Kun en tom serie uden tidligere gennemførte kørsler initialiseres automatisk. Nuværende visning og historiske sikkerhedskopier har forskellige levetider. Fjern berørte ældre artifacts og sikkerhedskopier særskilt ved en tilbagetrækning, der også kræver sletning fra backup.
 
-**Adgang og indeks.** Publicerede deludgaver kan søges på egne sider. En fuld udgave kan blive trukket tilbage, selv om dens URL er den samme. Kun en præcist dokumenteret, fortsat tilladt fil kan sætte tekst ind i indekset. Hver batch gennemgår DA/EN på tværs af sager, år og versionstyper, herunder tillæg, rettelser og flerdelte manifestationer. Standardgrænsen er otte filforsøg. `--pdf-limit 0` måler kilder uden downloads. Indekset skelner mellem afventende filer, manglende publiceringslink, læsbar tekst, enkelte tomme sider, helt manglende tekst samt transport- og udtræksfejl. Et teknisk fejlresultat bevares, og et nyt automatisk forsøg kan tidligst ske efter ét døgn. Workflowen sender ingen mail.
+**Adgang og dokumenthoveder.** Fra hver offentlig PDF gemmes kun dokumenthovedet: første side, højst 4.000 tegn. Det viser dokumenttype, afsender, modtager og emne ved versionen. Der er ingen fuldtekstsøgning. Publicerede deludgaver behandles som egne filer. En fuld udgave kan blive trukket tilbage, selv om dens URL er den samme. Kun en præcist dokumenteret, fortsat tilladt fil kan gemme et dokumenthoved. Hver batch gennemgår filerne på tværs af sager, år og versionstyper, herunder tillæg, rettelser og flerdelte manifestationer. Den engelske udgave læses først. Den danske udgave af samme komponent hentes kun, når den engelske ikke er offentliggjort, fejler eller ikke har et emnefelt; ellers registreres den som »ikke hentet«. Standardgrænsen er otte filforsøg. `--pdf-limit 0` måler kilder uden downloads. Status skelner mellem afventende filer, manglende publiceringslink, læst dokumenthoved, første side uden tekst, ikke hentet dansk udgave samt transport- og udtræksfejl. Et teknisk fejlresultat bevares, og et nyt automatisk forsøg kan tidligst ske efter ét døgn. Workflowen sender ingen mail.
 
 En relation kan godkendes, afvises eller genåbnes. Brug dens type og de to kanoniske nøgler i kompakt JSON-format. `sample` og målingens JSON viser nøgler og belæg. Eksemplet kræver den registrerede relation i den lokale database.
 
@@ -101,18 +99,15 @@ python -m scripts.monitor --db ai.sqlite collect --case '2021/0106(COD)' --skip-
 
 Exitkode 0 betyder, at de valgte læsere gennemførte den afgrænsede kørsel. Exitkode 2 betyder, at der er brugbare delresultater eller registrerede kildeproblemer. `checks` viser den seneste kørsels konkrete URL'er, HTTP-status, svarformat, begrænsninger og fejl. Eksempelvis har EUR-Lex både leveret læsbart HTML med HTTP 200 og tomt HTML med HTTP 202.
 
-## Prøv PDF og søgning fra et rent checkout
+## Prøv dokumenthoveder fra et rent checkout
 
-Følgende prøve læser de tidligere verificerede, offentlige links fra det lille JSON-udvalg og henter filerne igen. De udvalgte sprogudgaver omfatter dansk og engelsk ST 12969/2026 ADD 4 samt engelsk CM 4835/2026 REV 1 og REV 2. Hver træffer angiver version, sprog, uddrag og ved fuldtekst også sidetal. [Faktisk prøveudvalg](examples/phase-1.json)
+Følgende prøve læser de tidligere verificerede, offentlige links fra det lille JSON-udvalg og henter filerne igen. De udvalgte sprogudgaver omfatter dansk og engelsk ST 12969/2026 ADD 4 samt engelsk CM 4835/2026 REV 1 og REV 2. Resultatet viser status, filens størrelse og checksum samt størrelsen af det gemte dokumenthoved. [Faktisk prøveudvalg](examples/phase-1.json)
 
 ```sh
 python -m scripts.monitor --db pdf-demo.sqlite pdf-demo examples/phase-1.json
-python -m scripts.monitor --db pdf-demo.sqlite search '"offentlige udbud"'
-python -m scripts.monitor --db pdf-demo.sqlite search '"provisional agenda"'
-python -m scripts.monitor --db pdf-demo.sqlite search 'procurement AND (public OR contracts) NOT fictional'
 ```
 
-PDF-data går fra HTTPS til Poppler gennem hukommelsen. En midlertidig fil til udtrukket tekst lukkes efter behandling. Den lokale database beholder tekst pr. side, checksum og indeksstatus. Ved en registreret adgangsbegrænsning fjernes de berørte tekstsider fra indekset. Brug `--refresh-pdf` til at genkontrollere allerede indekserede links i en almindelig indsamling.
+PDF-data går fra HTTPS til Poppler gennem hukommelsen. Hele filen hentes (højst 16 MiB), men Poppler konverterer kun første side (`pdftotext -f 1 -l 1`). En midlertidig fil til udtrukket tekst lukkes efter behandling. Den lokale database beholder dokumenthovedet, checksum og status. Ved en registreret adgangsbegrænsning fjernes de berørte dokumenthoveder. Brug `--refresh-pdf` til at genkontrollere allerede behandlede links i en almindelig indsamling. Arbejdsdokumentlister (WK) og andre opdagelsesopgaver læser fortsat alle sider, men gemmer ingen tekst.
 
 ## Gentag register- og mødekontrollen
 

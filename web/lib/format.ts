@@ -66,12 +66,6 @@ export function status(details: unknown) {
       ? "Under behandling"
       : raw || "Status uafklaret";
 }
-export const disclosures: Record<string, string> = {
-  public: "Offentlig",
-  partial: "Delvist offentlig",
-  not_public: "Ikke offentlig",
-  unknown: "Uafklaret",
-};
 export type Params = Record<string, string | undefined>;
 export function cleanParams(
   v: Record<string, string | string[] | undefined>,

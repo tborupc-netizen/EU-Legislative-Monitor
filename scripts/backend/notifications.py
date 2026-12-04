@@ -71,7 +71,8 @@ STRUCTURAL = (
     "Rådets RSS-feeds viser et begrænset vindue med de seneste poster. Kortlivede poster mellem to "
     "kørsler kan overses.",
     "Mødedagsordener og mødedatoer kan ændres. Et møde vises kun som bekræftet med kildebelæg for sagen.",
-    "Kun offentliggjorte danske og engelske PDF-udgaver indekseres. Der foretages ikke OCR.",
+    "Fra offentliggjorte danske og engelske PDF-udgaver læses kun dokumenthovedet (første side). "
+    "Der foretages ikke OCR.",
 )
 
 

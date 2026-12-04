@@ -65,13 +65,6 @@ QUERIES = {
     "meetings.block_documents": ("""SELECT block_id,base_id,version_id,version_label,title,access,document_confidence
         FROM public.monitor_meeting_block_documents WHERE case_id=%s ORDER BY block_id,version_id LIMIT 400""",
                                  (CASES[1],)),
-    "search.blocks": ("""SELECT block_id,meeting_date,bodies FROM public.monitor_meeting_blocks
-        ORDER BY meeting_date DESC NULLS LAST,block_id LIMIT 300""", ()),
-    "search.cases": ("SELECT case_id,short_title,title FROM public.monitor_cases ORDER BY case_id LIMIT 1000", ()),
-    "search.meetings": ("""SELECT meeting_id,body,title,meeting_date FROM public.monitor_meetings
-        ORDER BY meeting_date DESC NULLS LAST LIMIT 300""", ()),
-    "search.rpc": ("""SELECT * FROM public.monitor_search('toldmyndighederne',p_case=>%s,p_language=>'da',p_limit=>11,
-        p_hits_per_document=>3)""", (CASES[1],)),
     "coverage.case": ("SELECT * FROM public.monitor_source_coverage WHERE case_id=%s ORDER BY source", (CASES[1],)),
     "coverage.shared": ("SELECT * FROM public.monitor_source_coverage WHERE case_id IS NULL ORDER BY source", ()),
 }

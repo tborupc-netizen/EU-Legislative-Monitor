@@ -26,6 +26,10 @@ on:
         description: 'Tillad en ny tom indsamlingshistorik på en tom database'
         type: boolean
         default: false
+      rss_rematch:
+        description: 'Sammenhold alle sager med hele det gemte RSS-arkiv i denne kørsel (fuld genmatchning)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -73,6 +77,8 @@ jobs:
           MONITOR_REGISTER_REFRESH_DAYS: ${{ vars.MONITOR_REGISTER_REFRESH_DAYS }}
           MONITOR_REGISTER_NUMBER_LOOKUPS: ${{ vars.MONITOR_REGISTER_NUMBER_LOOKUPS }}
           MONITOR_RSS_ENABLED: ${{ vars.MONITOR_RSS_ENABLED }}
+          MONITOR_RSS_SWEEP_ROWS: ${{ vars.MONITOR_RSS_SWEEP_ROWS }}
+          MONITOR_RSS_REMATCH: ${{ inputs.rss_rematch && 'full' || '' }}
           MONITOR_FT_MODE: ${{ vars.MONITOR_FT_MODE }}
           MONITOR_AT_MODE: ${{ vars.MONITOR_AT_MODE }}
           MONITOR_AT_INTERVAL: ${{ vars.MONITOR_AT_INTERVAL }}
@@ -111,7 +117,7 @@ jobs:
           retention-days: 30
           if-no-files-found: ignore
       - name: Sekundær kopi af det publicerede checkpoint
-        # The authoritative copy is in PostgreSQL. This copy holds metadata and public page text only.
+        # The authoritative copy is in PostgreSQL. This copy holds metadata and public document headers only.
         if: success()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

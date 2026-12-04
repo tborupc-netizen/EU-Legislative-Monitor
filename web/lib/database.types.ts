@@ -544,9 +544,11 @@ export type Database = {
           incomplete_searches: number | null
           open_items: number | null
           open_searches: number | null
+          row_count: number | null
           searches_with_open_items: number | null
           source: string | null
           tasks: number | null
+          total: number | null
           updated: string | null
         }
         Relationships: [
@@ -1286,28 +1288,6 @@ export type Database = {
       monitor_review_relation: {
         Args: { p_decision: string; p_reason: string; p_relation_id: string }
         Returns: undefined
-      }
-      monitor_search: {
-        Args: {
-          p_access?: string
-          p_base_id?: string
-          p_case?: string
-          p_date_from?: string
-          p_date_to?: string
-          p_document_type?: string
-          p_hit_offset?: number
-          p_hits_per_document?: number
-          p_language?: string
-          p_limit?: number
-          p_meeting?: string
-          p_offset?: number
-          p_query: string
-        }
-        Returns: {
-          base_id: string
-          hit_count: number
-          hits: Json
-        }[]
       }
       monitor_storage_usage: {
         Args: never

@@ -4,8 +4,9 @@ import hashlib
 import json
 import re
 import sqlite3
-from collections import defaultdict
+from collections import Counter, defaultdict
 from contextlib import closing, contextmanager, nullcontext
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -13,6 +14,7 @@ from psycopg import sql
 from psycopg.types.json import Jsonb
 
 from scripts.monitor.access import files, instant
+from scripts.monitor.pdf import HEADER_CHARS
 from scripts.monitor.sources.meetings import body_name
 from scripts.monitor.store import Store
 
@@ -101,15 +103,13 @@ def import_entities(conn, view):
         "base_id",
         {(r["base"], r["institution"], r["series"], r["number"], r["year"]) for r in versions.values()},
     )
-    docs, metadata, editions = [], [], []
+    docs, editions = [], []
     # Phase 6E column; a database before that migration is imported without it.
     with_markings = conn.execute(
         """SELECT EXISTS(SELECT FROM information_schema.columns
            WHERE table_schema='monitor' AND table_name='version' AND column_name='markings')"""
     ).fetchone()[0]
-    translations = defaultdict(dict)
     for key, rec in view["language"].items():
-        translations[rec["document"]][rec["language"]] = rec.get("title") or ""
         editions.append(
             (
                 key,
@@ -123,20 +123,6 @@ def import_entities(conn, view):
         )
     for key, rec in versions.items():
         title = rec.get("title") or rec.get("source_label")
-        # Both the register display forms and the exact canonical key are useful lookup terms.
-        words = [
-            key,
-            rec["base"],
-            f"{rec['number']}/{rec['year'] % 100:02d}",
-            str(rec["number"]),
-            rec.get("celex"),
-            title,
-            rec.get("category"),
-            rec.get("date"),
-            *rec.get("fields", {}).values(),
-            *rec.get("markings", []),
-        ]
-        text = " ".join(str(w) for w in words if w)
         ev = rec["evidence"]
         url = next(
             (e["url"] for e in ev if e["source"] == "cellar" and "/resource/" in e["url"]),
@@ -150,7 +136,6 @@ def import_entities(conn, view):
             title,
             rec.get("category"),
             rec.get("date") or None,
-            text,
             url,
             rec["access"],
             rec.get("access_evidence", {}).get("observed"),
@@ -159,16 +144,12 @@ def import_entities(conn, view):
         )
         markings = sorted({m for m in rec.get("markings") or [] if isinstance(m, str) and m})
         docs.append(row + (markings,) if with_markings else row)
-        metadata.append((key, "", text))
-        metadata.extend(
-            (key, lang, text + " " + local)
-            for lang, local in translations[key].items()
-            if lang in ("en", "da")
-        )
+    # The search terms (monitor.version.metadata, monitor.search_metadata) are no longer written: the
+    # global full-text search was removed (migration 20261204000400_remove_search.sql).
     merge(
         conn,
         "version",
-        "version_id base_id version_label title category document_date metadata source_url access access_observed "
+        "version_id base_id version_label title category document_date source_url access access_observed "
         "strong_evidence subject_label" + (" markings" if with_markings else ""),
         "version_id",
         docs,
@@ -180,7 +161,6 @@ def import_entities(conn, view):
         "edition_id",
         editions,
     )
-    merge(conn, "search_metadata", "version_id language body", "version_id language", metadata)
     merge(
         conn,
         "procedure_event",
@@ -248,6 +228,59 @@ def import_entities(conn, view):
     return case_ids
 
 
+DAY_US = 86_400_000_000
+EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
+# The same fingerprint of an access observation in PostgreSQL as access_fingerprint gives in Python.
+REMOTE_ACCESS = f"""
+SELECT us / {DAY_US} AS day, count(*), sum(('x' || left(md5(concat_ws(E'\\x1f', coalesce(version_id, ''),
+       coalesce(edition_id, ''), source, url, locator, us::text, access::text, file_url)), 15))::bit(60)::bigint)
+FROM (SELECT *, (extract(epoch FROM observed) * 1000000)::bigint AS us FROM monitor.access_observation) a
+GROUP BY 1"""
+
+
+def micros(value):
+    return (datetime.fromisoformat(instant(value)) - EPOCH) // timedelta(microseconds=1)
+
+
+def access_fingerprint(version, edition, source, url, locator, us, access, file_url):
+    text = "\x1f".join((version or "", edition or "", source, url, locator, str(us), access, file_url))
+    return int(hashlib.md5(text.encode()).hexdigest()[:15], 16)
+
+
+def unpublished_access(conn, db):
+    """The access log rows of the days whose rows PostgreSQL does not have yet (read before the COPY).
+
+    The access log only grows: a row is never changed, and only a case closure removes rows (from both
+    sides). Sending the whole log made every publication carry every earlier day again. PostgreSQL
+    returns one count and checksum per day (of the observation time); the rows of a day are sent only
+    when the day differs, and the database keeps ignoring rows it already has.
+    """
+    remote = {day: (count, int(total)) for day, count, total in conn.execute(REMOTE_ACCESS)}
+    days = defaultdict(list)
+    for r in db.execute("SELECT * FROM access_log"):
+        us = micros(r["observed"])
+        row = (
+            r["key"] if r["kind"] == "version" else None,
+            r["key"] if r["kind"] == "language" else None,
+            r["source"],
+            r["url"],
+            r["locator"],
+            r["basis"],
+            r["observed"],
+            r["access"],
+            r["file_url"],
+            r["release"],
+            bool(r["strong"]),
+        )
+        days[us // DAY_US].append((row, access_fingerprint(*row[:5], us, row[7], row[8])))
+    return [
+        row
+        for day, rows in sorted(days.items())
+        if remote.get(day) != (len(rows), sum(h for _, h in rows))
+        for row, _ in rows
+    ]
+
+
 def import_observations(conn, db):
     merge(
         conn,
@@ -273,22 +306,7 @@ def import_observations(conn, db):
         "access_observation",
         "version_id edition_id source url locator basis observed access file_url release_kind strong",
         "version_id edition_id source url locator observed access file_url",
-        (
-            (
-                r["key"] if r["kind"] == "version" else None,
-                r["key"] if r["kind"] == "language" else None,
-                r["source"],
-                r["url"],
-                r["locator"],
-                r["basis"],
-                r["observed"],
-                r["access"],
-                r["file_url"],
-                r["release"],
-                bool(r["strong"]),
-            )
-            for r in db.execute("SELECT * FROM access_log")
-        ),
+        unpublished_access(conn, db),
         immutable=True,
     )
     merge(
@@ -301,11 +319,54 @@ def import_observations(conn, db):
     )
 
 
+def relink_checks(conn, db, case_ids, new_runs):
+    """Give the published checks the case reference that sending them again would give them.
+
+    A check refers to its case only while the case is collected (in case_ids); otherwise the reference
+    is empty. PostgreSQL counts the referring checks per case (from its index); a case whose count
+    differs from the checkpoint's is updated in PostgreSQL. That happens only when a case is closed,
+    returns, or is collected for the first time after a failed attempt.
+    """
+    expected = Counter()
+    for (case,) in db.execute(
+        f"""SELECT json_extract(c.value,'$.case') FROM runs r, json_each(r.checks) c
+            WHERE r.id NOT IN ({",".join("?" * len(new_runs))})""",
+        new_runs,
+    ):
+        if case in case_ids:
+            expected[case] += 1
+    current = dict(
+        conn.execute(
+            "SELECT case_id,count(*) FROM monitor.source_check WHERE case_id IS NOT NULL GROUP BY case_id"
+        )
+    )
+    gone = sorted(set(current) - set(expected))
+    if gone:
+        conn.execute("UPDATE monitor.source_check SET case_id=NULL WHERE case_id=ANY(%s)", (gone,))
+    missing = sorted(case for case, n in expected.items() if current.get(case) != n)
+    if missing:
+        conn.execute(
+            """UPDATE monitor.source_check SET case_id=detail->>'case'
+               WHERE case_id IS NULL AND detail->>'case'=ANY(%s)""",
+            (missing,),
+        )
+    return {"unlinked_cases": len(gone), "relinked_cases": len(missing)}
+
+
 def import_logs(conn, db, case_ids):
+    """Publish the runs that PostgreSQL does not have yet: their checks, changes and feed windows.
+
+    A run in PostgreSQL came from this checkpoint history (validate_history), and the collector never
+    changes the logs of a finished run, so its rows are not sent again. The one thing that can change
+    afterwards is a check's case reference: it is empty while its case is not collected (closed, or not
+    yet added). That is updated in PostgreSQL itself, so the result is the same as sending every run.
+    """
     measurements = {}
     if db.execute("SELECT 1 FROM sqlite_master WHERE name='measurements'").fetchone():
         measurements = {r["run"]: r for r in db.execute("SELECT * FROM measurements")}
-    runs = db.execute("SELECT * FROM runs ORDER BY id").fetchall()
+    published = {n for (n,) in conn.execute("SELECT run_id FROM monitor.collection_run")}
+    runs = [r for r in db.execute("SELECT * FROM runs ORDER BY id") if r["id"] not in published]
+    relink_checks(conn, db, case_ids, [r["id"] for r in runs])
     run_rows, checks = [], []
     for r in runs:
         m = measurements.get(r["id"])
@@ -357,8 +418,11 @@ def import_logs(conn, db, case_ids):
             for n, run, typ, key, old, new in db.execute(
                 "SELECT rowid,run,type,key,old,new FROM changes"
             )
+            if run not in published
         ),
     )
+    # A feed window is stored once and never changes; it is sent only when PostgreSQL lacks it.
+    windows = {(f, instant(t.isoformat())) for f, t in conn.execute("SELECT feed,observed FROM monitor.feed_window")}
     merge(
         conn,
         "feed_window",
@@ -367,6 +431,7 @@ def import_logs(conn, db, case_ids):
         (
             (f, t, n, bool(valid))
             for f, t, n, valid in db.execute("SELECT feed,observed,count,valid FROM feed_windows")
+            if (f, instant(t)) not in windows
         ),
     )
     merge(
@@ -374,8 +439,12 @@ def import_logs(conn, db, case_ids):
         "feed_member",
         "feed observed position guid base_key version_key access source_updated",
         "feed observed position",
-        db.execute(
-            "SELECT feed,observed,position,guid,base,version,access,source_updated FROM feed_members"
+        (
+            row
+            for row in db.execute(
+                "SELECT feed,observed,position,guid,base,version,access,source_updated FROM feed_members"
+            )
+            if (row[0], instant(row[1])) not in windows
         ),
     )
     merge(
@@ -383,7 +452,7 @@ def import_logs(conn, db, case_ids):
         "feed_sample",
         "run_id feed observed",
         "run_id feed",
-        db.execute("SELECT run,feed,observed FROM feed_samples"),
+        (row for row in db.execute("SELECT run,feed,observed FROM feed_samples") if row[0] not in published),
     )
 
 
@@ -433,9 +502,49 @@ def import_queue(conn, db, case_ids):
     return len(rows)
 
 
+def import_rss_review(conn, db, case_ids):
+    """Publish how far each case's review of the retained RSS archive has come (scripts/backend/
+    rss_inbox.py) to the collection queue, source 'rss_archive'. A run that read the whole archive
+    (no change marker in the database) keeps no review state and publishes no rows."""
+    if not conn.execute("SELECT to_regclass('monitor.collection_queue') IS NOT NULL").fetchone()[0]:
+        return None
+    names = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    cursor = db.execute("SELECT observed FROM rss_cursor").fetchone() if "rss_cursor" in names else None
+    rows = []
+    if cursor and "rss_case" in names:
+        for case, sweep in db.execute("SELECT case_id,sweep FROM rss_case ORDER BY case_id"):
+            if case not in case_ids:
+                continue
+            sweep = json.loads(sweep) if sweep else None
+            state, total, read = ("partial", sweep.get("total"), sweep.get("read", 0)) if sweep else ("complete", None, 0)
+            rows.append((case, "rss_archive", "archive", "archive", "historical", state, total, read, 0, 0, 0, None,
+                         cursor[0], None, None, None))
+    conn.execute("DELETE FROM monitor.collection_queue WHERE source='rss_archive'")
+    with conn.cursor() as cur:
+        cur.executemany(
+            """INSERT INTO monitor.collection_queue(case_id,source,task,kind,reason,state,total,row_count,
+               open_items,failed_items,attempts,last_error,updated,results_complete,completed,due)
+               VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+            rows,
+        )
+    return len(rows)
+
+
+def index_states(conn):
+    """The release_file index states this database accepts. A database without the header-processing
+    migration does not know 'not_needed'; such a file is then published as 'pending'."""
+    definition = conn.execute(
+        """SELECT pg_get_constraintdef(c.oid) FROM pg_constraint c
+           WHERE c.conrelid='monitor.release_file'::regclass AND c.contype='c'
+             AND pg_get_constraintdef(c.oid) LIKE '%index_status%'"""
+    ).fetchone()
+    return set(re.findall(r"'([a-z_]+)'", definition[0])) if definition else set()
+
+
 def import_text(conn, db, view):
     available = files(view)
     indexed = {r["key"]: r for r in db.execute("SELECT * FROM indexed")}
+    states = index_states(conn)
     attempts = {r["key"]: r for r in db.execute("SELECT * FROM pdf_attempts")}
     permissions = {
         ed: (full, partial, cutoff)
@@ -472,6 +581,9 @@ def import_text(conn, db, view):
         if matches and r["language"] in ("da", "en"):
             readable.add(key)
         part = r.get("part") or (url.rsplit("/", 1)[-1] if "/resource/cellar/" in url else "main")
+        status = idx["status"] if matches else "pending"
+        # A Danish copy that was not downloaded (scripts.monitor.pdf.NOT_NEEDED) has no file data.
+        fetched = matches and status != "not_needed"
         releases.append(
             (
                 key,
@@ -482,10 +594,10 @@ def import_text(conn, db, view):
                 r["release"],
                 r.get("release_epoch") or None,
                 True,
-                idx["status"] if matches else "pending",
-                idx["sha256"] if matches else None,
-                idx["bytes"] if matches else None,
-                idx["detail"] if matches else None,
+                status if status in states else "pending",
+                idx["sha256"] if fetched else None,
+                idx["bytes"] if fetched else None,
+                idx["detail"] if fetched else None,
                 att["attempted"] if att else None,
                 att["attempts"] if att else 0,
             )
@@ -500,19 +612,27 @@ def import_text(conn, db, view):
     conn.execute("""UPDATE monitor.release_file f SET active=false WHERE active
                     AND NOT EXISTS(SELECT FROM stage_release_file s WHERE s.file_id=f.file_id)""")
     # A broken/stale index may still contain pages. Never copy them even into staging.
-    skipped = 0
-
-    def pages():
-        nonlocal skipped
-        for key, page, text in db.execute("SELECT key,page,text FROM pages ORDER BY key,page"):
-            if key not in readable:
-                skipped += 1
-                continue
-            yield (key, available[key]["language"], page, text)
-
-    merge(conn, "text_page", "file_id language page_no body", "file_id page_no", pages())
-    conn.execute("""DELETE FROM monitor.text_page p WHERE NOT EXISTS(
-                      SELECT FROM stage_text_page s WHERE s.file_id=p.file_id AND s.page_no=p.page_no)""")
+    # Only the document header is published: the first page, at most HEADER_CHARS characters. A kept
+    # checkpoint from before header processing still holds whole files; their other pages and the
+    # rest of the first page never return to PostgreSQL.
+    skipped, headers = 0, {}
+    for key, text in db.execute("SELECT key,text FROM pages WHERE page=1 ORDER BY key"):
+        if key not in readable:
+            skipped += 1
+            continue
+        headers[key] = (available[key]["language"], text[:HEADER_CHARS])
+    # Unchanged headers are not sent again. Read after the release files: their trigger has already
+    # removed the pages of a changed file.
+    current = dict(conn.execute("SELECT file_id,md5(body) FROM monitor.text_page WHERE page_no=1"))
+    changed = [
+        (key, language, 1, body)
+        for key, (language, body) in headers.items()
+        if current.get(key) != hashlib.md5(body.encode()).hexdigest()
+    ]
+    merge(conn, "text_page", "file_id language page_no body", "file_id page_no", changed)
+    conn.execute(
+        "DELETE FROM monitor.text_page WHERE page_no<>1 OR NOT (file_id=ANY(%s))", (sorted(headers),)
+    )
     conn.execute("DROP TABLE stage_text_page, stage_release_file")
     return skipped
 
@@ -592,6 +712,7 @@ def import_checkpoint(conn, path, after=None):
         import_observations(conn, db)
         import_logs(conn, db, ids)
         queued = import_queue(conn, db, ids)
+        reviews = import_rss_review(conn, db, ids)
         skipped = import_text(conn, db, view)
         conn.execute(
             "INSERT INTO monitor.import_receipt(digest,last_run) VALUES (%s,%s)", (digest, max(runs))
@@ -605,4 +726,5 @@ def import_checkpoint(conn, path, after=None):
             "pages": conn.execute("SELECT count(*) FROM monitor.text_page").fetchone()[0],
             "skipped_unpublished_pages": skipped,
             "collection_queue": queued,
+            "rss_reviews": reviews,
         }
