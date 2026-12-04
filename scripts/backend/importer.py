@@ -4,8 +4,9 @@ import hashlib
 import json
 import re
 import sqlite3
-from collections import defaultdict
+from collections import Counter, defaultdict
 from contextlib import closing, contextmanager, nullcontext
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -227,6 +228,59 @@ def import_entities(conn, view):
     return case_ids
 
 
+DAY_US = 86_400_000_000
+EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
+# The same fingerprint of an access observation in PostgreSQL as access_fingerprint gives in Python.
+REMOTE_ACCESS = f"""
+SELECT us / {DAY_US} AS day, count(*), sum(('x' || left(md5(concat_ws(E'\\x1f', coalesce(version_id, ''),
+       coalesce(edition_id, ''), source, url, locator, us::text, access::text, file_url)), 15))::bit(60)::bigint)
+FROM (SELECT *, (extract(epoch FROM observed) * 1000000)::bigint AS us FROM monitor.access_observation) a
+GROUP BY 1"""
+
+
+def micros(value):
+    return (datetime.fromisoformat(instant(value)) - EPOCH) // timedelta(microseconds=1)
+
+
+def access_fingerprint(version, edition, source, url, locator, us, access, file_url):
+    text = "\x1f".join((version or "", edition or "", source, url, locator, str(us), access, file_url))
+    return int(hashlib.md5(text.encode()).hexdigest()[:15], 16)
+
+
+def unpublished_access(conn, db):
+    """The access log rows of the days whose rows PostgreSQL does not have yet (read before the COPY).
+
+    The access log only grows: a row is never changed, and only a case closure removes rows (from both
+    sides). Sending the whole log made every publication carry every earlier day again. PostgreSQL
+    returns one count and checksum per day (of the observation time); the rows of a day are sent only
+    when the day differs, and the database keeps ignoring rows it already has.
+    """
+    remote = {day: (count, int(total)) for day, count, total in conn.execute(REMOTE_ACCESS)}
+    days = defaultdict(list)
+    for r in db.execute("SELECT * FROM access_log"):
+        us = micros(r["observed"])
+        row = (
+            r["key"] if r["kind"] == "version" else None,
+            r["key"] if r["kind"] == "language" else None,
+            r["source"],
+            r["url"],
+            r["locator"],
+            r["basis"],
+            r["observed"],
+            r["access"],
+            r["file_url"],
+            r["release"],
+            bool(r["strong"]),
+        )
+        days[us // DAY_US].append((row, access_fingerprint(*row[:5], us, row[7], row[8])))
+    return [
+        row
+        for day, rows in sorted(days.items())
+        if remote.get(day) != (len(rows), sum(h for _, h in rows))
+        for row, _ in rows
+    ]
+
+
 def import_observations(conn, db):
     merge(
         conn,
@@ -252,22 +306,7 @@ def import_observations(conn, db):
         "access_observation",
         "version_id edition_id source url locator basis observed access file_url release_kind strong",
         "version_id edition_id source url locator observed access file_url",
-        (
-            (
-                r["key"] if r["kind"] == "version" else None,
-                r["key"] if r["kind"] == "language" else None,
-                r["source"],
-                r["url"],
-                r["locator"],
-                r["basis"],
-                r["observed"],
-                r["access"],
-                r["file_url"],
-                r["release"],
-                bool(r["strong"]),
-            )
-            for r in db.execute("SELECT * FROM access_log")
-        ),
+        unpublished_access(conn, db),
         immutable=True,
     )
     merge(
@@ -280,11 +319,54 @@ def import_observations(conn, db):
     )
 
 
+def relink_checks(conn, db, case_ids, new_runs):
+    """Give the published checks the case reference that sending them again would give them.
+
+    A check refers to its case only while the case is collected (in case_ids); otherwise the reference
+    is empty. PostgreSQL counts the referring checks per case (from its index); a case whose count
+    differs from the checkpoint's is updated in PostgreSQL. That happens only when a case is closed,
+    returns, or is collected for the first time after a failed attempt.
+    """
+    expected = Counter()
+    for (case,) in db.execute(
+        f"""SELECT json_extract(c.value,'$.case') FROM runs r, json_each(r.checks) c
+            WHERE r.id NOT IN ({",".join("?" * len(new_runs))})""",
+        new_runs,
+    ):
+        if case in case_ids:
+            expected[case] += 1
+    current = dict(
+        conn.execute(
+            "SELECT case_id,count(*) FROM monitor.source_check WHERE case_id IS NOT NULL GROUP BY case_id"
+        )
+    )
+    gone = sorted(set(current) - set(expected))
+    if gone:
+        conn.execute("UPDATE monitor.source_check SET case_id=NULL WHERE case_id=ANY(%s)", (gone,))
+    missing = sorted(case for case, n in expected.items() if current.get(case) != n)
+    if missing:
+        conn.execute(
+            """UPDATE monitor.source_check SET case_id=detail->>'case'
+               WHERE case_id IS NULL AND detail->>'case'=ANY(%s)""",
+            (missing,),
+        )
+    return {"unlinked_cases": len(gone), "relinked_cases": len(missing)}
+
+
 def import_logs(conn, db, case_ids):
+    """Publish the runs that PostgreSQL does not have yet: their checks, changes and feed windows.
+
+    A run in PostgreSQL came from this checkpoint history (validate_history), and the collector never
+    changes the logs of a finished run, so its rows are not sent again. The one thing that can change
+    afterwards is a check's case reference: it is empty while its case is not collected (closed, or not
+    yet added). That is updated in PostgreSQL itself, so the result is the same as sending every run.
+    """
     measurements = {}
     if db.execute("SELECT 1 FROM sqlite_master WHERE name='measurements'").fetchone():
         measurements = {r["run"]: r for r in db.execute("SELECT * FROM measurements")}
-    runs = db.execute("SELECT * FROM runs ORDER BY id").fetchall()
+    published = {n for (n,) in conn.execute("SELECT run_id FROM monitor.collection_run")}
+    runs = [r for r in db.execute("SELECT * FROM runs ORDER BY id") if r["id"] not in published]
+    relink_checks(conn, db, case_ids, [r["id"] for r in runs])
     run_rows, checks = [], []
     for r in runs:
         m = measurements.get(r["id"])
@@ -336,8 +418,11 @@ def import_logs(conn, db, case_ids):
             for n, run, typ, key, old, new in db.execute(
                 "SELECT rowid,run,type,key,old,new FROM changes"
             )
+            if run not in published
         ),
     )
+    # A feed window is stored once and never changes; it is sent only when PostgreSQL lacks it.
+    windows = {(f, instant(t.isoformat())) for f, t in conn.execute("SELECT feed,observed FROM monitor.feed_window")}
     merge(
         conn,
         "feed_window",
@@ -346,6 +431,7 @@ def import_logs(conn, db, case_ids):
         (
             (f, t, n, bool(valid))
             for f, t, n, valid in db.execute("SELECT feed,observed,count,valid FROM feed_windows")
+            if (f, instant(t)) not in windows
         ),
     )
     merge(
@@ -353,8 +439,12 @@ def import_logs(conn, db, case_ids):
         "feed_member",
         "feed observed position guid base_key version_key access source_updated",
         "feed observed position",
-        db.execute(
-            "SELECT feed,observed,position,guid,base,version,access,source_updated FROM feed_members"
+        (
+            row
+            for row in db.execute(
+                "SELECT feed,observed,position,guid,base,version,access,source_updated FROM feed_members"
+            )
+            if (row[0], instant(row[1])) not in windows
         ),
     )
     merge(
@@ -362,7 +452,7 @@ def import_logs(conn, db, case_ids):
         "feed_sample",
         "run_id feed observed",
         "run_id feed",
-        db.execute("SELECT run,feed,observed FROM feed_samples"),
+        (row for row in db.execute("SELECT run,feed,observed FROM feed_samples") if row[0] not in published),
     )
 
 
