@@ -11,7 +11,7 @@ cleanup is published together with the run's other changes, or not at all:
 - The file status (status, SHA-256, size, attempts) is kept, so no file is downloaded again, and the
   withdrawal mechanism keeps working on what is left.
 - Freed pages are zeroed (secure_delete), so the removed text does not stay in the stored, compressed
-  checkpoint. A large free list is then compacted with VACUUM INTO a new file, which replaces the
+  checkpoint. A free list of 1 MiB or more is then compacted with VACUUM INTO a new file, which replaces the
   working copy only after a check that the row ids of the change log (PostgreSQL keys
   monitor.change_event by them), every table's row count, the user version and the integrity are
   unchanged. Otherwise the zeroed, uncompacted working copy is kept.
@@ -25,9 +25,9 @@ from pathlib import Path
 
 from scripts.monitor.pdf import HEADER_CHARS
 
-# Compact only after a large deletion: at least 1 MiB and a quarter of the file free.
+# Compact after a deletion that leaves at least 1 MiB free. A smaller free list is left to SQLite, which
+# reuses it. (A 2-year synthetic archive freed about a fifth of its file; it is compacted as well.)
 COMPACT_MIN_BYTES = 1024**2
-COMPACT_MIN_SHARE = 0.25
 
 
 def clean(db):
@@ -93,7 +93,7 @@ def clean_file(path):
         total = db.execute("PRAGMA page_count").fetchone()[0] * page_size
     result["bytes_before"] = total
     if result["pages_removed"] or result["headers_shortened"]:
-        if free >= COMPACT_MIN_BYTES and free >= COMPACT_MIN_SHARE * total:
+        if free >= COMPACT_MIN_BYTES:
             result["compaction"] = compact(path)
         else:
             result["compaction"] = "not needed"

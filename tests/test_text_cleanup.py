@@ -61,6 +61,19 @@ class TextCleanupTests(unittest.TestCase):
         self.assertEqual(self.read("PRAGMA integrity_check"), [("ok",)])
         Store(self.path).db.close()
 
+    def test_compacts_when_the_text_was_a_small_share_of_the_file(self):
+        # Other data dominates the file (as the RSS history does in a large archive).
+        with closing(sqlite3.connect(self.path)) as db:
+            db.execute("CREATE TABLE other_data(value BLOB)")
+            db.executemany("INSERT INTO other_data VALUES (?)", ((bytes([n % 251]) * 4000,) for n in range(1500)))
+            db.commit()
+        result = text_cleanup.clean_file(self.path)
+        self.assertLess(result["bytes_before"] - result["bytes_after"], result["bytes_before"] / 4)
+        self.assertEqual(result["compaction"], "compacted")
+        self.assertGreater(result["bytes_before"] - result["bytes_after"], 1024**2)
+        self.assertEqual(self.read("SELECT count(*) FROM other_data"), [(1500,)])
+        self.assertEqual(self.read("PRAGMA freelist_count"), [(0,)])
+
     def test_idempotent_without_rewriting_the_file(self):
         text_cleanup.clean_file(self.path)
         before = digest(self.path)
