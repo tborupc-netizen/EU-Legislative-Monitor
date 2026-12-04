@@ -106,6 +106,14 @@ function meetingPhase(families: BodyFamily[]) {
  * Sources also list scheduled events: an event after today is planned, not reached, and an event
  * without a date documents nothing.
  */
+/**
+ * The case is adopted: CELLAR says so, or the phase reached is "Vedtaget" (an adoption event).
+ * The case page then reminds a follower that the case can be closed.
+ */
+export function isAdopted(status: string, phase: Phase | null) {
+  return status === "Vedtaget" || phase?.index === 4;
+}
+
 export function derivePhase({
   status,
   events,

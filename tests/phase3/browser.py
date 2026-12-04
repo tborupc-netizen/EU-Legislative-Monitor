@@ -217,6 +217,15 @@ def personal_settings(page, conn, second, first_uid):
     ).fetchone()
     assert saved and saved[0] == "Toldkodeks", "Populærtitel not saved"
     expect(page.locator('[data-sidebar="menu-button"]', has_text="Toldkodeks").first).to_be_attached()
+    # The first user follows the case too, so "Luk sag" only removes it from this user's overview.
+    page.goto(case_url(CUSTOMS))
+    page.get_by_role("button", name="Luk sag", exact=True).click()
+    dialog = page.get_by_role("alertdialog")
+    expect(dialog.get_by_role("heading", name=re.compile(r"^Fjern .+ fra dit overblik\?$"))).to_be_visible()
+    expect(dialog.get_by_text(re.compile("Du fjerner den alene fra dit eget overblik"))).to_be_visible()
+    expect(dialog.get_by_role("button", name="Fjern fra mit overblik")).to_be_disabled()
+    dialog.get_by_role("button", name="Annullér").click()
+    expect(dialog).to_have_count(0)
     page.goto("/indstillinger")
     page.get_by_label("Engelsk", exact=True).uncheck()
     page.get_by_role("button", name="Gem", exact=True).click()

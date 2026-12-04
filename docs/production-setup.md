@@ -197,6 +197,14 @@ COM-nummeret i sagshovedet linker til forslagets statusblad på eu.dk. Indsamler
 
 **Statusbladets titel** kræver ingen migration. Den hentes i ODA-opslaget, som allerede kører, og vises efter den første daglige kørsel med den nye kode.
 
+### Luk sag, når andre følger sagen, og påmindelse ved vedtagne sager (4. december 2026)
+
+**Rækkefølge.** Fase 5A kan kun køre fra `main`. Merge først, og kør straks derefter **Fase 5A** som dry-run. Den skal vise én ventende migration: `20261204000300_case_followed_by_others.sql`. Kør derefter apply og læs verifikationen. Migrationen er additiv og tilføjer kun funktionen `public.monitor_case_followed_by_others(p_case)`. Indsamleren bruger den ikke. Indtil migrationen er installeret, viser dialogen den hidtidige tekst, fordi webappen behandler et fejlet opslag som »ukendt«. Sagssiden fejler ikke.
+
+**Luk sag.** Sagssiden spørger databasen, om andre følger sagen eller har en åben anmodning på den. Det er samme test, som `monitor_close_case` laver. Svaret er kun ja eller nej og gives kun for sager, brugeren selv følger. Er svaret ja, hedder dialogen »Fjern … fra dit overblik?«, og knappen hedder »Fjern fra mit overblik«. Teksten siger, at sagen alene fjernes fra brugerens eget overblik, og at intet slettes. Er svaret nej, siger dialogen, at indsamlingen stopper, og at sagens data slettes. Når brugeren bekræfter, afgør `monitor_close_case` igen, hvad der sker. Beskeden bagefter viser det faktiske udfald, også hvis andre er begyndt eller holdt op med at følge sagen imens.
+
+**Påmindelse.** På en vedtaget sag ser en bruger, der følger den, en påmindelse om, at sagen med fordel kan lukkes. Sagen regnes for vedtaget, når CELLAR-status er »Vedtaget«, eller fasen er nået til »Vedtaget«. Linket »Luk sagen« åbner den samme dialog.
+
 ### Luk sag og lagerplads (4. december 2026)
 
 **Rækkefølge.** Kør **Fase 5A – installér migrationer i hosted Supabase** som dry-run. Den skal vise én ventende migration: `20261204000100_close_case.sql`. Den er additiv: tabellen `monitor.case_closure`, viewet `public.monitor_case_closures`, funktionerne `public.monitor_close_case` og `public.monitor_storage_usage` samt `DELETE`-rettighed for indsamlerrollen på `public.monitor_case_requests` og `public.monitor_watches`. Kør apply og læs verifikationen. Migrationen skal være installeret, før denne kode kører: indsamleren læser `monitor.case_closure` i starten af hver produktionskørsel og fejler uden tabellen, og webappen kalder de nye funktioner.

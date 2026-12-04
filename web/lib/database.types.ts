@@ -1270,6 +1270,10 @@ export type Database = {
         Args: { p_identifier: string }
         Returns: string
       }
+      monitor_case_followed_by_others: {
+        Args: { p_case: string }
+        Returns: boolean
+      }
       monitor_close_case: {
         Args: { p_case: string; p_confirmation: string }
         Returns: string

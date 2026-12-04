@@ -184,7 +184,7 @@ function closedMessage(id: string | undefined, kind: string | undefined) {
   if (!id || !/^[0-9]{4}\/[0-9]{4}\([A-Z]{2,5}\)$/.test(id)) return null;
   return kind === "slettes"
     ? `Sagen ${id} er lukket. Indsamlingen er stoppet, og sagens data slettes ved næste daglige kørsel.`
-    : `Sagen ${id} er fjernet fra dine sager. Andre følger den stadig, så den indsamles fortsat og slettes ikke.`;
+    : `Sagen ${id} er fjernet fra dit overblik. Andre følger den stadig, så den indsamles fortsat og slettes ikke.`;
 }
 
 export async function Overview({

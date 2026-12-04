@@ -389,6 +389,10 @@
       true
     ],
     [
+      "public.monitor_case_followed_by_others(p_case text)",
+      true
+    ],
+    [
       "public.monitor_close_case(p_case text, p_confirmation text)",
       true
     ],
@@ -2564,6 +2568,11 @@
     ],
     [
       "public.monitor_cancel_request(p_identifier text)",
+      "authenticated",
+      "EXECUTE"
+    ],
+    [
+      "public.monitor_case_followed_by_others(p_case text)",
       "authenticated",
       "EXECUTE"
     ],

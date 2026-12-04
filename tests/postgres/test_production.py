@@ -226,6 +226,29 @@ class ProductionTests(unittest.TestCase):
         finally:
             db.close()
 
+    def test_the_close_dialog_knows_whether_others_follow_the_case(self):
+        self.shared_setup()  # U1 and U2 follow CASE; only U1 follows NEW.
+        others = "SELECT public.monitor_case_followed_by_others(%s)"
+        self.assertEqual(self.as_user(U1, others, (CASE,)), [(True,)])
+        self.assertEqual(self.as_user(U2, others, (CASE,)), [(True,)])
+        self.assertEqual(self.as_user(U1, others, (NEW,)), [(False,)])
+        # No answer for a case the caller does not follow.
+        self.assertEqual(self.as_user(U2, others, (NEW,)), [(None,)])
+        # An open request from another user counts, as in monitor_close_case.
+        self.assertEqual(self.as_user(U2, "SELECT public.monitor_follow_or_request(%s)", ("COM(2099) 2",)),
+                         [("pending",)])
+        self.conn.execute("UPDATE public.monitor_case_requests SET case_id=%s,status='collecting' WHERE user_id=%s"
+                          " AND identifier='COM 2/2099 FINAL'", (NEW, U2))
+        self.assertEqual(self.as_user(U1, others, (NEW,)), [(True,)])
+        self.conn.execute("UPDATE public.monitor_case_requests SET status='cancelled' WHERE user_id=%s"
+                          " AND identifier='COM 2/2099 FINAL'", (U2,))
+        # The answer matches what closing does.
+        close = "SELECT public.monitor_close_case(%s,%s)"
+        self.assertEqual(self.as_user(U2, close, (CASE, CASE)), [("unfollowed",)])
+        self.assertEqual(self.as_user(U1, others, (CASE,)), [(False,)])
+        self.assertEqual(self.as_user(U1, others, (NEW,)), [(False,)])
+        self.assertEqual(self.as_user(U1, close, (NEW, NEW)), [("closing",)])
+
     def test_closing_a_case_deletes_only_its_own_data_in_the_next_run(self):
         self.shared_setup()
         close = "SELECT public.monitor_close_case(%s,%s)"
