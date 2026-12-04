@@ -1,6 +1,6 @@
 # Fra SQLite til Supabase/PostgreSQL
 
-Forslag til fase 2. Måleperiodens SQLite-fil er grundlaget for en prøvemigration. Forslaget omfatter metadata og søgbar tekst fra offentliggjorte udgaver. PDF-binærdata indgår aldrig i databasen.
+Forslag til fase 2. Måleperiodens SQLite-fil er grundlaget for en prøvemigration. Forslaget omfattede metadata og søgbar tekst fra offentliggjorte udgaver; siden december 2026 gemmes kun dokumenthovederne. PDF-binærdata indgår aldrig i databasen.
 
 ## Nøgler og relationer
 
@@ -21,33 +21,19 @@ Brug interne primærnøgler og bevar de officielle identifikatorer som unikke fo
 | feed_snapshot, feed_member | Snapshot-id, feed, måletid, postantal og integritetsstatus. Medlemmer har position, GUID, versions-id eller rå titel, oplyst dato og adgangssignal. Unik på snapshot-id og position. Dublerede eller tomme GUID’er kan dermed stadig dokumenteres. |
 | watch_setting | Ejer eller arbejdsgruppe, sag, sprog, relevante organer, hændelsestyper, aktivperiode og tidszone. Indstillinger bruges først til udsendelse ved en senere beslutning. |
 
-## Søgning og indekser
+## Dokumenthoveder og indekser
 
-Brug en sprogafhængig `tsvector` på hver tekstside. Følgende eksempel forudsætter kolonnerne `language_code`, `body` og `release_file_id`. Validér sproget mod den tilknyttede udgave ved import, eksempelvis med en sammensat fremmednøgle. SQL’en er et designudkast.
+Fase 2 havde en fuldtekstsøgning med en sprogafhængig `tsvector` og GIN-indekser på hver tekstside og en særskilt søgetabel for metadata. Den blev fjernet i december 2026 for at spare lagerplads (`20261204000400_remove_search.sql`). [Lagerforbrug og dataindsamling](storage-optimization.md)
 
-```sql
-ALTER TABLE text_page ADD COLUMN search_vector tsvector
-GENERATED ALWAYS AS (
-    CASE language_code
-      WHEN 'da' THEN to_tsvector('pg_catalog.danish'::regconfig, coalesce(body, ''))
-      WHEN 'en' THEN to_tsvector('pg_catalog.english'::regconfig, coalesce(body, ''))
-      ELSE to_tsvector('pg_catalog.simple'::regconfig, coalesce(body, ''))
-    END
-) STORED;
+`text_page` har nu kun dokumenthovedet: side 1 af hver offentlig dansk eller engelsk fil, højst 4.000 tegn. Det er det, `public.monitor_first_pages` viser ved versionen. Der er ingen søgevektor, ingen GIN-indeks og ingen søgetabel. Indsamleren konverterer kun første side (`pdftotext -f 1 -l 1`). WK-lister læses fortsat i alle sider; indsamleren gemmer deres listerækker og de linjer, den ikke kunne tolke, men ikke sidernes tekst.
 
-CREATE INDEX page_da_fts ON text_page USING gin (search_vector) WHERE language_code = 'da';
-CREATE INDEX page_en_fts ON text_page USING gin (search_vector) WHERE language_code = 'en';
-```
-
-Søg med `websearch_to_tsquery('pg_catalog.danish', $1)` eller den engelske konfiguration. Sæt det tilsvarende sprogfilter i hver gren. Kombinér de to grene med `UNION ALL` ved tosproget søgning. Afgræns til den valgte sag gennem case_document og til aktuelle publicerede filer gennem en autoriseret visning. Træfferen returnerer versions-id, sprog, komponent, sidetal og et kort uddrag. Titler og øvrige metadata har en særskilt søgevektor, så et metadatafund kan vises uden adgang til filtekst.
-
-Supplér GIN med B-tree på begge retninger af hver brotabel, på mødeorgan og dato, på ændringer efter sag og tidspunkt og på adgangsobservationer efter mål og faldende observationstid. Brug `(feed_id, observed_at DESC)` til vinduerne og `(feed_id, guid, observed_at)` til første og seneste registrering. En delvis køindeks på næste forsøg for afventende eller fejlramte PDF-filer understøtter begrænsede batches. Flere arbejdere kan reservere rækker med `FOR UPDATE SKIP LOCKED`, afslutte deres transaktion før netkaldet og kontrollere udgivelsens identitet og adgang igen ved skrivning.
+Brug B-tree på begge retninger af hver brotabel, på mødeorgan og dato, på ændringer efter sag og tidspunkt og på adgangsobservationer efter mål og faldende observationstid. Brug `(feed_id, observed_at DESC)` til vinduerne og `(feed_id, guid, observed_at)` til første og seneste registrering. En delvis køindeks på næste forsøg for afventende eller fejlramte PDF-filer understøtter begrænsede batches. Flere arbejdere kan reservere rækker med `FOR UPDATE SKIP LOCKED`, afslutte deres transaktion før netkaldet og kontrollere udgivelsens identitet og adgang igen ved skrivning. RSS-arkivets `change_xid` har et B-tree-indeks i hver tabel, så den daglige kørsel kun læser de ændrede rækker. Et udtryksindeks på grunddokumentet (`rss_index_base`) finder alle poster for et grunddokument, som en sag har fået eller mistet, uden at læse hele `rss_document_index`. Indekserne er kun tilføjet med en målt fordel ([Lagerforbrug og dataindsamling](storage-optimization.md#indekser)).
 
 ## Overførsel og kontrol
 
 1. Tag en konsistent SQLite-backup, gem måletid og digest, og kontrollér `PRAGMA integrity_check`. Registrér antal sager, unikke grunddokumenter, versioner, sprogudgaver, fildele, sider, relationer, snapshots og GUID’er pr. feed.
 2. Importér rå nøgler og belæg til staging med kilde-id og oprindeligt observationstidspunkt. Bevar de kendte historiske begrænsninger i gamle fase 1-data. En senere import kan ikke genskabe en overskrevet observation.
 3. Normalisér først sager og dokumenter, dernæst udgaver, fildele, møder og relationer. Bevar versionssekvens, dokumenter uden møde og sager, der deler en version. Sæt små transaktioner og unikke nøgler på hver etape, så en afbrydelse kan genoptages.
-4. Genafled adgang og effektive relationer fra belæg og manuelle afgørelser. Importér kun tekst til den præcist identificerede og stadig publicerede fil. Begræns adgang til kildelog og databasebackup. Brug Supabase RLS til brugerens egne overvågninger og reviews. Lad søgning bruge en visning, som kontrollerer den aktuelle filadgang. Ved tilbagetrækning fjernes tekst og søgevektor i samme transaktion.
-5. Sammenlign pr. sag og pr. feed med SQLite, herunder nulrelationer, deludgaver og første/seneste observation. Afprøv danske og engelske ord, sidetal, DOC_2 og versioner med REV/ADD/COR. Forskelle i stemming mellem FTS5 og PostgreSQL kræver en dokumenteret stikprøve. Mål søgeplaner og lagerforbrug på den faktiske prøve.
+4. Genafled adgang og effektive relationer fra belæg og manuelle afgørelser. Importér kun tekst til den præcist identificerede og stadig publicerede fil. Begræns adgang til kildelog og databasebackup. Brug Supabase RLS til brugerens egne overvågninger og reviews. Lad dokumenthoveder blive vist gennem en visning, som kontrollerer den aktuelle filadgang. Ved tilbagetrækning fjernes teksten i samme transaktion.
+5. Sammenlign pr. sag og pr. feed med SQLite, herunder nulrelationer, deludgaver og første/seneste observation. Afprøv danske og engelske dokumenthoveder, DOC_2 og versioner med REV/ADD/COR. Mål forespørgselsplaner og lagerforbrug på den faktiske prøve.
 6. Kør parallel læsekontrol af en hel målecyklus, og aftal først derefter omskiftning. Den eksisterende SQLite-måling er tilbagerulningspunktet. Ingen Supabase-ressource er oprettet i fase 1B.

@@ -103,7 +103,8 @@ export async function Storage() {
         Fra hver offentlig PDF gemmes kun dokumenthovedet: første side, højst
         4.000 tegn. Der er ingen fuldtekstsøgning. De {KEPT_CHECKPOINTS} gemte
         kopier af indsamlingshistorikken udskiftes én ad gangen; kopier fra før
-        omlægningen indeholder fuld tekst, indtil de er udskiftet.
+        omlægningen indeholder fuld tekst, indtil de er udskiftet. Kildebelæg og
+        kørselsloggen vokser med hver kørsel, også uden nye dokumenter.
       </p>
       {e.perCase !== null && (
         <div className="grid gap-1 text-sm">

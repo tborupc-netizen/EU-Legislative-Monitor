@@ -158,7 +158,7 @@ Eksportér mindst månedligt og før migrationer:
 python -m scripts.backend checkpoint export "eulm-checkpoint-$(date +%F).sqlite"
 ```
 
-Eksporten kontrolleres som en gendannelse: SHA-256, SQLite-integritet, lineage og at den indeholder databasens nyeste publicerede kørsel. Opbevar filen privat. Den indeholder metadata og offentlig sidetekst.
+Eksporten kontrolleres som en gendannelse: SHA-256, SQLite-integritet, lineage og at den indeholder databasens nyeste publicerede kørsel. Opbevar filen privat. Den indeholder metadata og dokumenthoveder (første side af offentlige PDF'er). En eksport fra før december 2026 indeholder fuld offentlig sidetekst.
 
 **Gendannelse af indsamlingen:** sker automatisk ved hver kørsel fra det nyeste gemte checkpoint. Fejler kontrollen, stopper kørslen uden at skrive. Databasen kan ikke nulstilles ved et uheld: en tom database kræver `bootstrap` eller den eksplicitte `--initialize`, og en database med publicerede kørsler uden lineage afvises.
 
@@ -216,6 +216,46 @@ COM-nummeret i sagshovedet linker til forslagets statusblad på eu.dk. Indsamler
 **Begrænsning.** De op til 7 ældre checkpoints (`KEEP`) indeholder stadig sagens data, indtil de er roteret ud efter 7 vellykkede kørsler. Pladsen i databasen frigives først helt, når PostgreSQL har genbrugt den (autovacuum). Den samlede databasestørrelse falder derfor ikke nødvendigvis med det samme.
 
 **Lagerplads.** **Indstillinger → Lagerplads** viser databasens størrelse mod grænsen, det nyeste checkpoint mod indsamlerens grænse på 512 MiB, fordelingen på områder og et groft skøn for 10 og 20 sager. Grænsen er 500 MB (Supabases gratisplan, ikke kontrolleret mod projektets faktiske plan). Sæt `MONITOR_STORAGE_LIMIT_MB` i webappens miljø ved en anden plan.
+
+### Lagerforbrug og dataindsamling (4. december 2026)
+
+Webappen har ikke længere fuldtekstsøgning. Indsamleren gemmer kun dokumenthovedet fra hver offentlig PDF (første side, højst 4.000 tegn). Den eksisterende tekst ud over hovedet ryddes op. Den daglige kørsel læser kun de ændrede rækker i RSS-arkivet, og publiceringen sender kun det, databasen mangler. Målinger, valg og begrænsninger: [Lagerforbrug og dataindsamling](storage-optimization.md).
+
+**Rækkefølge.**
+
+1. **Merge først.** Den nye indsamler virker på det nuværende skema. Uden `20261204000700` læser den hele RSS-arkivet som hidtil (`reason: "not_installed"`). Indtil `20261204000500` er installeret, publiceres en dansk udgave, der ikke er hentet, som `pending`. Den hidtidige indsamler virker derimod ikke efter `20261204000400`, fordi den skriver `monitor.search_metadata`. Den hidtidige webapps søgeside kalder `public.monitor_search`. Installér derfor ikke migrationerne, før `main` har den nye kode.
+2. **Migrationer.** Kør straks **Fase 5A – installér migrationer i hosted Supabase** som dry-run. Den skal vise præcis fire ventende migrationer:
+   - `20261204000400_remove_search.sql` fjerner søgefunktionen, `monitor.search_metadata`, tsvector-kolonnen med de to GIN-indekser og `monitor.version.metadata`.
+   - `20261204000500_header_text.sql` sletter tekst ud over dokumenthovedet i `monitor.text_page` og tillader status `not_needed`.
+   - `20261204000600_header_text_compact.sql` omskriver `monitor.text_page` og `monitor.version` med `CLUSTER`, så pladsen frigives straks.
+   - `20261204000700_rss_change_marker.sql` tilføjer ændringsmarkøren `change_xid`, tre indekser og tre triggere på RSS-tabellerne.
+
+   Vælg et tidspunkt uden RSS-kørsel (Fase 6C kører hver fjerde time) og uden daglig kørsel. `CLUSTER` tager en kort eksklusiv lås på de to tabeller. `20261204000700` blokerer skrivning til RSS-tabellerne, mens kolonner og indekser oprettes. Lokalt tog hver migration 0,02–0,21 s på et syntetisk RSS-arkiv for 2 år. Kør apply med projektbekræftelse, og læs verifikationen (`supabase/expected-schema.json`).
+3. **Variabler.** Ingen nye variabler er nødvendige. `MONITOR_RSS_SWEEP_ROWS` er valgfri. Den bestemmer, hvor mange rækker af arkivet en ny, genåbnet eller ændret sag gennemgås med pr. kørsel (standard 250.000, mindst 1.000).
+
+**Første kørsel efter migrationerne** er den planlagte eller en manuel kørsel af **Fase 4**. Kontrollér:
+
+- `production.json` → `text_cleanup`: Første gang er `pages_removed` og `text_bytes_removed` over 0 og `compaction` er `"compacted"`. På kopien af produktionscheckpointet fra 4. december blev 3.085 sider og 9.525.986 byte tekst fjernet, og filen faldt fra 29.569.024 til 16.736.256 byte. Fra næste kørsel er alle tre tal 0, og `compaction` mangler.
+- RSS-kontrollen `retained_document_history` (kilde `rss` i kørselsrapportens `measurement.json`): Første gang er `mode` `"full"` og `reason` `"no_snapshot"`. Hele arkivet læses én gang som hidtil. Fra næste kørsel er `mode` `"incremental"`, `reason` er `null`, og `rows_read` viser `delta`, `targeted` og `tracked`.
+- **Kildestatus → Historisk indsamling** viser »Rådets RSS-arkiv« for hver sag. En ny eller genåbnet sag gennemgås mod hele arkivet over en eller flere kørsler og viser imens, hvor mange poster der er gennemgået.
+- Dokumentversionerne viser dokumenthovedet som før. Menuen har ikke længere »Søg«. **Indstillinger → Lagerplads** viser »Dokumenthoveder« i stedet for tekst og søgeindeks.
+
+**Hvornår pladsen frigives.**
+
+- **PostgreSQL:** Teksten og søgeindekserne fjernes ved migrationerne. `CLUSTER` giver pladsen tilbage med det samme.
+- **Checkpoints:** Hver vellykket kørsel gemmer et checkpoint uden fuld tekst, og den ældste af de 7 komprimerede kopier fjernes (`compressed=NULL`). Efter 7 vellykkede kørsler indeholder ingen gemt kopi fuld tekst. Ældre kopier omskrives ikke. PostgreSQL genbruger den frigjorte plads (autovacuum). Den samlede databasestørrelse falder ikke af det uden `VACUUM FULL`.
+- **Actions-artefakter:** Artefakterne `production-checkpoint-*` og `production-report-*` fra før omlægningen indeholder fuld tekst. GitHub sletter dem efter 30 dage. De omskrives eller slettes ikke af oprydningen.
+- **Eksporterede checkpointfiler** (`checkpoint export`) ændres ikke. Filer fra før omlægningen indeholder fuld offentlig sidetekst.
+
+**Fuld genmatchning.** Kør **Fase 4** manuelt med **rss_rematch** markeret, hvis matchningen ændres uden ny version af `MATCHER_VERSION`, eller hvis der er tvivl om RSS-projektionen. Gør det også ved den første kørsel efter en gendannelse af databasen. Kørslen læser hele arkivet én gang (`reason: "rematch"`). Hvis transaktionstælleren står bag det gemte snapshot, sker det også automatisk (`reason: "snapshot_regression"`).
+
+**Tilbagerulning.**
+
+- **Koden** kan rulles tilbage med en revert på `main`, så længe migrationerne ikke er installeret og den nye kode ikke har kørt.
+- **Efter den første kørsel med den nye kode** kan checkpointet indeholde status `not_needed` (en dansk udgave, der ikke er hentet). Den hidtidige indsamler kan kun publicere den status, når `20261204000500` er installeret.
+- **Efter `20261204000400`** kræver den hidtidige kode en ny, kompenserende migration. Den skal genskabe `monitor.search_metadata`, `monitor.text_page.search_vector` med GIN-indekserne, `monitor.version.metadata` og `public.monitor_search` som i `20261129000100_monitor.sql`, `20261129000200_read_api.sql` og `20261202000400_meeting_blocks.sql`. De installerede migrationer ændres aldrig.
+- **`20261204000700`** kræver ingen tilbagerulning. Den hidtidige kode ignorerer kolonnerne, triggerne og indekserne.
+- **Den slettede tekst** kan ikke genskabes fra databasen. Den findes i de ældre checkpoints, indtil de er roteret ud, i Actions-artefakter i 30 dage og i eksporterede checkpointfiler. Den sikre vej tilbage er en Supabase-backup fra før migrationerne (hele databasen) eller `checkpoint recover` af en eksporteret fil (kun korpusset; se afsnit 8). **Eksportér derfor et checkpoint før migrationerne** (afsnit 8).
 
 ### Genoptagelse efter RLS-fejlen den 2. december 2026
 

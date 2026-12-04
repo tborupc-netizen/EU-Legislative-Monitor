@@ -43,17 +43,17 @@ python -m scripts.monitor --db checkpoint.sqlite register-quality --output datak
 
 ## Webapplikation
 
-Webapplikationen i `web/` bruger Next.js App Router, TypeScript, Tailwind og shadcn/ui. Log ind med en oprettet Supabase-bruger for at følge sager, gennemgå dokumentversioner, se mødebelæg og søge i danske og engelske dokumenttekster. Start lokal Supabase og importér et checkpoint, angiv de to offentlige Supabase-variabler i `web/.env.local`, og kør `npm ci` og `npm run dev` fra `web/`. [Opsætning](docs/web-setup.md) · [Fase 3-rapport](docs/phase-3-report.md) · [Fase 6A – performance](docs/phase-6a-report.md)
+Webapplikationen i `web/` bruger Next.js App Router, TypeScript, Tailwind og shadcn/ui. Log ind med en oprettet Supabase-bruger for at følge sager, gennemgå dokumentversioner med deres dokumenthoveder og se mødebelæg. Der er ingen fuldtekstsøgning; dokumenter findes gennem sagerne og deres filtre. Start lokal Supabase og importér et checkpoint, angiv de to offentlige Supabase-variabler i `web/.env.local`, og kør `npm ci` og `npm run dev` fra `web/`. [Opsætning](docs/web-setup.md) · [Fase 3-rapport](docs/phase-3-report.md) · [Fase 6A – performance](docs/phase-6a-report.md)
 
 ## PostgreSQL-backend
 
-Fase 2 tilføjer et permanent PostgreSQL-skema, en kontrollerbar import fra de faktiske målinger og et Supabase-læse-API til den kommende brugergrænseflade. Søgningen grupperer efter grunddokument og viser den matchende version, sprogudgave, fil og fysiske side. En bruger kan følge egne sager gennem Supabase Auth.
+Fase 2 tilføjer et permanent PostgreSQL-skema, en kontrollerbar import fra de faktiske målinger og et Supabase-læse-API til brugergrænsefladen. En bruger kan følge egne sager gennem Supabase Auth. Fase 2's fuldtekstsøgning blev fjernet i december 2026 for at spare lagerplads; databasen har nu kun dokumenthovederne. [Lagerforbrug og dataindsamling](docs/storage-optimization.md)
 
 Start lokalt med Docker og Supabase CLI. Installér Python-afhængigheder med `python -m pip install -r requirements-postgres.txt`, og kør `supabase start`. Opsætningsvejledningen viser, hvordan du indlæser den private serverforbindelse, henter et Actions-checkpoint, importerer det to gange og verificerer alle sider og relationer. Den eksisterende hverdagsmåling bruger fortsat SQLite og sine oprindelige afhængigheder. [Supabase, import og API](docs/supabase-setup.md) · [Faktiske testresultater](docs/phase-2-report.md) · [PostgreSQL-test i Actions](.github/workflows/phase-2.yml)
 
 ## Installation og test af SQLite-prototypen
 
-Kommandoerne køres i repoets rod på Linux med Python 3.11+, SQLite med FTS5 og Popplers `pdftotext` på PATH. På Debian og Ubuntu findes programmet i `poppler-utils`. SQLite-prototypens eneste Python-afhængighed er lxml.
+Kommandoerne køres i repoets rod på Linux med Python 3.11+, SQLite og Popplers `pdftotext` på PATH. På Debian og Ubuntu findes programmet i `poppler-utils`. SQLite-prototypens eneste Python-afhængighed er lxml.
 
 ```sh
 python -m venv .venv
