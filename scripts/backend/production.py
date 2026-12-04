@@ -26,7 +26,7 @@ from scripts.monitor.sources.parlament_at import AtSettings
 from scripts.monitor.sources.wk_lists import WkSettings
 from scripts.monitor.store import Store
 
-from . import case_requests, checkpoints, closing
+from . import case_requests, checkpoints, closing, text_cleanup
 from .importer import import_checkpoint
 from .mail import MailSettings, MemoryTransport, ResendTransport, deliver
 from .notifications import build_digests
@@ -255,6 +255,9 @@ def run(
             state_path = Path(work) / "monitor.sqlite"
             restored = checkpoints.restore(conn, state_path, allow_initialize=allow_initialize)
             summary["restored"] = {k: restored[k] for k in ("initialized", "last_run") if k in restored}
+            # Header processing: text beyond the document header leaves the working copy before
+            # collection and is published with this run, or not at all (scripts/backend/text_cleanup.py).
+            summary["text_cleanup"] = text_cleanup.clean_file(state_path)
             requests = case_requests.process(conn, request_limit, resolve=resolve)
             summary["requests"] = {"counts": requests["counts"], "collecting": requests["collecting"]}
             target = ProductionTarget(conn, production_run, restored["initialized"], keep)
