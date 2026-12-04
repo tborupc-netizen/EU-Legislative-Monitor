@@ -20,6 +20,16 @@
 
 alter table monitor.rss_appearance add column change_xid xid8 not null default pg_current_xact_id();
 alter table monitor.rss_document_index add column change_xid xid8 not null default pg_current_xact_id();
+-- The daily run finds the changed rows through these indexes instead of reading both tables in full. On
+-- a synthetic 2-year archive they took 1.8 MB and 3.3 MB and cut the blocks read for the changes from
+-- about 27,600 to 6,100 (docs/storage-optimization.md).
+create index rss_appearance_change on monitor.rss_appearance(change_xid);
+create index rss_index_change on monitor.rss_document_index(change_xid);
+-- When a case gains or loses a base document (most production runs link new documents to cases), the
+-- run reads every retained item of that base document. Without this index that lookup read the whole
+-- table: on the synthetic 2-year archive 16,780 blocks and 60 ms; with it 16 blocks, for 6.8 MB.
+create index rss_index_base on monitor.rss_document_index
+  ((split_part(version_key, ' ', 1) || ' ' || split_part(version_key, ' ', 2)));
 
 create function monitor.rss_appearance_marker() returns trigger language plpgsql set search_path='' as $$
 begin

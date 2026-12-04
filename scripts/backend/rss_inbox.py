@@ -350,6 +350,7 @@ def item_pairs(conn, versions=(), base_keys=(), indexed=True):
     if indexed:
         query = "SELECT DISTINCT channel,guid FROM monitor.rss_document_index WHERE version_key=ANY(%s)"
         if base_keys:
+            # The same expression as the index rss_index_base (20261204000700_rss_change_marker.sql).
             query += " OR split_part(version_key,' ',1)||' '||split_part(version_key,' ',2)=ANY(%s)"
     else:
         query = """SELECT DISTINCT a.channel,a.guid FROM monitor.rss_appearance a JOIN monitor.rss_payload p
