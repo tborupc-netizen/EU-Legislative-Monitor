@@ -79,6 +79,39 @@ class Store:
                 self.db.execute("DELETE FROM pages WHERE key=?", (key,))
                 self.db.execute("DELETE FROM indexed WHERE key=?", (key,))
                 self.db.execute("DELETE FROM pdf_attempts WHERE key=?", (key,))
+        self.release_copies()
+
+    def release_copies(self):
+        """A Danish copy recorded as not needed is queued again once the English header it relied on
+        (the English file with that SHA-256) is gone."""
+        from .pdf import NOT_NEEDED, english_copy
+
+        english = dict(self.db.execute("SELECT key,sha256 FROM indexed WHERE key LIKE '%@en%'").fetchall())
+        stale = [
+            (key,)
+            for key, digest in self.db.execute("SELECT key,detail FROM indexed WHERE status=?", (NOT_NEEDED,))
+            if english.get(english_copy(key)) != digest
+        ]
+        self.db.executemany("DELETE FROM indexed WHERE key=?", stale)
+        return len(stale)
+
+    def skip_copies(self, copies):
+        """Record Danish copies that are not downloaded because the English copy of the same version
+        and component gives the header: [(key, url, english sha256)]. A copy whose text is already
+        stored keeps it. Returns the number recorded."""
+        from .pdf import NOT_NEEDED
+
+        marked = 0
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            for key, url, digest in copies:
+                if self.db.execute("SELECT 1 FROM pages WHERE key=?", (key,)).fetchone():
+                    continue
+                self.db.execute(
+                    "INSERT OR REPLACE INTO indexed VALUES (?,?,?,?,?,?)", (key, NOT_NEEDED, url, "", 0, digest)
+                )
+                marked += 1
+        return marked
 
     def view(self):
         groups = defaultdict(list)

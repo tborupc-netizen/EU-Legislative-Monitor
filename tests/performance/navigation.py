@@ -32,7 +32,6 @@ LOOPBACK = {"127.0.0.1", "localhost"}
 # The same script measures the default branch and this branch, so a link can have alternative texts
 # ("|"), and a readiness check can list alternatives. The order makes every click change the page.
 SIDEBAR = [
-    ("Søgning", "Søg|Søgning", "/soeg", "h1:Søgning"),
     ("Mine sager", "Mine sager|Mine lovgivningssager", "/sager", "h1:Mine lovgivningssager"),
     ("Tilføj sag", "Tilføj sag|Tilføj lovgivningssag", "/tilfoej", "h1:Tilføj lovgivningssag"),
     ("Indstillinger", "Indstillinger", "/indstillinger", "h1:Indstillinger"),
@@ -162,7 +161,7 @@ def run(args):
                 result["navigation"] = {label: summary(s) for label, s in samples.items()}
                 # First visits: an empty client cache before every click.
                 case_page = "/sag/" + quote(CASE, safe="") + "?fane="
-                starts = {"Mine sager": "/soeg", "Fane Dokumenter": case_page + "moeder",
+                starts = {"Mine sager": "/indstillinger", "Fane Dokumenter": case_page + "moeder",
                           "Fane Møder": case_page + "datakilder", "Fane Datakilder": case_page + "dokumenter"}
                 cold = {label: [] for label, *_ in SIDEBAR}
                 for _ in range(args.cold_rounds):

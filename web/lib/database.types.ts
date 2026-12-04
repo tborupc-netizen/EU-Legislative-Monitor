@@ -1287,28 +1287,6 @@ export type Database = {
         Args: { p_decision: string; p_reason: string; p_relation_id: string }
         Returns: undefined
       }
-      monitor_search: {
-        Args: {
-          p_access?: string
-          p_base_id?: string
-          p_case?: string
-          p_date_from?: string
-          p_date_to?: string
-          p_document_type?: string
-          p_hit_offset?: number
-          p_hits_per_document?: number
-          p_language?: string
-          p_limit?: number
-          p_meeting?: string
-          p_offset?: number
-          p_query: string
-        }
-        Returns: {
-          base_id: string
-          hit_count: number
-          hits: Json
-        }[]
-      }
       monitor_storage_usage: {
         Args: never
         Returns: {

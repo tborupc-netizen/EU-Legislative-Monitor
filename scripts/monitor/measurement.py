@@ -443,6 +443,10 @@ def collect(
             "pdf_elapsed_s": round(sum(c["elapsed_s"] for c in pdf_checks), 2),
             "pdf_cpu_s": round(sum(c["poppler_cpu_s"] for c in pdf_checks), 2),
             "pdf_pages": sum(c["pages"] for c in pdf_checks),
+            # Danish copies not downloaded because the English copy gives the header (scripts.monitor.pdf).
+            "pdf_not_needed": sum(
+                c.get("copies", 0) for c in batch.checks if c["source"] == "pdf" and c["status"] == "not_needed"
+            ),
         },
     }
     if register_outcome:
@@ -561,7 +565,7 @@ def markdown(data):
         f"Observeret {data['observed']}. Dansk måledato {data['local_day']}.",
         f"Hverdage med observationer: {len(data['observed_weekdays'])}. Hverdage med fuld afstemning: {len(data['complete_weekdays'])}.",
         "",
-        "| Sag | Grunddokumenter | Versioner | Møderegistreringer | Versioner uden møde | Indekserede versioner | Sider DA / EN |",
+        "| Sag | Grunddokumenter | Versioner | Møderegistreringer | Versioner uden møde | Versioner med dokumenthoved | Dokumenthoveder DA / EN |",
         "|---|---:|---:|---:|---:|---:|---:|",
     ]
     for case, r in data["cases"].items():
@@ -572,7 +576,7 @@ def markdown(data):
     lines.extend(
         [
             "",
-            "| Sag | Offentlig | Delvis | Ikke-offentlig | Uafklaret | Afventer PDF | PDF-fejl |",
+            "| Sag | Offentlig | Delvis | Ikke-offentlig | Uafklaret | Afventer dokumenthoved | PDF-fejl |",
             "|---|---:|---:|---:|---:|---:|---:|",
         ]
     )
@@ -601,7 +605,10 @@ def markdown(data):
             "",
             (
                 f"SQLite {res['database_bytes']:,} byte. Målingen tog {res['elapsed_s']} s. "
-                f"PDF-batchen behandlede {res['pdf_files']} filer, {res['pdf_pages']} sider og {res['pdf_bytes']:,} byte."
+                f"PDF-batchen hentede {res['pdf_files']} filer ({res['pdf_bytes']:,} byte) og gemte "
+                f"{res['pdf_pages']} dokumenthoveder (første side). "
+                f"{res.get('pdf_not_needed', 0)} danske kopier blev ikke hentet, fordi den engelske kopi "
+                "giver dokumenthovedet."
             ),
             "",
             "De enkelte GUID’er, kildeoplyste datoer, kildebeviser og mødernes dokumentversioner findes i measurement.json.",

@@ -4,7 +4,6 @@ import { usePathname } from "next/navigation";
 import {
   Landmark,
   LayoutGrid,
-  Search,
   Plus,
   Settings2,
   Folder,
@@ -32,7 +31,6 @@ import { TOPBAR_END } from "@/components/topbar";
 const menu = [
   ["/sager", "Mine sager", LayoutGrid],
   ["/tilfoej", "Tilføj sag", Plus],
-  ["/soeg", "Søg", Search],
   ["/indstillinger", "Indstillinger", Settings2],
 ] as const;
 type Item = { id: string; name: string };

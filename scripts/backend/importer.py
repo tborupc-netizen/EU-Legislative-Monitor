@@ -13,6 +13,7 @@ from psycopg import sql
 from psycopg.types.json import Jsonb
 
 from scripts.monitor.access import files, instant
+from scripts.monitor.pdf import HEADER_CHARS
 from scripts.monitor.sources.meetings import body_name
 from scripts.monitor.store import Store
 
@@ -101,15 +102,13 @@ def import_entities(conn, view):
         "base_id",
         {(r["base"], r["institution"], r["series"], r["number"], r["year"]) for r in versions.values()},
     )
-    docs, metadata, editions = [], [], []
+    docs, editions = [], []
     # Phase 6E column; a database before that migration is imported without it.
     with_markings = conn.execute(
         """SELECT EXISTS(SELECT FROM information_schema.columns
            WHERE table_schema='monitor' AND table_name='version' AND column_name='markings')"""
     ).fetchone()[0]
-    translations = defaultdict(dict)
     for key, rec in view["language"].items():
-        translations[rec["document"]][rec["language"]] = rec.get("title") or ""
         editions.append(
             (
                 key,
@@ -123,20 +122,6 @@ def import_entities(conn, view):
         )
     for key, rec in versions.items():
         title = rec.get("title") or rec.get("source_label")
-        # Both the register display forms and the exact canonical key are useful lookup terms.
-        words = [
-            key,
-            rec["base"],
-            f"{rec['number']}/{rec['year'] % 100:02d}",
-            str(rec["number"]),
-            rec.get("celex"),
-            title,
-            rec.get("category"),
-            rec.get("date"),
-            *rec.get("fields", {}).values(),
-            *rec.get("markings", []),
-        ]
-        text = " ".join(str(w) for w in words if w)
         ev = rec["evidence"]
         url = next(
             (e["url"] for e in ev if e["source"] == "cellar" and "/resource/" in e["url"]),
@@ -150,7 +135,6 @@ def import_entities(conn, view):
             title,
             rec.get("category"),
             rec.get("date") or None,
-            text,
             url,
             rec["access"],
             rec.get("access_evidence", {}).get("observed"),
@@ -159,16 +143,12 @@ def import_entities(conn, view):
         )
         markings = sorted({m for m in rec.get("markings") or [] if isinstance(m, str) and m})
         docs.append(row + (markings,) if with_markings else row)
-        metadata.append((key, "", text))
-        metadata.extend(
-            (key, lang, text + " " + local)
-            for lang, local in translations[key].items()
-            if lang in ("en", "da")
-        )
+    # The search terms (monitor.version.metadata, monitor.search_metadata) are no longer written: the
+    # global full-text search was removed (migration 20261204000400_remove_search.sql).
     merge(
         conn,
         "version",
-        "version_id base_id version_label title category document_date metadata source_url access access_observed "
+        "version_id base_id version_label title category document_date source_url access access_observed "
         "strong_evidence subject_label" + (" markings" if with_markings else ""),
         "version_id",
         docs,
@@ -180,7 +160,6 @@ def import_entities(conn, view):
         "edition_id",
         editions,
     )
-    merge(conn, "search_metadata", "version_id language body", "version_id language", metadata)
     merge(
         conn,
         "procedure_event",
@@ -433,9 +412,21 @@ def import_queue(conn, db, case_ids):
     return len(rows)
 
 
+def index_states(conn):
+    """The release_file index states this database accepts. A database without the header-processing
+    migration does not know 'not_needed'; such a file is then published as 'pending'."""
+    definition = conn.execute(
+        """SELECT pg_get_constraintdef(c.oid) FROM pg_constraint c
+           WHERE c.conrelid='monitor.release_file'::regclass AND c.contype='c'
+             AND pg_get_constraintdef(c.oid) LIKE '%index_status%'"""
+    ).fetchone()
+    return set(re.findall(r"'([a-z_]+)'", definition[0])) if definition else set()
+
+
 def import_text(conn, db, view):
     available = files(view)
     indexed = {r["key"]: r for r in db.execute("SELECT * FROM indexed")}
+    states = index_states(conn)
     attempts = {r["key"]: r for r in db.execute("SELECT * FROM pdf_attempts")}
     permissions = {
         ed: (full, partial, cutoff)
@@ -472,6 +463,9 @@ def import_text(conn, db, view):
         if matches and r["language"] in ("da", "en"):
             readable.add(key)
         part = r.get("part") or (url.rsplit("/", 1)[-1] if "/resource/cellar/" in url else "main")
+        status = idx["status"] if matches else "pending"
+        # A Danish copy that was not downloaded (scripts.monitor.pdf.NOT_NEEDED) has no file data.
+        fetched = matches and status != "not_needed"
         releases.append(
             (
                 key,
@@ -482,10 +476,10 @@ def import_text(conn, db, view):
                 r["release"],
                 r.get("release_epoch") or None,
                 True,
-                idx["status"] if matches else "pending",
-                idx["sha256"] if matches else None,
-                idx["bytes"] if matches else None,
-                idx["detail"] if matches else None,
+                status if status in states else "pending",
+                idx["sha256"] if fetched else None,
+                idx["bytes"] if fetched else None,
+                idx["detail"] if fetched else None,
                 att["attempted"] if att else None,
                 att["attempts"] if att else 0,
             )
@@ -500,19 +494,27 @@ def import_text(conn, db, view):
     conn.execute("""UPDATE monitor.release_file f SET active=false WHERE active
                     AND NOT EXISTS(SELECT FROM stage_release_file s WHERE s.file_id=f.file_id)""")
     # A broken/stale index may still contain pages. Never copy them even into staging.
-    skipped = 0
-
-    def pages():
-        nonlocal skipped
-        for key, page, text in db.execute("SELECT key,page,text FROM pages ORDER BY key,page"):
-            if key not in readable:
-                skipped += 1
-                continue
-            yield (key, available[key]["language"], page, text)
-
-    merge(conn, "text_page", "file_id language page_no body", "file_id page_no", pages())
-    conn.execute("""DELETE FROM monitor.text_page p WHERE NOT EXISTS(
-                      SELECT FROM stage_text_page s WHERE s.file_id=p.file_id AND s.page_no=p.page_no)""")
+    # Only the document header is published: the first page, at most HEADER_CHARS characters. A kept
+    # checkpoint from before header processing still holds whole files; their other pages and the
+    # rest of the first page never return to PostgreSQL.
+    skipped, headers = 0, {}
+    for key, text in db.execute("SELECT key,text FROM pages WHERE page=1 ORDER BY key"):
+        if key not in readable:
+            skipped += 1
+            continue
+        headers[key] = (available[key]["language"], text[:HEADER_CHARS])
+    # Unchanged headers are not sent again. Read after the release files: their trigger has already
+    # removed the pages of a changed file.
+    current = dict(conn.execute("SELECT file_id,md5(body) FROM monitor.text_page WHERE page_no=1"))
+    changed = [
+        (key, language, 1, body)
+        for key, (language, body) in headers.items()
+        if current.get(key) != hashlib.md5(body.encode()).hexdigest()
+    ]
+    merge(conn, "text_page", "file_id language page_no body", "file_id page_no", changed)
+    conn.execute(
+        "DELETE FROM monitor.text_page WHERE page_no<>1 OR NOT (file_id=ANY(%s))", (sorted(headers),)
+    )
     conn.execute("DROP TABLE stage_text_page, stage_release_file")
     return skipped
 

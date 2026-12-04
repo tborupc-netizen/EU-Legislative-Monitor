@@ -249,7 +249,9 @@ def purge_database(conn, p):
     # Pages go with their file (ON DELETE CASCADE).
     run("DELETE FROM monitor.release_file WHERE edition_id IN (SELECT edition_id FROM monitor.edition "
         "WHERE version_id=ANY(%s))", (versions,))
-    run("DELETE FROM monitor.search_metadata WHERE version_id=ANY(%s)", (versions,))
+    # The search table exists only until migration 20261204000400_remove_search.sql is installed.
+    if conn.execute("SELECT to_regclass('monitor.search_metadata') IS NOT NULL").fetchone()[0]:
+        run("DELETE FROM monitor.search_metadata WHERE version_id=ANY(%s)", (versions,))
     run("DELETE FROM monitor.edition WHERE version_id=ANY(%s)", (versions,))
     run("DELETE FROM monitor.version WHERE version_id=ANY(%s)", (versions,))
     run("DELETE FROM monitor.document d WHERE base_id=ANY(%s) AND NOT EXISTS("

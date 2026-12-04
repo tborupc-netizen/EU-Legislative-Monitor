@@ -67,7 +67,7 @@ export function SourceLink({
 
 const outcomes: Record<string, string> = {
   parsed: "Behandlet",
-  indexed: "Indekseret",
+  indexed: "Dokumenthoved læst",
   saved_html: "Kontrolopslag gemt",
   received: "Modtaget",
   failed: "Fejl",
@@ -75,8 +75,9 @@ const outcomes: Record<string, string> = {
   partial: "Ufuldstændigt svar",
   download_error: "Hentefejl",
   extract_error: "Tekstudtræk fejlede",
-  no_text: "Ingen udtrækkelig tekst",
-  partial_text: "Delvist tekstudtræk",
+  no_text: "Ingen udtrækkelig tekst på første side",
+  partial_text: "Dokumenthoved læst",
+  not_needed: "Ikke hentet: engelsk dokumenthoved bruges",
   disabled: "Deaktiveret",
   budget: "Forespørgselsbudget brugt",
   unchanged: "Uændret siden sidst",

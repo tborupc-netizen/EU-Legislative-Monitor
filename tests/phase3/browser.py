@@ -8,7 +8,7 @@ import secrets
 from contextlib import contextmanager
 from pathlib import Path
 from urllib.error import HTTPError
-from urllib.parse import quote, urlencode, urlparse
+from urllib.parse import quote, urlparse
 from urllib.request import Request, urlopen
 from uuid import uuid4
 
@@ -64,7 +64,6 @@ def protected_urls(page):
     for path in [
         "/",
         "/sager",
-        "/soeg?q=customs",
         "/indstillinger",
         "/tilfoej",
         case_url(CUSTOMS),
@@ -137,57 +136,18 @@ def document_checks(page, conn, folder):
     print("PASS grouping, exact revisions, pagination, details, documents without meeting")
 
 
-def search_checks(page, conn, folder):
-    for language in ["da", "en"]:
-        candidates = [(CUSTOMS, "toldmyndighederne" if language == "da" else '"customs authorities"')]
-        samples = conn.execute(
-            """
-            SELECT v.case_id,p.body FROM public.monitor_versions v JOIN monitor.edition e USING(version_id)
-            JOIN monitor.release_file f USING(edition_id) JOIN monitor.text_page p USING(file_id)
-            WHERE f.active AND p.language=%s AND length(p.body)>150 ORDER BY (v.version_label LIKE '%%REV%%') DESC,
-            v.case_id,v.version_id,p.file_id,p.page_no LIMIT 6""",
-            (language,),
-        )
-        for case, body in samples:
-            words = re.findall(r"(?<![-\w])[^\W\d_]{6,}(?![-\w])", body)
-            candidates.extend((case, '"' + word + '"') for word in words[:4])
-        for case, query in candidates:
-            # Check that a language-specific token actually matches a returned physical page.
-            # PDF hyphenation and tokenizer rules can exclude a substring of a compound word.
-            hits = conn.execute(
-                """SELECT hits FROM public.monitor_search(%s,p_case=>%s,p_language=>%s,p_limit=>8,p_hits_per_document=>3)""",
-                (query, case, language),
-            ).fetchall()
-            if any(h["page"] for row in hits for h in row[0]):
-                break
-        else:
-            raise AssertionError(f"No searchable {language} page in checkpoint")
-        page.goto("/soeg?" + urlencode({"q": query, "sag": case, "sprog": language}))
-        expect(page.get_by_text(re.compile(r"\bSide \d+")).first).to_be_visible()
-        if language == "da":
-            snapshot(page, folder, "soegeresultater")
-    revision = conn.execute(
-        "SELECT version_id FROM public.monitor_versions WHERE case_id=%s AND version_label LIKE '%%REV%%' ORDER BY version_id LIMIT 1",
-        (CUSTOMS,),
-    ).fetchone()[0]
-    page.goto("/soeg?" + urlencode({"q": '"' + revision + '"', "sag": CUSTOMS}))
-    expect(page.get_by_text(revision, exact=True).first).to_be_visible()
-    page.goto("/soeg?" + urlencode({"q": "ST", "sag": CUSTOMS}))
-    page.get_by_role("link", name="Næste dokumenter", exact=True).click()
-    expect(page).to_have_url(re.compile(r"side=2"))
-    page.goto("/soeg?" + urlencode({"q": "ST", "sag": CUSTOMS}))
-    more = page.get_by_role("link", name=re.compile("^Flere træf i "))
-    more.first.click()
-    expect(page).to_have_url(re.compile(r"traefside=2"))
-    page.goto("/soeg?" + urlencode({"q": '"ufuldstændig'}))
-    expect(page.get_by_role("alert").filter(has_text=re.compile(r".+")).first).to_be_visible()
-    print("PASS Danish and English full text, historical revision, filters, invalid-query feedback")
+def search_removed_checks(page):
+    """The global full-text search is gone: no menu item, and its old address is not found."""
+    page.goto("/sager")
+    expect(page.get_by_role("link", name=re.compile(r"^Søg(ning)?$"))).to_have_count(0)
+    response = page.goto("/soeg?q=customs")
+    assert response is not None and response.status == 404, "The removed search page still answers"
+    print("PASS full-text search removed: no menu item, /soeg answers 404")
 
 
 def anonymous_actions(api):
     public_key = os.environ["NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"]
     for rpc, payload in (
-        ("monitor_search", {"p_query": "customs"}),
         ("monitor_follow_or_request", {"p_identifier": CUSTOMS}),
     ):
         req = Request(
@@ -338,11 +298,6 @@ def phase4_checks(page, conn, folder, user_id):
     expect(total).to_have_text(f"{before} dokumenter")
     expect(page.locator("section[aria-labelledby=emner] button").first).to_be_visible()
     snapshot(page, folder, "dokumentfiltre")
-    # Search hits open the PDF on the matching page.
-    page.goto("/soeg?" + urlencode({"q": "toldmyndighederne", "sag": CUSTOMS, "sprog": "da"}))
-    link = page.get_by_role("link", name=re.compile(r"^Åbn PDF på side \d+"))
-    expect(link.first).to_be_visible()
-    assert re.search(r"#page=\d+$", link.first.get_attribute("href") or "")
     # Meetings (phase 6E): registrations of one case and date are one block; no duplicate label.
     dup = conn.execute(
         """SELECT case_id,block_id,confidence FROM public.monitor_meeting_blocks WHERE registration_count>1
@@ -465,7 +420,7 @@ def run(args):
         expect(page.get_by_test_id("meeting").first).to_be_visible()
         snapshot(page, args.screenshots, "moedeoversigt")
         start_case(page)
-        search_checks(page, conn, args.screenshots)
+        search_removed_checks(page)
         page.set_viewport_size({"width": 390, "height": 844})
         page.goto("/")
         expect(page.get_by_text(CUSTOMS, exact=True).first).to_be_visible()
