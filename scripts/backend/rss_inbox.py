@@ -490,21 +490,29 @@ def review(conn, projection, sweeping, budget):
                               "read": sweep.get("read", 0) + rows}
 
 
+def issue_status(issue):
+    """A late poll alone is a warning ('delayed'): the window was read and compared. Anything else,
+    also together with a delay, is a gap in the archive ('partial')."""
+    return "delayed" if issue and not set(issue.split(",")) - SOFT_ISSUES else "partial"
+
+
 def poll_checks(conn, batch):
     recent = {ch: (issue, stale) for ch, issue, stale in conn.execute(
         """SELECT DISTINCT ON (channel) channel,issue,observed < now()-%s
            FROM monitor.rss_poll ORDER BY channel,observed DESC""", (POLL_GAP,))}
     for channel, url in feeds.CHANNELS.items():
         issue, stale = recent.get(channel, (None, True))
-        if issue or stale:
-            batch.check("rss", url, "partial", error=issue or "missing_recent_poll")
+        if stale:
+            batch.check("rss", url, "partial", feed=channel, error=issue or "missing_recent_poll")
+        elif issue:
+            batch.check("rss", url, issue_status(issue), feed=channel, error=issue)
     # Preserve transient gaps that a successful subsequent poll has already cleared.
     for channel, observed, issue in conn.execute(
         """SELECT channel,observed,issue FROM monitor.rss_poll
            WHERE observed >= now()-interval '24 hours' AND issue IS NOT NULL ORDER BY observed"""
     ):
-        batch.check("rss", feeds.CHANNELS[channel], "partial", feed=channel, observed=observed.isoformat(),
-                    error=issue)
+        batch.check("rss", feeds.CHANNELS[channel], issue_status(issue), feed=channel,
+                    observed=observed.isoformat(), error=issue)
 
 
 def project_history(conn, batch, studies, known, prior):

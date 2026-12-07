@@ -33,7 +33,7 @@ def read(client, name):
 
 def disclosure(item, ref):
     link = item.findtext("link") or ""
-    pdf = pdf_ref(link)
+    pdf = pdf_ref(link, document_feed=True)
     content = (item.findtext(ATOM + "content") or "").lower()
     if "partially" in content or "redacted" in content:
         return "partial"
@@ -49,7 +49,7 @@ def members(xml):
     for item in xml.findall("channel/item"):
         title = compact(item.findtext("title"))
         try:
-            ref = reference(title)
+            ref = reference(title, document_feed=True)
         except ValueError:
             ref = None
         entries.append(
@@ -92,10 +92,11 @@ def project(batch, xml, name, case, terms, bodies, known, aliases, today):
         if day:
             dates[day] += 1
         if name in ("documents", "public"):
-            public_links += int(pdf_ref(link) is not None)
+            public_links += int(pdf_ref(link, document_feed=True) is not None)
             unavailable += int("not accessible" in (item.findtext(ATOM + "content") or "").lower())
             try:
-                ref = reference(title)
+                # LD and LPD are document feeds: declassified versions (DCL) and the AD/XT series occur.
+                ref = reference(title, document_feed=True)
             except ValueError:
                 batch.check("rss", url, "partial", unparsed=title)
                 continue
@@ -113,7 +114,7 @@ def project(batch, xml, name, case, terms, bodies, known, aliases, today):
                 if established
                 else "Literal case search term in RSS document subject",
             )
-            pdf = pdf_ref(link)
+            pdf = pdf_ref(link, document_feed=True)
             content = item.findtext(ATOM + "content") or ""
             access = disclosure(item, ref)
             listed = bool(pdf and pdf[0] == ref)

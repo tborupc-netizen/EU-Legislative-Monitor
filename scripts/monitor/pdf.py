@@ -20,6 +20,7 @@ from hashlib import sha256
 from tempfile import TemporaryFile
 from time import monotonic
 
+from . import deadline
 from .access import files
 from .model import pdf_ref
 
@@ -304,7 +305,11 @@ def auto_index(store, client, cases, limit=8):
         by_case[group[0]].append(queue)
     rotating = deque(by_case.values())
     done = set()
+    cut = False  # The run's time budget ended the batch; unread files stay queued for the next run.
     while rotating and len(done) < limit:
+        if deadline.expired():
+            cut = True
+            break
         case_queues = rotating.popleft()
         queue = case_queues.popleft()
         key = queue.popleft()
@@ -324,6 +329,9 @@ def auto_index(store, client, cases, limit=8):
             if english_copy(key) in headers:
                 skip(key, None)
             elif english_copy(key) in read and len(done) < limit:
+                if deadline.expired():
+                    cut = True
+                    break
                 index_one(store, client, key, releases[key])
                 done.add(key)
     if skipped and (marked := store.skip_copies([(key, *skipped[key]) for key in sorted(skipped)])):
@@ -333,8 +341,13 @@ def auto_index(store, client, cases, limit=8):
         )
     # Fresh files anywhere in the queue take precedence. Retry the oldest attempts first.
     for key in sorted(retries, key=lambda k: (retries[k], k))[: limit - len(done)]:
+        if deadline.expired():
+            cut = True
+            break
         index_one(store, client, key, releases[key])
         done.add(key)
+    if cut:
+        client.batch.check("pdf", "", "budget", read=len(done), limit=limit, error=deadline.REASON)
     return len(done)
 
 
