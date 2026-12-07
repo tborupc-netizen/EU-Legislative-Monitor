@@ -58,6 +58,8 @@ def parser():
     run.add_argument("--requests", type=int, choices=range(1, 21), default=5, metavar="1..20")
     run.add_argument("--mail-mode", choices=("off", "dry-run", "send"))
     run.add_argument("--checkpoint-copy", type=Path, help="Secondary copy of the published SQLite file")
+    run.add_argument("--time-budget", type=int, choices=range(5, 56), default=None, metavar="5..55",
+                     help="Minutes after which supplementary sources start no new requests")
 
     cp = commands.add_parser("checkpoint")
     cps = cp.add_subparsers(dest="action", required=True)
@@ -141,6 +143,7 @@ def main(argv=None):
                 request_limit=args.requests,
                 mail=MailSettings.from_env(args.mail_mode),
                 checkpoint_copy=args.checkpoint_copy,
+                time_budget=args.time_budget * 60 if args.time_budget else None,
             )
             code = {"failed": 1, "partial": 0}.get(result["status"], 0)
         elif args.cmd == "checkpoint":

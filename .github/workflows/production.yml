@@ -43,7 +43,9 @@ jobs:
     # Opt-in: nothing runs until the repository variable is set after the setup guide.
     if: vars.MONITOR_PRODUCTION_ENABLED == 'true' && github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    # The collector's internal time budget (--time-budget 40) stops new source requests after 40 of
+    # these 60 minutes, leaving room for publication, the report and the secondary checkpoint copy.
+    timeout-minutes: 60
     environment: production
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
@@ -99,7 +101,7 @@ jobs:
           mkdir -p results state
           set +e
           python -m scripts.backend production-run --output results --trigger "$TRIGGER" \
-            --pdf-limit "$PDF_LIMIT" --checkpoint-copy state/monitor.sqlite $INITIALIZE > results/stdout.json
+            --pdf-limit "$PDF_LIMIT" --time-budget 40 --checkpoint-copy state/monitor.sqlite $INITIALIZE > results/stdout.json
           code=$?
           set -e
           jq -r '"Status: " + .status + (if .reason then " (" + .reason + ")" else "" end)' results/stdout.json >> "$GITHUB_STEP_SUMMARY"

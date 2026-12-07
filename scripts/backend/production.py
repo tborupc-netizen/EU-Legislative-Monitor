@@ -20,6 +20,7 @@ from zoneinfo import ZoneInfo
 import psycopg
 from psycopg.types.json import Jsonb
 
+from scripts.monitor import deadline
 from scripts.monitor.measurement import collect
 from scripts.monitor.sources.council_register import RegisterSettings
 from scripts.monitor.sources.parlament_at import AtSettings
@@ -223,7 +224,11 @@ def run(
     register=None,
     parliament_at=None,
     wk=None,
+    time_budget=None,
 ):
+    """`time_budget` (seconds, counted from the start of this call) limits when the supplementary
+    sources may start new requests (scripts/monitor/deadline.py). Publication, report and checkpoint
+    copy always run after it."""
     now = _now(now)
     # Disabled unless the environment configures it. Fase 1B never passes register settings.
     register = register or RegisterSettings.from_env()
@@ -238,6 +243,9 @@ def run(
     if not conn.execute("SELECT pg_try_advisory_lock(%s)", (RUN_LOCK,)).fetchone()[0]:
         return {"status": "skipped", "reason": "another_run_in_progress", "local_day": day.isoformat()}
     summary = {"local_day": day.isoformat(), "trigger": trigger}
+    if time_budget:
+        summary["time_budget_s"] = time_budget
+    deadline.start(time_budget)
     production_run = None
     report = requests = None
     try:
@@ -347,6 +355,7 @@ def run(
             except psycopg.Error:
                 pass
     finally:
+        deadline.clear()
         try:
             conn.execute("SELECT pg_advisory_unlock(%s)", (RUN_LOCK,))
         except psycopg.Error:

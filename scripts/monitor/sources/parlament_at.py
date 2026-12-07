@@ -57,6 +57,7 @@ from datetime import datetime, timedelta
 from urllib.parse import parse_qs, urlsplit
 from urllib.robotparser import RobotFileParser
 
+from .. import deadline
 from ..http import Client, Redirected, SourceError
 from ..model import LEVELS, Evidence, Reference, compact, procedure
 
@@ -95,6 +96,10 @@ TAG = re.compile(r"<[^>]+>")
 DOSSIER = re.compile(r"(\d{4})/(\d{4})\s*\(?\s*([A-Z]{3})\s*\)?")
 CHALLENGE = (b"Browser check", b"captcha", b"CAPTCHA", b"challenge-platform")
 BLOCKING_HTTP = {401, 403, 407, 429}
+# Circuit breaker: after this many consecutive requests without any HTTP response (connection refused,
+# reset, unreachable network or timeout) the database is not contacted again in the run. Each such
+# request costs up to two 16 s attempts; on 7 December 2026, 54 of them took about 28 minutes.
+NETWORK_FAILURE_LIMIT = 3
 # Coreper and Council configurations hold sessions on many files. Their months are not searched
 # wholesale; their documents are reached through agendas and links instead.
 BROAD_BODY = re.compile(r"^(?:R-00[12]0|R[A-Z]+)$")
@@ -691,6 +696,7 @@ class Transport:
         self.now = now
         self.fresh_days = settings.item_revisit_days if fresh_days is None else fresh_days
         self.refreshed = set()
+        self.network_failures = 0
 
     def stop(self, url, reason, status="blocked"):
         if not self.stopped:
@@ -717,6 +723,8 @@ class Transport:
     def _budget(self, url):
         if self.stopped:
             raise Stop(self.stopped)
+        if deadline.expired():
+            self.stop(url, deadline.REASON, "budget")
         if self.requests >= self.settings.max_requests:
             self.stop(url, "Kørslens forespørgselsbudget for EU-databasen er brugt", "budget")
         self.permit(url)
@@ -724,14 +732,24 @@ class Transport:
 
     def _call(self, url, fn):
         try:
-            return fn()
+            result = fn()
         except Redirected:
+            self.network_failures = 0
             raise
         except SourceError as error:
             last = self.batch.checks[-1] if self.batch.checks else {}
             if last.get("http") in BLOCKING_HTTP or "Retry-After" in str(error):
                 self.stop(url, f"EU-databasen afviste forespørgslen (HTTP {last.get('http')}); stop for denne kørsel")
+            if last.get("source") == SOURCE and last.get("status") == "failed" and last.get("http") is None:
+                self.network_failures += 1
+                if self.network_failures >= NETWORK_FAILURE_LIMIT:
+                    self.stop(url, f"EU-databasen kunne ikke nås ({self.network_failures} netværksfejl i træk, "
+                                   f"senest: {error}); stop for denne kørsel")
+            else:
+                self.network_failures = 0
             raise
+        self.network_failures = 0
+        return result
 
     def search(self, form, params, page=1):
         url = FORM.format(form=form, page=page, size=PAGE_SIZE)

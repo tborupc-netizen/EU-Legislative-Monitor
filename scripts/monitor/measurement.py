@@ -8,7 +8,7 @@ from pathlib import Path
 from time import monotonic
 from zoneinfo import ZoneInfo
 
-from . import feeds, pdf, report
+from . import deadline, feeds, pdf, report
 from .access import files
 from .http import Client
 from .model import Batch, Evidence, reference
@@ -390,6 +390,9 @@ def collect(
         # A newly requested case gets its own bounded initial batch before the shared rotation.
         pdf.auto_index(store, client, first, priority_limit)
     pdf.auto_index(store, client, studies, limit)
+    if deadline.expired():
+        # One visible problem per run; the sources record what they left queued.
+        batch.check("time_budget", "", "partial", error=deadline.REASON)
     with store.db:
         windows = [feeds.window(store.db, feed, observed) for feed, observed, _ in batch.feed_windows]
         feed_disclosure = feeds.across_feeds(store.db, run)
@@ -603,6 +606,11 @@ def markdown(data):
         ),
     ]
     lines.extend("- " + msg for msg in issues or ["Ingen registrerede fejl ved denne måling."])
+    # Warnings are not errors: a late RSS poll was still read and compared (scripts/backend/rss_inbox.py).
+    delayed = {c.get("feed") or c["url"] for c in data.get("sources", []) if c["status"] == "delayed"}
+    if delayed:
+        lines.append(f"- Advarsel: forsinket RSS-aflæsning (delayed_poll) på {len(delayed)} kanaler. "
+                     "Vinduerne er læst og sammenlignet; huller i arkivet ville stå som fejl ovenfor.")
     res = data["resources"]
     lines.extend(
         [

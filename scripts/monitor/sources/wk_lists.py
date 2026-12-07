@@ -17,6 +17,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime
 
+from .. import deadline
 from ..model import LEVELS, Evidence, Reference, compact
 from .parlament_at import phrase_in
 
@@ -799,7 +800,14 @@ def collect(batch, store, studies, titles, client, settings, *, view=None, feed_
         named, in_period = _priority(entry, studies, phrases)[:2]
         kind = "working_party_lists" if named else "period_lists" if in_period else "older_lists"
         outcome.backlog[kind] = outcome.backlog.get(kind, 0) + 1
-    for entry in queue[: settings.max_lists]:
+    for position, entry in enumerate(queue[: settings.max_lists]):
+        if deadline.expired():
+            # Lists not started stay pending in the permanent list table for the next run.
+            left = len(queue[: settings.max_lists]) - position
+            outcome.backlog["time_budget"] = left
+            batch.check(SOURCE, CELLAR, "budget", pending=left, error=deadline.REASON)
+            outcome.status = "partial"
+            break
         ref = reference(entry["list_key"])
         entry["url"] = pdf_url(ref)
         entry["attempts"] += 1
