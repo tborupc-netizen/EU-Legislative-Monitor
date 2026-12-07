@@ -200,6 +200,11 @@ def purge_store(store, cases):
             _delete(db, "DELETE FROM parlament_at_alias WHERE item IN ({})", only)
         if "register_queries" in tables:
             _delete(db, "DELETE FROM register_queries WHERE case_id IN ({})", p.cases)
+        if "rss_case" in tables:
+            # A reopened case is reviewed against the RSS archive again, and its removed documents
+            # count as new when they become tracked again (scripts/backend/rss_inbox.py).
+            _delete(db, "DELETE FROM rss_case WHERE case_id IN ({})", p.cases)
+            _delete(db, "DELETE FROM rss_tracked WHERE version IN ({})", p.version)
     return p
 
 
@@ -249,7 +254,9 @@ def purge_database(conn, p):
     # Pages go with their file (ON DELETE CASCADE).
     run("DELETE FROM monitor.release_file WHERE edition_id IN (SELECT edition_id FROM monitor.edition "
         "WHERE version_id=ANY(%s))", (versions,))
-    run("DELETE FROM monitor.search_metadata WHERE version_id=ANY(%s)", (versions,))
+    # The search table exists only until migration 20261204000400_remove_search.sql is installed.
+    if conn.execute("SELECT to_regclass('monitor.search_metadata') IS NOT NULL").fetchone()[0]:
+        run("DELETE FROM monitor.search_metadata WHERE version_id=ANY(%s)", (versions,))
     run("DELETE FROM monitor.edition WHERE version_id=ANY(%s)", (versions,))
     run("DELETE FROM monitor.version WHERE version_id=ANY(%s)", (versions,))
     run("DELETE FROM monitor.document d WHERE base_id=ANY(%s) AND NOT EXISTS("

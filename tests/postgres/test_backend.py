@@ -194,25 +194,12 @@ class BackendTests(unittest.TestCase):
             "SELECT set_config('request.jwt.claims',%s,true)", (json.dumps({"sub": str(uid)}),)
         )
 
-    def search(self, query, **filters):
-        allowed = {
-            "p_case",
-            "p_language",
-            "p_access",
-            "p_document_type",
-            "p_meeting",
-            "p_date_from",
-            "p_date_to",
-            "p_limit",
-            "p_offset",
-            "p_base_id",
-            "p_hit_offset",
-            "p_hits_per_document",
-        }
-        assert filters.keys() <= allowed
-        extra = "".join(", " + k + "=>%s" for k in filters)
+    def headers(self, word=""):
+        """Document headers the current role can read (public.monitor_first_pages)."""
         return self.conn.execute(
-            "SELECT * FROM public.monitor_search(%s" + extra + ")", (query, *filters.values())
+            """SELECT version_id,language,component,body FROM public.monitor_first_pages
+               WHERE body ILIKE %s ORDER BY 1,2,3""",
+            ("%" + word + "%",),
         ).fetchall()
 
     def test_import_rerun_and_pages(self):
@@ -221,7 +208,8 @@ class BackendTests(unittest.TestCase):
         b.check("cellar", SOURCE.url, "failed", case=CASE)
         self.state.apply(b)
         self.load()
-        self.assertEqual(self.scalar("SELECT count(*) FROM monitor.text_page"), 5)
+        # Only the first page of each file (its header) is published.
+        self.assertEqual(self.scalar("SELECT count(*) FROM monitor.text_page"), 2)
         self.assertEqual(self.scalar("SELECT count(*) FROM monitor.feed_member"), 1)
         self.assertEqual(self.scalar("SELECT count(*) FROM monitor.collection_run"), 2)
         self.assertEqual(self.scalar("SELECT count(*) FROM monitor.version"), 3)
@@ -238,38 +226,41 @@ class BackendTests(unittest.TestCase):
             import_checkpoint(self.conn, alt.db)
         with self.assertRaises(psycopg.errors.CheckViolation), self.conn.transaction():
             self.conn.execute("UPDATE monitor.relation SET meeting_id='M1' WHERE kind='case_document'")
-        self.assertEqual(self.scalar("SELECT count(*) FROM monitor.text_page"), 5)
+        self.assertEqual(self.scalar("SELECT count(*) FROM monitor.text_page"), 2)
 
-    def test_fts_phrases_boolean_filters_and_shared_cases(self):
+    def test_only_first_page_headers_are_published(self):
         self.user(U1)
-        rows = self.search(
-            '"customs authorities" AND (cargo OR freight) NOT purple',
-            p_case=CASE,
-            p_language="en",
-            p_document_type="ST",
-            p_date_from="2023-06-01",
-            p_date_to="2023-06-01",
-            p_meeting="M1",
+        self.assertEqual(
+            [(v, lang, body) for v, lang, _, body in self.headers()],
+            [(REF.key, "da", "danske toldmyndigheder"), (REF.key, "en", "custom authority")],
         )
-        self.assertEqual(len(rows), 1)
-        base, n, hits = rows[0]
-        self.assertEqual((base, n, hits[0]["version"], hits[0]["page"]), (REF.base, 1, "REV 1", 2))
-        self.assertEqual(hits[0]["url"], link(REF, "en"))
-        self.assertEqual(self.search('"customs authorities" AND NOT cargo'), [])
-        self.assertEqual(self.search('"custom authorities"'), [])
-        self.assertTrue(self.search("toldmyndighed", p_language="da"))
-        shared = self.search("freight")
-        self.assertEqual(shared[0][1], 1)
-        self.assertEqual(set(shared[0][2][0]["cases"]), {CASE, OTHER})
-        self.assertEqual(self.search("freight", p_date_from="2024-01-01"), [])
-        self.assertEqual(self.search("freight", p_meeting="M2"), [])
-        self.assertTrue(self.search('"Restricted minutes"', p_access="not_public"))
-        self.assertTrue(self.search("999/23", p_case=CASE))
-        self.assertEqual(self.search("cargo OR blue", p_offset=1), [])
-        with self.assertRaises(psycopg.errors.InvalidParameterValue), self.conn.transaction():
-            self.search('"unclosed')
+        # Later pages of the files never reach PostgreSQL, also from a checkpoint that still has them.
+        self.assertEqual(self.headers("cargo"), [])
+        self.assertEqual(self.headers("dansk toldmyndighed"), [])
+        shared = self.conn.execute(
+            "SELECT DISTINCT case_id FROM public.monitor_case_first_pages WHERE version_id=%s", (REF.key,)
+        ).fetchall()
+        self.assertEqual({c for (c,) in shared}, {CASE, OTHER})
+        self.conn.execute("RESET ROLE")
+        self.assertEqual(self.scalar("SELECT max(page_no) FROM monitor.text_page"), 1)
+        # A long first page keeps its first 4,000 characters; unchanged headers are not sent again.
+        self.state.save_text(
+            REF.key + "@en", link(REF, "en"), Extraction("indexed", 10, "d" * 64, ["x" * 5000]), observed=NEXT
+        )
+        self.state.apply(Batch(observed=NEXT))
+        self.load()
+        self.assertEqual(self.scalar("SELECT max(length(body)) FROM monitor.text_page"), 4000)
+        # The global full-text search and its objects are gone.
+        self.assertIsNone(self.scalar("SELECT to_regclass('monitor.search_metadata')"))
+        self.assertIsNone(self.scalar("SELECT to_regproc('public.monitor_search')"))
+        self.assertFalse(
+            self.scalar(
+                """SELECT EXISTS(SELECT FROM information_schema.columns WHERE table_schema='monitor'
+                   AND (table_name, column_name) IN (('text_page','search_vector'),('version','metadata')))"""
+            )
+        )
 
-    def test_search_pages_each_file_component_within_a_group(self):
+    def test_each_file_component_has_its_own_header(self):
         root = cellar.RESOURCE + "cellar/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee.0001.02"
         batch = Batch(observed=NEXT)
         cellar.read_items(
@@ -296,15 +287,10 @@ class BackendTests(unittest.TestCase):
                 )
         self.load()
         self.user(U1)
-        options = {"p_case": CASE, "p_base_id": "COM 258/2023", "p_hits_per_document": 1}
-        first = self.search('"component marker"', **options)[0]
-        second = self.search('"component marker"', p_hit_offset=1, **options)[0]
-        self.assertEqual((first[1], second[1]), (2, 2))
         self.assertEqual(
-            {(row[2][0]["component"], row[2][0]["page"]) for row in (first, second)},
-            {("DOC_1", 1), ("DOC_2", 1)},
+            [(v, c) for v, _, c, _ in self.headers("Component marker")],
+            [("COM 258/2023 FINAL", "DOC_1"), ("COM 258/2023 FINAL", "DOC_2")],
         )
-        self.assertFalse(self.search('"component marker"', p_hit_offset=2, **options))
 
     def test_views_relations_and_review_history(self):
         self.assertEqual(
@@ -346,7 +332,7 @@ class BackendTests(unittest.TestCase):
             1,
         )
 
-    def test_withdrawal_removes_fts_and_cannot_reuse_old_snapshot(self):
+    def test_withdrawal_removes_headers_and_cannot_reuse_old_snapshot(self):
         with (
             sqlite3.connect(self.path) as src,
             sqlite3.connect(Path(self.tmp.name) / "old.sqlite") as dest,
@@ -358,8 +344,14 @@ class BackendTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             import_checkpoint(self.conn, Path(self.tmp.name) / "old.sqlite")
         self.user(U1)
-        self.assertEqual(self.search("cargo"), [])
-        self.assertTrue(self.search("agenda", p_access="not_public"))
+        self.assertEqual(self.headers(), [])
+        # The version stays listed with its metadata.
+        self.assertEqual(
+            self.scalar(
+                "SELECT access FROM public.monitor_versions WHERE version_id=%s AND case_id=%s", (REF.key, CASE)
+            ),
+            "not_public",
+        )
 
     def restrict(self, status):
         b = Batch(observed=NEXT)
@@ -386,8 +378,8 @@ class BackendTests(unittest.TestCase):
         )
         self.load()
         self.user(U1)
-        self.assertTrue(self.search("slice", p_access="partial"))
-        self.assertEqual(self.search("cargo"), [])
+        self.assertEqual([lang for _, lang, _, _ in self.headers("Published slice")], ["en"])
+        self.assertEqual(self.headers("custom authority"), [])
         self.assertEqual(
             self.scalar(
                 "SELECT index_status FROM public.monitor_editions WHERE edition_id=%s",
@@ -406,13 +398,13 @@ class BackendTests(unittest.TestCase):
                 "INSERT INTO monitor.text_page(file_id,language,page_no,body) VALUES (%s,'en',2,'hidden')",
                 (REF.key + "@en",),
             )
-        self.assertFalse(self.search("cargo"))
+        self.assertFalse(self.headers())
         with self.assertRaises(psycopg.errors.ForeignKeyViolation), self.conn.transaction():
             self.conn.execute(
                 "INSERT INTO monitor.edition VALUES ('absent','no such doc','da',null,'unknown',null)"
             )
 
-    def test_search_uses_disclosure_of_the_matching_language(self):
+    def test_header_uses_disclosure_of_the_matching_language(self):
         b = Batch(observed=NEXT)
         other = reference("ST 150 2025 INIT")
         b.document(other, SOURCE, access="unknown", title="Memorandum")
@@ -428,9 +420,13 @@ class BackendTests(unittest.TestCase):
         )
         self.load()
         self.user(U1)
-        hit = self.search("uddrag", p_access="partial")[0][2][0]
-        self.assertEqual((hit["access"], hit["version_access"], hit["page"]), ("partial", "unknown", 1))
-        self.assertFalse(self.search("uddrag", p_access="public"))
+        self.assertEqual([(v, lang) for v, lang, _, _ in self.headers("Frigivet uddrag")], [(other.key, "da")])
+        self.assertEqual(
+            self.conn.execute(
+                "SELECT access,version_access FROM public.monitor_editions WHERE edition_id=%s", (other.key + "@da",)
+            ).fetchone(),
+            ("partial", "unknown"),
+        )
 
     def test_independent_audit_detects_changed_page(self):
         self.assertTrue(verify_checkpoint(self.conn, self.path)["equal"])
@@ -445,16 +441,16 @@ class BackendTests(unittest.TestCase):
         )
         self.state.apply(Batch(observed=NEXT))
         stats = self.load()
-        self.assertEqual(stats["skipped_unpublished_pages"], 3)
-        self.assertFalse(self.search("cargo"))
-        self.assertTrue(self.search("toldmyndighed"))
+        self.assertEqual(stats["skipped_unpublished_pages"], 1)
+        self.assertFalse(self.headers("custom authority"))
+        self.assertTrue(self.headers("toldmyndighed"))
         # Use the database clock so this remains valid with fixtures from any year.
         future = self.scalar("SELECT (clock_timestamp()+interval '1 day')::text")
         b = Batch(observed=future)
         b.language(REF, "en", SOURCE, "public", url=link(REF, "en"))
         self.state.apply(b)
         self.load()
-        self.assertFalse(self.search("cargo"))
+        self.assertFalse(self.headers("custom authority"))
         self.state.save_text(
             REF.key + "@en",
             link(REF, "en"),
@@ -462,8 +458,8 @@ class BackendTests(unittest.TestCase):
             observed=future,
         )
         self.load()
-        self.assertTrue(self.search("republication"))
-        self.assertFalse(self.search("cargo"))
+        self.assertTrue(self.headers("republication"))
+        self.assertFalse(self.headers("custom authority"))
 
     def test_separate_users_and_invoker_permissions(self):
         self.conn.execute("INSERT INTO auth.users VALUES (%s),(%s)", (U1, U2))
@@ -487,7 +483,7 @@ class BackendTests(unittest.TestCase):
         self.conn.execute("RESET ROLE")
         self.conn.execute("SET LOCAL ROLE anon")
         with self.assertRaises(psycopg.errors.InsufficientPrivilege), self.conn.transaction():
-            self.search("cargo")
+            self.headers()
 
     def test_private_case_requests_and_operator_review(self):
         self.conn.execute("INSERT INTO auth.users VALUES (%s),(%s)", (U1, U2))

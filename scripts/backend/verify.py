@@ -5,9 +5,10 @@ import json
 from datetime import date, datetime
 
 from scripts.monitor.access import files, instant
+from scripts.monitor.pdf import HEADER_CHARS, NOT_NEEDED
 from scripts.monitor.report import relations
 
-from .importer import snapshot
+from .importer import index_states, snapshot
 
 
 def json_value(value):
@@ -201,17 +202,28 @@ def verify_checkpoint(conn, path):
             ),
             "SELECT file_id,edition_id,language,component,url,release_kind,release_epoch,last_attempt,attempts FROM monitor.release_file WHERE active",
         )
+        # A Danish copy that was not downloaded has no file data; a database without the
+        # header-processing migration shows it as pending (scripts.backend.importer.index_states).
+        skip_known = NOT_NEEDED in index_states(conn)
         check(
             "indexed_files",
             (
                 (k, r["language"], r["url"], idx[k]["status"], idx[k]["sha256"], idx[k]["bytes"])
+                if idx[k]["status"] != NOT_NEEDED
+                else (k, r["language"], r["url"], NOT_NEEDED, None, None)
                 for k, r in published.items()
+                if skip_known or idx[k]["status"] != NOT_NEEDED
             ),
             "SELECT file_id,language,url,index_status,sha256,byte_count FROM monitor.release_file WHERE active AND index_status<>'pending'",
         )
+        # Only the document header is published (scripts.backend.importer.import_text).
         check(
             "pages",
-            ((k, n, t) for k, n, t in db.execute("SELECT key,page,text FROM pages") if k in published),
+            (
+                (k, n, t[:HEADER_CHARS])
+                for k, n, t in db.execute("SELECT key,page,text FROM pages WHERE page=1")
+                if k in published
+            ),
             "SELECT file_id,page_no,body FROM monitor.text_page",
         )
         case_meetings = {(r["left"], r["right"]) for r in relations(v, "case_meeting")}

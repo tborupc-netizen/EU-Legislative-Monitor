@@ -81,21 +81,7 @@ Brug den autentificerede brugers Supabase-klient med genererede TypeScript-typer
 | Ændringer og dokumenter | `monitor_recent_changes` sorteret på `observed` og `source_row` faldende. `monitor_documents` grupperer pr. sag og grunddokument. `monitor_versions` filtreres på `base_id` og `case_id`, `monitor_editions` på `version_id`. |
 | Møder og løse dokumenter | `monitor_meetings` med `timing` og `confidence`. `monitor_meeting_documents` med både sags- og møde-id. `monitor_unlinked_versions` giver versioner uden registreret mødeforbindelse i den pågældende sag. |
 | Belæg og kvalitet | `monitor_relations` har automatisk og gældende sikkerhed, afgørelse og accept. `monitor_evidence` har kilde, locator, tidspunkt og begrundelse. `monitor_access_history` viser samtidige eller modstridende adgangspåstande. `monitor_source_coverage` indeholder observationstal, forsøg, fejl og seneste succes pr. kilde. `monitor_run_quality` har fuldstændighed og dækningshuller. |
-| Søgning | RPC `monitor_search`. En række pr. grunddokument, med `hit_count` og en rangordnet `hits`-liste. Hvert sidetræf identificerer version, sprog, filkomponent, fysisk side, uddrag og kilde-URL. |
-
-Eksempel med en logget ind klient:
-
-```ts
-const { data, error } = await supabase.rpc("monitor_search", {
-  p_query: '"customs authorities" AND (data OR declaration) NOT railway',
-  p_case: "2023/0156(COD)",
-  p_language: "en",
-  p_limit: 20,
-  p_hits_per_document: 5,
-})
-```
-
-Udelad `p_case` for søgning på tværs. Yderligere filtre er `p_document_type` (serie eller registerkategori), `p_date_from` og `p_date_to` (inklusiv kildeoplyst dokumentdato), `p_access` og `p_meeting`. `p_offset` bladrer i grunddokumenterne. Grænserne er 100 grupper og 100 viste træf pr. gruppe. Brug det returnerede `base_id` som `p_base_id` og øg `p_hit_offset` for at læse de næste træf inden for samme grunddokument. Antallet af træf dækker alle match i gruppen. `match` er `metadata` eller `page`, og `url_kind` angiver officiel fil eller kildepost. Metadata uden oplyst sprog har `language = null`. `access` gælder træffet, og `version_access` gælder dokumentversionen. Uddrag er almindelig tekst med markørerne `[[` og `]]`. Render dem som tekstnoder.
+| Dokumenthoveder | `monitor_first_pages` filtreret på `version_id` giver dokumenthovedet for hver offentlig dansk eller engelsk fil, som brugeren må læse: første side, højst 4.000 tegn, med sprog og filkomponent. Der er ingen fuldtekstsøgning. RPC'en `monitor_search` og dens søgeindekser blev fjernet i december 2026 (`20261204000400_remove_search.sql`). [Lagerforbrug](storage-optimization.md) |
 
 Vis de fire adgangsværdier `public`, `partial`, `not_public` og `unknown` særskilt. Vis filens `index_status` ved siden af offentlighedsstatus, også efter en HTTP-fejl. Møder kan være `confirmed`, `probable` eller `possible`. Manglende historiske observationer betyder ukendt dækning.
 

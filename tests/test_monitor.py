@@ -46,7 +46,13 @@ def small_pdf(lines):
             f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 300] /Contents {page + 1} 0 R "
             "/Resources << /Font << /F1 3 0 R >> >> >>".encode()
         )
-        content = f"BT /F1 12 Tf 20 150 Td ({text}) Tj ET".encode()
+        # Several lines when the text has line breaks (a dense page for the header limit).
+        rows = text.split("\n")
+        if len(rows) == 1:
+            content = f"BT /F1 12 Tf 20 150 Td ({text}) Tj ET".encode()
+        else:
+            shown = " ".join(f"({row}) Tj T*" for row in rows)
+            content = f"BT /F1 2 Tf 2.4 TL 5 290 Td {shown} ET".encode()
         objects.append(f"<< /Length {len(content)} >>\nstream\n".encode() + content + b"\nendstream")
     objects[1] = f"<< /Type /Pages /Count {len(kids)} /Kids [{' '.join(kids)}] >>".encode()
     buf = bytearray(b"%PDF-1.4\n")
@@ -173,21 +179,29 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(report.coverage(v, CASE)["no_meeting_bases"], 1)
         self.assertEqual({r["left"] for r in report.relations(v, "meeting_document")}, {"m1", "m2"})
 
-    def test_fulltext_history_and_withdrawal(self):
+    def test_header_only_history_and_withdrawal(self):
         b = seed(Batch())
         b.language(REF, "en", PROOF, "public", url=PDF)
         seed(b, ref=reference("ST 78 2026 REV 2"))
         self.store.apply(b)
-        result = pdf.extract(small_pdf(["Draft procurement", "Earlier provision"]))
-        self.assertEqual(result.status, "indexed")
+        # Discovery reads every page; ordinary processing keeps the first page only.
+        self.assertEqual(len(pdf.extract(small_pdf(["Draft procurement", "Earlier provision"])).pages), 2)
+        result = pdf.extract_header(small_pdf(["Draft procurement", "Earlier provision"]))
+        self.assertEqual((result.status, len(result.pages)), ("indexed", 1))
         self.store.save_text(REF.key + "@en", PDF, result)
-        hit = report.search(self.store, CASE, '"Earlier provision" NOT omitted')[REF.base][0]
-        self.assertEqual((hit["doc"], hit["lang"], hit["page"]), (REF.key, "en", 2))
-        self.assertIn(REF.base, report.search(self.store, CASE, "Synthetic AND procurement"))
-        self.assertFalse(report.search(self.store, OTHER, "Earlier"))
+        pages = self.store.db.execute("SELECT key,page,text FROM pages").fetchall()
+        self.assertEqual([(r["key"], r["page"]) for r in pages], [(REF.key + "@en", 1)])
+        self.assertIn("Draft procurement", pages[0]["text"])
+        self.assertNotIn("Earlier provision", pages[0]["text"])
         self.store.apply(seed(Batch(), "not_public"))
-        self.assertFalse(report.search(self.store, CASE, "Earlier"))
         self.assertEqual(self.store.db.execute("SELECT count(*) FROM pages").fetchone()[0], 0)
+
+    def test_header_keeps_at_most_4000_characters(self):
+        result = pdf.extract_header(small_pdf(["\n".join(f"Line {n:02d} " + "x" * 90 for n in range(60))]))
+        self.assertEqual(result.status, "indexed")
+        self.assertEqual(len(result.pages[0]), pdf.HEADER_CHARS)
+        self.assertEqual(pdf.extract_header(small_pdf([""])).status, "no_text")
+        self.assertEqual(pdf.extract_header(b"not a pdf").status, "extract_error")
 
     def test_pdf_failure_separate_from_access(self):
         b = seed(Batch())

@@ -137,10 +137,6 @@
       true
     ],
     [
-      "monitor.search_metadata",
-      true
-    ],
-    [
       "monitor.source_check",
       true
     ],
@@ -325,10 +321,6 @@
       false
     ],
     [
-      "monitor.compile_query(input text, config regconfig)",
-      false
-    ],
-    [
       "monitor.complete_case_requests()",
       true
     ],
@@ -342,10 +334,6 @@
     ],
     [
       "monitor.invalidate_access()",
-      false
-    ],
-    [
-      "monitor.lang_config(lang text)",
       false
     ],
     [
@@ -365,7 +353,15 @@
       true
     ],
     [
-      "monitor.search_vector(config regconfig, body text)",
+      "monitor.rss_appearance_marker()",
+      false
+    ],
+    [
+      "monitor.rss_appearance_removed()",
+      false
+    ],
+    [
+      "monitor.rss_index_marker()",
       false
     ],
     [
@@ -407,10 +403,6 @@
     [
       "public.monitor_review_relation(p_relation_id text, p_decision text, p_reason text)",
       true
-    ],
-    [
-      "public.monitor_search(p_query text, p_case text, p_language text, p_document_type text, p_date_from date, p_date_to date, p_access text, p_meeting text, p_limit integer, p_offset integer, p_hits_per_document integer, p_base_id text, p_hit_offset integer)",
-      false
     ],
     [
       "public.monitor_storage_usage()",
@@ -733,20 +725,6 @@
       ]
     ],
     [
-      "monitor.search_metadata:collector_all",
-      "ALL",
-      [
-        "monitor_collector"
-      ]
-    ],
-    [
-      "monitor.search_metadata:corpus_read",
-      "SELECT",
-      [
-        "authenticated"
-      ]
-    ],
-    [
       "monitor.source_check:collector_all",
       "ALL",
       [
@@ -864,6 +842,15 @@
     ],
     [
       "monitor.release_file:file_changed"
+    ],
+    [
+      "monitor.rss_appearance:rss_appearance_marker"
+    ],
+    [
+      "monitor.rss_appearance:rss_appearance_removed"
+    ],
+    [
+      "monitor.rss_document_index:rss_index_marker"
     ],
     [
       "monitor.text_page:check_page"
@@ -1688,31 +1675,6 @@
       "UPDATE"
     ],
     [
-      "monitor.search_metadata",
-      "authenticated",
-      "SELECT"
-    ],
-    [
-      "monitor.search_metadata",
-      "monitor_collector",
-      "DELETE"
-    ],
-    [
-      "monitor.search_metadata",
-      "monitor_collector",
-      "INSERT"
-    ],
-    [
-      "monitor.search_metadata",
-      "monitor_collector",
-      "SELECT"
-    ],
-    [
-      "monitor.search_metadata",
-      "monitor_collector",
-      "UPDATE"
-    ],
-    [
       "monitor.source_check",
       "monitor_collector",
       "DELETE"
@@ -2497,11 +2459,6 @@
       "EXECUTE"
     ],
     [
-      "monitor.compile_query(input text, config regconfig)",
-      "default",
-      "EXECUTE"
-    ],
-    [
       "monitor.effective_access(v monitor.disclosure, e monitor.disclosure)",
       "default",
       "EXECUTE"
@@ -2513,11 +2470,6 @@
     ],
     [
       "monitor.invalidate_access()",
-      "default",
-      "EXECUTE"
-    ],
-    [
-      "monitor.lang_config(lang text)",
       "default",
       "EXECUTE"
     ],
@@ -2547,7 +2499,17 @@
       "EXECUTE"
     ],
     [
-      "monitor.search_vector(config regconfig, body text)",
+      "monitor.rss_appearance_marker()",
+      "default",
+      "EXECUTE"
+    ],
+    [
+      "monitor.rss_appearance_removed()",
+      "default",
+      "EXECUTE"
+    ],
+    [
+      "monitor.rss_index_marker()",
       "default",
       "EXECUTE"
     ],
@@ -2593,11 +2555,6 @@
     ],
     [
       "public.monitor_review_relation(p_relation_id text, p_decision text, p_reason text)",
-      "authenticated",
-      "EXECUTE"
-    ],
-    [
-      "public.monitor_search(p_query text, p_case text, p_language text, p_document_type text, p_date_from date, p_date_to date, p_access text, p_meeting text, p_limit integer, p_offset integer, p_hits_per_document integer, p_base_id text, p_hit_offset integer)",
       "authenticated",
       "EXECUTE"
     ],

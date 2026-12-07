@@ -228,12 +228,10 @@ def main():
     c.add_argument("--max-pages", type=int, choices=range(1, 11), default=5, metavar="1..10")
     for name in ("term", "body", "number", "meeting", "pdf"):
         c.add_argument("--" + name, action="append", default=[])
-    s = cmd.add_parser("search")
-    s.add_argument("query")
     sample = cmd.add_parser("sample")
     sample.add_argument("--document", action="append", default=[])
     summary = cmd.add_parser("coverage")
-    for sub in (c, s, sample, summary):
+    for sub in (c, sample, summary):
         sub.add_argument("--case", default=PRIMARY, type=procedure)
     cmd.add_parser("pdf-demo").add_argument("example", type=Path)
     m = cmd.add_parser("measure")
@@ -315,8 +313,6 @@ def main():
             output(report.coverage(store.view(), args.case))
         elif args.cmd == "sample":
             output(report.sample(store, args.case, [reference(d).key for d in args.document]))
-        elif args.cmd == "search":
-            output(report.search(store, args.case, args.query))
         elif args.cmd == "changes":
             output([dict(row) for row in store.db.execute("SELECT * FROM changes ORDER BY run,rowid")])
         else:

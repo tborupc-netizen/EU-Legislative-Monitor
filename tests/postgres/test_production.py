@@ -10,6 +10,7 @@ import os
 import sqlite3
 import unittest
 import uuid
+from contextlib import closing
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -26,6 +27,7 @@ from scripts.backend.mail import MailSettings, MemoryTransport, deliver
 from scripts.backend.resolver import Identity, TechnicalFailure, Unidentified
 from scripts.monitor import measurement
 from scripts.monitor.model import Batch, Evidence, reference
+from scripts.monitor.pdf import Extraction
 from scripts.monitor.sources import parlament_at as at, wk_lists
 from scripts.monitor.store import Store
 from tests.postgres.fixtures import setup_files
@@ -225,6 +227,45 @@ class ProductionTests(unittest.TestCase):
             return {(k, key) for k, key in db.execute("SELECT kind,key FROM facts")}
         finally:
             db.close()
+
+    # Header processing (December 2026) ---------------------------------------------------------
+    def test_first_run_removes_full_text_and_leaves_earlier_checkpoints_untouched(self):
+        path = self.dir / "baseline.sqlite"
+        self.sources.baseline(path)
+        state = Store(path)
+        pages = ["Subject: Proposal for a synthetic regulation", "Later page " * 400, "Third page"]
+        state.save_text(ST.key + "@en", link(ST, "en"), Extraction("indexed", 100, "a" * 64, pages),
+                        observed=(START - timedelta(days=2)).isoformat())
+        state.db.close()
+        checkpoints.bootstrap(self.conn, path, "Syntetisk baseline med fuld tekst")
+        # Even a checkpoint with whole files publishes only the header.
+        self.assertEqual(self.conn.execute("SELECT page_no,length(body) FROM monitor.text_page").fetchall(),
+                         [(1, len(pages[0]))])
+        earlier = self.conn.execute(
+            "SELECT sequence,digest,byte_count,compressed_sha256 FROM monitor.collector_checkpoint ORDER BY sequence"
+        ).fetchall()
+        self.as_user(U1, "SELECT public.monitor_follow_or_request(%s)", (CASE,))
+        first = self.run_day(0, mail=DRY)
+        self.assertEqual(first["status"], "succeeded")
+        self.assertEqual((first["text_cleanup"]["pages_removed"], first["text_cleanup"]["headers_shortened"]), (2, 0))
+        # The stored copies from before the cleanup rotate out over KEEP runs; they are not rewritten.
+        self.assertEqual(
+            self.conn.execute(
+                """SELECT sequence,digest,byte_count,compressed_sha256 FROM monitor.collector_checkpoint
+                   WHERE sequence<=%s ORDER BY sequence""", (earlier[-1][0],)
+            ).fetchall(),
+            earlier,
+        )
+        restored = self.dir / "after.sqlite"
+        checkpoints.restore(self.conn, restored)
+        with closing(sqlite3.connect(restored)) as db:
+            self.assertEqual(db.execute("SELECT key,page FROM pages").fetchall(), [(ST.key + "@en", 1)])
+            self.assertEqual(db.execute("SELECT status,sha256 FROM indexed").fetchall(), [("indexed", "a" * 64)])
+        # Idempotent: the next run has nothing to remove, and no text returns.
+        second = self.run_day(1, mail=DRY)
+        self.assertEqual(second["text_cleanup"]["pages_removed"], 0)
+        self.assertNotIn("compaction", second["text_cleanup"])
+        self.assertEqual(self.scalar("SELECT max(page_no) FROM monitor.text_page"), 1)
 
     def test_the_close_dialog_knows_whether_others_follow_the_case(self):
         self.shared_setup()  # U1 and U2 follow CASE; only U1 follows NEW.
@@ -702,6 +743,28 @@ class ProductionTests(unittest.TestCase):
                FROM pg_roles WHERE rolname=current_user"""
         ).fetchone(), (role, role, False, False, True, True))
         return collector
+
+    def test_restricted_collector_removes_full_text_from_both_stores(self):
+        collector = self.collector_login()
+        path = self.dir / "baseline.sqlite"
+        self.sources.baseline(path)
+        state = Store(path)
+        state.save_text(ST.key + "@en", link(ST, "en"),
+                        Extraction("indexed", 100, "b" * 64, ["Subject: Header", "Second", "Third"]),
+                        observed=(START - timedelta(days=2)).isoformat())
+        state.db.close()
+        checkpoints.bootstrap(self.conn, path, "Syntetisk baseline med fuld tekst")
+        # A database whose old pages were not yet removed by migration 20261204000500_header_text.sql.
+        self.conn.execute(
+            """INSERT INTO monitor.text_page(file_id,language,page_no,body)
+               SELECT file_id,language,2,'Second page from before' FROM monitor.text_page WHERE page_no=1"""
+        )
+        self.as_user(U1, "SELECT public.monitor_follow_or_request(%s)", (CASE,))
+        result = self.run_day(0, conn=collector, mail=DRY)
+        self.assertEqual(result["status"], "succeeded", result)
+        self.assertEqual(result["text_cleanup"]["pages_removed"], 2)
+        self.assertEqual(self.conn.execute("SELECT page_no,body FROM monitor.text_page").fetchall(),
+                         [(1, "Subject: Header")])
 
     def test_least_privilege_collector_role(self):
         collector = self.collector_login()

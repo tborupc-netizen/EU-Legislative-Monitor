@@ -13,11 +13,13 @@ export const seriesLabels: Record<string, string> = {
   SEC: "Dokument fra Kommissionens Generalsekretariat",
   PE: "Dokument i Europa-Parlamentets dokumentserie",
 };
+/** Status of a file's document header (its first page, at most 4,000 characters). */
 export const indexLabels: Record<string, string> = {
-  indexed: "Indekseret",
-  pending: "Afventer indeksering",
-  partial_text: "Nogle sider uden tekst",
-  no_text: "Ingen udtrækkelig tekst",
+  indexed: "Dokumenthoved læst",
+  pending: "Afventer dokumenthoved",
+  partial_text: "Dokumenthoved læst",
+  no_text: "Ingen udtrækkelig tekst på første side",
+  not_needed: "Ikke hentet: den engelske udgave giver dokumenthovedet",
   download_error: "Downloadfejl",
   extract_error: "Tekstudtræk fejlede",
   no_verified_release: "Ingen verificeret fil",

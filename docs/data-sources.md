@@ -269,3 +269,35 @@ Brugeren ønskede, at sagssidens overskrift er titlen fra statusbladet på eu.dk
 - **Adapter**: `ft_oda` vælger nu også `titelkort` i samme ene forespørgsel og gemmer faktummet `ft_title` på sagen (i `monitor.legislative_case.details`), når ODA har præcis én sag. Mellemrum og linjeskift samles til ét mellemrum. Store og små bogstaver bevares som i ODA. Titlen afkortes ved 300 tegn som værn. Ingen ny forespørgsel og ingen ny vært.
 - **Web**: Sagssidens overskrift (og kortet under »Mine sager«, når der ikke er en populærtitel) bruger `details.ft_title`. Uden ODA-titel bruges det hidtidige navn (fast navn, Law Trackers kortitel eller titlen). Den fulde titel vises stadig som værktøjstip på overskriften. De eksisterende sager får ODA-titlen ved den første daglige kørsel med den nye kode.
 - **Populærtitel**: brugerens eget navn for en fulgt sag (`public.monitor_watches.label`), højst 22 tegn. Det vises i menuen, i topbjælken, på kortene under »Mine sager« og under Indstillinger. Grænsen er målt på brugerens skærmbillede (skalering 1,5): menupunktets tekstfelt er ca. 144 CSS-px, og »Affordable housing act« (22 tegn) fylder ca. 147 px. Længere tekst afkortes med »…« som værn. Navnet afvises (ikke afkortes), hvis det er for langt.
+
+## Dokumenthoveder: måling af PDF-behandling, 4. december 2026
+
+Formål: at måle forskellen mellem den tidligere behandling (alle sider) og dokumenthovedet (første side, højst 4.000 tegn) på de samme offentlige filer. [Lagerforbrug og dataindsamling](storage-optimization.md)
+
+- **Udvalg.** De 16 PDF-filer, som produktionskørslen den 4. december 2026 havde læst (`measurement.json` i artefaktet `production-report-47300756320-1` fra Actions-kørsel 47300756320). Ingen andre filer.
+- **Kommando.** `python tests/performance/pdf_headers.py --report measurement.json --state monitor.sqlite`. Hver fil blev hentet én gang med indsamlerens egen HTTP-klient (kun HTTPS og tilladte værter, højst 16 MiB) fra 13.56 UTC og konverteret med de samme værn som i drift (PDF-signatur, 25 s, 512 MiB hukommelse). PDF-bytes lå kun i hukommelsen og blev givet til Poppler på stdin; teksten passerede kun indsamlerens anonyme midlertidige fil, som slettes straks. Der blev ikke skrevet PDF-data eller tekst til log eller rapport; rapporten har kun størrelser, sidetal, tider og HTTP-status.
+- **Svar.** Alle 16 forespørgsler gav HTTP 200 `application/pdf`, i alt 8.174.058 byte:
+
+  | Fil | Byte | Sider | Emne fundet på side 1 |
+  |---|---:|---:|---|
+  | [COM 1100/2026 FINAL, da, DOC_1](https://publications.europa.eu/resource/cellar/ce41d25c-de86-11f1-ba80-01aa75ed71a1.0004.02/DOC_1) | 543.702 | 76 | nej |
+  | [COM 1100/2026 FINAL, en, DOC_1](https://publications.europa.eu/resource/cellar/ce41d25c-de86-11f1-ba80-01aa75ed71a1.0001.02/DOC_1) | 544.453 | 72 | nej |
+  | [CM 5187/2026 INIT, en](https://data.consilium.europa.eu/doc/document/CM-5187-2026-INIT/en/pdf) | 184.053 | 1 | ja |
+  | [ST 15798/2026 ADD 1, da](https://data.consilium.europa.eu/doc/document/ST-15798-2026-ADD-1/da/pdf) | 345.085 | 12 | ja |
+  | [ST 15798/2026 ADD 1, en](https://data.consilium.europa.eu/doc/document/ST-15798-2026-ADD-1/en/pdf) | 324.021 | 12 | ja |
+  | [ST 15798/2026 INIT, da](https://data.consilium.europa.eu/doc/document/ST-15798-2026-INIT/da/pdf) | 886.351 | 77 | ja |
+  | [COM 1100/2026 FINAL, da, DOC_2](https://publications.europa.eu/resource/cellar/ce41d25c-de86-11f1-ba80-01aa75ed71a1.0004.02/DOC_2) | 135.577 | 11 | nej |
+  | [COM 1100/2026 FINAL, en, DOC_2](https://publications.europa.eu/resource/cellar/ce41d25c-de86-11f1-ba80-01aa75ed71a1.0001.02/DOC_2) | 133.427 | 11 | nej |
+  | [ST 5673/2024 INIT, da](https://data.consilium.europa.eu/doc/document/ST-5673-2024-INIT/da/pdf) | 307.050 | 8 | nej |
+  | [ST 13105/2026 INIT, en](https://data.consilium.europa.eu/doc/document/ST-13105-2026-INIT/en/pdf) | 332.218 | 10 | nej |
+  | [ST 12888/2026 INIT, da](https://data.consilium.europa.eu/doc/document/ST-12888-2026-INIT/da/pdf) | 329.214 | 6 | ja |
+  | [ST 10346/2026 ADD 1, da](https://data.consilium.europa.eu/doc/document/ST-10346-2026-ADD-1/da/pdf) | 313.967 | 2 | ja |
+  | [ST 5600/2026 ADD 2, en (CELLAR)](https://publications.europa.eu/resource/cellar/fa79c42f-f77a-11f0-b9bc-01aa75ed71a1.0001.02/DOC_1) | 2.648.231 | 160 | ja |
+  | [ST 10104/2026 ADD 1, en (CELLAR)](https://publications.europa.eu/resource/cellar/276c1e52-5ff1-11f1-9af0-01aa75ed71a1.0001.02/DOC_1) | 451.029 | 24 | ja |
+  | [ST 12969/2026 ADD 4, en](https://data.consilium.europa.eu/doc/document/ST-12969-2026-ADD-4/en/pdf) | 439.279 | 6 | ja |
+  | [ST 12967/2026 ADD 4, en (CELLAR)](https://publications.europa.eu/resource/cellar/82da6b3b-ad2a-11f1-b9e5-01aa75ed71a1.0001.02/DOC_1) | 256.401 | 4 | ja |
+
+- **Resultat.** Alle sider: 492 sider, 1.741.703 byte tekst (UTF-8), 3,622 s, heraf 3,181 s CPU i Poppler. Første side: 16 sider, 27.301 byte, 0,578 s, heraf 0,378 s CPU. Samme bytes blev konverteret begge gange, så downloadmængden er den samme (8.174.058 byte).
+- **Dansk udgave, der ikke ville være hentet.** I denne batch 1 fil (ST 15798/2026 ADD 1, da, 345.085 byte), fordi den engelske udgave af samme version og komponent gav et dokumenthoved med emnefelt. Tallet er et skøn for batchen: den nye rotation bruger den frigjorte plads til andre filer.
+- **Begrænsninger.** Emnefeltet blev ikke fundet i Kommissionens dokumenter fra CELLAR (COM 1100/2026, begge sprog og komponenter), i ST 5673/2024 INIT (da) og i ST 13105/2026 INIT (en). Parseren (`header_subject`, samme regel som webappens `parseHeader`) genkender kun et emnefelt af typen »Subject:/Vedr.:«. For sådanne dokumenter hentes den danske udgave fortsat, som før. Måling af tid er fra én kørsel på én maskine.
+- **Enkeltkontrol.** Før målingen gav `curl -sS -o /dev/null -w '%{http_code} %{content_type} %{size_download}'` på [CM 5187/2026 INIT, en](https://data.consilium.europa.eu/doc/document/CM-5187-2026-INIT/en/pdf) HTTP 200 `application/pdf`, 184.053 byte. Filen blev ikke gemt.
