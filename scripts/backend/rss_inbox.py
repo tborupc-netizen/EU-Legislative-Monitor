@@ -13,7 +13,9 @@ from scripts.monitor.model import Batch, utcnow
 from scripts.monitor.sources import document_feeds as feeds
 
 RSS_LOCK = 7226030163
-# GitHub's schedule trigger is best effort, so a late run is recorded but does not fail the job.
+# GitHub's schedule trigger is best effort: the four-hourly cron has in practice run every 8-22 hours.
+# A gap above POLL_GAP is recorded as delayed_poll, but a late run alone does not fail the job.
+POLL_GAP = timedelta(hours=30)
 SOFT_ISSUES = frozenset({"delayed_poll"})
 
 
@@ -44,7 +46,7 @@ def save_window(conn, channel, when, rows):
             issues.append("empty_window")
         if overlap == 0:
             issues.append("no_overlap")
-        if previous and stamp - previous[0] > timedelta(hours=8):
+        if previous and stamp - previous[0] > POLL_GAP:
             issues.append("delayed_poll")
         issue = ",".join(issues) or None
         conn.execute(
@@ -194,8 +196,8 @@ def project_history(conn, batch, studies, known, prior):
                     feeds.project(batch, channel, observed.isoformat(), row, matches)
                     hits.update(matches.keys())
     recent = {ch: (issue, stale) for ch, issue, stale in conn.execute(
-        """SELECT DISTINCT ON (channel) channel,issue,observed < now()-interval '8 hours'
-           FROM monitor.rss_poll ORDER BY channel,observed DESC""")}
+        """SELECT DISTINCT ON (channel) channel,issue,observed < now()-%s
+           FROM monitor.rss_poll ORDER BY channel,observed DESC""", (POLL_GAP,))}
     for channel, url in feeds.CHANNELS.items():
         issue, stale = recent.get(channel, (None, True))
         if issue or stale:
