@@ -13,6 +13,8 @@ from scripts.monitor.model import Batch, utcnow
 from scripts.monitor.sources import document_feeds as feeds
 
 RSS_LOCK = 7226030163
+# GitHub's schedule trigger is best effort, so a late run is recorded but does not fail the job.
+SOFT_ISSUES = frozenset({"delayed_poll"})
 
 
 def save_window(conn, channel, when, rows):
@@ -109,6 +111,14 @@ def prune(conn):
                        (SELECT FROM monitor.rss_appearance a WHERE a.digest=p.digest)""")
 
 
+def poll_status(results):
+    """'partial' for real collection problems, 'delayed' when the only issue is a late run."""
+    issues = [set(r["issue"].split(",")) for r in results.values() if r["issue"]]
+    if any(i - SOFT_ISSUES for i in issues):
+        return "partial"
+    return "delayed" if issues else "ok"
+
+
 def poll(conn):
     if not conn.execute("SELECT pg_try_advisory_lock(%s)", (RSS_LOCK,)).fetchone()[0]:
         return {"status": "skipped", "reason": "another_rss_poll"}
@@ -137,8 +147,7 @@ def poll(conn):
             )
             results[channel] = {"issue": issue}
         prune(conn)
-        return {"status": "partial" if any(r["issue"] for r in results.values()) else "ok",
-                "channels": results}
+        return {"status": poll_status(results), "channels": results}
     finally:
         conn.execute("SELECT pg_advisory_unlock(%s)", (RSS_LOCK,))
 
