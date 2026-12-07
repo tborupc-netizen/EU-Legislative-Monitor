@@ -7,7 +7,9 @@ import test from "node:test";
 const { readableTitle, documentHandle, outlookSearch, topicOf, documentType } = await import("../../web/lib/present.ts");
 const { englishBodyName, englishNamesByCode, noticeTitle, readableEnglishBody } = await import("../../web/lib/body-names.ts");
 const { feedOf } = await import("../../web/lib/feed.ts");
-const { austrianFileLink, evidenceLink, euDkStatusLink } = await import("../../web/lib/document-labels.ts");
+const { austrianFileLink, austrianFiles, austrianFileLabel, evidenceLink, euDkStatusLink } = await import(
+  "../../web/lib/document-labels.ts"
+);
 
 test("a trailing reference block is not the title; the part before the proposal is", () => {
   const title =
@@ -209,6 +211,36 @@ test("a public English PDF in the Austrian EU database is linked only at its exa
   assert.equal(evidenceLink("https://www.parlament.gv.at/gegenstand/XXVIII/EU/105993"),
     "https://www.parlament.gv.at/gegenstand/XXVIII/EU/105993");
   assert.equal(evidenceLink(pdf), null);
+});
+
+test("a multilingual PDF in the Austrian EU database is linked when the version has no English one", () => {
+  // Rows of monitor_source_files (December 2026): 'en' for an English copy, 'mul' for a copy the
+  // database gives as "mehrsprachig" (for example ST 16880/26). Synthetic numbers.
+  const at = (n) => `https://www.parlament.gv.at/dokument/XXVIII/EU/${n}/imfname_${n}.pdf`;
+  const files = austrianFiles([
+    { version_id: "ST 1/2099 INIT", language: "mul", url: at(1) },
+    { version_id: "ST 2/2099 INIT", language: "mul", url: at(2) },
+    { version_id: "ST 2/2099 INIT", language: "en", url: at(3) },
+    { version_id: "ST 3/2099 INIT", language: "en", url: at(4) },
+    { version_id: "ST 3/2099 INIT", language: "mul", url: at(5) },
+    { version_id: "ST 4/2099 INIT", language: "de", url: at(6) },
+    { version_id: "ST 5/2099 INIT", language: "mul", url: "https://example.org/dokument/XXVIII/EU/7/a.pdf" },
+    { version_id: null, language: "mul", url: at(8) },
+  ]);
+  assert.deepEqual(Object.fromEntries(files), {
+    "ST 1/2099 INIT": { url: at(1), language: "mul" },
+    // English first, in either order of the rows.
+    "ST 2/2099 INIT": { url: at(3), language: "en" },
+    "ST 3/2099 INIT": { url: at(4), language: "en" },
+  });
+  const english = austrianFileLabel(files.get("ST 3/2099 INIT"), "ST 3/2099 INIT");
+  assert.equal(english.chip, "EN · AT");
+  assert.match(english.aria, /^Åbn PDF på engelsk – ST 3\/2099 INIT/);
+  const multilingual = austrianFileLabel(files.get("ST 1/2099 INIT"), "ST 1/2099 INIT");
+  assert.equal(multilingual.chip, "PDF · AT");
+  assert.match(multilingual.aria, /^Åbn flersproget PDF – ST 1\/2099 INIT/);
+  assert.match(multilingual.title, /flersproget/);
+  assert.doesNotMatch(multilingual.title + multilingual.aria, /engelsk/);
 });
 
 test("a document that refers to an agenda item is not an agenda", () => {

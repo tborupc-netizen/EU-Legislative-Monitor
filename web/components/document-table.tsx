@@ -14,7 +14,11 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { docDate, translateSubject } from "@/lib/document-labels";
+import {
+  austrianFileLabel,
+  docDate,
+  translateSubject,
+} from "@/lib/document-labels";
 import { relativeDay, shortDate } from "@/lib/format";
 import {
   documentHandle,
@@ -158,28 +162,26 @@ export function Availability({
     public: { icon: null, label: "Offentlig, intet direkte link" },
     unknown: { icon: null, label: "Ikke offentliggjort" },
   };
-  // Public according to the Austrian Parliament's EU database. An English copy links straight to
-  // the PDF the database lists; the app only links to it and never fetches it.
-  const english = versions.find((v) => v.access === "public" && v.sourceFile);
-  if (english?.sourceFile)
+  // Public according to the Austrian Parliament's EU database. An English or a multilingual copy
+  // links straight to the PDF the database lists; the app only links to it and never fetches it.
+  const linked = versions.find((v) => v.access === "public" && v.sourceFile);
+  if (linked?.sourceFile) {
+    const label = austrianFileLabel(linked.sourceFile, linked.id);
     return (
       <a
-        href={english.sourceFile}
+        href={linked.sourceFile.url}
         target="_blank"
         rel="noreferrer"
-        aria-label={
-          "Åbn PDF på engelsk – " +
-          english.id +
-          " – i Østrigs parlaments EU-database"
-        }
-        title="Offentlig ifølge Østrigs parlaments EU-database. Linket åbner den engelske PDF dér."
+        aria-label={label.aria}
+        title={label.title}
         className="relative z-10 inline-flex items-center gap-1 rounded-sm border border-published-line bg-published px-2 py-0.5 text-xs whitespace-nowrap text-fresh-ink hover:underline"
       >
-        EN · AT
+        {label.chip}
         <ExternalLink className="size-3" aria-hidden="true" />
       </a>
     );
-  // A German copy only: link to the item page, where the file is shown.
+  }
+  // Otherwise (a German copy only): link to the item page, where the file is shown.
   const austrian = versions.find((v) => v.access === "public" && v.sourcePage);
   if (austrian?.sourcePage)
     return (

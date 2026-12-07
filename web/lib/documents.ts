@@ -1,6 +1,6 @@
 import "server-only";
 import {
-  austrianFileLink,
+  austrianFiles as austrianFilesOf,
   evidenceLink,
   sourceLink,
 } from "@/lib/document-labels";
@@ -137,27 +137,29 @@ export async function documentGroups(caseId: string) {
       if (e.entity_key && url && !austrianPages.has(e.entity_key))
         austrianPages.set(e.entity_key, url);
     }
-  // A direct link to the public English PDF the Austrian EU database lists for such a version
-  // (monitor_source_files, set only for English copies). German copies keep the item page only.
-  const austrianFiles = new Map<string, string>();
-  if (unlinkedPublic.length)
-    for (const f of await optional(() =>
-      byIds(
-        unlinkedPublic.map((id) => id + "@en"),
-        (keys) =>
-          pages((a, b) =>
-            db
-              .from("monitor_source_files")
-              .select("version_id,language,url")
-              .in("entity_key", keys)
-              .order("entity_key")
-              .range(a, b),
+  // A direct link to the public PDF the Austrian EU database lists for such a version
+  // (monitor_source_files): an English copy ({version}@en) before a multilingual one (keyed by the
+  // version itself). German copies keep the item page only.
+  const austrianFiles = austrianFilesOf(
+    unlinkedPublic.length
+      ? await optional(() =>
+          byIds(
+            unlinkedPublic.flatMap((id) => [id + "@en", id]),
+            (keys) =>
+              pages((a, b) =>
+                db
+                  .from("monitor_source_files")
+                  .select("version_id,language,url")
+                  .in("entity_key", keys)
+                  .order("entity_key")
+                  .order("language")
+                  .order("url")
+                  .range(a, b),
+              ),
           ),
-      ),
-    )) {
-      const url = f.language === "en" ? austrianFileLink(f.url) : null;
-      if (f.version_id && url) austrianFiles.set(f.version_id, url);
-    }
+        )
+      : [],
+  );
   const meetingInfo = new Map(
     meetings.map((m) => [
       m.block_id,
@@ -228,7 +230,7 @@ export async function documentGroups(caseId: string) {
             access: String(v.access ?? "unknown"),
             // Only for a public version without an official file (see austrianPages).
             sourcePage: austrianPages.get(v.version_id) ?? null,
-            // The English PDF in the Austrian EU database, linked only (see austrianFiles).
+            // The English or multilingual PDF in the Austrian EU database, linked only (see austrianFiles).
             sourceFile: austrianFiles.get(v.version_id) ?? null,
             // Council distribution marking (LIMITE), shown apart from the access status.
             markings: v.markings ?? [],
