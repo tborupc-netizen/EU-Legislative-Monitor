@@ -173,8 +173,16 @@ class Workflow(unittest.TestCase):
 
         manifest = json.loads((ROOT / "supabase/expected-schema.json").read_text())
         sql = "\n".join(p.read_text() for p in sorted((ROOT / "supabase/migrations").glob("*.sql")))
-        # A later migration may drop an object again (20261204000400_remove_search.sql).
-        dropped = set(re.findall(r"drop (?:table|view) (?:if exists )?((?:monitor|public)\.\w+)", sql))
+        # A later migration may drop an object again (20261204000400_remove_search.sql), or drop and create
+        # it again (20261207000100_multilingual_source_files.sql): the last statement on it counts.
+        events = sorted(
+            [(m.start(), m[1], "drop") for m in re.finditer(
+                r"drop (?:table|view) (?:if exists )?((?:monitor|public)\.\w+)", sql)]
+            + [(m.start(), m[1] or m[2], "create") for m in re.finditer(
+                r"create (?:or replace )?view (public\.monitor_\w+)|create table (monitor\.\w+|public\.monitor_\w+)", sql)]
+        )
+        last = {name: kind for _, name, kind in events}
+        dropped = {name for name, kind in last.items() if kind == "drop"}
         for name in set(re.findall(r"create (?:or replace )?view (public\.monitor_\w+)", sql)) - dropped:
             self.assertIn(name, [v[0] for v in manifest["views"]])
         for name in set(re.findall(r"create table (monitor\.\w+|public\.monitor_\w+)", sql)) - dropped:
