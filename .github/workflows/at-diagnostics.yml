@@ -4,9 +4,6 @@ name: Diagnose – Østrigs EU-database
 # At most five HTTP requests, at least four seconds apart, no retries, stop at access limitation.
 on:
   workflow_dispatch:
-  push:  # TEMPORARY: one run from the PR branch before merge; removed before review
-    branches: [claude/at-diagnostics]
-    paths: [.github/workflows/at-diagnostics.yml, scripts/diagnostics/at_access.py]
 
 permissions:
   contents: read
