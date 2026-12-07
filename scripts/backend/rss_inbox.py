@@ -16,6 +16,10 @@ from scripts.monitor.model import Batch, utcnow
 from scripts.monitor.sources import document_feeds as feeds
 
 RSS_LOCK = 7226030163
+# GitHub's schedule trigger is best effort: the four-hourly cron has in practice run every 8-22 hours.
+# A gap above POLL_GAP is recorded as delayed_poll, but a late run alone does not fail the job.
+POLL_GAP = timedelta(hours=30)
+SOFT_ISSUES = frozenset({"delayed_poll"})
 
 
 def save_window(conn, channel, when, rows):
@@ -45,7 +49,7 @@ def save_window(conn, channel, when, rows):
             issues.append("empty_window")
         if overlap == 0:
             issues.append("no_overlap")
-        if previous and stamp - previous[0] > timedelta(hours=8):
+        if previous and stamp - previous[0] > POLL_GAP:
             issues.append("delayed_poll")
         issue = ",".join(issues) or None
         conn.execute(
@@ -112,6 +116,14 @@ def prune(conn):
                        (SELECT FROM monitor.rss_appearance a WHERE a.digest=p.digest)""")
 
 
+def poll_status(results):
+    """'partial' for real collection problems, 'delayed' when the only issue is a late run."""
+    issues = [set(r["issue"].split(",")) for r in results.values() if r["issue"]]
+    if any(i - SOFT_ISSUES for i in issues):
+        return "partial"
+    return "delayed" if issues else "ok"
+
+
 def poll(conn):
     if not conn.execute("SELECT pg_try_advisory_lock(%s)", (RSS_LOCK,)).fetchone()[0]:
         return {"status": "skipped", "reason": "another_rss_poll"}
@@ -140,8 +152,7 @@ def poll(conn):
             )
             results[channel] = {"issue": issue}
         prune(conn)
-        return {"status": "partial" if any(r["issue"] for r in results.values()) else "ok",
-                "channels": results}
+        return {"status": poll_status(results), "channels": results}
     finally:
         conn.execute("SELECT pg_advisory_unlock(%s)", (RSS_LOCK,))
 
@@ -481,8 +492,8 @@ def review(conn, projection, sweeping, budget):
 
 def poll_checks(conn, batch):
     recent = {ch: (issue, stale) for ch, issue, stale in conn.execute(
-        """SELECT DISTINCT ON (channel) channel,issue,observed < now()-interval '8 hours'
-           FROM monitor.rss_poll ORDER BY channel,observed DESC""")}
+        """SELECT DISTINCT ON (channel) channel,issue,observed < now()-%s
+           FROM monitor.rss_poll ORDER BY channel,observed DESC""", (POLL_GAP,))}
     for channel, url in feeds.CHANNELS.items():
         issue, stale = recent.get(channel, (None, True))
         if issue or stale:
