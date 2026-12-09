@@ -61,14 +61,14 @@ export function CaseHeader({
   const ref = id.match(/^(\d+)\/(\d+)\(/);
   const alias = ref ? ref[1] + "_" + Number(ref[2]) : "";
   return (
-    <header className="flex flex-col gap-5 border-b px-4 pt-6 md:px-10 md:pt-8">
+    <header className="flex min-w-0 flex-col gap-5">
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div className="flex min-w-0 flex-col gap-2">
           <div>
             <StatusPill details={c.details} />
           </div>
           <h1
-            className="line-clamp-2 text-[clamp(24px,3vw,32px)]"
+            className="line-clamp-2 text-[clamp(24px,3vw,32px)] leading-[1.2]"
             title={c.title ?? undefined}
           >
             {heading}
@@ -141,7 +141,7 @@ export function CaseHeader({
       {closing && (
         <p
           role="status"
-          className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900"
+          className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-warning-ink dark:border-amber-900 dark:bg-amber-950"
         >
           Sagen er lukket. Indsamlingen er stoppet, og sagens data slettes ved
           næste daglige kørsel, medmindre nogen følger den igen inden da.

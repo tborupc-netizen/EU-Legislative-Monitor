@@ -312,7 +312,7 @@ export function MeetingList({
                         }
                         data-testid="meeting-document"
                         data-base={d.base}
-                        className="inline-flex max-w-96 items-center gap-1 rounded-md border bg-white px-2 py-0.5 text-xs hover:border-brand"
+                        className="inline-flex max-w-96 items-center gap-1 rounded-md border bg-card px-2 py-0.5 text-xs hover:border-brand"
                       >
                         <FileText className="size-3 shrink-0 text-faint" />
                         <span className="font-mono whitespace-nowrap">{d.base}</span>

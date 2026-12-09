@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Hourglass, Plus } from "lucide-react";
+import { Clock, Files, Folder, Hourglass, Plus } from "lucide-react";
 import { getClient } from "@/lib/server";
 import { casePhases, myCases } from "@/lib/data";
 import {
@@ -88,10 +88,10 @@ export function CaseCard({
     : "";
   return (
     <article
-      className="relative overflow-hidden rounded-xl border bg-white transition-colors hover:border-[#c7cac5] [&:has(.case-link:focus-visible)]:outline-2 [&:has(.case-link:focus-visible)]:outline-ring"
+      className="@container relative overflow-hidden rounded-[10px] border bg-card transition-colors hover:border-[#c7cac5] dark:hover:border-muted-foreground/50 [&:has(.case-link:focus-visible)]:outline-2 [&:has(.case-link:focus-visible)]:outline-ring"
       data-testid="case-card"
     >
-      <div className="grid items-center gap-x-8 gap-y-4 px-6 py-5 tab:grid-cols-[minmax(0,1fr)_minmax(150px,280px)_minmax(140px,200px)]">
+      <div className="grid items-center gap-x-8 gap-y-4 px-6 py-5 @min-[40rem]:grid-cols-[minmax(0,1fr)_minmax(150px,280px)_minmax(140px,200px)]">
         <div className="flex min-w-0 flex-col gap-[5px]">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
             {/* The whole card links to the case; the document rows are separate links on top. */}
@@ -253,22 +253,19 @@ export async function Overview({
   const newTotal = [...fresh.values()].reduce((n, s) => n + s.size, 0);
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex flex-col gap-1.5">
-          <h1>Mine lovgivningssager</h1>
-          <p className="text-sm text-muted-foreground">
-            {active.length === 1 ? "1 sag" : active.length + " sager"} ·{" "}
-            {newTotal === 1 ? "1 nyt dokument" : newTotal + " nye dokumenter"} ·
-            opdateret {dateTime(last)}
-          </p>
+      <header className="panel p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-[clamp(24px,2.4vw,30px)] leading-[1.2]">Mine lovgivningssager</h1>
+          <Button asChild className="h-auto bg-brand-mark px-4 py-[9px] text-white hover:bg-brand-mark/90">
+            <Link href="/tilfoej"><Plus />Tilføj sag</Link>
+          </Button>
         </div>
-        <Button asChild className="h-auto px-4 py-[9px] text-sm">
-          <Link href="/tilfoej">
-            <Plus />
-            Tilføj sag
-          </Link>
-        </Button>
-      </div>
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t pt-3 text-xs text-muted-foreground [&_svg]:size-3.5">
+          <span className="inline-flex items-center gap-1.5"><Folder aria-hidden />{active.length === 1 ? "1 sag" : active.length + " sager"}</span>
+          <span className="inline-flex items-center gap-1.5"><Files aria-hidden />{newTotal === 1 ? "1 nyt dokument" : newTotal + " nye dokumenter"}</span>
+          <span className="inline-flex items-center gap-1.5"><Clock aria-hidden />Opdateret {dateTime(last)}</span>
+        </div>
+      </header>
       {closed && (
         <p
           role="status"
@@ -278,7 +275,7 @@ export async function Overview({
         </p>
       )}
       {waiting.length > 0 && (
-        <p className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900">
+        <p className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-warning-ink dark:border-amber-900 dark:bg-amber-950">
           <Hourglass className="size-4" aria-hidden="true" />
           {waiting.length === 1
             ? "1 sag afventer første indsamling."

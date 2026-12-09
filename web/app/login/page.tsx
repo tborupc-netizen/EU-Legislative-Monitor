@@ -22,7 +22,7 @@ export default async function Login({
   return (
     <main className="grid min-h-svh place-items-center bg-sidebar px-5">
       <section className="panel w-full max-w-sm p-7">
-        <Landmark className="mb-5 size-10 rounded-lg bg-primary p-2 text-white" />
+        <Landmark className="mb-5 size-8 rounded-lg bg-brand-mark p-1.5 text-white" />
         <p className="section-label">EU Legislative Monitor</p>
         <h1 className="mb-6 mt-1">Log ind</h1>
         <form action={login} className="grid gap-4">

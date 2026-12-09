@@ -462,7 +462,7 @@ export function DocumentTable({
                     )
                   )}
                 </div>
-                <ul className="flex flex-col overflow-hidden rounded-lg border">
+                <ul className="panel flex flex-col overflow-hidden">
                   {g.rows.map((row) => (
                     <DocumentRow
                       key={row.key}

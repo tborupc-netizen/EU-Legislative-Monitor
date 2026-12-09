@@ -3,6 +3,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Landmark,
+  Moon,
+  Sun,
   LayoutGrid,
   Plus,
   Settings2,
@@ -34,9 +36,13 @@ const menu = [
   ["/indstillinger", "Indstillinger", Settings2],
 ] as const;
 type Item = { id: string; name: string };
-/** Sidebar items: compact rows; the active item has the brand tint, never a strong frame. */
 const itemClass =
-  "h-auto px-2.5 py-[7px] text-sm text-sidebar-foreground hover:bg-line-soft hover:text-foreground data-[active=true]:bg-brand-tint data-[active=true]:font-medium data-[active=true]:text-foreground";
+  "h-8 gap-2 rounded-md px-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground";
+
+function toggleTheme() {
+  const dark = document.documentElement.classList.toggle("dark");
+  document.cookie = `monitor-theme=${dark ? "dark" : "light"}; Path=/; Max-Age=31536000; SameSite=Lax`;
+}
 function Navigation({
   items,
   email,
@@ -74,15 +80,12 @@ function Navigation({
   }
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="flex-row items-center gap-2 border-b px-4 py-[18px] group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:px-2">
-        <Link href="/sager" className="flex min-w-0 flex-1 items-center gap-2.5">
-          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-brand text-white">
+      <SidebarHeader className="min-h-16 flex-row items-center gap-2 px-4 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:px-2">
+        <Link href="/sager" aria-label="EU-monitor – mine sager" className="flex min-w-0 flex-1 items-center gap-2">
+          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-brand-mark text-white">
             <Landmark size={18} aria-hidden="true" />
           </span>
-          <span className="flex flex-col leading-tight group-data-[collapsible=icon]:hidden">
-            <strong className="text-sm font-semibold">EU-monitor</strong>
-            <span className="text-xs text-muted-foreground">Sager i Rådet</span>
-          </span>
+          <strong className="text-sm font-semibold text-foreground group-data-[collapsible=icon]:hidden">EU-monitor</strong>
         </Link>
         <SidebarTrigger
           className="shrink-0 text-muted-foreground"
@@ -90,12 +93,12 @@ function Navigation({
         />
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup className="px-2.5 py-3 group-data-[collapsible=icon]:px-2">
-          <SidebarMenu className="gap-0.5">
-            {entry(menu[0], "py-2")}
+        <SidebarGroup className="gap-1 px-2 py-2">
+          <SidebarMenu>
+            {entry(menu[0])}
           </SidebarMenu>
-          <SidebarGroupLabel className="h-auto px-2.5 pt-3.5 pb-1 font-mono text-[11px] font-normal text-faint">
-            FULGTE SAGER
+          <SidebarGroupLabel className="mt-3">
+            Fulgte sager
           </SidebarGroupLabel>
           <SidebarMenu className="gap-0.5">
             {items.map((c) => (
@@ -108,6 +111,7 @@ function Navigation({
                 >
                   <Link
                     href={caseUrl(c.id)}
+                    aria-current={decodeURIComponent(path) === "/sag/" + c.id ? "page" : undefined}
                     onClick={() => setOpenMobile(false)}
                   >
                     {c.id === start ? <Pin /> : <Folder />}
@@ -124,6 +128,14 @@ function Navigation({
       <SidebarFooter className="gap-0.5 border-t px-2.5 pt-3 pb-4 group-data-[collapsible=icon]:px-2">
         <SidebarMenu className="gap-0.5">
           {menu.slice(2).map((m) => entry(m))}
+          <SidebarMenuItem>
+            <SidebarMenuButton onClick={toggleTheme} className={itemClass} tooltip="Skift tema" aria-label="Skift tema">
+              <Moon className="dark:hidden" />
+              <Sun className="hidden dark:block" />
+              <span className="dark:hidden">Mørkt tema</span>
+              <span className="hidden dark:block">Lyst tema</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
         </SidebarMenu>
         <div className="flex items-center gap-2 px-2.5 py-[7px] text-[13px] text-muted-foreground group-data-[collapsible=icon]:px-2">
           <UserRound className="size-4 shrink-0" aria-hidden="true" />
@@ -148,6 +160,7 @@ export function Shell({
 }) {
   const path = usePathname();
   const id = path.startsWith("/sag/") ? decodeURIComponent(path.slice(5)) : "";
+  const isOverview = path === "/" || path === "/sager";
   const name = id
     ? (items.find((c) => c.id === id)?.name ?? caseName(id))
     : (menu.find(([h]) => h === path)?.[1] ?? "Mine sager");
@@ -158,10 +171,10 @@ export function Shell({
         <a href="#indhold" className="sr-only focus:not-sr-only">
           Gå til indhold
         </a>
-        <header className="flex h-12 items-center gap-3 border-b px-4 md:px-6">
+        <header className="flex min-h-16 items-center gap-3 border-b px-4 md:px-8">
           {/* On phones the sidebar is a drawer, so it needs an opener outside it. */}
           <SidebarTrigger className="md:hidden" />
-          <span className="h-4 border-l md:hidden" />
+          <span className="h-4 border-l" aria-hidden="true" />
           <span className="truncate text-sm font-medium">{name}</span>
           {/* A page puts its own status here, e.g. the case's last update (components/topbar.tsx). */}
           <div
@@ -169,12 +182,14 @@ export function Shell({
             className="ms-auto shrink-0 text-xs whitespace-nowrap text-muted-foreground"
           />
         </header>
-        {/* The case page lays out its own full-width header and body; other pages get the padding. */}
         <main
           id="indhold"
           className={
-            "mx-auto w-full max-w-[1600px] " +
-            (id ? "" : "space-y-7 px-4 py-6 md:px-12 md:py-10")
+            "mx-auto w-full " +
+            (isOverview
+              ? "max-w-[1600px] space-y-7 px-4 py-6 md:px-12 md:py-10"
+              : "px-4 py-6 sm:px-6 lg:px-8 lg:py-8 " +
+                (id ? "max-w-7xl" : "max-w-[52rem] space-y-6"))
           }
         >
           {children}
