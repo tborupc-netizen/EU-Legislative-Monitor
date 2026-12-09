@@ -289,7 +289,7 @@ export async function Coverage({ caseId }: { caseId: string }) {
                 {r.cases ?? 0} sager · {r.problems ?? 0} kildeproblemer
               </span>
               {Array.isArray(r.gaps) && r.gaps.length > 0 && (
-                <span className="w-full text-amber-800">
+                <span className="w-full text-warning-ink">
                   Mulige dækningshuller · {r.gaps.map(String).join(" · ")}
                 </span>
               )}
@@ -374,7 +374,7 @@ export async function Coverage({ caseId }: { caseId: string }) {
                     <td className="px-3 py-2 whitespace-nowrap">
                       {r.last_problem ? (
                         <span className="inline-flex items-center gap-1.5">
-                          <CircleAlert className="size-4 text-amber-700" />
+                          <CircleAlert className="size-4 text-warning-ink" />
                           {observedTime(r.last_problem)}
                         </span>
                       ) : (
@@ -417,7 +417,7 @@ export async function Coverage({ caseId }: { caseId: string }) {
                     : "Kørsel uden målingsresumé"}
               </span>
               {r.gaps?.length ? (
-                <p className="w-full text-amber-800">
+                <p className="w-full text-warning-ink">
                   Mulige dækningshuller · {r.gaps.join(" · ")}
                 </p>
               ) : null}

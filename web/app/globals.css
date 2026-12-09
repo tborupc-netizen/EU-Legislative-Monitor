@@ -1,74 +1,110 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @custom-variant dark (&:is(.dark *));
-@theme inline {
-  /* Redesign 2a: neutral, light palette with the app's own green as the brand colour. */
-  --color-background: #fff;
-  --color-foreground: #1b1f1d;
-  --color-card: #fff;
-  --color-card-foreground: #1b1f1d;
-  --color-primary: #14584e;
-  --color-primary-foreground: #fff;
-  --color-secondary: #f0f1ed;
-  --color-secondary-foreground: #2b302d;
-  --color-accent: oklch(0.93 0.025 170);
-  --color-accent-foreground: #1b1f1d;
-  --color-muted: #f5f6f4;
-  --color-muted-foreground: #5b615e;
-  --color-border: #e3e5e1;
-  --color-input: #d9dbd6;
-  --color-ring: #33796d;
-  --color-destructive: #a53731;
-  --color-popover: #fff;
-  --color-popover-foreground: #1b1f1d;
-  --color-sidebar: #f5f6f4;
-  --color-sidebar-primary: #14584e;
-  --color-sidebar-primary-foreground: #fff;
-  --color-sidebar-foreground: #3b413e;
-  --color-sidebar-accent: oklch(0.93 0.025 170);
-  --color-sidebar-accent-foreground: #1b1f1d;
-  --color-sidebar-border: #e3e5e1;
-  --color-sidebar-ring: #4d8374;
+@font-face {
+  font-family: Inter;
+  src: url("/fonts/InterVariable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
 
-  /* Brand, phase and text levels. "faint" is the design's tertiary grey, kept at WCAG AA. */
-  --color-brand: #14584e;
-  --color-brand-tint: oklch(0.93 0.025 170);
-  --color-brand-ink: oklch(0.32 0.07 170);
-  --color-phase-current: oklch(0.55 0.1 230);
-  --color-ink-2: #525855;
-  --color-faint: #646a67;
-  --color-idle: #e3e5e1;
-  /* Lines and surfaces. */
-  --color-line: #e3e5e1;
-  --color-line-soft: #eceee9;
-  --color-line-row: #f0f1ed;
-  --color-spine: #e1e3df;
-  --color-surface-subtle: #fafbf9;
-  --color-surface-hover: #f7f8f6;
-  --color-surface-next: oklch(0.96 0.02 170);
-  --color-next-ink: oklch(0.36 0.07 170);
-  /* Document series chips: ST, WK, CM and the Commission; every other series is neutral. */
-  --color-series-st: oklch(0.93 0.045 255);
-  --color-series-st-ink: oklch(0.38 0.14 260);
-  --color-series-wk: oklch(0.94 0.06 60);
-  --color-series-wk-ink: oklch(0.44 0.12 45);
-  --color-series-cm: oklch(0.94 0.04 320);
-  --color-series-cm-ink: oklch(0.4 0.12 320);
-  --color-series-com: oklch(0.94 0.035 25);
-  --color-series-com-ink: oklch(0.44 0.12 30);
-  --color-series-other: #f0f1ed;
-  --color-series-other-ink: #525855;
-  /* "Ny", "Kommende" and published text. */
-  --color-fresh: oklch(0.94 0.04 170);
-  --color-fresh-ink: oklch(0.36 0.08 170);
-  --color-published: oklch(0.96 0.03 170);
-  --color-published-line: oklch(0.85 0.05 170);
-  --color-unpublished-line: #cfd2cd;
+@theme {
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-background: #fff;
+  --color-foreground: #09090b;
+  --color-card: var(--color-background);
+  --color-card-foreground: var(--color-foreground);
+  --color-popover: var(--color-background);
+  --color-popover-foreground: var(--color-foreground);
+  --color-primary: #18181b;
+  --color-primary-foreground: #fafafa;
+  --color-secondary: #f4f4f5;
+  --color-secondary-foreground: var(--color-primary);
+  --color-accent: var(--color-secondary);
+  --color-accent-foreground: var(--color-primary);
+  --color-muted: var(--color-secondary);
+  --color-muted-foreground: #71717a;
+  --color-border: #e4e4e7;
+  --color-input: var(--color-border);
+  --color-ring: var(--color-primary);
+  --color-destructive: #b91c1c;
+  --color-sidebar: #fafafa;
+  --color-sidebar-foreground: #3f3f46;
+  --color-sidebar-primary: var(--color-primary);
+  --color-sidebar-primary-foreground: var(--color-primary-foreground);
+  --color-sidebar-accent: var(--color-accent);
+  --color-sidebar-accent-foreground: var(--color-primary);
+  --color-sidebar-border: #e5e7eb;
+  --color-sidebar-ring: #2563eb;
+
+  --color-brand-mark: #a6192e;
+  --color-brand: var(--color-brand-mark);
+  --color-warning-ink: #92400e;
+  --color-brand-tint: var(--color-secondary);
+  --color-brand-ink: var(--color-primary);
+  --color-phase-current: #32718f;
+  --color-ink-2: var(--color-sidebar-foreground);
+  --color-faint: var(--color-muted-foreground);
+  --color-idle: var(--color-border);
+  --color-line: var(--color-border);
+  --color-line-soft: var(--color-border);
+  --color-line-row: var(--color-secondary);
+  --color-spine: var(--color-border);
+  --color-surface-subtle: var(--color-sidebar);
+  --color-surface-hover: var(--color-secondary);
+  --color-surface-next: var(--color-sidebar);
+  --color-next-ink: var(--color-ink-2);
+  --color-series-st: #dbeafe;
+  --color-series-st-ink: #1e40af;
+  --color-series-wk: #ffedd5;
+  --color-series-wk-ink: #9a3412;
+  --color-series-cm: #f3e8ff;
+  --color-series-cm-ink: #6b21a8;
+  --color-series-com: #ffe4e6;
+  --color-series-com-ink: #9f1239;
+  --color-series-other: var(--color-secondary);
+  --color-series-other-ink: var(--color-ink-2);
+  --color-fresh: #dcfce7;
+  --color-fresh-ink: #166534;
+  --color-published: var(--color-fresh);
+  --color-published-line: #bbf7d0;
+  --color-unpublished-line: #a1a1aa;
 
   --radius-sm: 0.25rem;
-  --radius-md: 0.4375rem;
+  --radius-md: 0.375rem;
   --radius-lg: 0.5rem;
-  --radius-xl: 0.625rem;
+  --radius-xl: 0.75rem;
+}
+
+.dark {
+  color-scheme: dark;
+  --color-background: #09090b;
+  --color-foreground: #fafafa;
+  --color-primary: #fafafa;
+  --color-primary-foreground: #18181b;
+  --color-secondary: #27272a;
+  --color-muted-foreground: #a1a1aa;
+  --color-border: #27272a;
+  --color-destructive: #f87171;
+  --color-sidebar: #18181b;
+  --color-sidebar-foreground: #e4e4e7;
+  --color-sidebar-border: #27272a;
+  --color-phase-current: #7dd3fc;
+  --color-brand: #fda4af;
+  --color-warning-ink: #fcd34d;
+  --color-series-st: #172554;
+  --color-series-st-ink: #bfdbfe;
+  --color-series-wk: #431407;
+  --color-series-wk-ink: #fed7aa;
+  --color-series-cm: #3b0764;
+  --color-series-cm-ink: #e9d5ff;
+  --color-series-com: #4c0519;
+  --color-series-com-ink: #fecdd3;
+  --color-fresh: #052e16;
+  --color-fresh-ink: #bbf7d0;
+  --color-published-line: #166534;
+  --color-unpublished-line: #71717a;
 }
 /* Redesign 2a breakpoints: case cards and the phase stepper stack below "tab"; the documents'
    right column moves above the feed below "desk". Named, so they sort with sm/md/lg. */
@@ -80,12 +116,13 @@
   * {
     @apply border-border;
   }
+  html {
+    scrollbar-gutter: stable;
+  }
   body {
     @apply bg-background text-foreground antialiased;
-    font:
-      14px/1.5 Inter,
-      Arial,
-      sans-serif;
+    @apply font-sans text-sm leading-normal;
+    font-feature-settings: "rlig" 1, "calt" 1;
   }
   a,
   button,
@@ -102,13 +139,13 @@
     cursor: default;
   }
   h1 {
-    font-size: clamp(24px, 2.4vw, 30px);
-    line-height: 1.2;
+    font-size: 1.25rem;
+    line-height: 1.4;
     letter-spacing: -0.015em;
     font-weight: 600;
   }
   h2 {
-    font-size: 18px;
+    font-size: 1rem;
     letter-spacing: -0.015em;
     font-weight: 600;
   }
@@ -119,7 +156,7 @@
   input:not([type="checkbox"]):not([type="radio"]),
   select,
   textarea {
-    @apply rounded-md border bg-white px-3 py-2;
+    @apply rounded-md border bg-background px-3 py-2;
     max-width: 100%;
   }
   th {
@@ -128,13 +165,13 @@
 }
 @layer components {
   .panel {
-    @apply min-w-0 rounded-lg border bg-white;
+    @apply min-w-0 rounded-xl border bg-card text-card-foreground shadow-sm;
   }
   .panel-head {
     @apply flex items-center justify-between gap-3 border-b px-5 py-4;
   }
   .section-label {
-    @apply text-xs font-semibold uppercase tracking-wider text-muted-foreground;
+    @apply text-xs font-medium text-muted-foreground;
   }
   .empty {
     @apply px-5 py-6 text-sm text-muted-foreground;
@@ -149,7 +186,7 @@
     @apply flex flex-wrap items-center justify-between gap-2 border-b px-5 py-3 last:border-0;
   }
   .tag {
-    @apply inline-flex items-center gap-1 rounded border bg-muted px-2 py-0.5 text-xs font-medium;
+    @apply inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-xs font-medium;
   }
   .field {
     @apply grid gap-1.5 text-sm font-medium;
@@ -161,6 +198,6 @@
     @apply -mb-px border-b-2 border-transparent py-3 text-sm text-muted-foreground hover:text-foreground;
   }
   .tabs a[aria-current="page"] {
-    @apply border-brand font-semibold text-brand-ink;
+    @apply border-primary font-semibold text-brand-ink;
   }
 }

@@ -325,7 +325,7 @@ export function DocumentSheet({
                                 </div>
                               )}
                             {e.error_detail && (
-                              <div className="break-words text-amber-800">
+                              <div className="break-words text-warning-ink">
                                 {e.error_detail}
                               </div>
                             )}

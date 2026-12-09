@@ -124,7 +124,7 @@ export default async function Page({
         </nav>
       </CaseHeader>
       <TopbarEnd>Opdateret {dateTime(c.last_success)}</TopbarEnd>
-      <div className="space-y-6 px-4 pt-6 pb-10 md:px-10">
+      <div className="space-y-6 pt-6 pb-10">
         {tab === "moeder" ? (
           <Meetings caseId={id} params={p} today={today} />
         ) : tab === "datakilder" ? (

@@ -247,9 +247,9 @@ export function SpineDot({
         className={cn(
           "mt-1.5 size-[11px] shrink-0 rounded-full border-2",
           kind === "none"
-            ? "border-[#c3c7c1] bg-white"
+            ? "border-unpublished-line bg-card"
             : kind === "upcoming"
-              ? "border-brand bg-white"
+              ? "border-brand bg-card"
               : "border-brand bg-brand",
         )}
       />

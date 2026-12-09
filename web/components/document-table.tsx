@@ -462,7 +462,7 @@ export function DocumentTable({
                     )
                   )}
                 </div>
-                <ul className="flex flex-col overflow-hidden rounded-lg border">
+                <ul className="panel flex flex-col overflow-hidden">
                   {g.rows.map((row) => (
                     <DocumentRow
                       key={row.key}
@@ -521,7 +521,7 @@ export function DocumentTable({
         className="order-first grid content-start gap-6 sm:grid-cols-2 desk:order-none desk:grid-cols-1"
       >
         {/* "Næste møde" sits directly in the box, so the box reads as one unit. */}
-        <div className="grid grid-cols-[auto_minmax(0,1fr)] content-start gap-x-1 gap-y-1.5 rounded-xl bg-surface-next p-[18px] sm:col-span-2 desk:col-span-1">
+        <div className="grid grid-cols-[auto_minmax(0,1fr)] content-start gap-x-1 gap-y-1.5 rounded-xl border bg-surface-next p-[18px] sm:col-span-2 desk:col-span-1">
           <span className="text-xs font-medium text-next-ink uppercase">
             Næste møde
           </span>
