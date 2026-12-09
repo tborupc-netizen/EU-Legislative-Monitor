@@ -264,6 +264,10 @@ class Normalisation(unittest.TestCase):
         self.assertEqual(at._language("englisch"), "en")
         self.assertEqual(at._language("deutsch (orginalsprache englisch)"), "de")
         self.assertIsNone(at._language("mehrsprachig (orginalsprache englisch)"))
+        self.assertTrue(at._multilingual("mehrsprachig"))
+        self.assertTrue(at._multilingual("Mehrsprachig (orginalsprache englisch)"))
+        for single in ("englisch", "deutsch (orginalsprache englisch)", "portugiesisch", "", None):
+            self.assertFalse(at._multilingual(single), single)
 
 
 class Collection(AtCase):
@@ -514,6 +518,109 @@ class Collection(AtCase):
         self.assertEqual(links["ST 12345/2026 INIT@en"], at.ROOT + "/dokument/XXVIII/EU/200/imfname_2.pdf")
         # Once read with its links, the item is not read again before the revisit interval.
         _, _, _, client = self.run_at(historical=False)
+        self.assertNotIn(get, [c[1] for c in client.calls if c[0] == "GET"])
+
+    MULTILINGUAL_TITLE = ("Proposal for a REGULATION on synthetic markets and fictional services [doc. 12345/26 - "
+                          "COM (2026) 901 final] - Opinion on the application of the Principles of Subsidiarity and "
+                          "Proportionality")
+
+    def multilingual_items(self, marking="PUBLIC", file=True):
+        """An official Council document in several languages (cover note and a national parliament's
+        opinion), shaped like ST 16880/26 on 7 December 2026. Synthetic number and title."""
+        items = dict(ITEMS)
+        items["/gegenstand/XXVIII/EU/600"] = page(600, "12399/26", self.MULTILINGUAL_TITLE, procedures=(CASE,),
+                                                  marking=marking, file=file, doktyp="EUST", group=False,
+                                                  language="mehrsprachig")
+        rows = ROWS + [row(600, "12399/26 ", self.MULTILINGUAL_TITLE, "EUST")]
+        return items, searches(rows)
+
+    def test_public_multilingual_copy_keeps_its_file_link_on_the_version(self):
+        """7 December 2026: a public multilingual document linked only to its item page, because file
+        links were kept for English copies only. The address is now kept on the version, marked "mul"."""
+        items, found = self.multilingual_items()
+        batch, _, _, client = self.run_at(items=items, found=found)
+        view = self.store.view()
+        version = view["version"]["ST 12399/2026 INIT"]
+        pdf = at.ROOT + "/dokument/XXVIII/EU/600/imfname_2.pdf"
+        self.assertEqual((version["access"], version["at_file_link"], version["at_file_language"]),
+                         ("public", pdf, "mul"))
+        # The fact's evidence is the item page; the file is only a link and never a release.
+        facts = [(ev.url, data) for kind, key, ev, data in batch.facts
+                 if kind == "version" and key == "ST 12399/2026 INIT"]
+        self.assertEqual([url for url, _ in facts], [at.ITEM.format(gp="XXVIII", inr=600)])
+        self.assertEqual(facts[0][1]["at_file_link"], pdf)
+        # No language is invented for it: no language fact (so no edition and no "new language" event),
+        # and nothing for the indexer to download.
+        self.assertFalse([k for k in view["language"] if k.startswith("ST 12399/2026 ")])
+        self.assertFalse([k for k in files(view) if k.startswith("ST 12399/2026 ")])
+        self.assertFalse([c for c in client.calls if "/dokument/" in c[1]])
+        # English, German and restricted copies keep their version facts without a file link.
+        for key in ("ST 12345/2026 INIT", "WK 900/2026 INIT"):
+            self.assertNotIn("at_file_link", view["version"][key])
+            self.assertNotIn("at_file_language", view["version"][key])
+        self.assertEqual(view["language"]["ST 12345/2026 INIT@en"]["at_file_link"],
+                         at.ROOT + "/dokument/XXVIII/EU/200/imfname_2.pdf")
+
+    def test_restricted_multilingual_copy_gets_no_file_link(self):
+        for marking, file in (("LIMITE", True), ("PUBLIC", False), (None, True)):
+            with self.subTest(marking=marking, file=file):
+                self.tearDown()
+                self.setUp()
+                items, found = self.multilingual_items(marking, file)
+                self.run_at(items=items, found=found)
+                version = self.store.view()["version"]["ST 12399/2026 INIT"]
+                self.assertNotEqual(version["access"], "public")
+                self.assertNotIn("at_file_link", version)
+                self.assertNotIn("at_file_language", version)
+
+    @staticmethod
+    def without_language_check(page):
+        """The item as it was cached before multilingual copies were recognised."""
+        old = json.loads(at.dump_item(page))
+        for key in ("multilingual", "languages_checked"):
+            old.pop(key)
+        for c in old["copies"]:
+            c.pop("multilingual")
+        return at.load_item(json.dumps(old))
+
+    def test_item_cached_before_multilingual_copies_is_read_once_more(self):
+        items, _ = self.multilingual_items()
+        page = at.item(items["/gegenstand/XXVIII/EU/600"], at.ITEM.format(gp="XXVIII", inr=600))
+        self.assertTrue(page.multilingual and page.languages_checked)
+        cached = self.without_language_check(page)  # an entry written before 7 December 2026 still loads
+        self.assertFalse(cached.multilingual or cached.languages_checked)
+        settings = at.AtSettings(mode="live", max_requests=100, max_items=50)
+        transport = at.Transport(Batch(observed=T0), settings, client=object(), cache={page.url: (T0, cached)},
+                                 now=NOW)
+        self.assertIsNone(transport.cached(page.url))  # a public file in no known language: read again
+        # Items whose public copies all have a known language, or that show nothing public, are not.
+        for inr in (200, 100):
+            known = self.without_language_check(at.item(ITEMS[f"/gegenstand/XXVIII/EU/{inr}"],
+                                                         at.ITEM.format(gp="XXVIII", inr=inr)))
+            transport.cache[known.url] = (T0, known)
+            self.assertIs(transport.cached(known.url), known)
+        # Without budget, the cached item is used as it is rather than kept waiting.
+        spent = at.Transport(Batch(observed=T0), at.AtSettings(mode="live", max_requests=100, max_items=0),
+                             client=object(), cache={page.url: (T0, cached)}, now=NOW)
+        self.assertIs(spent.item(page.url), cached)
+
+    def test_processed_multilingual_case_document_is_read_again_once_in_the_next_run(self):
+        items, found = self.multilingual_items()
+        self.run_at(items=items, found=found)
+        url = at.ITEM.format(gp="XXVIII", inr=600)
+        queue = at.load_queue(self.store.db)
+        fetched, page = queue.cache[url]
+        queue.cache[url] = (fetched, self.without_language_check(page))
+        queue.dirty_cache.add(url)
+        with self.store.db:
+            at.save_queue(self.store.db, queue)
+        get = at.ROOT + "/gegenstand/XXVIII/EU/600?json=TRUE"
+        batch, outcome, _, client = self.run_at(historical=False, items=items, found=found)
+        self.assertEqual([c[1] for c in client.calls if c[0] == "GET"].count(get), 1)
+        self.assertEqual(outcome.queue.pending[CASE, url].state, "processed")
+        links = {key: data.get("at_file_link") for kind, key, _, data in batch.facts if kind == "version"}
+        self.assertEqual(links["ST 12399/2026 INIT"], at.ROOT + "/dokument/XXVIII/EU/600/imfname_2.pdf")
+        _, _, _, client = self.run_at(historical=False, items=items, found=found)
         self.assertNotIn(get, [c[1] for c in client.calls if c[0] == "GET"])
 
 

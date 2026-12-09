@@ -58,9 +58,9 @@ export function evidenceLink(value: string | null | undefined) {
   }
 }
 /**
- * The address of a public English PDF in the Austrian Parliament's EU database, as its item page lists
- * it (https://www.parlament.gv.at/dokument/XXVIII/EU/105993/imfname_11708943.pdf). Only linked, never
- * fetched; any other host, path, query or file type gives null.
+ * The address of a public English or multilingual PDF in the Austrian Parliament's EU database, as its
+ * item page lists it (https://www.parlament.gv.at/dokument/XXVIII/EU/105993/imfname_11708943.pdf). Only
+ * linked, never fetched; any other host, path, query or file type gives null.
  */
 export function austrianFileLink(value: string | null | undefined) {
   if (!value) return null;
@@ -79,6 +79,54 @@ export function austrianFileLink(value: string | null | undefined) {
     return null;
   }
 }
+/** A public PDF in the Austrian EU database: an English copy, or one in several languages ("mul"). */
+export type AustrianFile = { url: string; language: "en" | "mul" };
+
+/**
+ * The PDF to link for each version, from rows of monitor_source_files: the English copy before a
+ * multilingual one, and among several the first row. Every address is validated again; any other
+ * language gives nothing (a German copy keeps the link to its item page).
+ */
+export function austrianFiles(
+  rows: {
+    version_id: string | null;
+    language: string | null;
+    url: string | null;
+  }[],
+) {
+  const files = new Map<string, AustrianFile>();
+  for (const r of rows) {
+    const language =
+      r.language === "en" || r.language === "mul" ? r.language : null;
+    const url = language ? austrianFileLink(r.url) : null;
+    if (!r.version_id || !language || !url) continue;
+    const known = files.get(r.version_id);
+    if (!known || (known.language === "mul" && language === "en"))
+      files.set(r.version_id, { url, language });
+  }
+  return files;
+}
+
+/** The chip, accessible name and tooltip of a direct link to a PDF in the Austrian EU database. */
+export function austrianFileLabel(file: AustrianFile, id: string) {
+  const source = "Offentlig ifølge Østrigs parlaments EU-database. ";
+  return file.language === "en"
+    ? {
+        chip: "EN · AT",
+        aria:
+          "Åbn PDF på engelsk – " + id + " – i Østrigs parlaments EU-database",
+        title: source + "Linket åbner den engelske PDF dér.",
+      }
+    : {
+        chip: "PDF · AT",
+        aria:
+          "Åbn flersproget PDF – " + id + " – i Østrigs parlaments EU-database",
+        title:
+          source +
+          "Linket åbner PDF'en dér. Databasen angiver filen som flersproget.",
+      };
+}
+
 /**
  * The address of a Commission proposal's status sheet on eu.dk, as the collector derives it from
  * Folketingets åbne data (https://www.eu.dk/samling/20261/kommissionsforslag/kom(2026)0590/index.htm).

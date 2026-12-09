@@ -40,6 +40,9 @@ a file shown by the Parliament is recorded as a weak public assertion without a 
 For a public English copy the address of the Parliament's PDF (/dokument/{GP}/EU/{nr}/....pdf, as the
 item page lists it) is kept as `at_file_link`, so the site can link to it. It is never requested, and it
 is not the language fact's `url`, so the indexer never downloads it. German copies get no file link.
+A public multilingual copy ("mehrsprachig", for example the Council's transmission of a national
+parliament's opinion) names no single language and has no language fact; its address is kept as
+`at_file_link` with `at_file_language` "mul" (ISO 639-2: multiple languages) on the version fact.
 
 Sessions: an item page lists the body's sessions that the document was distributed for. An official
 agenda (CM) that lists a confirmed case document confirms that the case was on that session's agenda.
@@ -341,6 +344,8 @@ class Copy:
     file_shown: bool
     # The file's address on parlament.gv.at, for a link only: the adapter never reads the file.
     file_link: str | None = None
+    # The source gives the language as "mehrsprachig": one file in several languages.
+    multilingual: bool = False
 
 
 @dataclass
@@ -370,6 +375,10 @@ class Item:
     file_link: str | None = None
     # False for an item cached before file links were parsed; such a public item is read once more.
     file_link_checked: bool = False
+    multilingual: bool = False
+    # False for an item cached before multilingual copies were recognised (December 2026); an item with a
+    # public copy in no known language is read once more.
+    languages_checked: bool = False
 
     @property
     def is_agenda(self):
@@ -410,6 +419,12 @@ def _language(value):
     return LANGUAGES.get(first)
 
 
+def _multilingual(value):
+    """"mehrsprachig": one file in several languages, for example a Council cover note with a national
+    parliament's opinion in its own language (ST 16880/26, observed 7 December 2026)."""
+    return ((value or "").strip().lower().split() or [""])[0] == "mehrsprachig"
+
+
 def _entry(relation, number_text, link):
     ref = number(number_text or "")
     return {"relation": relation, "number": text(number_text), "key": ref.key if ref else None,
@@ -438,7 +453,7 @@ def item(payload, url):
         copies.append(Copy(ref, s.get("zitation"), ITEM.format(gp=c.get("gp_code"), inr=inr), text(s.get("title")),
                            _language(s.get("language")), s.get("classification"), day(s.get("date")),
                            day(s.get("arrival_date")), s.get("arrival_from"), _file_shown(s.get("document")),
-                           _file_link(s.get("document"))))
+                           _file_link(s.get("document")), multilingual=_multilingual(s.get("language"))))
     related = []
     for name in ("reference", "referenced", "council", "proposal"):
         for e in ((c.get(name) or {}).get("entries") or []):
@@ -475,6 +490,8 @@ def item(payload, url):
         same_session=same,
         file_link=_file_link(document),
         file_link_checked=True,
+        multilingual=_multilingual(c.get("language")),
+        languages_checked=True,
     )
 
 
@@ -591,6 +608,9 @@ def record(batch, copy, case, confidence, basis, page):
         }
         if page.agenda_refs:
             extra["at_agenda_references"] = [e["key"] or e["number"] for e in page.agenda_refs]
+    # A public multilingual copy has no language fact, so the address of its PDF is kept on the version
+    # fact, marked "mul". Like the English link it is never requested and is not a `url`.
+    multilingual = bool(public and copy.multilingual and copy.file_link)
     batch.document(
         copy.ref,
         ev,
@@ -603,6 +623,8 @@ def record(batch, copy, case, confidence, basis, page):
         at_received=copy.received,
         at_sender=copy.sender,
         at_file_shown=copy.file_shown,
+        at_file_link=copy.file_link if multilingual else None,
+        at_file_language="mul" if multilingual else None,
         **extra,
     )
     if copy.language:
@@ -656,7 +678,7 @@ def copies_of(page, row_ref):
     """The item's own copy and the versions/languages of the same base document on the item page."""
     own = (
         [Copy(page.ref, page.zitation, page.url, page.title, page.language, page.marking, page.date,
-              page.received, page.sender, page.file_shown, page.file_link)]
+              page.received, page.sender, page.file_shown, page.file_link, page.multilingual)]
         if page.ref
         else []
     )
@@ -668,11 +690,13 @@ def copies_of(page, row_ref):
 
 
 def _without_links(page):
-    """An item cached before file links were parsed that shows a public file: it is read once more, so
-    the address of a public English PDF can be kept."""
-    return not page.file_link_checked and any(
-        c.file_shown and c.marking == "PUBLIC" for c in [page, *page.copies]
-    )
+    """An item cached before file links were parsed that shows a public file, or cached before
+    multilingual copies were recognised that shows a public file in no known language: it is read once
+    more, so the address of a public English or multilingual PDF can be kept."""
+    public = [c for c in [page, *page.copies] if c.file_shown and c.marking == "PUBLIC"]
+    if not page.file_link_checked and public:
+        return True
+    return not page.languages_checked and any(c.language is None for c in public)
 
 
 class Transport:
@@ -1406,7 +1430,8 @@ def revisit_items(queue, case, now, settings):
 
     A case document whose cached item was read before file links were parsed, and that shows a
     public file, also returns to the queue (origin "links"): otherwise it would keep the link to the
-    item page until the revisit interval, because a processed row is not read again before that."""
+    item page until the revisit interval, because a processed row is not read again before that. The
+    same applies once to an item cached before multilingual copies were recognised (see _without_links)."""
     old = (now - timedelta(days=settings.item_revisit_days)).isoformat()
     retry = (now - timedelta(days=settings.revisit_days)).isoformat()
     for (c, url), entry in queue.pending.items():
