@@ -94,7 +94,6 @@ function Navigation({
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup className="gap-1 px-2 py-2">
-          <SidebarGroupLabel>Sager i Rådet</SidebarGroupLabel>
           <SidebarMenu>
             {entry(menu[0])}
           </SidebarMenu>
@@ -161,6 +160,7 @@ export function Shell({
 }) {
   const path = usePathname();
   const id = path.startsWith("/sag/") ? decodeURIComponent(path.slice(5)) : "";
+  const isOverview = path === "/" || path === "/sager";
   const name = id
     ? (items.find((c) => c.id === id)?.name ?? caseName(id))
     : (menu.find(([h]) => h === path)?.[1] ?? "Mine sager");
@@ -182,12 +182,14 @@ export function Shell({
             className="ms-auto shrink-0 text-xs whitespace-nowrap text-muted-foreground"
           />
         </header>
-        {/* The case page lays out its own full-width header and body; other pages get the padding. */}
         <main
           id="indhold"
           className={
-            "mx-auto w-full px-4 py-6 sm:px-6 lg:px-8 lg:py-8 " +
-            (id ? "max-w-7xl" : "max-w-[52rem] space-y-6")
+            "mx-auto w-full " +
+            (isOverview
+              ? "max-w-[1600px] space-y-7 px-4 py-6 md:px-12 md:py-10"
+              : "px-4 py-6 sm:px-6 lg:px-8 lg:py-8 " +
+                (id ? "max-w-7xl" : "max-w-[52rem] space-y-6"))
           }
         >
           {children}

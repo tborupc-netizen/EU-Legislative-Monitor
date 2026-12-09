@@ -61,14 +61,14 @@ export function CaseHeader({
   const ref = id.match(/^(\d+)\/(\d+)\(/);
   const alias = ref ? ref[1] + "_" + Number(ref[2]) : "";
   return (
-    <header className="panel flex flex-col gap-4 px-5 pt-5">
+    <header className="flex min-w-0 flex-col gap-5">
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div className="flex min-w-0 flex-col gap-2">
           <div>
             <StatusPill details={c.details} />
           </div>
           <h1
-            className="line-clamp-2"
+            className="line-clamp-2 text-[clamp(24px,3vw,32px)] leading-[1.2]"
             title={c.title ?? undefined}
           >
             {heading}

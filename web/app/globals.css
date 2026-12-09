@@ -38,11 +38,11 @@
   --color-sidebar-border: #e5e7eb;
   --color-sidebar-ring: #2563eb;
 
-  --color-brand-mark: #a6192e;
+  --color-brand-mark: #14584e;
   --color-brand: var(--color-brand-mark);
   --color-warning-ink: #92400e;
-  --color-brand-tint: var(--color-secondary);
-  --color-brand-ink: var(--color-primary);
+  --color-brand-tint: oklch(0.93 0.025 170);
+  --color-brand-ink: oklch(0.32 0.07 170);
   --color-phase-current: #32718f;
   --color-ink-2: var(--color-sidebar-foreground);
   --color-faint: var(--color-muted-foreground);
@@ -53,8 +53,8 @@
   --color-spine: var(--color-border);
   --color-surface-subtle: var(--color-sidebar);
   --color-surface-hover: var(--color-secondary);
-  --color-surface-next: var(--color-sidebar);
-  --color-next-ink: var(--color-ink-2);
+  --color-surface-next: oklch(0.96 0.02 170);
+  --color-next-ink: oklch(0.36 0.07 170);
   --color-series-st: #dbeafe;
   --color-series-st-ink: #1e40af;
   --color-series-wk: #ffedd5;
@@ -91,7 +91,11 @@
   --color-sidebar-foreground: #e4e4e7;
   --color-sidebar-border: #27272a;
   --color-phase-current: #7dd3fc;
-  --color-brand: #fda4af;
+  --color-brand: #81c9b8;
+  --color-brand-tint: #1d3832;
+  --color-brand-ink: #b6e4d7;
+  --color-surface-next: #152e28;
+  --color-next-ink: #b6e4d7;
   --color-warning-ink: #fcd34d;
   --color-series-st: #172554;
   --color-series-st-ink: #bfdbfe;
@@ -192,12 +196,12 @@
     @apply grid gap-1.5 text-sm font-medium;
   }
   .tabs {
-    @apply flex flex-wrap gap-x-5 tab:gap-x-7;
+    @apply flex flex-wrap gap-x-5 border-b tab:gap-x-7;
   }
   .tabs a {
     @apply -mb-px border-b-2 border-transparent py-3 text-sm text-muted-foreground hover:text-foreground;
   }
   .tabs a[aria-current="page"] {
-    @apply border-primary font-semibold text-brand-ink;
+    @apply border-brand font-semibold text-brand-ink;
   }
 }
