@@ -7,7 +7,7 @@ import {
   Sun,
   LayoutGrid,
   Plus,
-  Settings2,
+  Settings,
   Folder,
   Pin,
   UserRound,
@@ -27,17 +27,27 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
 import { caseName, caseUrl } from "@/lib/format";
 import { LinkPending } from "@/components/link-pending";
 import { TOPBAR_END } from "@/components/topbar";
 const menu = [
   ["/sager", "Mine sager", LayoutGrid],
   ["/tilfoej", "Tilføj sag", Plus],
-  ["/indstillinger", "Indstillinger", Settings2],
+  ["/indstillinger", "Indstillinger", Settings],
 ] as const;
 type Item = { id: string; name: string };
+const hoverClass =
+  "rounded-md outline-none transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring";
 const itemClass =
-  "h-8 gap-2 rounded-md px-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground";
+  hoverClass + " h-8 gap-2 px-2 text-sm text-sidebar-foreground group-data-[collapsible=icon]:w-full! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:[&>span]:sr-only";
 
 function toggleTheme() {
   const dark = document.documentElement.classList.toggle("dark");
@@ -56,14 +66,14 @@ function Navigation({
     { setOpenMobile } = useSidebar();
   const active = (href: string) =>
     path === href || (href === "/sager" && path === "/");
-  function entry([href, label, Icon]: (typeof menu)[number], extra = "") {
+  function entry([href, label, Icon]: (typeof menu)[number]) {
     return (
       <SidebarMenuItem key={href}>
         <SidebarMenuButton
           tooltip={label}
           asChild
           isActive={active(href)}
-          className={itemClass + " " + extra}
+          className={itemClass}
         >
           <Link
             href={href}
@@ -80,16 +90,20 @@ function Navigation({
   }
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="min-h-16 flex-row items-center gap-2 px-4 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:px-2">
-        <Link href="/sager" aria-label="EU-monitor – mine sager" className="flex min-w-0 flex-1 items-center gap-2">
+      <SidebarHeader className="min-h-16 flex-row items-center gap-1 p-2 group-data-[collapsible=icon]:justify-center">
+        <Link
+          href="/sager"
+          aria-label="EU-monitor – mine sager"
+          onClick={() => setOpenMobile(false)}
+          className={hoverClass + " flex min-w-0 flex-1 items-center gap-2 p-2 group-data-[collapsible=icon]:flex-none group-data-[collapsible=icon]:p-1.5"}
+        >
           <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-brand-mark text-white">
             <Landmark size={18} aria-hidden="true" />
           </span>
           <strong className="text-sm font-semibold text-foreground group-data-[collapsible=icon]:hidden">EU-monitor</strong>
         </Link>
         <SidebarTrigger
-          className="shrink-0 text-muted-foreground"
-          title="Skift sidepanel"
+          className="shrink-0 text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:hidden"
         />
       </SidebarHeader>
       <SidebarContent>
@@ -100,7 +114,7 @@ function Navigation({
           <SidebarGroupLabel className="mt-3">
             Fulgte sager
           </SidebarGroupLabel>
-          <SidebarMenu className="gap-0.5">
+          <SidebarMenu className="gap-1">
             {items.map((c) => (
               <SidebarMenuItem key={c.id}>
                 <SidebarMenuButton
@@ -121,12 +135,12 @@ function Navigation({
                 </SidebarMenuButton>
               </SidebarMenuItem>
             ))}
-            {entry(menu[1], "text-muted-foreground")}
+            {entry(menu[1])}
           </SidebarMenu>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="gap-0.5 border-t px-2.5 pt-3 pb-4 group-data-[collapsible=icon]:px-2">
-        <SidebarMenu className="gap-0.5">
+      <SidebarFooter className="gap-1 border-t border-sidebar-border p-2">
+        <SidebarMenu className="gap-1">
           {menu.slice(2).map((m) => entry(m))}
           <SidebarMenuItem>
             <SidebarMenuButton onClick={toggleTheme} className={itemClass} tooltip="Skift tema" aria-label="Skift tema">
@@ -147,6 +161,36 @@ function Navigation({
     </Sidebar>
   );
 }
+function PageHeader({ name, isOverview }: { name: string; isOverview: boolean }) {
+  const { state } = useSidebar();
+  return (
+    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-2 border-b bg-background px-4 sm:px-6 lg:px-8">
+      <SidebarTrigger
+        className={"-ml-1 shrink-0 text-muted-foreground " + (state === "expanded" ? "md:hidden" : "")}
+      />
+      <span className="mr-2 h-4 shrink-0 border-l" aria-hidden="true" />
+      <Breadcrumb aria-label="Brødkrummesti" className="min-w-0">
+        <BreadcrumbList className="flex-nowrap">
+          {isOverview ? (
+            <BreadcrumbItem><BreadcrumbPage>EU-monitor</BreadcrumbPage></BreadcrumbItem>
+          ) : (
+            <>
+              <BreadcrumbItem className="hidden shrink-0 sm:block">
+                <BreadcrumbLink asChild><Link href="/sager">EU-monitor</Link></BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator className="hidden sm:block" />
+              <BreadcrumbItem className="min-w-0">
+                <BreadcrumbPage className="truncate" title={name}>{name}</BreadcrumbPage>
+              </BreadcrumbItem>
+            </>
+          )}
+        </BreadcrumbList>
+      </Breadcrumb>
+      <div id={TOPBAR_END} className="ms-auto shrink-0 text-xs whitespace-nowrap text-muted-foreground" />
+    </header>
+  );
+}
+
 export function Shell({
   items,
   email,
@@ -171,17 +215,7 @@ export function Shell({
         <a href="#indhold" className="sr-only focus:not-sr-only">
           Gå til indhold
         </a>
-        <header className="flex min-h-16 items-center gap-3 border-b px-4 md:px-8">
-          {/* On phones the sidebar is a drawer, so it needs an opener outside it. */}
-          <SidebarTrigger className="md:hidden" />
-          <span className="h-4 border-l" aria-hidden="true" />
-          <span className="truncate text-sm font-medium">{name}</span>
-          {/* A page puts its own status here, e.g. the case's last update (components/topbar.tsx). */}
-          <div
-            id={TOPBAR_END}
-            className="ms-auto shrink-0 text-xs whitespace-nowrap text-muted-foreground"
-          />
-        </header>
+        <PageHeader name={name} isOverview={isOverview} />
         <main
           id="indhold"
           className={

@@ -1,5 +1,18 @@
 """Run Chromium against the production build, real Supabase Auth and an imported checkpoint."""
 
+        crumbs = page.get_by_role("navigation", name="Brødkrummesti")
+        expect(crumbs.locator('[aria-current="page"]')).to_have_text("EU-monitor")
+        add_case = page.locator('a[data-sidebar="menu-button"][href="/tilfoej"]')
+        brand = page.get_by_role("link", name="EU-monitor – mine sager")
+        for link in (add_case, brand):
+            link.hover()
+            expect(link).to_have_css("background-color", "rgb(244, 244, 245)")
+        page.get_by_role("button", name="Fold sidebjælken sammen").click()
+        page.get_by_role("banner").get_by_role("button", name="Fold sidebjælken ud").click()
+        page.goto("/tilfoej")
+        expect(crumbs.locator('[aria-current="page"]')).to_have_text("Tilføj sag")
+        crumbs.get_by_role("link", name="EU-monitor").click()
+        expect(page).to_have_url(re.compile(r"/sager$"))
 import argparse
 import json
 import os
@@ -436,6 +449,9 @@ def run(args):
             "Mobile page has horizontal overflow"
         )
         snapshot(page, args.screenshots, "mobil")
+        page.get_by_role("button", name="Åbn navigation").click()
+        page.get_by_role("dialog").get_by_role("link", name="EU-monitor – mine sager").click()
+        expect(page.get_by_role("dialog")).to_have_count(0)
         router_cache_isolation(page, first, second)
         page.goto("/indstillinger")
         page.get_by_role("button", name="Log ud").click()
