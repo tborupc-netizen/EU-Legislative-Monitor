@@ -1,18 +1,5 @@
 """Run Chromium against the production build, real Supabase Auth and an imported checkpoint."""
 
-        crumbs = page.get_by_role("navigation", name="Brødkrummesti")
-        expect(crumbs.locator('[aria-current="page"]')).to_have_text("EU-monitor")
-        add_case = page.locator('a[data-sidebar="menu-button"][href="/tilfoej"]')
-        brand = page.get_by_role("link", name="EU-monitor – mine sager")
-        for link in (add_case, brand):
-            link.hover()
-            expect(link).to_have_css("background-color", "rgb(244, 244, 245)")
-        page.get_by_role("button", name="Fold sidebjælken sammen").click()
-        page.get_by_role("banner").get_by_role("button", name="Fold sidebjælken ud").click()
-        page.goto("/tilfoej")
-        expect(crumbs.locator('[aria-current="page"]')).to_have_text("Tilføj sag")
-        crumbs.get_by_role("link", name="EU-monitor").click()
-        expect(page).to_have_url(re.compile(r"/sager$"))
 import argparse
 import json
 import os
@@ -418,6 +405,19 @@ def run(args):
         login(page, first)
         expect(page.get_by_text(CUSTOMS, exact=True).first).to_be_visible()
         snapshot(page, args.screenshots, "overblik")
+        crumbs = page.get_by_role("navigation", name="Brødkrummesti")
+        expect(crumbs.locator('[aria-current="page"]')).to_have_text("EU-monitor")
+        add_case = page.locator('a[data-sidebar="menu-button"][href="/tilfoej"]')
+        brand = page.get_by_role("link", name="EU-monitor – mine sager")
+        for link in (add_case, brand):
+            link.hover()
+            expect(link).to_have_css("background-color", "rgb(244, 244, 245)")
+        page.get_by_role("button", name="Fold sidebjælken sammen").click()
+        page.get_by_role("banner").get_by_role("button", name="Fold sidebjælken ud").click()
+        page.goto("/tilfoej")
+        expect(crumbs.locator('[aria-current="page"]')).to_have_text("Tilføj sag")
+        crumbs.get_by_role("link", name="EU-monitor").click()
+        expect(page).to_have_url(re.compile(r"/sager$"))
         theme = page.get_by_role("button", name="Skift tema")
         theme.click()
         expect(page.locator("html")).to_have_class("dark")
