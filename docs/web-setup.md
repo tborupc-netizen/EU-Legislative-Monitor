@@ -27,10 +27,13 @@ For at afprøve produktionsbygget lokalt køres `npm run build` og derefter `npm
 |---|---|---|
 | HvemSigerEU | `NEXT_PUBLIC_HVEMSIGEREU_URL` | `https://hvemsigereu.vercel.app/` |
 | NextEU | `NEXT_PUBLIC_NEXTEU_URL` | `https://nexteu.vercel.app/` |
-| TrackEU | `NEXT_PUBLIC_TRACKEU_URL` | `https://eu-legislative-monitor.vercel.app/` |
+| TrackEU | `NEXT_PUBLIC_TRACKEU_URL` | `https://trackeu.vercel.app/` |
 
-Adresserne indlæses ved build. TrackEU bruger den eksisterende adresse,
-indtil produktejeren har godkendt og verificeret en eventuel ny adresse.
+Adresserne indlæses ved build. Standardadressen for TrackEU er `https://trackeu.vercel.app/`.
+
+## Fælles konto
+
+Se [I4–I5 og produktionsvejledningen](shared-account.md) for invitation, nulstilling og login i søsterapps.
 
 ## Sager og operatøradgang
 

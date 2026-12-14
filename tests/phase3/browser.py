@@ -423,7 +423,7 @@ def run(args):
         for app, url in zip(apps.all(), (
             "https://hvemsigereu.vercel.app/",
             "https://nexteu.vercel.app/",
-            "https://eu-legislative-monitor.vercel.app/",
+            "https://trackeu.vercel.app/",
         )):
             expect(app).to_have_attribute("href", url)
             assert app.get_attribute("target") is None

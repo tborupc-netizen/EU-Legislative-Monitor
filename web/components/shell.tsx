@@ -141,12 +141,20 @@ function Navigation({
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
-        <div className="flex items-center gap-2 px-2.5 py-[7px] text-[13px] text-muted-foreground group-data-[collapsible=icon]:px-2">
+        <Link
+          href="/konto"
+          prefetch={false}
+          aria-label="Min konto"
+          title="Min konto"
+          aria-current={active("/konto") ? "page" : undefined}
+          onClick={() => setOpenMobile(false)}
+          className={hoverClass + " flex items-center gap-2 px-2.5 py-[7px] text-[13px] text-muted-foreground group-data-[collapsible=icon]:px-2"}
+        >
           <UserRound className="size-4 shrink-0" aria-hidden="true" />
           <span className="truncate group-data-[collapsible=icon]:hidden">
             {email}
           </span>
-        </div>
+        </Link>
       </SidebarFooter>
     </Sidebar>
   );
@@ -197,7 +205,7 @@ export function Shell({
   const isOverview = path === "/" || path === "/sager";
   const name = id
     ? (items.find((c) => c.id === id)?.name ?? caseName(id))
-    : (menu.find(([h]) => h === path)?.[1] ?? "Mine sager");
+    : (path === "/konto" ? "Min konto" : menu.find(([h]) => h === path)?.[1] ?? "Mine sager");
   return (
     <SidebarProvider>
       <Navigation items={items} email={email} start={start} />

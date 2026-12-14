@@ -14,7 +14,7 @@ export const CURRENT_APP: AppKey = "trackeu";
 export const DEFAULT_APP_URLS: Record<AppKey, string> = {
   hvemsigereu: "https://hvemsigereu.vercel.app/",
   nexteu: "https://nexteu.vercel.app/",
-  trackeu: "https://eu-legislative-monitor.vercel.app/"
+  trackeu: "https://trackeu.vercel.app/"
 };
 
 export function getApps(): AppLink[] {

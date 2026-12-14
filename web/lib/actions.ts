@@ -8,7 +8,7 @@ import { eventCategories } from "./requests";
 
 export async function logout() {
   const db = await getClient();
-  const { error } = await db.auth.signOut();
+  const { error } = await db.auth.signOut({ scope: "local" });
   if (error) throw Error("Kunne ikke afslutte sessionen");
   // Clears the tab's client router cache, so no private page survives the logout.
   revalidatePath("/", "layout");
