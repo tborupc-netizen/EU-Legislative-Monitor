@@ -406,17 +406,43 @@ def run(args):
         expect(page.get_by_text(CUSTOMS, exact=True).first).to_be_visible()
         snapshot(page, args.screenshots, "overblik")
         crumbs = page.get_by_role("navigation", name="Brødkrummesti")
-        expect(crumbs.locator('[aria-current="page"]')).to_have_text("EU-monitor")
+        expect(crumbs.locator('[aria-current="page"]')).to_have_text("TrackEU")
         add_case = page.locator('a[data-sidebar="menu-button"][href="/tilfoej"]')
-        brand = page.get_by_role("link", name="EU-monitor – mine sager")
-        for link in (add_case, brand):
-            link.hover()
-            expect(link).to_have_css("background-color", "rgb(244, 244, 245)")
+        switcher = page.get_by_role("button", name="TrackEU – skift applikation")
+        for item in (add_case, switcher):
+            item.hover()
+            expect(item).to_have_css("background-color", "rgb(244, 244, 245)")
+        switcher.focus()
+        page.keyboard.press("Enter")
+        apps = page.get_by_role("menu").get_by_role("menuitem")
+        expect(apps).to_have_text([
+            "HvemSigerEUFolketinget og EU-Parlamentet",
+            "NextEUKommende EU-lovgivning",
+            "TrackEULovgivningsarbejdet i Rådet",
+        ])
+        for app, url in zip(apps.all(), (
+            "https://hvemsigereu.vercel.app/",
+            "https://nexteu.vercel.app/",
+            "https://eu-legislative-monitor.vercel.app/",
+        )):
+            expect(app).to_have_attribute("href", url)
+            assert app.get_attribute("target") is None
+        expect(apps.last).to_have_attribute("aria-current", "page")
+        expect(apps.last.locator('[aria-label="Aktiv"]')).to_be_visible()
+        page.keyboard.press("Home")
+        expect(apps.first).to_be_focused()
+        page.keyboard.press("ArrowDown")
+        expect(apps.nth(1)).to_be_focused()
+        page.keyboard.press("Escape")
+        expect(switcher).to_be_focused()
         page.get_by_role("button", name="Fold sidebjælken sammen").click()
+        switcher.click()
+        expect(page.get_by_role("menu")).to_have_attribute("data-side", "right")
+        page.keyboard.press("Escape")
         page.get_by_role("banner").get_by_role("button", name="Fold sidebjælken ud").click()
         page.goto("/tilfoej")
         expect(crumbs.locator('[aria-current="page"]')).to_have_text("Tilføj sag")
-        crumbs.get_by_role("link", name="EU-monitor").click()
+        crumbs.get_by_role("link", name="TrackEU").click()
         expect(page).to_have_url(re.compile(r"/sager$"))
         theme = page.get_by_role("button", name="Skift tema")
         theme.click()
@@ -450,8 +476,14 @@ def run(args):
         )
         snapshot(page, args.screenshots, "mobil")
         page.get_by_role("button", name="Åbn navigation").click()
-        page.get_by_role("dialog").get_by_role("link", name="EU-monitor – mine sager").click()
-        expect(page.get_by_role("dialog")).to_have_count(0)
+        mobile_nav = page.get_by_role("dialog")
+        mobile_nav.get_by_role("button", name="TrackEU – skift applikation").click()
+        expect(page.get_by_role("menu").get_by_role("menuitem")).to_have_count(3)
+        page.keyboard.press("Escape")
+        expect(page.get_by_role("menu")).to_have_count(0)
+        expect(mobile_nav).to_be_visible()
+        mobile_nav.get_by_role("link", name="Mine sager").click()
+        expect(mobile_nav).to_have_count(0)
         router_cache_isolation(page, first, second)
         page.goto("/indstillinger")
         page.get_by_role("button", name="Log ud").click()

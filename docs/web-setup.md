@@ -1,4 +1,4 @@
-# Opsætning af webapplikationen
+# Opsætning af TrackEU
 
 ## Lokalt med Supabase
 
@@ -18,6 +18,19 @@ npm run dev
 ```
 
 For at afprøve produktionsbygget lokalt køres `npm run build` og derefter `npm start`. Den låste pakkeversion og `components.json` hører til i `web/`. Komponenterne i `components/ui` er hentet fra shadcn/ui’s officielle New York-register og tilpasset danske skærmlæsertekster og mobilnavigation. [shadcn/ui](https://ui.shadcn.com/)
+
+## App-skifteren
+
+Øverst i sidebjælken skifter du mellem HvemSigerEU, NextEU og TrackEU i samme fane.
+
+| Applikation | Valgfri miljøvariabel | Standardadresse |
+|---|---|---|
+| HvemSigerEU | `NEXT_PUBLIC_HVEMSIGEREU_URL` | `https://hvemsigereu.vercel.app/` |
+| NextEU | `NEXT_PUBLIC_NEXTEU_URL` | `https://nexteu.vercel.app/` |
+| TrackEU | `NEXT_PUBLIC_TRACKEU_URL` | `https://eu-legislative-monitor.vercel.app/` |
+
+Adresserne indlæses ved build. TrackEU bruger den eksisterende adresse,
+indtil produktejeren har godkendt og verificeret en eventuel ny adresse.
 
 ## Sager og operatøradgang
 

@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Landmark,
   Moon,
   Sun,
   LayoutGrid,
@@ -36,6 +35,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { caseName, caseUrl } from "@/lib/format";
+import { AppSwitcher } from "@/components/app-switcher";
 import { LinkPending } from "@/components/link-pending";
 import { TOPBAR_END } from "@/components/topbar";
 const menu = [
@@ -63,7 +63,7 @@ function Navigation({
   start?: string;
 }) {
   const path = usePathname(),
-    { setOpenMobile } = useSidebar();
+    { isMobile, state, setOpenMobile } = useSidebar();
   const active = (href: string) =>
     path === href || (href === "/sager" && path === "/");
   function entry([href, label, Icon]: (typeof menu)[number]) {
@@ -91,17 +91,7 @@ function Navigation({
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="min-h-16 flex-row items-center gap-1 p-2 group-data-[collapsible=icon]:justify-center">
-        <Link
-          href="/sager"
-          aria-label="EU-monitor – mine sager"
-          onClick={() => setOpenMobile(false)}
-          className={hoverClass + " flex min-w-0 flex-1 items-center gap-2 p-2 group-data-[collapsible=icon]:flex-none group-data-[collapsible=icon]:p-1.5"}
-        >
-          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-brand-mark text-white">
-            <Landmark size={18} aria-hidden="true" />
-          </span>
-          <strong className="text-sm font-semibold text-foreground group-data-[collapsible=icon]:hidden">EU-monitor</strong>
-        </Link>
+        <AppSwitcher collapsed={!isMobile && state === "collapsed"} />
         <SidebarTrigger
           className="shrink-0 text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:hidden"
         />
@@ -172,11 +162,11 @@ function PageHeader({ name, isOverview }: { name: string; isOverview: boolean })
       <Breadcrumb aria-label="Brødkrummesti" className="min-w-0">
         <BreadcrumbList className="flex-nowrap">
           {isOverview ? (
-            <BreadcrumbItem><BreadcrumbPage>EU-monitor</BreadcrumbPage></BreadcrumbItem>
+            <BreadcrumbItem><BreadcrumbPage>TrackEU</BreadcrumbPage></BreadcrumbItem>
           ) : (
             <>
               <BreadcrumbItem className="hidden shrink-0 sm:block">
-                <BreadcrumbLink asChild><Link href="/sager">EU-monitor</Link></BreadcrumbLink>
+                <BreadcrumbLink asChild><Link href="/sager">TrackEU</Link></BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator className="hidden sm:block" />
               <BreadcrumbItem className="min-w-0">

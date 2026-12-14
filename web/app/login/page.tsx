@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { sessionClient } from "@/lib/server";
 import { Button } from "@/components/ui/button";
-import { Landmark } from "lucide-react";
+import { BrandTile } from "@/components/brand-mark";
 async function login(form: FormData) {
   "use server";
   const db = await sessionClient();
@@ -22,8 +22,8 @@ export default async function Login({
   return (
     <main className="grid min-h-svh place-items-center bg-sidebar px-5">
       <section className="panel w-full max-w-sm p-7">
-        <Landmark className="mb-5 size-8 rounded-lg bg-brand-mark p-1.5 text-white" />
-        <p className="section-label">EU Legislative Monitor</p>
+        <BrandTile className="mb-5" />
+        <p className="section-label">TrackEU</p>
         <h1 className="mb-6 mt-1">Log ind</h1>
         <form action={login} className="grid gap-4">
           <label className="field">

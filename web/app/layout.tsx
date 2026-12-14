@@ -2,7 +2,7 @@ import "./globals.css";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 export const metadata: Metadata = {
-  title: "EU Legislative Monitor",
+  title: "TrackEU",
   description: "Overvågning af lovgivningsarbejdet i Rådet",
 };
 export default async function Layout({ children }: { children: React.ReactNode }) {
