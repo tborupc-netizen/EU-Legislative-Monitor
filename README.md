@@ -1,4 +1,4 @@
-# EU Legislative Monitor
+# TrackEU
 
 Dansk arbejdsredskab til at følge EU-lovgivning gennem Rådet. Python-indsamleren samler dokumentversioner, sprogudgaver, møder og kildebelæg, publicerer dem til PostgreSQL og danner daglige notifikationer. Fase 1B måler fortsat tre sager dagligt i sin egen SQLite-historik. [Fase 1B-rapport](docs/phase-1b-report.md) · [Fase 1-rapport](docs/phase-1-report.md) · [Datakilder](docs/data-sources.md)
 

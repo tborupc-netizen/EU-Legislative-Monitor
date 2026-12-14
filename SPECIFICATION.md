@@ -1,4 +1,4 @@
-# EU Legislative Monitor – kravspecifikation v0.1
+# TrackEU – kravspecifikation v0.1
 
 ## Formål og afgrænsning
 Et privat, dansk arbejdsredskab til at følge selvvalgte EU-lovgivningssager, primært behandlingen i Rådet for Den Europæiske Union. Prioritér enkelt, struktureret og troværdigt overblik, lave driftsudgifter og vedligeholdelse. Første test: Public Procurement Act / udbudsforordningen (arbejdsidentifikatorer 2026/0265(COD), COM(2026) 590, CELEX 52026PC0590; validér mod officielle kilder før brug). Ingen påstand om komplet dækning før validering.
