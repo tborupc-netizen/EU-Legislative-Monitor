@@ -429,6 +429,7 @@ def run(args):
             assert app.get_attribute("target") is None
         expect(apps.last).to_have_attribute("aria-current", "page")
         expect(apps.last.locator('[aria-label="Aktiv"]')).to_be_visible()
+        page.keyboard.press("Home")
         expect(apps.first).to_be_focused()
         page.keyboard.press("ArrowDown")
         expect(apps.nth(1)).to_be_focused()
