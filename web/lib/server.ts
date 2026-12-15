@@ -36,11 +36,11 @@ export async function sessionClient() {
  * back to a server check like getUser(). Never trust getSession() on the server.
  * React's cache() shares the result between the layout and the page of one request only.
  */
-export const session = cache(async () => {
+export const optionalSession = cache(async () => {
   const db = await sessionClient();
   const { data, error } = await db.auth.getClaims();
   const claims = data?.claims;
-  if (error || !claims?.sub) redirect("/login");
+  if (error || !claims?.sub) return null;
   return {
     db,
     user: {
@@ -49,4 +49,9 @@ export const session = cache(async () => {
     },
   };
 });
+export async function session() {
+  const identity = await optionalSession();
+  if (!identity) redirect("/login");
+  return identity;
+}
 export const getClient = async () => (await session()).db;

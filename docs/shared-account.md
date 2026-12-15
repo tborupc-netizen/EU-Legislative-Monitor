@@ -113,6 +113,10 @@ bevares.
 
 ## Roadmap
 
+- I3A åbner TrackEU's forside for besøgende uden login. Velkomstsiden har app-vælger,
+  temaskift og links til login. Sider og handlinger for sager, konto og personlige
+  indstillinger kræver en gyldig session.
+- I3B omfatter IP-beskyttelse i en separat etape.
 - I4–I5 leverer fælles konti med separat session pr. app og genbruger TrackEU's identiteter.
   Hosted aktivering kræver ejerens gennemgang af Auth og SMTP samt accepttesten.
-- IP-beskyttelse, abonnementer og eventuelt redirect-baseret SSO vurderes i senere etaper.
+- Abonnementer og eventuelt redirect-baseret SSO vurderes i senere etaper.
