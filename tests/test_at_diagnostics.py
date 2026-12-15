@@ -47,21 +47,25 @@ class Opener:
 
 class Diagnostic(unittest.TestCase):
     def setUp(self):
+        self.now = 0.0
+        self.sleeps = []
         stubs = [
             patch.object(diag, "dns", return_value={"order": [], "elapsed_s": 0, "IPv4": {}, "IPv6": {}}),
             patch.object(diag, "tcp", return_value=[]),
             patch.dict(diag.os.environ, {v: "" for v in diag.PROXY_VARS}),
-            patch.object(diag.time, "sleep", side_effect=self.sleeps.append),
+            patch.object(diag.time, "monotonic", lambda: self.now),
+            patch.object(diag.time, "sleep", self.sleep),
             patch.object(diag, "Timing", lambda: type("T", (), {"current": None})()),
         ]
         for s in stubs:
             s.start()
             self.addCleanup(s.stop)
 
-    sleeps = []
+    def sleep(self, seconds):
+        self.sleeps.append(seconds)
+        self.now += seconds
 
     def run_with(self, answers):
-        self.sleeps.clear()
         opener = Opener(answers)
         real = diag.production_request
 
@@ -93,8 +97,7 @@ class Diagnostic(unittest.TestCase):
         self.assertEqual(opener.sent[1][0], diag.ITEM)
         self.assertTrue(all(s[4] == 16 for s in opener.sent))
         waits = [s for s in self.sleeps if s > 0]  # the client's own interval sleep is 0 when capturing
-        self.assertEqual(len(waits), 2)
-        self.assertTrue(all(3.9 <= s <= diag.INTERVAL for s in waits))
+        self.assertEqual(waits, [4.0, 4.0])
         self.assertEqual(report["http"][1]["validation"]["expected_json"], True)
         self.assertEqual(report["http"][2]["validation"], {"expected_json": True, "count": 1, "pages": 1, "rows": 1})
         self.assertIn("| GET robots.txt |", diag.markdown(report))
