@@ -112,6 +112,7 @@ export async function mailSettings(form: FormData) {
 
 /** The case the app opens on. Stored per browser in a cookie; the case must be one the user follows. */
 export async function setStartCase(form: FormData) {
+  await session();
   const id = String(form.get("case_id") ?? "");
   const jar = await cookies();
   if (form.get("clear") === "1") jar.delete(START_CASE);
@@ -131,10 +132,10 @@ export async function setStartCase(form: FormData) {
  * When nobody else follows it, collection stops and the next daily run deletes the case's own data.
  */
 export async function closeCase(form: FormData) {
+  const db = await getClient();
   const id = String(form.get("case_id") ?? "");
   const confirmation = String(form.get("confirmation") ?? "").slice(0, 64);
   if (!/^[0-9]{4}\/[0-9]{4}\([A-Z]{2,5}\)$/.test(id)) redirect("/sager");
-  const db = await getClient();
   const { data, error } = await db.rpc("monitor_close_case", {
     p_case: id,
     p_confirmation: confirmation,

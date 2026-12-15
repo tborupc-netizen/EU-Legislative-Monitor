@@ -41,7 +41,9 @@ export async function proxy(req: NextRequest) {
     },
   );
   const { data } = await db.auth.getClaims();
-  if (!data?.claims?.sub && !publicAccountPaths.has(path)) {
+  // Only reads of the homepage are public. Other paths keep their exact allowlist.
+  const publicHome = path === "/" && (req.method === "GET" || req.method === "HEAD");
+  if (!data?.claims?.sub && !publicHome && !publicAccountPaths.has(path)) {
     const login = NextResponse.redirect(new URL("/login", req.url));
     for (const c of res.cookies.getAll()) login.cookies.set(c);
     login.headers.set("Cache-Control", "private, no-store");

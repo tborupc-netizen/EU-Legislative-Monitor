@@ -62,8 +62,8 @@ def snapshot(page, folder, name):
 
 def protected_urls(page):
     for path in [
-        "/",
         "/sager",
+        "/konto",
         "/indstillinger",
         "/tilfoej",
         case_url(CUSTOMS),

@@ -5,7 +5,7 @@ import json
 import os
 import re
 from urllib.error import HTTPError
-from urllib.parse import urlencode, urlparse
+from urllib.parse import quote, urlencode, urlparse
 from urllib.request import Request, urlopen
 from uuid import uuid4
 
@@ -42,7 +42,8 @@ def run(base_url, sisters):
                 status, payload = result.status, result.read()
         except HTTPError as error:
             status, payload = error.code, error.read()
-        if status != expected:
+        accepted = expected if isinstance(expected, tuple) else (expected,)
+        if status not in accepted:
             raise AssertionError(f"{path.split('?')[0]} returned {status}, expected {expected}")
         return json.loads(payload) if payload else None
 
@@ -97,9 +98,48 @@ def run(base_url, sisters):
             request(rest + "notification_settings", token=session, body={"email_enabled": False}, expected=201)
             db.execute("INSERT INTO monitor.web_reviewers (user_id) VALUES (%s)", (owner_id,))
 
-            # An anonymous account may neither fetch a profile nor sign itself up.
-            guest.goto(base_url + "/konto")
+            response = guest.goto(base_url + "/", wait_until="networkidle")
+            assert "no-store" in response.headers["cache-control"]
+            welcome = guest.get_by_role("heading", name="Velkommen til TrackEU")
+            expect(welcome).to_be_visible()
+            expect(guest.get_by_role("main").get_by_role("link", name="Log ind")).to_have_attribute("href", "/login")
+            expect(guest.get_by_role("link", name="Log ind", exact=True)).to_have_count(2)
+            for label in ("Mine sager", "Tilføj sag", "Indstillinger", "Min konto"):
+                expect(guest.get_by_role("link", name=label, exact=True)).to_have_count(0)
+            markup = guest.content()
+            for private_value in (case, "Privat titel", owner_email, owner_id):
+                assert private_value not in markup
+
+            theme = guest.get_by_role("button", name="Skift tema")
+            theme.click()
+            guest.reload()
+            expect(guest.locator("html")).to_have_class("dark")
+            theme.click()
+            guest.set_viewport_size({"width": 390, "height": 844})
+            guest.get_by_role("button", name="Åbn navigation").click()
+            mobile_nav = guest.get_by_role("dialog")
+            expect(mobile_nav.get_by_role("link", name="Log ind")).to_have_attribute("href", "/login")
+            mobile_nav.get_by_role("button", name="TrackEU – skift applikation").click()
+            apps = guest.get_by_role("menu")
+            for name, address in (("HvemSigerEU", "https://hvemsigereu.vercel.app/"),
+                                  ("NextEU", "https://nexteu.vercel.app/")):
+                app = apps.get_by_role("menuitem", name=re.compile(name))
+                expect(app).to_have_attribute("href", address)
+                assert app.get_attribute("target") is None
+            guest.keyboard.press("Escape")
+            mobile_nav.get_by_role("link", name="Log ind").click()
             expect(guest).to_have_url(base_url + "/login")
+            guest.set_viewport_size({"width": 1280, "height": 720})
+
+            for path in ("/sager", "/tilfoej", "/indstillinger", "/konto", "/sag/" + quote(case, safe="")):
+                guest.goto(base_url + path)
+                expect(guest).to_have_url(base_url + "/login")
+            post = guest.request.post(base_url + "/", max_redirects=0)
+            assert post.status == 307 and urlparse(post.headers["location"]).path == "/login"
+            for table in ("cases", "my_cases", "watches", "notification_settings"):
+                request(rest + table + "?select=*", expected=(401, 403))
+
+            # An anonymous visitor cannot sign up.
             request("/auth/v1/signup", body={"email": guest_email, "password": OLD_PASSWORD}, expected=422)
             # An unknown address exercises the public response without sending mail.
             guest.goto(base_url + "/konto/glemt", wait_until="networkidle")
@@ -107,6 +147,8 @@ def run(base_url, sisters):
             guest.get_by_role("button", name="Send nulstillingslink").click()
             expect(guest.get_by_role("status")).to_contain_text("Hvis der findes en konto")
             login(owner, base_url, owner_email, OLD_PASSWORD)
+            expect(owner.get_by_role("heading", name="Mine lovgivningssager")).to_be_visible()
+            expect(owner.get_by_role("main").get_by_text("Privat titel", exact=True).first).to_be_visible()
             owner.goto(base_url + "/konto")
             expect(owner.get_by_text(owner_id)).to_be_visible()
 
@@ -202,6 +244,11 @@ def run(base_url, sisters):
             expect(owner).to_have_url(base_url + "/login")
             owner.goto(base_url + "/konto")
             expect(owner).to_have_url(base_url + "/login")
+            owner.goto(base_url + "/")
+            expect(owner.get_by_role("heading", name="Velkommen til TrackEU")).to_be_visible()
+            expect(owner.get_by_text("Privat titel", exact=True)).to_have_count(0)
+            expect(owner.get_by_text(owner_email, exact=True)).to_have_count(0)
+            print("PASS public welcome, mobile navigation, protected routes and personal cases")
             print("PASS invitation, confirmation, reset/replay, account isolation, UUID, RLS, reviewer and logout",
                   f"with {len(sisters)} sister apps")
         finally:
