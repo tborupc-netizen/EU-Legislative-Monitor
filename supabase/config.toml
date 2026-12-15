@@ -19,3 +19,6 @@ site_url = "http://localhost:3000"
 
 [auth.email]
 enable_confirmations = false
+
+[functions.verified-email]
+verify_jwt = false

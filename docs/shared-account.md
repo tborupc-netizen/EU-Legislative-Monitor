@@ -119,4 +119,7 @@ bevares.
 - I3B omfatter IP-beskyttelse i en separat etape.
 - I4–I5 leverer fælles konti med separat session pr. app og genbruger TrackEU's identiteter.
   Hosted aktivering kræver ejerens gennemgang af Auth og SMTP samt accepttesten.
-- Abonnementer og eventuelt redirect-baseret SSO vurderes i senere etaper.
+- I6.1 giver HvemSigerEU's cron-job et afgrænset opslag på en aktuel, bekræftet
+  modtageradresse. Aktivering af funktionen og mailudsendelsen afventer ejeren.
+  [Opslag, nøgleskift og rollback](verified-email.md)
+- NextEU-abonnementer og eventuelt redirect-baseret SSO vurderes i senere etaper.
