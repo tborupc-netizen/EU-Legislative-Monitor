@@ -65,13 +65,15 @@ jobs:
           MONITOR_DATABASE_URL="$DB_URL" python -m scripts.backend import-sqlite "$RUNNER_TEMP/phase1b/monitor.sqlite"
           python -m playwright install --with-deps chromium
           npm --prefix web run build
-          npm --prefix web run start -- --hostname 127.0.0.1 > "$RUNNER_TEMP/next.log" 2>&1 &
+          ACCOUNT_EMAIL_LINKS_ENABLED=1 npm --prefix web run start -- --hostname 127.0.0.1 > "$RUNNER_TEMP/next.log" 2>&1 &
           for attempt in {1..30}; do
             curl -fsS http://127.0.0.1:3000/login >/dev/null && break
             sleep 1
           done
           MONITOR_DATABASE_URL="$DB_URL" MONITOR_TEST_ADMIN_KEY="$SERVICE_ROLE_KEY" \
             python tests/phase3/browser.py --screenshots "$RUNNER_TEMP/screenshots"
+          MONITOR_DATABASE_URL="$DB_URL" MONITOR_TEST_ADMIN_KEY="$SERVICE_ROLE_KEY" \
+            python tests/phase3/accounts.py
           # Phase 6E/7A: the web app against an independent database read, with a synthetic load case
           # (1,000 bases, 3,000 versions, 1,500 meeting registrations, 3,000 meeting-document links).
           psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f tests/phase3/load_fixture.sql

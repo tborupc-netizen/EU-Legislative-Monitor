@@ -1,5 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+
+const publicAccountPaths = new Set([
+  "/login",
+  "/konto/opret",
+  "/konto/glemt",
+  "/konto/adgangskode",
+]);
 /**
  * Refreshes the session cookies and redirects anonymous requests to /login. getClaims() verifies
  * the token's signature and expiry; with asymmetric signing keys it needs no Auth round trip.
@@ -7,26 +14,40 @@ import { NextResponse, type NextRequest } from "next/server";
  */
 export async function proxy(req: NextRequest) {
   let res = NextResponse.next({ request: req });
+  const path = req.nextUrl.pathname;
+  if (publicAccountPaths.has(path) && path !== "/login") {
+    res.headers.set("Cache-Control", "private, no-store");
+    res.headers.set("Referrer-Policy", "no-referrer");
+    return res;
+  }
   const db = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {
+      cookieOptions: {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+      },
       cookies: {
         getAll: () => req.cookies.getAll(),
-        setAll(values) {
+        setAll(values, headers) {
           for (const c of values) req.cookies.set(c.name, c.value);
           res = NextResponse.next({ request: req });
           for (const c of values) res.cookies.set(c.name, c.value, c.options);
+          for (const [name, value] of Object.entries(headers)) res.headers.set(name, value);
         },
       },
     },
   );
   const { data } = await db.auth.getClaims();
-  if (!data?.claims?.sub && req.nextUrl.pathname != "/login") {
+  if (!data?.claims?.sub && !publicAccountPaths.has(path)) {
     const login = NextResponse.redirect(new URL("/login", req.url));
     for (const c of res.cookies.getAll()) login.cookies.set(c);
+    login.headers.set("Cache-Control", "private, no-store");
     return login;
   }
+  res.headers.set("Cache-Control", "private, no-store");
   return res;
 }
 export const config = {
