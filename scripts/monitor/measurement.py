@@ -249,6 +249,9 @@ def collect(
         reading_cellar = pool.submit(read_source, cellar.collect)
         tracked, phases["law_tracker"] = reading_tracker.result()
         deposited, phases["cellar"] = reading_cellar.result()
+    # The following serial client can reach these hosts again (historical Tracker XML and WK
+    # discovery). Keep the original minimum spacing across the change of client.
+    client.last = monotonic()
     phases["optional_identity_sources"] = 0.0
     for case, study in studies.items():
         start_checks = len(batch.checks)
