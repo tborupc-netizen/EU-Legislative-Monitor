@@ -280,6 +280,21 @@ class Collection(unittest.TestCase):
         # Run 3 does not search the completed year again (only after the revisit interval).
         self.assertNotIn(("POST", "2021", term), calls[2])
 
+    def test_austrian_current_year_cannot_take_all_historical_requests(self):
+        from test_parlament_at import Scripted, result, row as at_row
+        from scripts.monitor.sources import parlament_at as at
+
+        term = "List of working papers"
+        listings = {("2026", term): result([at_row(701, "5001/26", term, "EUWK")], count=3, pages=3),
+                    ("2021", term): result([at_row(702, "5002/21", term, "EUWK")], count=1, pages=1)}
+        batch = Batch(observed="2026-12-02T06:00:00+00:00")
+        client = Scripted(batch, listings, {})
+        rows, state = wk_lists.at_discovery(batch, self.store, at.AtSettings(mode="live"),
+                                            {"2021/0106(COD)": None}, datetime(2026, 12, 2), client=client)
+        self.assertEqual(state[2026][2:], (2, 1))
+        self.assertEqual(state[2021][0], batch.observed)
+        self.assertEqual({row[0] for row in rows}, {"ST 5001/2026 INIT", "ST 5002/2021 INIT"})
+
     def test_austrian_list_state_of_an_older_checkpoint_gets_the_new_columns(self):
         self.store.db.execute("CREATE TABLE wk_at_searches (year INTEGER PRIMARY KEY, searched TEXT NOT NULL, total INTEGER)")
         self.store.db.execute("INSERT INTO wk_at_searches VALUES (2021,'2026-12-01T00:00:00+00:00',NULL)")
