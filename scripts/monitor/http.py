@@ -53,9 +53,10 @@ class Redirected(SourceError):
 
 
 class Client:
-    def __init__(self, batch, interval=0.75):
+    def __init__(self, batch, interval=0.75, *, retries=1):
         self.batch = batch
         self.interval = interval
+        self.retries = retries
         self.last = 0
         self.opener = build_opener(Redirects())
 
@@ -75,9 +76,10 @@ class Client:
         if body is not None:
             headers["Content-Type"] = "application/json"
         req = Request(official(url), data=body, headers=headers, method="POST" if body is not None else "GET")
-        for attempt in range(2):
+        for attempt in range(self.retries + 1):
             time.sleep(max(0, self.last + self.interval - time.monotonic()))
             self.last = time.monotonic()
+            started = self.last
             http = None
             detail = {}
             retry = False
@@ -105,6 +107,7 @@ class Client:
                                 "received",
                                 bytes=size,
                                 sha256=sha256(body).hexdigest(),
+                                elapsed_s=round(time.monotonic() - started, 3),
                                 **detail,
                             )
                             return body
@@ -112,7 +115,8 @@ class Client:
                         size += len(chunk)
                     raise SourceError("Byte or time limit reached")
             except Redirected as moved:
-                self.batch.check(source, url, "redirected", location=moved.location, attempt=attempt + 1)
+                self.batch.check(source, url, "redirected", location=moved.location, attempt=attempt + 1,
+                                 elapsed_s=round(time.monotonic() - started, 3))
                 raise
             except HTTPError as error:
                 http = error.code
@@ -125,15 +129,17 @@ class Client:
             except (HTTPException, OSError, URLError, ValueError) as error:
                 reason = str(error)
                 retry = isinstance(error, (HTTPException, OSError, URLError))
+            will_retry = retry and attempt < self.retries
             self.batch.check(
                 source,
                 url,
-                "retry" if retry and not attempt else "failed",
+                "retry" if will_retry else "failed",
                 **{**detail, "http": http},
                 error=reason,
                 attempt=attempt + 1,
+                elapsed_s=round(time.monotonic() - started, 3),
             )
-            if not retry or attempt:
+            if not will_retry:
                 raise SourceError(reason)
             time.sleep(1.5)
 

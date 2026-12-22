@@ -892,19 +892,23 @@ def at_discovery(batch, store, at_settings, cases, now, client=None, budget=3, r
     transport = at.Transport(batch, settings, client)
     found, state = [], {}
     for year in years:
+        if transport.requests >= budget:
+            break
         searched, _, page, read = done.get(year, ("", None, 1, 0))
         if page <= 1:
             page, read = 1, 0
         params = {**at.BASE_QUERY, "JAMO": [str(year)], "SUCH": ["List of working papers"]}
         pages, total, stop = page, None, None
-        while page <= pages and page <= at.MAX_PAGES:
+        # Give older years at least one request even when the current year spans many pages.
+        request_cap = max(1, budget // 2) if year == now.year and older and budget > 1 else budget
+        while page <= pages and page <= at.MAX_PAGES and transport.requests < request_cap:
             try:
                 payload = transport.search("WFP_030", params, page)
                 total, pages, part = at.rows(payload)
             except (at.Stop, at.SourceError, ValueError, KeyError) as error:
                 stop = error
                 batch.check(SOURCE, at.SEARCH.format(page=page, size=at.PAGE_SIZE),
-                            "budget" if isinstance(error, at.Stop) else "failed", query="wk_list_discovery",
+                            error.status if isinstance(error, at.Stop) else "failed", query="wk_list_discovery",
                             year=year, page=page, error=str(error))
                 break
             pages = pages or 0
@@ -915,6 +919,11 @@ def at_discovery(batch, store, at_settings, cases, now, client=None, budget=3, r
             # The pages read so far are kept; the search continues on this page in the next run.
             state[year] = (searched or "", total, page, read)
             if isinstance(stop, at.Stop):
+                break
+            continue
+        if transport.requests >= request_cap and page <= min(pages, at.MAX_PAGES):
+            state[year] = (searched or "", total, page, read)
+            if transport.requests >= budget:
                 break
             continue
         complete = total is not None and read == total

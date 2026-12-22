@@ -3,6 +3,7 @@
 import json
 import os
 from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 from time import monotonic
@@ -224,18 +225,41 @@ def collect(
     prior = store.view()
     known = {}
     aliases = {m[f]: key for key, m in prior["meeting"].items() for f in ("url", "guid") if m.get(f)}
+    phases = {}
+
+    def read_source(read):
+        started = monotonic()
+        results = {}
+        lane = Client(Batch(observed=batch.observed))
+        for case in studies:
+            part = lane.batch = Batch(observed=batch.observed)
+            read(part, lane, case)
+            results[case] = part
+        return results, round(monotonic() - started, 3)
+
+    def read_tracker(part, lane, case):
+        attempt(part, "tracker", "https://law-tracker.europa.eu/notice/timeline",
+                tracker.timeline, part, lane, case)
+
+    # The two adapters take the procedure number as input, contact different services and produce
+    # independent observations. One serial client per service retains its request spacing and retry
+    # policy. Merge by case and source in the original order before identity checks or matching.
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        reading_tracker = pool.submit(read_source, read_tracker)
+        reading_cellar = pool.submit(read_source, cellar.collect)
+        tracked, phases["law_tracker"] = reading_tracker.result()
+        deposited, phases["cellar"] = reading_cellar.result()
+    # The following serial client can reach these hosts again (historical Tracker XML and WK
+    # discovery). Keep the original minimum spacing across the change of client.
+    client.last = monotonic()
+    phases["optional_identity_sources"] = 0.0
     for case, study in studies.items():
         start_checks = len(batch.checks)
-        attempt(
-            batch,
-            "tracker",
-            "https://law-tracker.europa.eu/notice/timeline",
-            tracker.timeline,
-            batch,
-            client,
-            case,
-        )
-        cellar.collect(batch, client, case)
+        for part in (tracked[case], deposited[case]):
+            batch.facts.extend(part.facts)
+            batch.captured.update(part.captured)
+            batch.checks.extend(part.checks)
+        started = monotonic()
         if historical and case == CUSTOMS:
             attempt(
                 batch,
@@ -269,6 +293,7 @@ def collect(
                         if k == "case" and key == case and v.get("commission_reference")),
                        prior["case"].get(case, {}).get("commission_reference") or study.com)
             attempt(batch, ft_oda.SOURCE, ft_oda.ROOT, ft_oda.collect, batch, client, case, com)
+        phases["optional_identity_sources"] += monotonic() - started
         for check in batch.checks[start_checks:]:
             check["case"] = case
         known[case] = {
@@ -296,6 +321,7 @@ def collect(
         batch.captured[CUSTOMS_REFERENCE] = "2026-11-29T22:06:07+00:00"
         batch.document(doc, ev, access="public")
         batch.language(doc, "en", ev, "public", url=CUSTOMS_REFERENCE)
+    started = monotonic()
     for name, path in rss.FEEDS.items():
         url = rss.ROOT + path
         try:
@@ -321,14 +347,18 @@ def collect(
     rss_progress = None
     if inbox := getattr(target, "project_rss_inbox", None):
         rss_progress = inbox(batch, studies, known, prior, store.db)
+    phases["council_rss"] = monotonic() - started
+    started = monotonic()
     register_outcome = None
     if register is not None:
         register_outcome = council_register.collect(
             batch, store, studies, known, register, view=prior, priority_cases=priority_cases
         )
+    phases["register"] = monotonic() - started
     titles = {c: prior["case"].get(c, {}).get("title", "") for c in studies}
     titles.update({key: v["title"] for kind, key, _, v in batch.facts
                    if kind == "case" and key in studies and v.get("title")})
+    started = monotonic()
     at_outcome = None
     if parliament_at is not None:
         # The date of each case's Commission proposal (its earliest confirmed COM/JOIN document).
@@ -341,8 +371,12 @@ def collect(
                 batch, store, studies, known, parliament_at, titles=titles, priority_cases=priority_cases,
                 starts=starts,
             )
+            if at_outcome.status in ("blocked", "partial"):
+                batch.check("parlament_at_run", parlament_at.ROOT, at_outcome.status, error=at_outcome.reason)
         except Exception as error:  # noqa: BLE001 - a supplementary source never stops the daily run
             batch.check("parlament_at_run", parlament_at.ROOT, "failed", error=f"{type(error).__name__}: {error}"[:500])
+    phases["austrian_parliament"] = monotonic() - started
+    started = monotonic()
     wk_outcome, wk_years = None, {}
     if wk is not None:
         council = {}
@@ -357,9 +391,9 @@ def collect(
             council[case] += [prior["meeting"].get(r["right"], {}).get("body") or ""
                               for r in report.relations(prior, "case_meeting", case) if r["confidence"] == "confirmed"]
         try:
-            feed_rows = target.wk_list_feed() if hasattr(target, "wk_list_feed") else ()
-            # The Austrian database is not contacted again after it blocked this run.
-            blocked = at_outcome is not None and at_outcome.status == "blocked"
+            feed_rows = target.wk_list_feed() if wk.mode != "off" and hasattr(target, "wk_list_feed") else ()
+            # A stopped Austrian source does not prevent CELLAR, the saved feeds or PDFs from working.
+            blocked = parliament_at is not None and (at_outcome is None or at_outcome.status == "blocked")
             at_rows, wk_years = ([], {}) if wk.mode == "off" or blocked else wk_lists.at_discovery(
                 batch, store, parliament_at, studies, datetime.fromisoformat(batch.observed))
             wk_outcome = wk_lists.collect(batch, store, studies, titles, client, wk, view=prior,
@@ -367,6 +401,8 @@ def collect(
         except Exception as error:  # noqa: BLE001 - a supplementary source never stops the daily run
             wk_years = {}
             batch.check("wk_list_run", wk_lists.CELLAR, "failed", error=f"{type(error).__name__}: {error}"[:500])
+    phases["historic_wk_lists"] = monotonic() - started
+    started = monotonic()
     for case in studies:
         meetings.from_events(batch, case)
     drop_dangling(batch, prior)
@@ -382,14 +418,20 @@ def collect(
             wk_lists.save(db, wk_outcome)
             wk_lists.save_at(db, wk_years)
 
+    phases["meeting_projection"] = monotonic() - started
+    started = monotonic()
     run, changes = store.apply(batch, hook=source_state)
     if register_outcome and register_outcome.state:
         council_register.save_state(store.db, register_outcome.state)
+    phases["local_checkpoint_update"] = monotonic() - started
+    started = monotonic()
     first = {c: studies[c] for c in priority_cases if c in studies}
     if first and priority_limit:
         # A newly requested case gets its own bounded initial batch before the shared rotation.
         pdf.auto_index(store, client, first, priority_limit)
     pdf.auto_index(store, client, studies, limit)
+    phases["pdf_headers"] = monotonic() - started
+    started = monotonic()
     if deadline.expired():
         # One visible problem per run; the sources record what they left queued.
         batch.check("time_budget", "", "partial", error=deadline.REASON)
@@ -429,6 +471,15 @@ def collect(
             for c in problems
         )
     )
+    http_attempts = defaultdict(lambda: {"attempts": 0, "elapsed_s": 0.0, "failed": 0})
+    for check in batch.checks:
+        if "elapsed_s" in check and check["status"] in ("received", "redirected", "retry", "failed"):
+            entry = http_attempts[check["source"]]
+            entry["attempts"] += 1
+            entry["elapsed_s"] += check["elapsed_s"]
+            entry["failed"] += check["status"] in ("retry", "failed")
+    for entry in http_attempts.values():
+        entry["elapsed_s"] = round(entry["elapsed_s"], 3)
     pdf_checks = [c for c in batch.checks if c["source"] == "pdf" and "pages" in c]
     summary = {
         "observed": batch.observed,
@@ -445,6 +496,7 @@ def collect(
         "problems": problems,
         "resources": {
             "elapsed_s": round(monotonic() - start, 2),
+            "http_attempts": dict(http_attempts),
             "pdf_files": len(pdf_checks),
             "pdf_bytes": sum(c["bytes"] for c in pdf_checks),
             "pdf_elapsed_s": round(sum(c["elapsed_s"] for c in pdf_checks), 2),
@@ -502,8 +554,12 @@ def collect(
     summary["complete_weekdays"] = sorted(
         {r["local_day"] for r in summary["history"] if r["complete"] and r["local_day"] in days}
     )
+    phases["coverage_report"] = monotonic() - started
+    started = monotonic()
     if publication := target.publish(store):
         summary["publication"] = publication
+    phases["database_publication"] = monotonic() - started
+    summary["phases_s"] = {name: round(value, 3) for name, value in phases.items()}
     folder = Path(output_dir)
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "measurement.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n")

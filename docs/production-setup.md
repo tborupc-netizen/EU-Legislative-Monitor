@@ -275,3 +275,7 @@ Fejlrapporten bevarer PostgreSQLs fejltype og tekst. Ved denne fejl nævnte Post
 ## 10. Senere Vercel-deploy
 
 Følg [web-setup.md](web-setup.md). Sæt `APP_BASE_URL` til det endelige domæne, så links i mails peger rigtigt. Webapplikationen bruger stadig kun den offentlige nøgle og brugerens session.
+
+## Opfølgning på produktionsydelse
+
+Den næste målerunde følger ti ordinære indsamlinger efter godkendt release. Rapporten beskriver historisk jobtid, kilde- og fasemålinger, de isolerede forsøg og rollback. [Ydelse i den daglige produktionskørsel](production-performance.md)
