@@ -15,6 +15,7 @@ from contextlib import closing as closing_db
 from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from time import monotonic
 from zoneinfo import ZoneInfo
 
 import psycopg
@@ -52,6 +53,7 @@ class ProductionTarget(PostgresTarget):
         # Closed cases removed from the working copy; removed from PostgreSQL in the same publication.
         self.closing = closing.Plan()
         self.purged = []
+        self.checkpoint_seconds = None
 
     def project_rss_inbox(self, batch, studies, known, prior, db):
         """The retained RSS archive, read incrementally (scripts/backend/rss_inbox.py). Returns the
@@ -84,7 +86,9 @@ class ProductionTarget(PostgresTarget):
                        VALUES (%s::uuid,%s,'Ny tom indsamlingshistorik',%s)""",
                     (checkpoints.checkpoint_lineage(store.db), digest, max(runs)),
                 )
+            started = monotonic()
             info = checkpoints.store_checkpoint(conn, store, digest, runs, self.production_run, self.keep)
+            self.checkpoint_seconds = round(monotonic() - started, 3)
             self.purged = closing.purge_database(conn, self.closing)
             conn.execute(
                 """UPDATE monitor.production_run SET collection_run=%s,checkpoint_digest=%s
@@ -242,13 +246,17 @@ def run(
         return {"status": "skipped", "reason": reason, "local_day": day.isoformat()}
     if not conn.execute("SELECT pg_try_advisory_lock(%s)", (RUN_LOCK,)).fetchone()[0]:
         return {"status": "skipped", "reason": "another_run_in_progress", "local_day": day.isoformat()}
-    summary = {"local_day": day.isoformat(), "trigger": trigger}
+    summary = {"local_day": day.isoformat(), "trigger": trigger, "phases_s": {}}
+    phases = summary["phases_s"]
     if time_budget:
         summary["time_budget_s"] = time_budget
     deadline.start(time_budget)
     production_run = None
     report = requests = None
     try:
+        # A previous writer may have finished between the optimistic gate and acquiring the lock.
+        if reason := gate(conn, trigger, force, now):
+            return {"status": "skipped", "reason": reason, "local_day": day.isoformat()}
         # The session lock is held, so any 'running' row belongs to an interrupted process.
         conn.execute(
             """UPDATE monitor.production_run SET status='interrupted',finished_at=clock_timestamp(),
@@ -264,18 +272,25 @@ def run(
         ).fetchone()[0]
         with TemporaryDirectory(prefix="eulm-") as work:
             state_path = Path(work) / "monitor.sqlite"
+            started = monotonic()
             restored = checkpoints.restore(conn, state_path, allow_initialize=allow_initialize)
+            phases["checkpoint_restore"] = round(monotonic() - started, 3)
             summary["restored"] = {k: restored[k] for k in ("initialized", "last_run") if k in restored}
             # Header processing: text beyond the document header leaves the working copy before
             # collection and is published with this run, or not at all (scripts/backend/text_cleanup.py).
+            started = monotonic()
             summary["text_cleanup"] = text_cleanup.clean_file(state_path)
+            phases["text_cleanup"] = round(monotonic() - started, 3)
+            started = monotonic()
             requests = case_requests.process(conn, request_limit, resolve=resolve)
+            phases["case_requests"] = round(monotonic() - started, 3)
             summary["requests"] = {"counts": requests["counts"], "collecting": requests["collecting"]}
             target = ProductionTarget(conn, production_run, restored["initialized"], keep)
             store = Store(state_path)
             with closing_db(store.db):
                 # Closed cases that nobody follows leave the working copy before collection.
                 target.closing = closing.purge_store(store, closing.prepare(conn))
+                started = monotonic()
                 report = collect_fn(
                     store,
                     output,
@@ -290,13 +305,25 @@ def run(
                 if target.closing and not (report.get("publication") or {}).get("digest"):
                     # Without any active case the collector publishes nothing; the deletion still is.
                     report["publication"] = target.publish(store)
+                phases["collection_and_publication"] = round(monotonic() - started, 3)
+                phases.update(report.get("phases_s", {}))
+                if target.checkpoint_seconds is not None:
+                    phases["checkpoint_store"] = target.checkpoint_seconds
             summary["closed_cases"] = {"planned": sorted(target.closing.cases), "purged": target.purged}
             if checkpoint_copy:
+                started = monotonic()
                 shutil.copyfile(state_path, checkpoint_copy)
+                phases["checkpoint_copy"] = round(monotonic() - started, 3)
         publication = report.get("publication") or {}
+        supplementary_failed = any(
+            c.get("source") in ("parlament_at_run", "wk_list_run", "time_budget")
+            or (c.get("query") == "wk_list_discovery" and c.get("status") in ("blocked", "failed", "partial"))
+            for c in report.get("problems", ())
+        )
         summary.update(
             collection_status=report.get("status", "collected"),
-            complete=report.get("complete"),
+            complete=False if supplementary_failed else report.get("complete"),
+            http_attempts=report.get("resources", {}).get("http_attempts", {}),
             gaps=report.get("gaps", []),
             cases=len(report.get("cases", {})),
             problems=len(report.get("problems", [])),
@@ -318,6 +345,7 @@ def run(
             for (identifier,) in stalled:
                 conn.execute("SELECT monitor.sync_requests(%s)", (identifier,))
             summary["requests"]["stalled"] = len(stalled)
+        started = monotonic()
         summary["notifications"] = build_digests(conn, mail, day, production_run)
         found = signatures(report, requests)
         fresh = record_alerts(conn, found, now, observed_everything=True)
@@ -328,8 +356,9 @@ def run(
             more = {"mail_unresolved": "Mindst én mail har uafklaret afsendelsesstatus og kræver kontrol"}
             if record_alerts(conn, more, now, observed_everything=False):
                 queue_alert(conn, mail, list(more), more, day, production_run)
+        phases["notifications"] = round(monotonic() - started, 3)
         partial = (
-            report.get("complete") is False
+            summary["complete"] is False
             or bool(requests["counts"].get("failed"))
             or bool(summary["requests"].get("stalled"))
         )

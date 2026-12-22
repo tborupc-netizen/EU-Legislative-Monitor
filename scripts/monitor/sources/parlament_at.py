@@ -134,6 +134,10 @@ QUEUE = (
 class Stop(SourceError):
     """The EU database must not be contacted again in this run."""
 
+    def __init__(self, reason, status="blocked"):
+        super().__init__(reason)
+        self.status = status
+
 
 def _bounded(env, name, default, low, high, cast=float):
     raw = env.get(name)
@@ -709,10 +713,13 @@ class Transport:
     def __init__(self, batch, settings, client=None, cache=None, aliases=None, now=None, fresh_days=None):
         self.batch = batch
         self.settings = settings
-        self.client = client or Client(batch, interval=max(settings.interval, MIN_INTERVAL))
+        # The persistent queue handles retries. A socket failure must not spend two timeouts on
+        # one task before the circuit breaker can observe it and give other sources time to run.
+        self.client = client or Client(batch, interval=max(settings.interval, MIN_INTERVAL), retries=0)
         self.requests = 0
         self.items = 0
         self.stopped = None
+        self.stop_status = None
         self.rules = None
         self.pages = {}
         self.cache = cache if cache is not None else {}
@@ -725,8 +732,9 @@ class Transport:
     def stop(self, url, reason, status="blocked"):
         if not self.stopped:
             self.stopped = reason
+            self.stop_status = status
             self.batch.check(SOURCE, url, status, error=reason)
-        raise Stop(reason)
+        raise Stop(self.stopped, self.stop_status)
 
     def permit(self, url):
         if self.rules is None:
@@ -746,12 +754,14 @@ class Transport:
 
     def _budget(self, url):
         if self.stopped:
-            raise Stop(self.stopped)
+            raise Stop(self.stopped, self.stop_status)
         if deadline.expired():
             self.stop(url, deadline.REASON, "budget")
         if self.requests >= self.settings.max_requests:
             self.stop(url, "Kørslens forespørgselsbudget for EU-databasen er brugt", "budget")
         self.permit(url)
+        if deadline.expired():
+            self.stop(url, deadline.REASON, "budget")
         self.requests += 1
 
     def _call(self, url, fn):
@@ -764,7 +774,7 @@ class Transport:
             last = self.batch.checks[-1] if self.batch.checks else {}
             if last.get("http") in BLOCKING_HTTP or "Retry-After" in str(error):
                 self.stop(url, f"EU-databasen afviste forespørgslen (HTTP {last.get('http')}); stop for denne kørsel")
-            if last.get("source") == SOURCE and last.get("status") == "failed" and last.get("http") is None:
+            if last.get("source") == SOURCE and last.get("status") == "failed" and last.get("http") in (None, 502, 503, 504):
                 self.network_failures += 1
                 if self.network_failures >= NETWORK_FAILURE_LIMIT:
                     self.stop(url, f"EU-databasen kunne ikke nås ({self.network_failures} netværksfejl i træk, "
@@ -1625,7 +1635,8 @@ def collect(batch, store, studies, known, settings, *, titles=None, priority_cas
                 if not worked:
                     break
     except Stop as stop:
-        outcome.status = "budget" if "budget" in str(stop) else "blocked"
+        if stop.status == "blocked" or outcome.status != "partial":
+            outcome.status = stop.status
         outcome.reason = str(stop)
     for case, run in runs.items():
         reevaluate(batch, transport, queue, run, settings)

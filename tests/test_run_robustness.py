@@ -147,6 +147,24 @@ class AustrianCircuitBreaker(AtCase):
         self.assertIsNone(transport.stopped)
 
 
+    def test_gateway_outage_trips_same_breaker_as_network_failure(self):
+        batch = Batch()
+        settings = at.AtSettings(mode="live", interval=3.0)
+        transport = at.Transport(batch, settings, Scripted(batch, {}, {}))
+
+        def unavailable():
+            batch.check(at.SOURCE, at.ROOT, "failed", http=503, error="Service unavailable")
+            raise SourceError("Service unavailable")
+
+        for _ in range(at.NETWORK_FAILURE_LIMIT - 1):
+            with self.assertRaises(SourceError) as raised:
+                transport._call(at.ROOT, unavailable)
+            self.assertNotIsInstance(raised.exception, at.Stop)
+        with self.assertRaises(at.Stop) as raised:
+            transport._call(at.ROOT, unavailable)
+        self.assertEqual(raised.exception.status, "blocked")
+
+
 class TimeBudget(AtCase):
     def setUp(self):
         super().setUp()
