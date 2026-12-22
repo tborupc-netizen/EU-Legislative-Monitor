@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { optionalSession } from "@/lib/server";
-import { myCases } from "@/lib/data";
+import { caseNames } from "@/lib/data";
 import { START_CASE, caseLabel } from "@/lib/format";
 import { Shell } from "@/components/shell";
 export const dynamic = "force-dynamic";
@@ -14,7 +14,7 @@ export default async function Layout({
   if (!identity) return <Shell>{children}</Shell>;
 
   const { user } = identity;
-  const [cases, jar] = await Promise.all([myCases(), cookies()]);
+  const [cases, jar] = await Promise.all([caseNames(), cookies()]);
   return (
     <Shell
       account={{

@@ -3,10 +3,12 @@ import {
   austrianFiles as austrianFilesOf,
   evidenceLink,
   sourceLink,
+  translateSubject,
 } from "@/lib/document-labels";
-import { parseHeader, type Header } from "@/lib/present";
+import { parseHeader, type Header, isFileLabel, readableTitle, senderFromTitle, topicOf } from "@/lib/present";
+import { noticeTitle } from "@/lib/body-names";
 import { getClient } from "@/lib/server";
-import { recentSince } from "@/lib/format";
+import { caseBlocks } from "@/lib/data";
 import { byIds, pages } from "@/lib/paging";
 import {
   blockAgenda,
@@ -25,23 +27,51 @@ async function optional<T>(read: () => Promise<T[]>): Promise<T[]> {
   }
 }
 
-const NEW_EVENTS = [
-  "new_document",
-  "new_version",
-  "new_revision",
-  "new_addendum",
-  "new_corrigendum",
-];
+type DescriptionVersion = { label: string; title: string; subject: string | null; header: Header | null };
+
+/** What the reader needs to identify a document at a glance. Derived values are marked as such. */
+function describe(group: { id: string; versions: DescriptionVersion[] }) {
+  // The main text (INIT or REV) names the document; addenda and corrigenda come after it.
+  const main = [
+    ...group.versions.filter((v) => !/\b(ADD|COR)\b/.test(v.label)),
+    ...group.versions,
+  ];
+  const header = main.find((v) => v.header)?.header ?? null;
+  const raw = header?.subject || main.find((v) => v.title)?.title || "";
+  const subject = translateSubject(
+    group.versions.find((v) => v.subject)?.subject ?? null,
+  );
+  // A meeting notice names its body and file, followed by date, time and venue.
+  const notice = noticeTitle(raw);
+  const short = notice ?? readableTitle(raw);
+  // Without any title the formatted number stands in; never the file name.
+  const title =
+    short ||
+    (raw && !isFileLabel(raw) ? "Forslagets tekst" : "") ||
+    subject ||
+    group.id;
+  const topic = notice
+    ? "Mødeindkaldelse"
+    : (topicOf(short) ?? topicOf(subject) ?? header?.kind ?? topicOf(raw));
+  const from = header?.from ?? senderFromTitle(short);
+  return {
+    title,
+    fullTitle: raw,
+    topic,
+    from,
+    fromDerived: !header?.from && Boolean(from),
+    to: header?.to ?? null,
+  };
+}
 
 export async function documentGroups(caseId: string) {
   const db = await getClient();
-  const since = recentSince();
-  const [versions, links, meetings, recent] = await Promise.all([
+  const [versions, links, meetings, editions, firstPages] = await Promise.all([
     pages((a, b) =>
       db
         .from("monitor_versions")
         .select(
-          "base_id,version_id,version_label,title,series,category,access,document_date,subject_label,markings",
+          "base_id,version_id,version_label,title,series,access,document_date,subject_label,markings",
         )
         .eq("case_id", caseId)
         .order("version_id")
@@ -57,36 +87,15 @@ export async function documentGroups(caseId: string) {
         .order("block_id")
         .range(a, b),
     ),
-    pages((a, b) =>
-      db
-        .from("monitor_meeting_blocks")
-        .select("block_id,meeting_date,end_date,timing,has_cancelled,bodies,confidence")
-        .eq("case_id", caseId)
-        .order("block_id")
-        .range(a, b),
-    ),
-    optional(() =>
-      pages((a, b) =>
-        db
-          .from("monitor_recent_changes")
-          .select("subject_key")
-          .eq("case_id", caseId)
-          .in("event_type", NEW_EVENTS)
-          .gte("observed", since)
-          .order("source_row")
-          .range(a, b),
-      ),
-    ),
-  ]);
-  // Editions and first pages filtered by case: a few pages even for thousands of versions.
-  const [editions, firstPages] = await Promise.all([
+    caseBlocks(caseId),
     pages((a, b) =>
       db
         .from("monitor_case_editions")
         .select(
-          "version_id,language,index_status,component,has_published_file,url,release_kind",
+          "version_id,language,component,url,release_kind",
         )
         .eq("case_id", caseId)
+        .eq("has_published_file", true)
         .order("version_id")
         .order("language")
         .order("component")
@@ -109,57 +118,39 @@ export async function documentGroups(caseId: string) {
   const known = knownBodyNames(meetings.map((m) => m.bodies));
   // The Austrian EU database's item page of a public version without an official file: the source
   // shows the file there (lib/document-labels.ts evidenceLink accepts only those item pages).
-  const publishedVersions = new Set(
-    editions.filter((e) => e.has_published_file).map((e) => e.version_id),
-  );
+  const publishedVersions = new Set(editions.map((e) => e.version_id));
   const unlinkedPublic = versions.flatMap((v) =>
     v.version_id && v.access === "public" && !publishedVersions.has(v.version_id)
       ? [v.version_id]
       : [],
   );
+  const [sourcePages, sourceFiles] = await Promise.all([
+    optional(() => byIds(unlinkedPublic, (keys) =>
+      pages((a, b) => db.from("monitor_evidence")
+        .select("entity_key,url")
+        .in("entity_key", keys)
+        .eq("source", "parlament_at")
+        .order("entity_key")
+        .order("url")
+        .range(a, b)),
+    )),
+    optional(() => byIds(unlinkedPublic.flatMap((id) => [id + "@en", id]), (keys) =>
+      pages((a, b) => db.from("monitor_source_files")
+        .select("version_id,language,url")
+        .in("entity_key", keys)
+        .order("entity_key")
+        .order("language")
+        .order("url")
+        .range(a, b)),
+    )),
+  ]);
   const austrianPages = new Map<string, string>();
-  if (unlinkedPublic.length)
-    for (const e of await optional(() =>
-      byIds(unlinkedPublic, (keys) =>
-        pages((a, b) =>
-          db
-            .from("monitor_evidence")
-            .select("entity_key,url")
-            .in("entity_key", keys)
-            .eq("source", "parlament_at")
-            .order("entity_key")
-            .order("url")
-            .range(a, b),
-        ),
-      ),
-    )) {
-      const url = evidenceLink(e.url);
-      if (e.entity_key && url && !austrianPages.has(e.entity_key))
-        austrianPages.set(e.entity_key, url);
-    }
-  // A direct link to the public PDF the Austrian EU database lists for such a version
-  // (monitor_source_files): an English copy ({version}@en) before a multilingual one (keyed by the
-  // version itself). German copies keep the item page only.
-  const austrianFiles = austrianFilesOf(
-    unlinkedPublic.length
-      ? await optional(() =>
-          byIds(
-            unlinkedPublic.flatMap((id) => [id + "@en", id]),
-            (keys) =>
-              pages((a, b) =>
-                db
-                  .from("monitor_source_files")
-                  .select("version_id,language,url")
-                  .in("entity_key", keys)
-                  .order("entity_key")
-                  .order("language")
-                  .order("url")
-                  .range(a, b),
-              ),
-          ),
-        )
-      : [],
-  );
+  for (const e of sourcePages) {
+    const url = evidenceLink(e.url);
+    if (e.entity_key && url && !austrianPages.has(e.entity_key))
+      austrianPages.set(e.entity_key, url);
+  }
+  const austrianFiles = austrianFilesOf(sourceFiles);
   const meetingInfo = new Map(
     meetings.map((m) => [
       m.block_id,
@@ -186,7 +177,6 @@ export async function documentGroups(caseId: string) {
       agenda: blockAgenda(bodies),
     };
   }
-  const fresh = new Set(recent.map((r) => r.subject_key));
   // Lookups by version, so thousands of versions are grouped in linear time.
   const editionsOf = new Map<string, typeof editions>();
   for (const e of editions) {
@@ -225,7 +215,6 @@ export async function documentGroups(caseId: string) {
             subject: v.subject_label ?? null,
             header: headers.get(v.version_id) ?? null,
             type: v.series ?? "",
-            category: v.category ?? "",
             date: v.document_date ?? "",
             access: String(v.access ?? "unknown"),
             // Only for a public version without an official file (see austrianPages).
@@ -234,20 +223,8 @@ export async function documentGroups(caseId: string) {
             sourceFile: austrianFiles.get(v.version_id) ?? null,
             // Council distribution marking (LIMITE), shown apart from the access status.
             markings: v.markings ?? [],
-            isNew: fresh.has(v.version_id) || fresh.has(v.base_id),
-            languages: [
-              ...new Set(
-                (editionsOf.get(v.version_id) ?? [])
-                  .filter((e) => e.language)
-                  .map((e) => e.language!),
-              ),
-            ].sort(),
             releases: (editionsOf.get(v.version_id) ?? []).flatMap((e) => {
-              if (
-                !e.has_published_file ||
-                !(e.language === "da" || e.language === "en")
-              )
-                return [];
+              if (e.language !== "da" && e.language !== "en") return [];
               const url = sourceLink(e.url);
               return url
                 ? [
@@ -277,14 +254,17 @@ export async function documentGroups(caseId: string) {
   }
   return {
     blocks,
-    groups: Array.from(groups, ([id, versions]) => ({
-      id,
-      versions: versions.sort(
-        (a, b) =>
-          b.date.localeCompare(a.date) ||
-          b.label.localeCompare(a.label, "da", { numeric: true }),
-      ),
-    })),
+    groups: Array.from(groups, ([id, versions]) => {
+      versions.sort((a, b) => b.date.localeCompare(a.date) ||
+        b.label.localeCompare(a.label, "da", { numeric: true }));
+      const description = describe({ id, versions });
+      return {
+        id,
+        description,
+        versions: versions.map(({ id, label, type, date, access, sourcePage, sourceFile, markings, releases, meetings }) =>
+          ({ id, label, type, date, access, sourcePage, sourceFile, markings, releases, meetings })),
+      };
+    }),
   };
 }
 

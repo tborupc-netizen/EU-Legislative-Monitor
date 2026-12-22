@@ -17,22 +17,16 @@ import { cn } from "@/lib/utils";
 import {
   austrianFileLabel,
   docDate,
-  translateSubject,
 } from "@/lib/document-labels";
 import { relativeDay, shortDate } from "@/lib/format";
 import {
   documentHandle,
   documentType,
   outlookSearch,
-  isFileLabel,
-  readableTitle,
-  senderFromTitle,
-  topicOf,
   versionNumber,
 } from "@/lib/present";
 import type { DocumentGroup, MeetingGroupInfo } from "@/lib/documents";
 import { feedOf, type FeedGroup, type Row } from "@/lib/feed";
-import { noticeTitle } from "@/lib/body-names";
 import {
   Mark,
   SeriesChip,
@@ -58,43 +52,6 @@ const groupsOfSeries: Record<string, string[]> = {
 };
 const seriesName = (k: string) =>
   k === "KOM" ? "Kommissionen" : documentType(k).short;
-
-/** What the reader needs to identify a document at a glance. Derived values are marked as such. */
-export function describe(group: { id: string; versions: Version[] }) {
-  const latest = group.versions[0];
-  // The main text (INIT or REV) names the document; addenda and corrigenda come after it.
-  const main = [
-    ...group.versions.filter((v) => !/\b(ADD|COR)\b/.test(v.label)),
-    ...group.versions,
-  ];
-  const header = main.find((v) => v.header)?.header ?? null;
-  const raw = header?.subject || main.find((v) => v.title)?.title || "";
-  const subject = translateSubject(
-    group.versions.find((v) => v.subject)?.subject ?? null,
-  );
-  // A meeting notice names its body and file, followed by date, time and venue.
-  const notice = noticeTitle(raw);
-  const short = notice ?? readableTitle(raw);
-  // Without any title the formatted number stands in; never the file name.
-  const title =
-    short ||
-    (raw && !isFileLabel(raw) ? "Forslagets tekst" : "") ||
-    subject ||
-    group.id;
-  const topic = notice
-    ? "Mødeindkaldelse"
-    : (topicOf(short) ?? topicOf(subject) ?? header?.kind ?? topicOf(raw));
-  const from = header?.from ?? senderFromTitle(short);
-  return {
-    type: documentType(latest.type),
-    title,
-    fullTitle: raw,
-    topic,
-    from,
-    fromDerived: !header?.from && Boolean(from),
-    to: header?.to ?? null,
-  };
-}
 
 function PdfLinks({ releases, id }: { releases: Release[]; id: string }) {
   // With a Danish text the English one adds nothing to the list; it stays in the details.
@@ -307,7 +264,7 @@ export function DocumentTable({
       groups.some((g) => g.id === initialDocument) ? initialDocument! : null,
     );
   const described = useMemo(
-    () => new Map(groups.map((g) => [g.id, describe(g)] as const)),
+    () => new Map(groups.map((g) => [g.id, g.description] as const)),
     [groups],
   );
   const present = useMemo(() => {
@@ -687,7 +644,7 @@ function DocumentRow({
   onSelect,
 }: {
   row: Row;
-  d: ReturnType<typeof describe>;
+  d: DocumentGroup["description"];
   open: boolean;
   onToggle: () => void;
   onSelect: () => void;

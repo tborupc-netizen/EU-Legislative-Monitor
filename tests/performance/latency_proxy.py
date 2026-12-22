@@ -14,7 +14,7 @@ import json
 import time
 
 METHODS = (b"GET ", b"POST ", b"HEAD ", b"PATCH ", b"PUT ", b"DELETE ", b"OPTIONS ")
-STATE = {"requests": 0, "paths": {}}
+STATE = {"requests": 0, "response_bytes": 0, "paths": {}}
 
 
 async def pipe(src, dst, delay, upstream):
@@ -30,6 +30,8 @@ async def pipe(src, dst, delay, upstream):
                 path = data.split(b" ", 2)[1].split(b"?", 1)[0].decode(errors="replace")
                 key = "/".join(path.split("/")[:4])
                 STATE["paths"][key] = STATE["paths"].get(key, 0) + 1
+            if not upstream:
+                STATE["response_bytes"] += len(data)
             dst.write(data)
             await dst.drain()
     except (ConnectionError, asyncio.CancelledError):
