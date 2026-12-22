@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { LinkPending } from "@/components/link-pending";
 import { getClient } from "@/lib/server";
-import { casePhases } from "@/lib/data";
+import { caseBlocks, phaseEvents, phaseFor } from "@/lib/data";
 import {
   START_CASE,
   caseUrl,
@@ -13,6 +13,7 @@ import {
 } from "@/lib/format";
 import { TopbarEnd } from "@/components/topbar";
 import { Database } from "lucide-react";
+import { documentGroups } from "@/lib/documents";
 import { Documents } from "@/components/documents";
 import { Meetings } from "@/components/meetings";
 import { Coverage } from "@/components/coverage";
@@ -46,25 +47,11 @@ export default async function Page({
     Object.hasOwn(tabs, p.fane ?? "") ? p.fane : "dokumenter"
   ) as keyof typeof tabs;
   const db = await getClient();
-  const [caseRow, next, documents, meetings, jar, watch, closure, others] =
+  const [caseRow, blocks, events, jar, watch, closure, others, documentData] =
     await Promise.all([
-      db.from("monitor_cases").select("*").eq("case_id", id).maybeSingle(),
-      // The next confirmed meeting date, from the same consolidated blocks as the meeting tab.
-      db
-        .from("monitor_next_meetings")
-        .select("block_id,meeting_date,bodies,meeting_evidence")
-        .eq("case_id", id)
-        .limit(1),
-      db
-        .from("monitor_documents")
-        .select("base_id", { count: "exact", head: true })
-        .eq("case_id", id),
-      // The meeting tab lists the confirmed dates by default.
-      db
-        .from("monitor_meeting_blocks")
-        .select("block_id", { count: "exact", head: true })
-        .eq("case_id", id)
-        .eq("confidence", "confirmed"),
+      db.from("monitor_cases").select("title,short_title,details,last_success,document_count").eq("case_id", id).maybeSingle(),
+      caseBlocks(id),
+      phaseEvents([id]),
       cookies(),
       // Only the user's own watch is visible (RLS): it decides whether "Luk sag" is offered.
       db
@@ -79,16 +66,19 @@ export default async function Page({
         .maybeSingle(),
       // Whether others follow the case: "Luk sag" then only removes it from the user's overview.
       db.rpc("monitor_case_followed_by_others", { p_case: id }),
+      tab === "dokumenter" ? documentGroups(id) : null,
     ]);
   if (caseRow.error) throw Error("Sagen kunne ikke hentes");
   const c = caseRow.data;
   if (!c) notFound();
-  const phase = (await casePhases([c])).get(id) ?? null;
+  const confirmed = blocks.filter((m) => m.confidence === "confirmed");
+  const phase = phaseFor(c.details, events, confirmed);
   const today = todayIso();
-  const block = next.data?.[0];
+  // caseBlocks is ordered identically to monitor_next_meetings within a case.
+  const block = confirmed.find((m) => m.timing === "upcoming_or_today");
   const counts: Partial<Record<keyof typeof tabs, number | null>> = {
-    dokumenter: documents.count,
-    moeder: meetings.count,
+    dokumenter: c.document_count,
+    moeder: confirmed.length,
   };
   return (
     <>
@@ -129,9 +119,10 @@ export default async function Page({
           <Meetings caseId={id} params={p} today={today} />
         ) : tab === "datakilder" ? (
           <Coverage caseId={id} />
-        ) : (
+        ) : documentData ? (
           <Documents
             caseId={id}
+            data={documentData}
             initialDocument={p.dokument}
             today={today}
             next={
@@ -144,7 +135,7 @@ export default async function Page({
                 : null
             }
           />
-        )}
+        ) : null}
         <footer className="flex border-t pt-4">
           <Link
             href={caseUrl(id, "datakilder")}

@@ -8,6 +8,7 @@ type Version = DocumentGroup["versions"][number];
 
 /** Groups of documents without a meeting association; one group per run between two meetings. */
 const LOOSE = "uden-moede";
+const compareBase = new Intl.Collator("da", { numeric: true }).compare;
 
 export type Row = {
   key: string;
@@ -42,7 +43,11 @@ export function feedOf(
     const linked = new Map<string, Version[]>();
     for (const v of doc.versions) {
       const keys = v.meetings.length ? v.meetings.map((m) => m.id) : [LOOSE];
-      for (const k of new Set(keys)) linked.set(k, [...(linked.get(k) ?? []), v]);
+      for (const k of new Set(keys)) {
+        const list = linked.get(k);
+        if (list) list.push(v);
+        else linked.set(k, [v]);
+      }
     }
     for (const [k, list] of linked) {
       if (k !== LOOSE && !blocks[k]) continue;
@@ -53,7 +58,11 @@ export function feedOf(
         linked: list,
       };
       if (k === LOOSE) loose.push(row);
-      else rows.set(k, [...(rows.get(k) ?? []), row]);
+      else {
+        const list = rows.get(k);
+        if (list) list.push(row);
+        else rows.set(k, [row]);
+      }
     }
   }
   // A document already under a confirmed meeting is not repeated under a probable or possible one:
@@ -72,7 +81,7 @@ export function feedOf(
   }
   const newestFirst = (a: Row, b: Row) =>
     b.linked[0].date.localeCompare(a.linked[0].date) ||
-    b.base.localeCompare(a.base, "da", { numeric: true });
+    compareBase(b.base, a.base);
   const meetings = [...rows.keys()].sort((a, b) => {
     const x = blocks[a].date ?? "",
       y = blocks[b].date ?? "";

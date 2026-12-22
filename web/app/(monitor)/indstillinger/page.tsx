@@ -1,5 +1,5 @@
 import { getClient } from "@/lib/server";
-import { myCases } from "@/lib/data";
+import { caseNames } from "@/lib/data";
 import { settings, logout, mailSettings } from "@/lib/actions";
 import { rows, caseLabel, date, LABEL_MAX } from "@/lib/format";
 import { eventCategories, notificationStatus } from "@/lib/requests";
@@ -24,7 +24,7 @@ export default async function Page({
 }) {
   const db = await getClient();
   const [cases, watches, global, history] = await Promise.all([
-    myCases(),
+    caseNames(),
     db.from("monitor_watches").select("*").order("case_id"),
     db
       .from("monitor_notification_settings")

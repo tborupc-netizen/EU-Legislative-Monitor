@@ -161,3 +161,7 @@ Ingen af punkterne kræver en databasemigration.
 ## Genskab målingen
 
 Workflowen kører automatisk ved pull requests og kan startes manuelt under **Actions → Fase 6A – navigationsmåling → Run workflow**. Rapporten vises i jobbets oversigt, og rå målinger, databasetider og query plans gemmes i artefaktet `phase-6a-measurements` i 30 dage.
+
+## Opfølgning i fase 6A.1
+
+Den nye belastningsmåling følger SQL-planer, navigation og overførte bytes på en tung syntetisk sag. Roadmap, migrationsrækkefølge og rollback fremgår af [fase 6A.1-rapporten](phase-6a-1-report.md).

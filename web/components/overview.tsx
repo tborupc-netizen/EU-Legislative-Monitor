@@ -197,12 +197,12 @@ export async function Overview({
     Array.isArray(v) ? v[0] : v;
   const closed = closedMessage(one(params.lukket), one(params.s));
   const [db, cases] = await Promise.all([getClient(), myCases()]);
-  const ids = cases.flatMap((c) => (c.case_id ? [c.case_id] : []));
   const since = recentSince();
   const none = { data: [], error: null };
   const active = cases.filter((c) => c.active);
   const paused = cases.filter((c) => !c.active);
-  const [docs, meetings, changes, requests, phases] = await Promise.all([
+  const ids = active.flatMap((c) => (c.case_id ? [c.case_id] : []));
+  const [docs, changes, requests, phases] = await Promise.all([
     // Per case, so a case with older documents still shows its latest ones.
     Promise.all(
       ids.map((id) =>
@@ -218,13 +218,6 @@ export async function Overview({
           .then(rows),
       ),
     ).then((lists) => ({ data: lists.flat(), error: null })),
-    ids.length
-      ? // The next confirmed meeting date per case (one row per case, from the meeting blocks).
-        db
-          .from("monitor_next_meetings")
-          .select("case_id,meeting_date,bodies,meeting_evidence")
-          .in("case_id", ids)
-      : none,
     ids.length
       ? db
           .from("monitor_recent_changes")
@@ -308,8 +301,8 @@ export async function Overview({
                     list.findIndex((x) => x.base_id === d.base_id) === i,
                 )
                 .slice(0, 3)}
-              meeting={rows(meetings).find((m) => m.case_id === id) ?? null}
-              phase={phases.get(id) ?? null}
+              meeting={phases.get(id)?.next ?? null}
+              phase={phases.get(id)?.phase ?? null}
               fresh={fresh.get(id) ?? new Set()}
             />
           );

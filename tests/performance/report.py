@@ -39,9 +39,11 @@ def main():
             rows = []
             for route, b in before[key].items():
                 n = after[key][route]
-                rows.append([route, b["feedback_ms"], n["feedback_ms"], b["ready_ms"], n["ready_ms"], b["calls"], n["calls"]])
+                rows.append([route, b["feedback_ms"], n["feedback_ms"], b["ready_ms"], n["ready_ms"], b["p90_ready_ms"], n["p90_ready_ms"], b["calls"], n["calls"],
+                             b["supabase_bytes"], n["supabase_bytes"], b["rsc_bytes"], n["rsc_bytes"]])
             lines.append(table(rows, ["Menuskift", "Feedback før (ms)", "Feedback efter (ms)", "Klar før (ms)",
-                                      "Klar efter (ms)", "Supabase-kald før", "Supabase-kald efter"]))
+                                      "Klar efter (ms)", "Klar p90 før", "Klar p90 efter", "Supabase-kald før", "Supabase-kald efter",
+                                      "Supabase-byte før", "Supabase-byte efter", "RSC-byte før", "RSC-byte efter"]))
             o_b, o_a = before[overall], after[overall]
             lines += ["", table([["Median klar", o_b["median_ready_ms"], o_a["median_ready_ms"]],
                                  ["90-percentil klar", o_b["p90_ready_ms"], o_a["p90_ready_ms"]],
@@ -60,13 +62,13 @@ def main():
             summary["js_" + label] = size
             lines.append(f"Klient-JavaScript {label}: {size['files']} filer, {size['bytes']:,} byte, "
                          f"{size['gzip_bytes']:,} byte gzip.")
-    db = a.dir / "db.json"
-    if db.exists():
-        b = json.loads(db.read_text())
-        rows = sorted(([k, b[k]["median_ms"], b[k]["rows"]] for k in b), key=lambda r: -r[1])
-        lines += ["", "## Databaseforespørgsler (median af 7, som authenticated med RLS)", "",
-                  table(rows, ["Forespørgsel", "Median (ms)", "Rækker"])]
-        summary["db"] = b
+    b = json.loads((a.dir / "db-before.json").read_text())
+    n = json.loads((a.dir / "db-after.json").read_text())
+    rows = sorted(([k, b[k]["median_ms"], n[k]["median_ms"], b[k]["rows"], n[k]["rows"]] for k in b),
+                  key=lambda r: -r[1])
+    lines += ["", "## Databaseforespørgsler (median af 7, som authenticated med RLS)", "",
+              table(rows, ["Forespørgsel", "Før (ms)", "Efter (ms)", "Rækker før", "Rækker efter"])]
+    summary["db"] = {"before": b, "after": n}
     a.output.write_text("\n".join(lines) + "\n")
     (a.output.with_suffix(".json")).write_text(json.dumps(summary, indent=2, ensure_ascii=False))
     print("\n".join(lines))

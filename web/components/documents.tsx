@@ -1,18 +1,20 @@
-import { documentGroups } from "@/lib/documents";
+import type { documentGroups } from "@/lib/documents";
 import { DocumentTable, type NextMeetingSummary } from "./document-table";
 
-export async function Documents({
+export function Documents({
   caseId,
+  data,
   initialDocument,
   next,
   today,
 }: {
   caseId: string;
+  data: Awaited<ReturnType<typeof documentGroups>>;
   initialDocument?: string;
   next: NextMeetingSummary;
   today: string;
 }) {
-  const { groups, blocks } = await documentGroups(caseId);
+  const { groups, blocks } = data;
   return (
     <DocumentTable
       key={caseId}

@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { optionalSession } from "@/lib/server";
 import { Overview } from "@/components/overview";
-import { myCases } from "@/lib/data";
+import { caseNames } from "@/lib/data";
 import { START_CASE, caseUrl } from "@/lib/format";
 
 /** Opens the user's chosen start case directly; "Mine sager" (/sager) always shows every case. */
@@ -18,7 +18,7 @@ export default async function Page() {
     );
   }
 
-  const [jar, cases] = await Promise.all([cookies(), myCases()]);
+  const [jar, cases] = await Promise.all([cookies(), caseNames()]);
   const start = jar.get(START_CASE)?.value;
   if (start && cases.some((c) => c.case_id === start)) redirect(caseUrl(start));
   return <Overview />;
