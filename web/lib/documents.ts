@@ -8,7 +8,8 @@ import {
 import { parseHeader, type Header, isFileLabel, readableTitle, senderFromTitle, topicOf } from "@/lib/present";
 import { noticeTitle } from "@/lib/body-names";
 import { getClient } from "@/lib/server";
-import { caseBlocks } from "@/lib/data";
+import { readBlocks } from "@/lib/data";
+import { shared, type Db } from "@/lib/corpus";
 import { byIds, pages } from "@/lib/paging";
 import {
   blockAgenda,
@@ -18,11 +19,15 @@ import {
   knownBodyNames,
 } from "@/lib/meeting-blocks";
 
-/** Reads that only enrich the view. A missing view (migration not yet installed) is not fatal. */
-async function optional<T>(read: () => Promise<T[]>): Promise<T[]> {
+/**
+ * Reads that only enrich the view. A missing view (migration not yet installed) is not fatal, but
+ * the incomplete result is not kept in the shared cache.
+ */
+async function optional<T>(read: () => Promise<T[]>, skip: () => void): Promise<T[]> {
   try {
     return await read();
   } catch {
+    skip();
     return [];
   }
 }
@@ -64,8 +69,12 @@ function describe(group: { id: string; versions: DescriptionVersion[] }) {
   };
 }
 
-export async function documentGroups(caseId: string) {
-  const db = await getClient();
+/** The case's document index, the same for every signed-in user (lib/corpus.ts). */
+export function documentGroups(caseId: string) {
+  return shared("documents", caseId, (db, skip) => readGroups(db, caseId, skip));
+}
+
+async function readGroups(db: Db, caseId: string, skip: () => void) {
   const [versions, links, meetings, editions, firstPages] = await Promise.all([
     pages((a, b) =>
       db
@@ -87,7 +96,7 @@ export async function documentGroups(caseId: string) {
         .order("block_id")
         .range(a, b),
     ),
-    caseBlocks(caseId),
+    readBlocks(db, caseId),
     pages((a, b) =>
       db
         .from("monitor_case_editions")
@@ -112,6 +121,7 @@ export async function documentGroups(caseId: string) {
           .order("component")
           .range(a, b),
       ),
+      skip,
     ),
   ]);
   // English working party names learned from the case's own agendas (lib/body-names.ts).
@@ -133,7 +143,7 @@ export async function documentGroups(caseId: string) {
         .order("entity_key")
         .order("url")
         .range(a, b)),
-    )),
+    ), skip),
     optional(() => byIds(unlinkedPublic.flatMap((id) => [id + "@en", id]), (keys) =>
       pages((a, b) => db.from("monitor_source_files")
         .select("version_id,language,url")
@@ -142,7 +152,7 @@ export async function documentGroups(caseId: string) {
         .order("language")
         .order("url")
         .range(a, b)),
-    )),
+    ), skip),
   ]);
   const austrianPages = new Map<string, string>();
   for (const e of sourcePages) {

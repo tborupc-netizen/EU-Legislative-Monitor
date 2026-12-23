@@ -1,12 +1,12 @@
-import Link from "next/link";
+import { NavLink } from "@/components/nav-link";
 import { ExternalLink, FileText, Globe, Lock } from "lucide-react";
 import { bodyLabel } from "@/lib/phase";
 import { englishBodyName, noticeTitle } from "@/lib/body-names";
 import { Mark, SpineDate, SpineDot, spineRow } from "@/components/marks";
-import { getClient } from "@/lib/server";
 import { caseUrl } from "@/lib/format";
 import { byIds, pages } from "@/lib/paging";
 import { caseBlocks } from "@/lib/data";
+import { shared, type Db } from "@/lib/corpus";
 import { readableTitle } from "@/lib/present";
 import { docDate, sourceLink } from "@/lib/document-labels";
 import { sourceName } from "@/components/coverage";
@@ -50,7 +50,6 @@ export async function Meetings({
   params: Record<string, string | undefined>;
   today: string;
 }) {
-  const db = await getClient();
   const wide = params.alle === "1";
   const allPast = params.afholdte === "alle";
   const allBlocks = await caseBlocks(caseId);
@@ -59,7 +58,7 @@ export async function Meetings({
   const past = blocks.filter((m) => m.timing !== "upcoming_or_today");
   const visible = allPast ? blocks : [...upcoming, ...past.slice(-25)];
   const keys = visible.flatMap((m) => (m.block_id ? [m.block_id] : []));
-  const readDocuments = (ids?: string[]) => pages((a, b) => {
+  const readDocuments = (db: Db, ids?: string[]) => pages((a, b) => {
     const query = db.from("monitor_meeting_block_documents")
       .select("block_id,base_id,version_id,version_label,title,access,document_confidence")
       .eq("case_id", caseId);
@@ -70,9 +69,10 @@ export async function Meetings({
   });
   // In the usual view read only the dates rendered on this page. For large selections one
   // paginated read is cheaper than many repeated evaluations of the consolidated relation view.
+  const some = keys.length <= 60 && keys.length < allBlocks.length;
   const documents = keys.length === 0 ? []
-    : keys.length <= 60 && keys.length < allBlocks.length ? await byIds(keys, readDocuments)
-    : await readDocuments();
+    : await shared("meeting-documents", caseId + "|" + (some ? keys.join() : "all"), (db) =>
+        some ? byIds(keys, (ids) => readDocuments(db, ids)) : readDocuments(db));
   const visibleIds = new Set(keys);
   const known = knownBodyNames(blocks.map((b) => b.bodies));
   const docs: Record<string, BlockDocument[]> = {};
@@ -297,7 +297,7 @@ export function MeetingList({
                   const weak = d.versions.every((v) => v.confidence !== "confirmed");
                   return (
                     <li key={d.base}>
-                      <Link
+                      <NavLink
                         href={
                           caseUrl(caseId, "dokumenter") +
                           "&dokument=" +
@@ -327,7 +327,7 @@ export function MeetingList({
                         {d.title && (
                           <span className="truncate text-faint">{d.title}</span>
                         )}
-                      </Link>
+                      </NavLink>
                     </li>
                   );
                 })}
@@ -366,12 +366,12 @@ export function MeetingList({
             : "Mødedatoer med bekræftet behandling af sagen"}
           {" · én række pr. dato"}
         </span>
-        <Link
+        <NavLink
           className="textlink"
           href={wide ? caseUrl(caseId, "moeder") : href({})}
         >
           {wide ? "Vis kun bekræftede" : "Vis også mulige møder"}
-        </Link>
+        </NavLink>
       </div>
       <section aria-labelledby="kommende">
         <h2 id="kommende" className="mb-4 text-base">
@@ -405,12 +405,12 @@ export function MeetingList({
           </p>
         )}
         {!allPast && past.length > shownPast.length && (
-          <Link
+          <NavLink
             className="textlink mt-2 inline-block text-sm"
             href={href({ afholdte: "alle" })}
           >
             Vis alle {past.length} afholdte møder
-          </Link>
+          </NavLink>
         )}
       </section>
     </section>

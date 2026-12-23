@@ -76,6 +76,8 @@ jobs:
             python tests/phase3/browser.py --screenshots "$RUNNER_TEMP/screenshots"
           MONITOR_DATABASE_URL="$DB_URL" MONITOR_TEST_ADMIN_KEY="$SERVICE_ROLE_KEY" \
             python tests/phase3/accounts.py
+          MONITOR_DATABASE_URL="$DB_URL" MONITOR_TEST_ADMIN_KEY="$SERVICE_ROLE_KEY" \
+            python tests/phase3/shared_cache.py
           # Phase 6E/7A: the web app against an independent database read, with a synthetic load case
           # (1,000 bases, 3,000 versions, 1,500 meeting registrations, 3,000 meeting-document links).
           psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f tests/phase3/load_fixture.sql

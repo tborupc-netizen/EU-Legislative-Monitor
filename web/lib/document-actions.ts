@@ -1,5 +1,6 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { CORPUS_TAG } from "@/lib/corpus";
 import { getClient } from "@/lib/server";
 import { readDocument } from "@/lib/documents";
 
@@ -30,6 +31,8 @@ export async function reviewDocument(
     p_reason: reason.trim(),
   });
   if (error) return false;
+  // The decision changes the collected data shown to every user.
+  updateTag(CORPUS_TAG);
   revalidatePath("/", "layout");
   return true;
 }

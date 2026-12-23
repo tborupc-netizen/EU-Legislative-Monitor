@@ -1,7 +1,8 @@
-import Link from "next/link";
+import { NavLink } from "@/components/nav-link";
 import { Clock, Files, Folder, Hourglass, Plus } from "lucide-react";
 import { getClient } from "@/lib/server";
 import { casePhases, myCases } from "@/lib/data";
+import { shared } from "@/lib/corpus";
 import {
   caseTitle,
   caseUrl,
@@ -95,13 +96,13 @@ export function CaseCard({
         <div className="flex min-w-0 flex-col gap-[5px]">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
             {/* The whole card links to the case; the document rows are separate links on top. */}
-            <Link
+            <NavLink
               href={caseUrl(id)}
               className="case-link inline-flex items-center gap-1.5 text-[17px] font-semibold outline-none after:absolute after:inset-0 after:content-['']"
             >
               {name}
               <LinkPending className="ml-0" />
-            </Link>
+            </NavLink>
             <StatusPill details={c.details} />
           </div>
           <span className="font-mono text-xs text-faint">{id}</span>
@@ -140,7 +141,7 @@ export function CaseCard({
               key={d.version_id}
               className="border-b border-line-row last:border-b-0"
             >
-              <Link
+              <NavLink
                 href={
                   caseUrl(id) + "&dokument=" + encodeURIComponent(d.base_id!)
                 }
@@ -165,7 +166,7 @@ export function CaseCard({
                   {d.document_date ? shortDate(d.document_date) : "—"}
                 </span>
                 <span>{fresh.has(d.base_id!) && <Mark>Ny</Mark>}</span>
-              </Link>
+              </NavLink>
             </li>
           );
         })}
@@ -197,36 +198,44 @@ export async function Overview({
     Array.isArray(v) ? v[0] : v;
   const closed = closedMessage(one(params.lukket), one(params.s));
   const [db, cases] = await Promise.all([getClient(), myCases()]);
-  const since = recentSince();
-  const none = { data: [], error: null };
   const active = cases.filter((c) => c.active);
   const paused = cases.filter((c) => !c.active);
   const ids = active.flatMap((c) => (c.case_id ? [c.case_id] : []));
   const [docs, changes, requests, phases] = await Promise.all([
     // Per case, so a case with older documents still shows its latest ones.
-    Promise.all(
-      ids.map((id) =>
-        db
-          .from("monitor_versions")
-          .select(
-            "case_id,base_id,version_id,version_label,title,subject_label,series,document_date",
-          )
-          .eq("case_id", id)
-          .order("document_date", { ascending: false, nullsFirst: false })
-          .order("version_id")
-          .limit(12)
-          .then(rows),
-      ),
-    ).then((lists) => ({ data: lists.flat(), error: null })),
     ids.length
-      ? db
-          .from("monitor_recent_changes")
-          .select("case_id,subject_key")
-          .in("case_id", ids)
-          .in("event_type", NEW_EVENTS)
-          .gte("observed", since)
-          .limit(2000)
-      : none,
+      ? shared("latest-documents", ids.join(), async (corpus) =>
+          (
+            await Promise.all(
+              ids.map((id) =>
+                corpus
+                  .from("monitor_versions")
+                  .select(
+                    "case_id,base_id,version_id,version_label,title,subject_label,series,document_date",
+                  )
+                  .eq("case_id", id)
+                  .order("document_date", { ascending: false, nullsFirst: false })
+                  .order("version_id")
+                  .limit(12)
+                  .then(rows),
+              ),
+            )
+          ).flat(),
+        )
+      : [],
+    ids.length
+      ? shared("recent-changes", ids.join(), async (corpus) =>
+          rows(
+            await corpus
+              .from("monitor_recent_changes")
+              .select("case_id,subject_key")
+              .in("case_id", ids)
+              .in("event_type", NEW_EVENTS)
+              .gte("observed", recentSince())
+              .limit(2000),
+          ),
+        )
+      : [],
     db.from("monitor_my_requests").select("identifier,status"),
     casePhases(active),
   ]);
@@ -238,7 +247,7 @@ export async function Overview({
   // "Ny" is the app's existing rule: a document or one of its versions first seen in the last 14 days.
   const freshOf = (id: string) =>
     new Set(
-      rows(changes)
+      changes
         .filter((r) => r.case_id === id && r.subject_key)
         .map((r) => baseOf(r.subject_key!)),
     );
@@ -250,7 +259,7 @@ export async function Overview({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-[clamp(24px,2.4vw,30px)] leading-[1.2]">Mine lovgivningssager</h1>
           <Button asChild className="h-auto bg-brand-mark px-4 py-[9px] text-white hover:bg-brand-mark/90">
-            <Link href="/tilfoej"><Plus />Tilføj sag</Link>
+            <NavLink href="/tilfoej"><Plus />Tilføj sag</NavLink>
           </Button>
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t pt-3 text-xs text-muted-foreground [&_svg]:size-3.5">
@@ -273,17 +282,17 @@ export async function Overview({
           {waiting.length === 1
             ? "1 sag afventer første indsamling."
             : waiting.length + " sager afventer første indsamling."}
-          <Link className="ms-auto font-medium underline" href="/tilfoej">
+          <NavLink className="ms-auto font-medium underline" href="/tilfoej">
             Se status
-          </Link>
+          </NavLink>
         </p>
       )}
       {!cases.length && (
         <p className="rounded-xl border border-dashed px-5 py-8 text-center text-sm text-muted-foreground">
           Du følger ingen sager endnu.{" "}
-          <Link className="textlink" href="/tilfoej">
+          <NavLink className="textlink" href="/tilfoej">
             Tilføj din første sag
-          </Link>
+          </NavLink>
         </p>
       )}
       <div className="flex flex-col gap-4">
@@ -293,7 +302,7 @@ export async function Overview({
             <CaseCard
               key={id}
               c={c}
-              latest={rows(docs)
+              latest={docs
                 .filter((d) => d.case_id === id)
                 // One row per base document: its newest version (the rows are newest first).
                 .filter(
@@ -316,12 +325,12 @@ export async function Overview({
           <ul className="flex flex-wrap gap-2">
             {paused.map((c) => (
               <li key={c.case_id}>
-                <Link
+                <NavLink
                   className="tag hover:bg-accent"
                   href={caseUrl(c.case_id!)}
                 >
                   {c.label || caseTitle(c.case_id, c)}
-                </Link>
+                </NavLink>
               </li>
             ))}
           </ul>

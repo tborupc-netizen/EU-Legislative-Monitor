@@ -1,8 +1,9 @@
-import Link from "next/link";
+import { NavLink } from "@/components/nav-link";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { LinkPending } from "@/components/link-pending";
 import { getClient } from "@/lib/server";
+import { shared } from "@/lib/corpus";
 import { caseBlocks, phaseEvents, phaseFor } from "@/lib/data";
 import {
   START_CASE,
@@ -47,9 +48,18 @@ export default async function Page({
     Object.hasOwn(tabs, p.fane ?? "") ? p.fane : "dokumenter"
   ) as keyof typeof tabs;
   const db = await getClient();
-  const [caseRow, blocks, events, jar, watch, closure, others, documentData] =
+  const [c, blocks, events, jar, watch, closure, others, documentData] =
     await Promise.all([
-      db.from("monitor_cases").select("title,short_title,details,last_success,document_count").eq("case_id", id).maybeSingle(),
+      shared("case", id, async (corpus, skip) => {
+        const { data, error } = await corpus
+          .from("monitor_cases")
+          .select("title,short_title,details,last_success,document_count")
+          .eq("case_id", id)
+          .maybeSingle();
+        if (error) throw Error("Sagen kunne ikke hentes");
+        if (!data) skip();
+        return data;
+      }),
       caseBlocks(id),
       phaseEvents([id]),
       cookies(),
@@ -68,8 +78,6 @@ export default async function Page({
       db.rpc("monitor_case_followed_by_others", { p_case: id }),
       tab === "dokumenter" ? documentGroups(id) : null,
     ]);
-  if (caseRow.error) throw Error("Sagen kunne ikke hentes");
-  const c = caseRow.data;
   if (!c) notFound();
   const confirmed = blocks.filter((m) => m.confidence === "confirmed");
   const phase = phaseFor(c.details, events, confirmed);
@@ -97,7 +105,7 @@ export default async function Page({
           {headerTabs.map((k) => {
             const n = counts[k];
             return (
-              <Link
+              <NavLink
                 key={k}
                 href={caseUrl(id, k)}
                 aria-current={tab === k ? "page" : undefined}
@@ -108,7 +116,7 @@ export default async function Page({
                   <span className="font-normal text-faint">{n}</span>
                 )}
                 <LinkPending className="ml-0" />
-              </Link>
+              </NavLink>
             );
           })}
         </nav>
@@ -137,7 +145,7 @@ export default async function Page({
           />
         ) : null}
         <footer className="flex border-t pt-4">
-          <Link
+          <NavLink
             href={caseUrl(id, "datakilder")}
             aria-current={tab === "datakilder" ? "page" : undefined}
             className="inline-flex items-center gap-1.5 text-[13px] text-muted-foreground hover:text-foreground hover:underline aria-[current=page]:font-medium aria-[current=page]:text-foreground"
@@ -145,7 +153,7 @@ export default async function Page({
             <Database className="size-3.5" aria-hidden="true" />
             {tabs.datakilder}
             <LinkPending className="ml-0" />
-          </Link>
+          </NavLink>
         </footer>
       </div>
     </>
