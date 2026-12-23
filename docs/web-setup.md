@@ -61,6 +61,10 @@ RPC’en kontrollerer operatørrettigheden igen ved hver skrivning. Relationens 
 
 Workflowen starter en midlertidig Supabase-instans, gendanner standardbranchens checkpoint og bygger Next.js. Playwright læser testankre fra de faktiske importerede dokumenter. To midlertidige brugere oprettes med Supabases lokale Admin API og fjernes efter testen. Chromium kører mod produktionsserveren med desktop- og mobilviewport. Workflowens enkelte kommandoer kan gentages lokalt. Den privilegerede testnøgle skal kun gives til testprocessen på loopback. [Workflow](../.github/workflows/phase-3.yml) · [Browserprøver](../tests/phase3/browser.py)
 
+## Cache af indsamlede data
+
+Sager, dokumenter, møder og hændelser er ens for alle indloggede brugere og læses gennem en fælles servercache (`web/lib/corpus.ts`). Den skifter ved hver ny indsamling, ved datoskift, ved ny udgivelse af appen, ved operatørens vurderinger og senest efter 6 timer. Fulgte sager, indstillinger, anmodninger og mails læses altid direkte for den enkelte bruger og må ikke lægges i cachen. Rettes data direkte i databasen uden en ny indsamling, kan den tidligere visning ses i op til 6 timer på serveren og yderligere 5 minutter i en åben browserfane. [Måling og begrundelse](phase-6a-2-report.md)
+
 ## Opbygning (fase 7)
 
 Appen er bygget op om de fulgte lovgivningssager.

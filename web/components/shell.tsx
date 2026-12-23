@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { NavLink } from "@/components/nav-link";
 import { usePathname } from "next/navigation";
 import {
   Moon,
@@ -69,7 +69,7 @@ function Navigation({ account }: { account?: Account }) {
           isActive={active(href)}
           className={itemClass}
         >
-          <Link
+          <NavLink
             href={href}
             aria-current={active(href) ? "page" : undefined}
             onClick={() => setOpenMobile(false)}
@@ -77,7 +77,7 @@ function Navigation({ account }: { account?: Account }) {
             <Icon />
             <span>{label}</span>
             <LinkPending className="group-data-[collapsible=icon]:hidden" />
-          </Link>
+          </NavLink>
         </SidebarMenuButton>
       </SidebarMenuItem>
     );
@@ -109,7 +109,7 @@ function Navigation({ account }: { account?: Account }) {
                       isActive={decodeURIComponent(path) === "/sag/" + c.id}
                       className={itemClass}
                     >
-                      <Link
+                      <NavLink
                         href={caseUrl(c.id)}
                         aria-current={decodeURIComponent(path) === "/sag/" + c.id ? "page" : undefined}
                         onClick={() => setOpenMobile(false)}
@@ -117,7 +117,7 @@ function Navigation({ account }: { account?: Account }) {
                         {c.id === account.start ? <Pin /> : <Folder />}
                         <span className="truncate">{c.name}</span>
                         <LinkPending className="group-data-[collapsible=icon]:hidden" />
-                      </Link>
+                      </NavLink>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
@@ -142,9 +142,8 @@ function Navigation({ account }: { account?: Account }) {
           </SidebarMenuItem>
         </SidebarMenu>
         {account && (
-          <Link
+          <NavLink
             href="/konto"
-            prefetch={false}
             aria-label="Min konto"
             title="Min konto"
             aria-current={active("/konto") ? "page" : undefined}
@@ -155,7 +154,7 @@ function Navigation({ account }: { account?: Account }) {
             <span className="truncate group-data-[collapsible=icon]:hidden">
               {account.email}
             </span>
-          </Link>
+          </NavLink>
         )}
       </SidebarFooter>
     </Sidebar>
@@ -176,7 +175,7 @@ function PageHeader({ name, isOverview }: { name: string; isOverview: boolean })
           ) : (
             <>
               <BreadcrumbItem className="hidden shrink-0 sm:block">
-                <BreadcrumbLink asChild><Link href="/sager">TrackEU</Link></BreadcrumbLink>
+                <BreadcrumbLink asChild><NavLink href="/sager">TrackEU</NavLink></BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator className="hidden sm:block" />
               <BreadcrumbItem className="min-w-0">
