@@ -82,7 +82,7 @@ export function EuTemplateMark({ className }: MarkProps) {
  * Logomærket i sin egen flade (sidebjælke, applikationsskifter). Hver
  * applikation har sin egen farve.
  */
-export function BrandTile({ className, app = "trackeu" }: { className?: string; app?: AppKey | "eutemplate" }) {
+export function BrandTile({ className, app = "trackeu" }: { className?: string; app?: AppKey }) {
   const { Mark, color } = {
     hvemsigereu: { Mark: HvemSigerEuMark, color: "bg-[#A6192E]" },
     nexteu: { Mark: NextEuMark, color: "bg-[#2563EB]" },

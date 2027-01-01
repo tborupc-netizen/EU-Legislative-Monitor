@@ -21,13 +21,14 @@ For at afprøve produktionsbygget lokalt køres `npm run build` og derefter `npm
 
 ## App-skifteren
 
-Øverst i sidebjælken skifter du mellem HvemSigerEU, NextEU og TrackEU i samme fane.
+Øverst i sidebjælken skifter du mellem HvemSigerEU, NextEU, TrackEU og EUtemplate i samme fane.
 
 | Applikation | Valgfri miljøvariabel | Standardadresse |
 |---|---|---|
 | HvemSigerEU | `NEXT_PUBLIC_HVEMSIGEREU_URL` | `https://hvemsigereu.vercel.app/` |
 | NextEU | `NEXT_PUBLIC_NEXTEU_URL` | `https://nexteu.vercel.app/` |
 | TrackEU | `NEXT_PUBLIC_TRACKEU_URL` | `https://trackeu.vercel.app/` |
+| EUtemplate | `NEXT_PUBLIC_EUTEMPLATE_URL` | `https://eu-template.vercel.app/` |
 
 Adresserne indlæses ved build. Standardadressen for TrackEU er `https://trackeu.vercel.app/`.
 
