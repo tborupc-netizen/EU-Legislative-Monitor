@@ -419,16 +419,18 @@ def run(args):
             "HvemSigerEUFolketinget og EU-Parlamentet",
             "NextEUKommende EU-lovgivning",
             "TrackEULovgivningsarbejdet i Rådet",
+            "EUtemplateKommenterede dagsordener",
         ])
         for app, url in zip(apps.all(), (
             "https://hvemsigereu.vercel.app/",
             "https://nexteu.vercel.app/",
             "https://trackeu.vercel.app/",
+            "https://eu-template.vercel.app/",
         )):
             expect(app).to_have_attribute("href", url)
             assert app.get_attribute("target") is None
-        expect(apps.last).to_have_attribute("aria-current", "page")
-        expect(apps.last.locator('[aria-label="Aktiv"]')).to_be_visible()
+        expect(apps.nth(2)).to_have_attribute("aria-current", "page")
+        expect(apps.nth(2).locator('[aria-label="Aktiv"]')).to_be_visible()
         page.keyboard.press("Home")
         expect(apps.first).to_be_focused()
         page.keyboard.press("ArrowDown")
@@ -478,7 +480,7 @@ def run(args):
         page.get_by_role("button", name="Åbn navigation").click()
         mobile_nav = page.get_by_role("dialog")
         mobile_nav.get_by_role("button", name="TrackEU – skift applikation").click()
-        expect(page.get_by_role("menu").get_by_role("menuitem")).to_have_count(3)
+        expect(page.get_by_role("menu").get_by_role("menuitem")).to_have_count(4)
         page.keyboard.press("Escape")
         expect(page.get_by_role("menu")).to_have_count(0)
         expect(mobile_nav).to_be_visible()
